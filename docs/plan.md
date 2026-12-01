@@ -28,12 +28,14 @@ taken as fact until step 2 has read the paper and the reference code.
 
 A frozen LLM's hidden states at one layer, `h_t` (thousands of
 dimensions per token), are the microstate. A causal encoder `f`
+(one causal transformer layer, then a projection and LayerNorm)
 reads the prefix `h_0 .. h_t` and produces a macrostate `z_t` (128
-dimensions in the reference code). A predictor `T` forecasts the next
+dimensions). A residual-MLP predictor `T` forecasts the next
 macrostate, `T(z_t) ~ z_(t+1)`, trained JEPA/BYOL-style against a
 target encoder whose weights are an exponential moving average (EMA)
 of the online encoder's, with a stop-gradient and an L1 loss:
-`L = | T(f(H<=t)) - sg(f_ema(H<=t+1)) |_1`. If the macrostate's own
+`L = mean | T(f(H<=t)) - sg(f_ema(H<=t+1)) |` (docs/paper-analysis.md
+has the details and docs/mathematics.md the equations). If the macrostate's own
 dynamics predict its future well (approximate closure), it is an
 effective theory of the computation: it can be clustered into phases
 of reasoning, probed for future behavior (sycophancy, errors), and
@@ -68,15 +70,23 @@ of a distance to a chosen macrostate (attractors and repulsors).
   tested against central differences on random small inputs. This is
   part of the lesson (each stage of the training laboratory shows its
   gradient), and it keeps Tier A's architecture deliberately small.
-- **R4 Tier A's encoder is a simplification, named as one.** The
-  paper's causal transformer is out of reach for hand-derived
-  gradients at first. Tier A starts with a causal leaky-integrator
-  encoder: `u_t = W_in h_t`, `s_t = lambda s_(t-1) + (1 - lambda) u_t`,
-  `z_t = W_out tanh(s_t) + b` (causal by construction, cheap,
-  differentiable by hand), and a two-layer MLP predictor. A
-  single-head causal attention encoder is added in Tier A later (Saga
-  4) only if the experiments show the simplification matters. Every
-  page that shows Tier A results says it is not the paper's encoder.
+- **R4 Tier A is the paper's depth-0 configuration** (revised
+  2026-12-01 by Saga 1 step 2, which found it in the paper and the
+  reference code). The paper's encoder is one causal transformer
+  layer; the same code with zero layers is a pointwise linear
+  encoder, `z_t = LayerNorm(W h_t + b)`, which the paper's own
+  ablation reports competitive on closure (R^2 0.927 against 0.908;
+  a summary value to verify). Tier A implements exactly that, with
+  the paper's residual-MLP predictor (two layers, LayerNorm, exact
+  GELU), L1 loss, EMA teacher with momentum warmup, AdamW with
+  clipping and a cosine schedule (docs/mathematics.md). It is causal
+  by construction and differentiable by hand, and for the synthetic
+  systems, where `h_t` is the whole state at time `t`, a pointwise
+  coarse-graining is exactly the statistical-mechanics setting. Pages
+  showing Tier A results say "RET, encoder depth 0". The first plan's
+  leaky-integrator encoder is dropped; temporal context (a causal
+  attention layer) is added to Tier A in Saga 4 only if an experiment
+  needs it.
 - **R5 Reuse, never copy.** The tensor operations come from
   X_eTaL-tensors' libraries (Tensor `tn:`, Contract `ct:`, Neural
   `nn:`) and test helpers from X_eTaL-libraries (Check), each at a
@@ -174,13 +184,13 @@ of a distance to a chosen macrostate (attractors and repulsors).
 | Library | Alias | What | Saga |
 | ------- | ----- | ---- | ---- |
 | Systems | `sy:` | synthetic microscopic systems with known macrovariables: a 2-D particle gas (walls, heat input), a chain of coupled oscillators (normal modes); trajectories as `[N, T, D]` arrays; the analytic macrovariables | 1 |
-| Ret | `rt:` | the RET model: parameters as tuples, the causal encoder (R4), the predictor, the EMA target, the L1 loss with stop-gradient; forward and backward per layer | 1 |
-| Optim | `op:` | SGD and AdamW over parameter tuples, gradient clipping, the EMA update, the finite-difference gradient checker | 1 |
-| Closure | `cl:` | MAE, MSE, R^2 of next-macrostate prediction, multi-step rollout error, variance, effective rank, collapse detection, trajectory-level splits, linear probes | 1 |
+| Ret | `rt:` | the RET model (R4): parameters as tuples, the depth-0 encoder (dense, LayerNorm), the residual-MLP predictor (exact GELU), the EMA teacher, the L1 loss with stop-gradient; forward and backward per layer | 1 |
+| Optim | `op:` | SGD and AdamW over parameter tuples, global-norm clipping, warmup and cosine schedules, the EMA update with momentum warmup, the finite-difference gradient checker | 1 |
+| Closure | `cl:` | the paper's closure protocol (a fresh MSE-trained predictor per representation, best held-out R^2 over a width sweep), MAE, MSE, multi-step rollout error, variance, effective rank, collapse detection, trajectory-level splits, linear probes | 1 |
 | Baselines | `bl:` | random projection, PCA by power iteration, temporal averaging, a linear autoencoder; each with the same predictor | 1 |
-| Phases | `ph:` | k-means (64 clusters), grouping into higher-level phases (12), occupancy, transition matrices, transition entropy | 3 |
-| Probes | `pb:` | logistic probes on macrostates, AUROC, balanced accuracy, early-warning curves | 5 |
-| Steer | `st:` | attractor and repulsor objectives, the gradient with respect to a hidden state, the intervention `h' = h - alpha g` | 6 |
+| Phases | `ph:` | mean-centering and L2 normalization, k-means (64 clusters, cosine assignment), average-linkage grouping of the centers (12), occupancy, transition matrices, transition entropy | 3 |
+| Probes | `pb:` | difference-of-means and logistic probes on macrostates, balanced accuracy (the paper's metric) and AUROC, early-warning curves by relative position | 5 |
+| Steer | `st:` | the paper's steering: `J = z_tilde . d` ascended in `h_t` through the encoder, `K` steps of size `(s/K) |h_t|` along the normalized gradient, attractor and repulsor directions | 6 |
 
 ## Saga 1 -- toy-ret: an effective theory you can check  [ACTIVE]
 
@@ -193,11 +203,11 @@ temperature and pressure? -- with its result, positive or negative.
 | Step | Slug | What |
 | ---- | ---- | ---- |
 | 1 | scaffold | the repository's process from X_eTaL-tensors: CLAUDE.md policy (agentrail briefing via `agentrail instructions apply`), AGENTS.md symlink, justfile and scripts (pins, `xt`, gate, spelling, CHANGES and markdown checks), XETAL_COMMIT, LIBRARIES_COMMIT, TENSORS_COMMIT, the library template, the four asks docs, README, CHANGES.md, .gitignore |
-| 2 | paper-analysis | read the paper and the authors' reference code; `docs/paper-analysis.md` (architecture, hyperparameters, layers, data, metrics, results to replicate, steering procedure) and `docs/mathematics.md` (every equation, the Tier A gradients derived); correct this plan where the research was wrong |
+| 2 | paper-analysis | (done) the paper (v3) and the reference code (8eccd28) read; `docs/paper-analysis.md` and `docs/mathematics.md` (the gradients checked numerically); R4 revised to the paper's depth-0 encoder; closure, prediction and steering protocols corrected below |
 | 3 | systems | Systems: the particle gas and the oscillator chain, deterministic from a seed, with analytic macrovariables; demos showing micro versus macro |
-| 4 | ret-forward | Ret: the leaky-integrator encoder, MLP predictor, EMA target, L1 loss; shapes validated; the causality (no future leakage) test |
-| 5 | ret-backward | Ret and Optim: backward for every layer, the finite-difference checker, SGD, AdamW, the EMA update, a training loop with a loss curve |
-| 6 | closure-baselines | Closure and Baselines: R^2, rollout error, collapse checks, trajectory splits, linear probes; random projection, PCA, temporal averaging, linear autoencoder with matched predictors |
+| 4 | ret-forward | Ret: dense, LayerNorm, exact GELU, the depth-0 encoder, the residual-MLP predictor, EMA teacher, L1 loss, PyTorch-style initialization; shapes validated; the causality test |
+| 5 | ret-backward | Ret and Optim: backward for every layer, the finite-difference checker, SGD, AdamW, clipping, warmup and cosine, EMA with momentum warmup, a training loop with a loss curve |
+| 6 | closure-baselines | Closure and Baselines: the paper's closure protocol, rollout error, collapse checks, trajectory splits, linear probes; raw states, random projection, PCA (the paper's hPCA), temporal averaging, linear autoencoder |
 | 7 | gas-experiment | train RET on both systems; probe the macrostate for the analytic macrovariables; compare with the baselines; `docs/experiments.md` with every number from a recorded run |
 | 8 | trace-format | `docs/trace-format.md` (R12): the safetensors + JSONL layout and its X_eTaL text form; Tier A reads and writes the text form; synthetic runs exported as traces |
 | 9 | toy-retro | the numbered demos, a static Pages site from the sources and recorded baselines (as X_eTaL-tensors' T14), a retro, Saga 2's steps confirmed with the user |
@@ -214,10 +224,10 @@ with Tier A, and the authors' reference configuration reproduced.
 | 2 | trace-io | `ret-trace`: safetensors shards + JSONL index, memory-mapped reading, the text form, round trips with Tier A |
 | 3 | tier-a-parity | Tier A's encoder, predictor, loss and gradients in Rust; parity with Tier A on shared fixtures (R6) |
 | 4 | reference-env | `reference/python` (uv): the authors' code on Pythia-160M; fixtures and target numbers (R7) |
-| 5 | capture | `ret-capture`: Pythia-160M forward with a hook at the paper's layer; traces of the paper's prompts; the `ActivationHook` observe path (Host: the RTX 3090 or the Mac Studio) |
-| 6 | transformer-encoder | the paper's causal transformer encoder in Tier B; parity with the reference environment on one fixture |
-| 7 | gpu-training | training on Metal and CUDA; `docs/gpu-backends.md` with measured differences and throughput; tolerances fixed |
-| 8 | replicate | the reference configuration's closure numbers reproduced (or the gap explained), beside the baselines |
+| 5 | capture | `ret-capture`: Pythia-160M (float16) with a hook on the output of decoder block 6, cached to traces: 512-token chunks of the uncopyrighted Pile (as `configs/Pythia160M/ret_pile.yaml`), and the evaluation sets (NuminaMath, TinyStories, the planted-scene prompts); the `ActivationHook` observe path (Host: the RTX 3090 or the Mac Studio) |
+| 6 | transformer-encoder | the paper's encoder (one pre-norm causal layer with RoPE at d_h, 4 heads, FF 4 d_h, projection to 128, LayerNorm) in Tier B; parity with the reference environment on one fixture |
+| 7 | gpu-training | the paper's Pythia run (batch 64, 3000 steps, AdamW 3e-4, warmup 300, cosine to 10%) on Metal and CUDA; `docs/gpu-backends.md` with measured differences and throughput; tolerances fixed |
+| 8 | replicate | Pythia-160M closure R^2 against hPCA by the paper's protocol, and planted-boundary contrast (RET about 0.64), reproduced or the gap explained; depth 0 against depth 1 |
 | 9 | native-retro | retro; traces published as downloadable files; Saga 3 confirmed |
 
 ## Saga 3 -- the trajectory explorer (WASM)
@@ -241,18 +251,27 @@ encoder (R4). Links to X_eTaL-manifolds.
 
 ## Saga 5 -- behavior prediction
 
-Probes on macrostates for the paper's sycophancy benchmark first,
-then X_eTaL-specific outcomes with objective labels (the program
-parses, type-checks, runs, passes its tests), with early-warning
-curves and AUROC against baselines on the same splits.
+The paper's protocol: supervised RET (an auxiliary head on `z_t`,
+`lambda_s = 1`, discarded after training) and difference-of-means
+probes, balanced accuracy at 5-10% of the response, seeds 42-44,
+splits by conversation. The paper's backbones are 14B and 35B-A3B
+models (layers 23 and 19) on the released sycophancy dataset; a
+replication needs the Mac Studio or a quantized model (labeled as
+such, R14). Then X_eTaL-specific outcomes with objective labels (the
+program parses, type-checks, runs, passes its tests) on a coding
+model, an extension of the paper.
 
 ## Saga 6 -- steering
 
 The intervention path (`ActivationHook::intervene` with the gradient
-graph kept), attractors and repulsors toward cluster centroids, the
-reference code's summation case study (iterative to closed form)
-reproduced on Pythia or a small instruct model, with success rates
-and failures recorded.
+graph kept through the encoder), attractors and repulsors as the
+paper defines them (`s = 0.5`, `K = 3`). The paper's case studies
+(summing 1 to 11 switched to the closed form; a disambiguation
+cluster on 33 held-out prompts) are on GPT-OSS-20B layer 11, so a
+replication needs it (the Mac Studio, or quantized on the RTX 3090,
+labeled as such); the same procedure on a small instruct model is an
+extension, reported as one. Success rates and failures recorded,
+including the paper's own failure direction.
 
 ## Later
 

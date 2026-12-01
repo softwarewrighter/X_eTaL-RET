@@ -1,6 +1,6 @@
 number = 2
 slug = "paper-analysis"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 1 step 2 (toy-ret): paper-analysis. Host: either.
 

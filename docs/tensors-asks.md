@@ -13,4 +13,4 @@ named on the page of the library that uses it.
 
 | # | Status | Kind | Ask | Libraries | Workaround |
 | - | ------ | ---- | --- | --------- | ---------- |
-| - | | | (none yet) | | |
+| R1 | open (found 2026-12-01, at 711c32f) | feature | The exact GELU, `x Phi(x) = 0.5 x (1 + erf(x / sqrt 2))` (PyTorch's default `nn.GELU()`, which the RET reference code uses), and its derivative `Phi(x) + x phi(x)`, beside `nn:g_elu`, which is the tanh approximation (PyTorch `approximate='tanh'`). They differ by far more than Tier A's parity tolerance of 1e-9 (plan R6). X_eTaL has `e_rf`, so both are one line. Repro at bcdd353: `nn:g_elu -1.0` is -0.1588080093917233; the exact `-0.5 * 1.0 - e_rf 1.0 / s_qrt 2.0` is -0.15865525393145707 (a difference of 1.5e-4) | Ret | Ret defines `rt:g_eluExact` and `rt:g_eluExactGrad` (its page names this ask); removed when Neural has them |

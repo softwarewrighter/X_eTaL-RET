@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 14:36 `docs` the paper analysis (Saga 1 step 2): docs/paper-analysis.md from the paper (v3) and the authors' code (8eccd28), docs/mathematics.md with the Tier A gradients (LayerNorm and GELU checked numerically); plan R4 revised to the paper's depth-0 encoder, the closure, prediction and steering protocols corrected; tensors ask R1 (exact GELU); steps 4-6 re-prompted
 - 12:52 `build` the scaffold (Saga 1 step 1): pins for X_eTaL (bcdd353), X_eTaL-libraries (c7e812e) and X_eTaL-tensors (711c32f); justfile and scripts adapted from X_eTaL-tensors (scripts/tensors.sh, check-tensors.sh); the library template; the four asks docs; README; CLAUDE.md policy
 - 12:48 `plan` docs/plan.md (decisions R1-R16, the library catalog, Sagas 1-6) from the research; Saga 1 toy-ret initialized with agentrail; CLAUDE.md with the agentrail briefing, AGENTS.md linking it
 - 12:41 `docs` the research (docs/research.pdf)
