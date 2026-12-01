@@ -34,11 +34,16 @@ Tensors are ordinary X_eTaL arrays, with the operations of
 [X_eTaL-tensors](https://github.com/softwarewrighter/X_eTaL-tensors)'
 Tensor, Contract and Neural libraries; RET adds no language feature.
 
+## Libraries
+
+| Library | Alias | What |
+| ------- | ----- | ---- |
+| [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density) and a chain of oscillators (total and normal-mode energies), deterministic from a seed |
+
 ## Status
 
-The repository's tooling and the plan are in place; the libraries
-come next, starting with the synthetic systems and the Tier A model.
-There are no results yet. Every number this project publishes will
+The synthetic systems are in place; the Tier A model (encoder,
+predictor, training) comes next. There are no RET results yet. Every number this project publishes will
 come from a recorded run, beside matched baselines (random projection,
 PCA, temporal averaging, autoencoders), with negative results kept.
 

@@ -1,0 +1,16 @@
+l:u_niform : Int -> Int -> Float
+l:g_asInit : (Int, Float, Int) -> Float
+l:g_asStep : Float -> (Float, Float) -> (Float, Float)
+l:g_asRun : (Int, Int, Float, Float, Float, Int) -> (Float, Float)
+l:g_asBatch : (Int, Int, Float, Float, Float, Int) -> (Float, Float)
+l:t_emperature : Float -> Float
+l:m_omentum : Float -> Float
+l:p_ressure : Float -> Float -> Float
+l:d_ensity : Int -> Float -> Float
+l:c_hainForce : Float -> Float
+l:m_odes : Int -> (Float, Float)
+l:c_hainInit : (Int, Float, Int) -> (Float, Float)
+l:c_hainRun : (Int, Int, Float, Float, Int) -> Float
+l:c_hainBatch : (Int, Int, Float, Float, Int) -> Float
+l:c_hainEnergy : Float -> Float
+l:m_odeEnergies : Float -> Float

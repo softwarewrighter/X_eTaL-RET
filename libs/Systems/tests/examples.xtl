@@ -1,0 +1,12 @@
+#!/usr/bin/env xetal
+# Systems: the examples on the reference page. Run with "just run Systems examples".
+"sy:" u_se< "Systems"
+3 sy:u_niform 1
+s := 2 4 r_eshape 0.5 0.5 1.0 0.0  0.02 0.9 -0.4 2.0
+1.0 sy:g_asStep (0.1, s)
+sy:c_hainForce 0.0 1.0 1.0
+(_, w) := sy:m_odes 3
+w
+(m, j) := sy:g_asRun (16, 200, 0.01, 1.0, 200 r_eshape 1.0, 11)
+s_hape m
+s_hape j

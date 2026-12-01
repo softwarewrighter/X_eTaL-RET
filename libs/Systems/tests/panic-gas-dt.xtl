@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Systems: an error, as it should be. Run with "just run Systems panic-gas-dt".
+"sy:" u_se< "Systems"
+sy:g_asRun (4, 10, 0.6, 1.0, 10 r_eshape 1.0, 1)

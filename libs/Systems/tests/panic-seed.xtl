@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Systems: an error, as it should be. Run with "just run Systems panic-seed".
+"sy:" u_se< "Systems"
+3 sy:u_niform 0

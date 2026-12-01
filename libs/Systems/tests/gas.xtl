@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# Systems: the particle gas -- a step by hand, walls, determinism, the
+# macrovariables. Run with "just run Systems gas".
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+### One step by hand: two particles, dt 0.1, no heating
+s := 2 4 r_eshape 0.5 0.5 1.0 0.0  0.02 0.9 -0.4 2.0
+(s1, j) := 1.0 sy:g_asStep (0.1, s)
+ch:r_eport ("free flight" ch:t_est 0.6 0.5 1.0 0.0 ch:n_ear 1 s_elect s1) ch:a_nd ("both walls: reflected in x and y" ch:t_est 0.02 0.9 0.4 -2.0 ch:n_ear 2 s_elect s1) ch:a_nd ("impulse 2 |vx| + 2 |vy| from the hits" ch:t_est 4.8 ch:n_ear j)
+### Heating multiplies velocities before the move
+(s2, _) := 2.0 sy:g_asStep (0.1, s)
+ch:r_eport ("heat 2: speed doubles" ch:t_est 0.7 0.5 2.0 0.0 ch:n_ear 1 s_elect s2)
+### A run: shapes, determinism, the box
+(m, imp) := sy:g_asRun (8, 40, 0.01, 1.0, 40 r_eshape 1.0, 3)
+(m2, _) := sy:g_asRun (8, 40, 0.01, 1.0, 40 r_eshape 1.0, 3)
+(m3, _) := sy:g_asRun (8, 40, 0.01, 1.0, 40 r_eshape 1.0, 4)
+xy := 40 8 2 r_eshape r_avel 2 s_elect_2 40 16 2 r_eshape r_avel m
+ch:r_eport ("micro 40 by 32" ch:t_est 40 32 ch:i_s s_hape m) ch:a_nd ("impulse per step" ch:t_est (1 r_eshape 40) ch:i_s s_hape imp) ch:a_nd ("same seed, same run" ch:t_est m ch:i_s m2) ch:a_nd ("another seed" ch:t_est 0 ch:i_s m m_atch m3)
+### Macrovariables: no heating keeps kinetic energy (walls are elastic)
+t := sy:t_emperature m
+p := sy:m_omentum m
+ch:r_eport ("temperature per step" ch:t_est (1 r_eshape 40) ch:i_s s_hape t) ch:a_nd ("constant without heating" ch:t_est ch:t_rue 1e-12 > ('m_ax r_/ t) - 'm_in r_/ t) ch:a_nd ("momentum 40 by 2" ch:t_est 40 2 ch:i_s s_hape p) ch:a_nd ("density 40 by 4, fractions summing to 1" ch:t_est (40 r_eshape 1.0) ch:n_ear '+ r_/_2 2 sy:d_ensity m)
+### Heating: 1.01 per step for 40 steps raises temperature by 1.01^80
+(h, _) := sy:g_asRun (8, 40, 0.01, 1.0, 40 r_eshape 1.01, 3)
+th := sy:t_emperature h
+ch:r_eport ("temperature grows by 1.01^2 per step" ch:t_est (39 r_eshape 1.0201) ch:n_ear (1 d_rop th) / -1 d_rop th)
+### The ideal gas: P = N T / A over a long run (A = 1), within 10%
+(g, gi) := sy:g_asRun (16, 400, 0.01, 1.0, 400 r_eshape 1.0, 11)
+pr := ('+ r_/ 0.01 sy:p_ressure gi) / 400.0
+ch:r_eport ("pressure near N T" ch:t_est ch:t_rue 0.1 > a_bs 1.0 - pr / 16.0 * f_irst sy:t_emperature g)

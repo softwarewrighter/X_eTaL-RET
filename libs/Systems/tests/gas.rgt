@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run gas.xtl"
+exit_code = 0

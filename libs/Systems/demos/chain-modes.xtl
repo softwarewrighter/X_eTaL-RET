@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Systems: a chain of 6 oscillators. The microstate (12 numbers a
+# step) changes all the time; the energy in each normal mode does not.
+# Run with "just demo Systems chain-modes".
+"sy:" u_se< "Systems"
+m := sy:c_hainRun (6, 300, 0.02, 1.0, 5)
+(phi, w) := sy:m_odes 6
+"Mode frequencies, 2 sin(k pi / 14):"
+w
+"Displacements of the 6 masses at steps 1, 150 and 300:"
+1 150 300 s_elect 6 t_ake_2 m
+"Energy in each mode at the same steps:"
+1 150 300 s_elect sy:m_odeEnergies m
+"Total energy at the same steps:"
+1 150 300 s_elect sy:c_hainEnergy m

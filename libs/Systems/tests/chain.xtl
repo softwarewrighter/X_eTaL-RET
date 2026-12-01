@@ -1,0 +1,16 @@
+#!/usr/bin/env xetal
+# Systems: the chain of oscillators -- forces, normal modes checked
+# against the forces directly, energy conservation under leapfrog.
+# Run with "just run Systems chain".
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+### Forces by hand: a_i = x_(i-1) - 2 x_i + x_(i+1), the ends fixed at 0
+ch:r_eport ("forces on 3 masses" ch:t_est 1.0 -1.0 -1.0 ch:n_ear sy:c_hainForce 1.0 1.0 1.0 - 1.0 0.0 0.0) ch:a_nd ("a uniform pull" ch:t_est -1.0 0.0 0.0 0.0 -1.0 ch:n_ear sy:c_hainForce 5 r_eshape 1.0)
+### Normal modes: the force on mode k is -w_k^2 times it (a direct check)
+(phi, w) := sy:m_odes 6
+ch:r_eport ("6 modes of 6 masses" ch:t_est 6 6 ch:i_s s_hape phi) ch:a_nd ("orthonormal" ch:t_est (6 6 r_eshape 1.0 0.0 0.0 0.0 0.0 0.0 0.0) ch:n_ear phi '+ '* i_nner o_\ phi) ch:a_nd ("eigenvectors of the forces" ch:t_est ((o_\ phi) * 6 6 r_eshape n_eg w * w) ch:n_ear o_\ 1 '{ v -> sy:c_hainForce v } r_ank phi) ch:a_nd ("frequencies 2 sin(k pi / 14)" ch:t_est (2.0 * s_in (p_i @) * (f_loat r_ange 6) / 14.0) ch:n_ear w)
+### A run: shapes, determinism, conservation
+m := sy:c_hainRun (6, 200, 0.02, 1.0, 5)
+e := sy:c_hainEnergy m
+me := sy:m_odeEnergies m
+ch:r_eport ("micro 200 by 12" ch:t_est 200 12 ch:i_s s_hape m) ch:a_nd ("same seed, same run" ch:t_est m ch:i_s sy:c_hainRun (6, 200, 0.02, 1.0, 5)) ch:a_nd ("energy conserved within 0.1%" ch:t_est ch:t_rue 0.001 > (('m_ax r_/ e) - 'm_in r_/ e) / f_irst e) ch:a_nd ("mode energies sum to the energy" ch:t_est e ch:n_ear '+ r_/_2 me) ch:a_nd ("each mode's energy conserved within 0.1% of the total" ch:t_est ch:t_rue 0.001 > ('m_ax r_/ r_avel ('m_ax r_/ me) - 'm_in r_/ me) / f_irst e)

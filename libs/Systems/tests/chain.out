@@ -1,0 +1,14 @@
+ok: forces on 3 masses
+ok: a uniform pull
+2 checks, all passed
+ok: 6 modes of 6 masses
+ok: orthonormal
+ok: eigenvectors of the forces
+ok: frequencies 2 sin(k pi / 14)
+4 checks, all passed
+ok: micro 200 by 12
+ok: same seed, same run
+ok: energy conserved within 0.1%
+ok: mode energies sum to the energy
+ok: each mode's energy conserved within 0.1% of the total
+5 checks, all passed

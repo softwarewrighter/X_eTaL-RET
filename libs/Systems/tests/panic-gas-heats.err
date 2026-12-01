@@ -1,0 +1,9 @@
+error[shape-mismatch]: heats of shape 9 for 10 steps; one heat per step
+  --> ../src/Systems.xtl:93:49
+   |
+93 |   n_ot (s_hape heats) m_atch 1 r_eshape steps ? "shape-mismatch" []S_IGNAL "heats of shape " c_at (h:s_hown s_hape heats) c_at " for " c_at (f_ormat steps) c_at " steps; one heat per step"
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-gas-heats.xtl:4:1
+   |
+ 4 | sy:g_asRun (4, 10, 0.01, 1.0, 9 r_eshape 1.0, 1)
+   | ------------------------------------------------ called from the program here

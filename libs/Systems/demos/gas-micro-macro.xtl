@@ -1,0 +1,23 @@
+#!/usr/bin/env xetal
+# Systems: a gas's microstate beside its macrovariables. Sixteen
+# particles, 200 steps of 0.01: 100 steps with no heat input, then 100
+# steps heated by 0.2% per step. The microstate is 64 numbers a step;
+# temperature and pressure summarize it, and both rise with the heat.
+# Run with "just demo Systems gas-micro-macro".
+"sy:" u_se< "Systems"
+heats := (100 r_eshape 1.0) c_at 100 r_eshape 1.002
+(m, j) := sy:g_asRun (16, 200, 0.01, 1.0, heats, 11)
+"The microstate: 200 steps by " c_at f_ormat -1 t_ake s_hape m
+"Two particles (x y vx vy) at steps 1, 100 and 200:"
+8 t_ake_2 1 100 200 s_elect m
+t := sy:t_emperature m
+p := 0.01 sy:p_ressure j
+"Temperature (mean kinetic energy) at steps 1, 100, 200:"
+1 100 200 s_elect t
+"Mean pressure over each half beside N times its mean temperature (the ideal-gas law, P = N T):"
+(('+ r_/ 100 t_ake p) / 100.0) c_at 16.0 * ('+ r_/ 100 t_ake t) / 100.0
+(('+ r_/ 100 d_rop p) / 100.0) c_at 16.0 * ('+ r_/ 100 d_rop t) / 100.0
+"Total momentum at steps 1 and 200 (the walls change it; heating scales it):"
+1 200 s_elect sy:m_omentum m
+"Density on a 2 by 2 grid at step 200:"
+200 s_elect 2 sy:d_ensity m

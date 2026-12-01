@@ -1,0 +1,257 @@
+## Systems: synthetic microscopic systems with known macrovariables: a particle gas and a chain of oscillators
+## Import it with an alias of your choice: "sy:" u_se< "Systems".
+## Put libs/Systems/src on XETAL_PATH ("just path"); the reference is libs/Systems/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Each system is simulated deterministically from a seed, and its
+## trajectory is the microstate: a Float matrix with one row per time
+## step (T by D). Batches stack trajectories into a rank-3 array (N by
+## T by D). Beside each system are its macrovariables, computed
+## analytically from the microstate, the answers a learned effective
+## theory (RET) should rediscover: temperature, momentum, pressure and
+## density for the gas; total and normal-mode energies for the chain.
+
+### Errors
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+### Random numbers
+
+## u_niform n seed: n Floats in (0, 1) from Park and Miller's minimal
+## standard generator (s <- 16807 s mod 2^31 - 1, each value s / (2^31
+## - 1)), started at seed, an Int from 1 to 2^31 - 2. Pure: the same
+## seed always gives the same values, whatever the program's own seed.
+l:u_niform := { n seed ->
+  m := 2147483647
+  (seed < 1) | seed >= m ? "domain" []S_IGNAL "a seed is from 1 to 2147483646, got " c_at f_ormat seed
+  (_, vs) := n '{ (s, acc) -> h:n_ext (s, acc) } p_ower (seed, 0 t_ake 1)
+  (f_loat vs) / f_loat m
+}
+
+## One draw of the generator: the next state, appended to acc.
+h:n_ext := { (s, acc) ->
+  t := (16807 * s) m_od 2147483647
+  (t, acc c_at t)
+}
+
+### The particle gas
+
+## A particle gas in the unit box: n particles, each a row (x, y, vx,
+## vy), unit mass, reflected elastically by the walls. Particles do
+## not collide with each other (an ideal gas of non-interacting
+## particles: the speed distribution does not relax, but temperature,
+## pressure and density are well defined). Temperature is the mean
+## kinetic energy per particle (k = 1, two degrees of freedom), so the
+## ideal-gas law reads P = N T for the box's area of 1.
+
+## g_asInit (n, speed, seed): n particles at uniform positions in the
+## box with velocity components uniform in (-speed, speed): an n by 4
+## Float matrix (x, y, vx, vy).
+l:g_asInit := { (n, speed, seed) ->
+  n < 1 ? "domain" []S_IGNAL "a gas needs at least 1 particle, got " c_at f_ormat n
+  u := (4 * n) l:u_niform seed
+  r := (n c_at 4) r_eshape u
+  xy := 2 t_ake_2 r
+  v := speed * (2.0 * 2 d_rop_2 r) - 1.0
+  xy c_at_2 v
+}
+
+## One coordinate's reflection: positions p after a move and their
+## velocities v, as (positions, velocities, impulse): a position below
+## 0 or above 1 is mirrored back and its velocity reversed, and each
+## hit gives the wall 2 |v|.
+h:r_eflect := { (p, v) ->
+  lo := f_loat p < 0.0
+  hi := f_loat p > 1.0
+  hit := lo + hi
+  q := p + (lo * -2.0 * p) + hi * 2.0 - 2.0 * p
+  (q, v * 1.0 - 2.0 * hit, '+ r_/ hit * 2.0 * a_bs v)
+}
+
+## heat g_asStep (dt, state): one time step of the gas. Velocities are
+## first multiplied by heat (1.0 for none: a thermostat's heat input),
+## then particles move for dt and reflect at the walls. Gives (the new
+## state, the momentum the walls received in the step). A particle may
+## move at most half the box in a step (|v| dt < 0.5), so that it
+## meets at most one wall per axis.
+l:g_asStep := { heat (dt, s) ->
+  v := heat * 2 d_rop_2 s
+  0.5 <= dt * 'm_ax r_/ r_avel a_bs v ? "domain" []S_IGNAL "a particle moves " c_at (f_ormat dt * 'm_ax r_/ r_avel a_bs v) c_at " in a step of " c_at (f_ormat dt) c_at "; the step must move less than 0.5"
+  p := (2 t_ake_2 s) + dt * v
+  (x, vx, ix) := h:r_eflect (1 s_elect_2 p, 1 s_elect_2 v)
+  (y, vy, iy) := h:r_eflect (2 s_elect_2 p, 2 s_elect_2 v)
+  (o_\ (4 c_at t_ally x) r_eshape x c_at y c_at vx c_at vy, ix + iy)
+}
+
+## g_asRun (n, steps, dt, speed, heats, seed): a trajectory of the gas
+## from g_asInit (n, speed, seed), heats giving each step's heat input
+## (one per step). Gives (the microstate, steps by 4n: each row the
+## state after that step, flattened particle by particle as x y vx vy;
+## the wall impulse of each step).
+l:g_asRun := { (n, steps, dt, speed, heats, seed) ->
+  n_ot (s_hape heats) m_atch 1 r_eshape steps ? "shape-mismatch" []S_IGNAL "heats of shape " c_at (h:s_hown s_hape heats) c_at " for " c_at (f_ormat steps) c_at " steps; one heat per step"
+  s0 := l:g_asInit (n, speed, seed)
+  (_, ms, js, _) := steps '{ (s, ms, js, k) -> h:g_asRecord (s, ms, js, k, (k + 1) s_elect heats, dt) } p_ower (s0, 0 t_ake 0.0, 0 t_ake 0.0, 0)
+  ((steps c_at 4 * n) r_eshape ms, js)
+}
+
+## One recorded step of g_asRun: the state moved, its row and impulse
+## appended, the step counted.
+h:g_asRecord := { (s, ms, js, k, heat, dt) ->
+  (s1, j) := heat l:g_asStep (dt, s)
+  (s1, ms c_at r_avel s1, js c_at j, k + 1)
+}
+
+## g_asBatch (n, steps, dt, speed, heats, seeds): one g_asRun per seed,
+## heats a matrix with a row of heat inputs per trajectory (or one row
+## for all). Gives (the microstates, N by steps by 4n; the impulses, N
+## by steps).
+l:g_asBatch := { (n, steps, dt, speed, heats, seeds) ->
+  k := t_ally seeds
+  hs := (k c_at steps) r_eshape r_avel heats
+  rs := '{ i -> l:g_asRun (n, steps, dt, speed, i s_elect hs, i s_elect seeds) } m_ap r_ange k
+  (m_ix '{ r -> (m, _) := d_isclose r; m } m_ap rs, m_ix '{ r -> (_, j) := d_isclose r; j } m_ap rs)
+}
+
+## The per-particle columns of a gas microstate m (T by 4n) as a
+## T by n by 4 array.
+h:p_articles := { m ->
+  t := f_irst s_hape m
+  n := (f_irst -1 t_ake s_hape m) d_iv 4
+  (t c_at n c_at 4) r_eshape m
+}
+
+## t_emperature m: the gas's temperature at each step, the mean kinetic
+## energy per particle, mean of (vx^2 + vy^2) / 2 (unit mass, k = 1).
+l:t_emperature := { m ->
+  p := h:p_articles m
+  vx := 3 s_elect_3 p
+  vy := 4 s_elect_3 p
+  ('+ r_/_2 0.5 * (vx * vx) + vy * vy) / f_loat f_irst 1 d_rop s_hape p
+}
+
+## m_omentum m: the gas's total momentum at each step, a T by 2 matrix
+## (px, py), unit mass.
+l:m_omentum := { m ->
+  p := h:p_articles m
+  px := '+ r_/_2 f_loat 3 s_elect_3 p
+  o_\ (2 c_at t_ally px) r_eshape px c_at '+ r_/_2 4 s_elect_3 p
+}
+
+## dt p_ressure impulses: the pressure at each step, the wall impulse
+## of the step divided by the walls' length (4) and the step's
+## duration; its mean over a long run is N T (the ideal-gas law).
+l:p_ressure := { dt js -> js / 4.0 * dt }
+
+## g d_ensity m: the fraction of particles in each cell of a g by g
+## grid over the box at each step, T by g^2 (cells numbered along x
+## first, then y).
+l:d_ensity := { g m ->
+  p := h:p_articles m
+  n := f_irst 1 d_rop s_hape p
+  cx := g m_in 1 + f_loor (f_loat g) * 1 s_elect_3 p
+  cy := g m_in 1 + f_loor (f_loat g) * 2 s_elect_3 p
+  c := cx + g * cy - 1
+  (1 '{ row -> '+ r_/_2 f_loat (r_ange g * g) '= t_able row } r_ank c) / f_loat n
+}
+
+### The chain of oscillators
+
+## A chain of m unit masses joined by unit springs, the two ends fixed
+## at 0: the displacement x_i of mass i feels the force
+## x_(i-1) - 2 x_i + x_(i+1). Its normal modes are known exactly: mode
+## k (1 to m) has shape sqrt(2 / (m + 1)) sin(k i pi / (m + 1)) over the
+## masses i and frequency 2 sin(k pi / (2 (m + 1))), and each mode's
+## energy is conserved on its own. The microstate is (x, v), 2m values.
+
+## c_hainForce x: the force on each mass for displacements x (the
+## acceleration, unit masses), the ends fixed at 0.
+l:c_hainForce := { x ->
+  (0.0 c_at -1 d_rop x) + ((1 d_rop x) c_at 0.0) - 2.0 * x
+}
+
+## m_odes m: the normal modes of a chain of m masses, (shapes, an m by
+## m matrix with mode k in row k, orthonormal; frequencies, m values,
+## lowest first).
+l:m_odes := { m ->
+  m < 1 ? "domain" []S_IGNAL "a chain needs at least 1 mass, got " c_at f_ormat m
+  i := f_loat r_ange m
+  n := f_loat m + 1
+  phi := (s_qrt 2.0 / n) * s_in (p_i @) * (i '* t_able i) / n
+  (phi, 2.0 * s_in (p_i @) * i / 2.0 * n)
+}
+
+## One leapfrog (velocity Verlet) step of length dt: a half kick, a
+## drift, a half kick. Symplectic, so energy stays near its start.
+h:l_eapfrog := { dt (x, v) ->
+  vh := v + 0.5 * dt * l:c_hainForce x
+  x1 := x + dt * vh
+  (x1, vh + 0.5 * dt * l:c_hainForce x1)
+}
+
+## c_hainInit (m, amp, seed): displacements and velocities uniform in
+## (-amp, amp), as (x, v).
+l:c_hainInit := { (m, amp, seed) ->
+  m < 1 ? "domain" []S_IGNAL "a chain needs at least 1 mass, got " c_at f_ormat m
+  u := (2 * m) l:u_niform seed
+  (amp * (2.0 * m t_ake u) - 1.0, amp * (2.0 * m d_rop u) - 1.0)
+}
+
+## c_hainRun (m, steps, dt, amp, seed): a trajectory of the chain from
+## c_hainInit (m, amp, seed) by leapfrog steps of dt: steps by 2m, each
+## row the state after that step, displacements then velocities. A
+## step dt of 1 or more is refused (leapfrog is stable only for
+## frequency times dt below 2, and the highest frequency approaches 2).
+l:c_hainRun := { (m, steps, dt, amp, seed) ->
+  dt >= 1.0 ? "domain" []S_IGNAL "a step of " c_at (f_ormat dt) c_at " is unstable; use a step below 1"
+  (x0, v0) := l:c_hainInit (m, amp, seed)
+  (_, _, ms) := steps '{ (x, v, ms) -> h:c_hainRecord (dt, x, v, ms) } p_ower (x0, v0, 0 t_ake 0.0)
+  (steps c_at 2 * m) r_eshape ms
+}
+
+## One recorded step of c_hainRun: the state moved and its row appended.
+h:c_hainRecord := { (dt, x, v, ms) ->
+  (x1, v1) := dt h:l_eapfrog (x, v)
+  (x1, v1, ms c_at x1 c_at v1)
+}
+
+## c_hainBatch (m, steps, dt, amps, seeds): one c_hainRun per seed, with
+## amplitudes amps (one per trajectory, or one for all): N by steps by
+## 2m.
+l:c_hainBatch := { (m, steps, dt, amps, seeds) ->
+  k := t_ally seeds
+  as := k r_eshape amps
+  m_ix '{ i -> l:c_hainRun (m, steps, dt, i s_elect as, i s_elect seeds) } m_ap r_ange k
+}
+
+## A chain microstate's rows as (displacements, velocities), each T by m.
+h:s_plit := { ms ->
+  m := (f_irst -1 t_ake s_hape ms) d_iv 2
+  (m t_ake_2 ms, m d_rop_2 ms)
+}
+
+## The energy of one state x, v: kinetic (v^2 / 2) plus the springs'
+## (each stretch squared over 2, the fixed ends included).
+h:e_nergy1 := { (x, v) ->
+  d := (x c_at 0.0) - 0.0 c_at x
+  0.5 * ('+ r_/ v * v) + '+ r_/ d * d
+}
+
+## c_hainEnergy ms: the total energy at each step of a chain
+## microstate (T by 2m), T values.
+l:c_hainEnergy := { ms ->
+  (x, v) := h:s_plit ms
+  '{ i -> h:e_nergy1 (i s_elect x, i s_elect v) } e_ach r_ange f_irst s_hape x
+}
+
+## m_odeEnergies ms: the energy of each normal mode at each step, T by
+## m: mode k's coordinate q = phi_k . x and momentum p = phi_k . v give
+## p^2 / 2 + w_k^2 q^2 / 2. They sum to c_hainEnergy.
+l:m_odeEnergies := { ms ->
+  (x, v) := h:s_plit ms
+  (phi, w) := l:m_odes f_irst -1 t_ake s_hape x
+  q := x '+ '* i_nner o_\ phi
+  p := v '+ '* i_nner o_\ phi
+  0.5 * (p * p) + (q * q) * ((f_irst s_hape q) c_at t_ally w) r_eshape w * w
+}

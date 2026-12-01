@@ -1,0 +1,9 @@
+error[domain]: a particle moves 0.5435464605426166 in a step of 0.6; the step must move less than 0.5
+  --> ../src/Systems.xtl:80:41
+   |
+80 |   0.5 <= dt * 'm_ax r_/ r_avel a_bs v ? "domain" []S_IGNAL "a particle moves " c_at (f_ormat dt * 'm_ax r_/ r_avel a_bs v) c_at " in a step of " c_at (f_ormat dt) c_at "; the step must move less than 0.5"
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-gas-dt.xtl:4:1
+   |
+ 4 | sy:g_asRun (4, 10, 0.6, 1.0, 10 r_eshape 1.0, 1)
+   | ------------------------------------------------ called from the program here

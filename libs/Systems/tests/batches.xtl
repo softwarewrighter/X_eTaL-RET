@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Systems: batches of trajectories, N by T by D, each the run of its
+# seed. Run with "just run Systems batches".
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+hs := 2 10 r_eshape (10 r_eshape 1.0) c_at 10 r_eshape 1.05
+(gb, gj) := sy:g_asBatch (4, 10, 0.01, 1.0, hs, 3 8)
+(g2, _) := sy:g_asRun (4, 10, 0.01, 1.0, 10 r_eshape 1.05, 8)
+(g1, _) := sy:g_asBatch (4, 10, 0.01, 1.0, 10 r_eshape 1.0, 3 8)
+cb := sy:c_hainBatch (3, 10, 0.02, 0.5 1.0, 3 8)
+ch:r_eport ("gas batch 2 by 10 by 16" ch:t_est 2 10 16 ch:i_s s_hape gb) ch:a_nd ("impulses 2 by 10" ch:t_est 2 10 ch:i_s s_hape gj) ch:a_nd ("row 2 is seed 8 heated" ch:t_est g2 ch:i_s 2 s_elect gb) ch:a_nd ("one heat row for all" ch:t_est 2 10 16 ch:i_s s_hape g1) ch:a_nd ("chain batch 2 by 10 by 6" ch:t_est 2 10 6 ch:i_s s_hape cb) ch:a_nd ("row 1 is seed 3 at amplitude 0.5" ch:t_est (sy:c_hainRun (3, 10, 0.02, 0.5, 3)) ch:i_s 1 s_elect cb)

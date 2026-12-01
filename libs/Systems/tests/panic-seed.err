@@ -1,0 +1,9 @@
+error[domain]: a seed is from 1 to 2147483646, got 0
+  --> ../src/Systems.xtl:27:28
+   |
+27 |   (seed < 1) | seed >= m ? "domain" []S_IGNAL "a seed is from 1 to 2147483646, got " c_at f_ormat seed
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-seed.xtl:4:1
+   |
+ 4 | 3 sy:u_niform 0
+   | --------------- called from the program here

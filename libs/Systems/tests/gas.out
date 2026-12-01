@@ -1,0 +1,20 @@
+ok: free flight
+ok: both walls: reflected in x and y
+ok: impulse 2 |vx| + 2 |vy| from the hits
+3 checks, all passed
+ok: heat 2: speed doubles
+1 check, all passed
+ok: micro 40 by 32
+ok: impulse per step
+ok: same seed, same run
+ok: another seed
+4 checks, all passed
+ok: temperature per step
+ok: constant without heating
+ok: momentum 40 by 2
+ok: density 40 by 4, fractions summing to 1
+4 checks, all passed
+ok: temperature grows by 1.01^2 per step
+1 check, all passed
+ok: pressure near N T
+1 check, all passed

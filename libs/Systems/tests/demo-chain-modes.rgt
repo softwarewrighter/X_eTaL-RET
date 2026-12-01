@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../demos/chain-modes.xtl"
+exit_code = 0

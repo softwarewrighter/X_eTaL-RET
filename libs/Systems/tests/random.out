@@ -1,0 +1,7 @@
+ok: first five from seed 1
+ok: the same seed, the same values
+ok: another seed, other values
+ok: in (0, 1)
+ok: 10000 values average about 0.5
+ok: no values
+6 checks, all passed

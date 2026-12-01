@@ -1,0 +1,8 @@
+#!/usr/bin/env xetal
+# Systems: the seeded generator (Park and Miller's minimal standard,
+# 16807 x mod 2^31 - 1). Run with "just run Systems random".
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u := 5 sy:u_niform 1
+### The published sequence from seed 1: 16807, 282475249, 1622650073, 984943658, 1144108930
+ch:r_eport ("first five from seed 1" ch:t_est (16807 282475249 1622650073 984943658 1144108930 / 2147483647.0) ch:n_ear u) ch:a_nd ("the same seed, the same values" ch:t_est u ch:i_s 5 sy:u_niform 1) ch:a_nd ("another seed, other values" ch:t_est 0 ch:i_s u m_atch 5 sy:u_niform 2) ch:a_nd ("in (0, 1)" ch:t_est ch:t_rue (u > 0.0) & u < 1.0) ch:a_nd ("10000 values average about 0.5" ch:t_est ch:t_rue 0.01 > a_bs 0.5 - ('+ r_/ 10000 sy:u_niform 7) / 10000.0) ch:a_nd ("no values" ch:t_est 0 ch:i_s t_ally 0 sy:u_niform 3)
