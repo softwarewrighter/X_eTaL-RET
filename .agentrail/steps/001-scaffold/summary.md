@@ -1,0 +1,1 @@
+Scaffold: pins (X_eTaL bcdd353, X_eTaL-libraries c7e812e, X_eTaL-tensors 711c32f) with scripts/tensors.sh and check-tensors.sh; tooling copied/adapted from X_eTaL-tensors (xt, test-libs, selftest, libs.py, new-lib, spelling, CHANGES, examples); justfile; gate green on empty libs/; four asks docs; README; CHANGES; CLAUDE.md policy.
