@@ -1,0 +1,1 @@
+Paper analysis: read arXiv 2605.09294 v3 and the reference code (8eccd28); wrote docs/paper-analysis.md and docs/mathematics.md (gradients numerically checked); revised plan R4 to the paper's own depth-0 encoder (z=LN(Wh+b)) plus the residual-MLP predictor; corrected closure/prediction/steering protocols and Sagas 2,5,6; tensors ask R1 (exact GELU); re-prompted steps 4-6.

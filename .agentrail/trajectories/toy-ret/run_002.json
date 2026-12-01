@@ -1,0 +1,11 @@
+{
+  "task_type": "toy-ret",
+  "state": {
+    "number": 2,
+    "step": "paper-analysis"
+  },
+  "action": "web-fetch agent for the paper HTML; shallow clone of the MIT reference repo read (encoders, predictor, ema, losses, trainer, closure, steering); uv numeric grad check; agentrail edit, plan --update; just gate",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-01T14:37:58"
+}

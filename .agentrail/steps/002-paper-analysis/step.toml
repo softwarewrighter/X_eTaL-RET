@@ -1,6 +1,6 @@
 number = 2
 slug = "paper-analysis"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 2 (toy-ret): paper-analysis. Host: either.
 
@@ -8,5 +8,6 @@ docs/research.txt is ..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T14:37:58"
 task_type = "toy-ret"
-commits = []
+commits = ["f3e665ffe7858d228979230e97137e27d26f2280"]
