@@ -1,6 +1,6 @@
 number = 3
 slug = "systems"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 3 (toy-ret): systems. Host: either.
 
@@ -8,5 +8,6 @@ Library Systems (alias sy:, ..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T15:45:10"
 task_type = "toy-ret"
-commits = []
+commits = ["62e619576e1957c5046ca3c0c5456a93dd360945"]

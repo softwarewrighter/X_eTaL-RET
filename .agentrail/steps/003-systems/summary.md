@@ -1,0 +1,1 @@
+Systems library (sy:): pure Park-Miller generator (matches published sequence); particle gas with temperature, momentum, wall pressure (ideal-gas law within 1.3%), density; oscillator chain with exact normal modes (checked vs force function), leapfrog with energies conserved <0.03%; batches; 12 reg-rs baselines, page, two demos; gate green.
