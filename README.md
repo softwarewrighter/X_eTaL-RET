@@ -1,0 +1,80 @@
+# X_eTaL-RET
+
+Representational Effective Theory (RET) for
+[X_eTaL](https://github.com/softwarewrighter/X_eTaL), the eXperimental
+Extensible Typed Array Language: learning a small macrostate that
+describes, predicts and steers what a frozen language model computes,
+after Ustaomeroglu and Qu, "Understanding, Predicting, and Steering LLM
+Behavior via Representational Effective Theory"
+([arXiv 2605.09294](https://arxiv.org/abs/2605.09294)).
+
+## The idea
+
+A gas is billions of molecules, yet temperature, pressure and density
+describe and predict it. RET asks whether a language model has
+variables like that. The microstate is a model's hidden states at one
+layer, thousands of numbers per token. A causal encoder reads the
+hidden states seen so far and produces a macrostate of a few dozen to
+128 numbers; a predictor forecasts the next macrostate from the current
+one. Training compares the prediction with a target encoder (an
+exponential moving average of the encoder's weights) in representation
+space, JEPA-style, never in token space. If the macrostate predicts its
+own future well (approximate closure), it is an effective theory of the
+computation: its clusters are phases of reasoning, probes on it warn
+of future behavior, and its gradient can steer the model.
+
+## Two tiers
+
+| Tier | What | Where |
+| ---- | ---- | ----- |
+| A, the reference | the whole RET algorithm as X_eTaL libraries, gradients derived by hand and checked by finite differences, run on synthetic systems whose physics is known (a particle gas, coupled oscillators) and on small recorded traces | `libs/`, CPU |
+| B, the native lab | activation capture from real models (Pythia-160M first), the paper's transformer encoder, training on Metal and CUDA, checked against Tier A | Rust, GPU |
+
+Tensors are ordinary X_eTaL arrays, with the operations of
+[X_eTaL-tensors](https://github.com/softwarewrighter/X_eTaL-tensors)'
+Tensor, Contract and Neural libraries; RET adds no language feature.
+
+## Status
+
+The repository's tooling and the plan are in place; the libraries
+come next, starting with the synthetic systems and the Tier A model.
+There are no results yet. Every number this project publishes will
+come from a recorded run, beside matched baselines (random projection,
+PCA, temporal averaging, autoencoders), with negative results kept.
+
+## Build and test
+
+Requires Rust (to build the pinned X_eTaL),
+[uv](https://docs.astral.sh/uv/) (the scripts' Python),
+[reg-rs](https://github.com/softwarewrighter/reg-rs) (baselines),
+`sw-markdown-checker` and [just](https://just.systems).
+
+```sh
+git clone https://github.com/softwarewrighter/X_eTaL-RET
+cd X_eTaL-RET
+just pins          # clone and build X_eTaL, X_eTaL-libraries and X_eTaL-tensors at their pinned commits
+just check-pins    # the pinned X_eTaL and tensor libraries answer
+just libs          # this repository's libraries
+just test          # every library's baselines
+just gate          # everything: pins, tooling self-tests, baselines, spelling, CHANGES, markdown
+```
+
+X_eTaL, X_eTaL-libraries and X_eTaL-tensors are used only at the
+commits in `XETAL_COMMIT`, `LIBRARIES_COMMIT` and `TENSORS_COMMIT`,
+cloned into `work/` (not tracked). `just path` prints the `XETAL_PATH`
+that puts every library used here in reach of your own `xetal`.
+
+## Layout
+
+| Path | What |
+| ---- | ---- |
+| `libs/<Name>/` | a library: `src/`, `tests/` (reg-rs baselines), `docs/README.md` (its reference), `demos/` |
+| `templates/Library/` | what `just new-lib` copies |
+| `scripts/` | the logic behind the `just` recipes |
+| `docs/plan.md` | the decisions and the roadmap |
+| `docs/*-asks.md` | what this project needs from X_eTaL and its siblings |
+| `docs/research.pdf` | the design discussion this project started from (archival) |
+
+## License
+
+MIT; see `LICENSE` and `COPYRIGHT`.

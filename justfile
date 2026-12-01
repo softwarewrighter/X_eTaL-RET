@@ -1,0 +1,88 @@
+# X_eTaL-RET tasks. Recipes call scripts/*, which hold the logic and
+# work without just too. `just` alone lists the recipes.
+
+set positional-arguments
+
+# List the recipes
+default:
+    @just --list
+
+# Get and build xetal at the known-good commit (XETAL_COMMIT): work/xetal, bin/xetal
+xetal:
+    scripts/xetal.sh
+
+# Get X_eTaL-libraries at LIBRARIES_COMMIT (work/libraries); prints the library directories used here
+libraries:
+    scripts/libraries.sh
+
+# Get X_eTaL-tensors at TENSORS_COMMIT (work/tensors); prints the library directories used here
+tensors:
+    scripts/tensors.sh
+
+# The known-good commits and the binary's version
+pins: xetal
+    @echo "X_eTaL           $(cat XETAL_COMMIT)"
+    @echo "X_eTaL-libraries $(cat LIBRARIES_COMMIT)"
+    @echo "X_eTaL-tensors   $(cat TENSORS_COMMIT)"
+    @bin/xetal --version | head -1
+
+# Check the pinned X_eTaL and X_eTaL-tensors: they build, answer and import their libraries
+check-pins:
+    scripts/check-xetal.sh
+    scripts/check-tensors.sh
+
+# Evaluate an expression with the known-good xetal, every library on XETAL_PATH: just eval '"nn:" u_se< "Neural"' ...
+eval expr:
+    @scripts/xt eval --ascii -e "$1"
+
+# The directories to put on XETAL_PATH: export XETAL_PATH="$(just path)"
+path:
+    @scripts/xt path
+
+# This repository's libraries: name, recommended alias, what it is
+libs:
+    @scripts/libs.py table | column -t -s "$(printf '\t')"
+
+# Start a library from templates/Library: just new-lib Systems sy: "synthetic systems"
+new-lib name alias summary:
+    scripts/new-lib.sh "$1" "$2" "$3"
+
+# Run a library's test programs (or one): just run Ret basics
+run name prog="":
+    @scripts/run-lib.sh "$1" ${2:+"$2"}
+
+# Run a library's demos (or one): just demo Ret pipeline
+demo name prog="":
+    @scripts/run-lib.sh --demos "$1" ${2:+"$2"}
+
+# A demo or test as a notebook, each statement then its output: just show Ret pipeline
+show name prog="":
+    @scripts/run-lib.sh --echo --demos "$1" ${2:+"$2"}
+
+# The exported names and their types: just types Ret
+types name:
+    @scripts/xt type "libs/$1/src/$1.xtl"
+
+# Test every library with reg-rs: pinned types, test programs, demos
+test:
+    scripts/test-libs.sh
+
+# Test one library: just test-lib Ret
+test-lib name:
+    scripts/test-libs.sh "$1"
+
+# Create missing baselines and accept new output for one library (review the diff!)
+bless name:
+    XETAL_BLESS=1 scripts/test-libs.sh "$1"
+
+# American spellings only: every tracked file we own, British forms flagged
+spelling:
+    @scripts/check-spelling.py
+
+# The gate: pinned X_eTaL, X_eTaL-tensors and X_eTaL-libraries, tooling self-tests, every baseline, spelling, CHANGES, markdown
+gate:
+    scripts/gate.sh
+
+# Show the agentrail saga state and the current step
+status:
+    agentrail status

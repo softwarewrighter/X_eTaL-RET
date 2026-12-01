@@ -385,42 +385,90 @@ Read before working:
 
 ## Rules
 
-1. TDD: Red / Green / Refactor. A test program and its expected output
-   come before the function. Every backward function is checked
-   against finite differences (plan R3); every encoder has a
-   causality test (R10).
-2. No new language features (R1); tensors are X_eTaL arrays. Missing
-   features and bugs go in the asks docs (R9), never worked around
-   silently.
-3. X_eTaL, X_eTaL-libraries and X_eTaL-tensors are used only at their
-   pinned commits (R8), cloned into `work/`; never edit a clone.
-4. Scientific hygiene (R10): trajectory-level splits, matched
+1. Every library is its own directory, `libs/<Name>/`: `src/`
+   (`<Name>.xtl`, and `<Name>.xtlm` only where a macro earns its
+   place), `tests/` (reg-rs baselines: `NAME.xtl` with
+   `NAME.rgt`/`.out`/`.err`, `types.rgt` pinning the exports' types,
+   `demo-D.rgt` per demo; the directory is its `REG_RS_DATA_DIR`),
+   `docs/README.md` (the reference page), `demos/` (at least one
+   program using it) and a short `README.md`. Start one with
+   `just new-lib Name alias: "what it is"`. Commit `.rgt`/`.out`/`.err`,
+   never `.tdb*`. Rebase (`just bless Name`) only after reviewing the
+   diff, and say so in the commit. No library is named like a standard
+   library or a pinned one used here (Tensor, Contract, Neural, Check,
+   Strings, Parsing, Format, Lists).
+2. TDD: Red / Green / Refactor. A test program and its expected output
+   come before the function; a shape error is tested by a
+   `panic-*.xtl` program and its `.err` baseline. Every backward
+   function is checked against finite differences (plan R3); every
+   encoder has a causality test (R10).
+3. No new language features (R1); tensors are X_eTaL arrays. Tensor
+   operations come from X_eTaL-tensors' Tensor (`tn:`), Contract
+   (`ct:`) and Neural (`nn:`), never reimplemented here (R5).
+4. Libraries follow X_eTaL's style guide and X_eTaL-libraries' plan
+   A6: `l:` exports, private helpers under `h:`, function-first
+   operands, counts, axes and shapes on the left, `?` and `!`
+   suffixes, no top-level expressions, a `##` doc comment on the file
+   header and on every export and helper, a header with the import
+   line and recommended alias, no export shadowing a built-in.
+5. X_eTaL, X_eTaL-libraries and X_eTaL-tensors are used only at
+   `XETAL_COMMIT`, `LIBRARIES_COMMIT` and `TENSORS_COMMIT` (R8):
+   `just xetal`, `just libraries` and `just tensors` clone them into
+   `work/` and `bin/xetal` links the build. Never edit a clone, never
+   track a copy. Move a pin at a saga start or when an ask has landed,
+   in its own commit (`vendor`) with every baseline re-run.
+6. Missing features and bugs go in the asks docs (R9):
+   `docs/xetal-asks.md`, `docs/tensors-asks.md`,
+   `docs/libraries-asks.md`, `docs/extensions-asks.md`. Do not change
+   those repositories from here and do not hide a workaround: name it
+   in the ask and on the library's page.
+7. Scientific hygiene (R10): trajectory-level splits, matched
    baselines, collapse checks, recorded negative results, and no
-   figure of measured data that a test or recorded run did not
-   produce.
-5. Python only through `uv` (`reference/python`, R7), never the
-   system `python3`.
-6. Work is committed directly to `main` and pushed (R15).
-   `CHANGES.md` gets a line per commit, newest first, grouped by day
-   (Pacific), as in `../X_eTaL-tensors`.
-7. Docs are ASCII-only markdown (`sw-markdown-checker`); American
-   spellings only. User-facing docs say what and how; saga and step
-   talk lives only in `docs/plan.md`.
-8. NEVER run `sw-install` unless the user explicitly asks.
+   figure or number of measured data that a test or a recorded run
+   did not produce. Illustrations are labeled as illustrations.
+8. `just` is the entry point; recipes call `scripts/`. New tasks get a
+   recipe.
+9. Python is only ever run through `uv` (`uv run python3`, scripts
+   with a `#!/usr/bin/env -S uv run --no-project python3` shebang;
+   `reference/python` is its own uv project, R7), never the system
+   `python3`.
+10. Docs are ASCII-only markdown (`sw-markdown-checker`). User-facing
+    docs (README, library pages, demos) say what and how; saga and
+    step talk lives only in `docs/plan.md`.
+11. `CHANGES.md` gets a line for every commit, newest first, grouped
+    by day (Pacific), each line beginning with its time and a category
+    (`- 14:05 \`feat\` ...`); the gate checks the form
+    (`scripts/check-changes.py`).
+12. American spellings only, everywhere (color, center, behavior,
+    normalize, labeled); `scripts/check-spelling.py` is in the gate.
+13. Work is committed directly to `main` and pushed (R15); the feat/ ->
+    pr/ branch handoff in the briefing applies only to a parallel lane
+    on its own branch.
+14. A step that needs a GPU or a particular machine says `Host:` in its
+    prompt (R13); do not start it elsewhere.
+15. NEVER run `sw-install` unless the user explicitly asks.
 
 ## Every step ends with
 
-1. The gate passes (once Saga 1 step 1 has built `just gate`).
-2. Docs updated: README, library pages, `CHANGES.md`, `docs/plan.md`,
-   the asks docs as needed.
-3. A detailed commit to `main`, including `.agentrail/`.
-4. `agentrail complete`, commit the `.agentrail/` change it makes,
+1. `just gate` passes.
+2. Docs updated: README, the library's README, its docs page and
+   demos, `CHANGES.md`, `docs/plan.md`, the asks docs as needed.
+3. `.gitignore` covers new build output (`git status` shows nothing
+   unexpected).
+4. A detailed commit to `main`, including `.agentrail/`.
+5. `agentrail complete`, commit the `.agentrail/` change it makes,
    push.
-5. Report: what was pushed, the next step, blockers and questions.
+6. Report: what was pushed, the next step(s), blockers and questions.
 
 ## Useful Commands
 
 ```bash
+just                      # list recipes
+just gate                 # the gate
+just check-pins           # the pinned X_eTaL and tensor libraries answer
+just test-lib Ret         # one library's baselines
+just eval EXPR            # an expression, every library on XETAL_PATH
+just path                 # XETAL_PATH for your own xetal
 agentrail status          # current saga state
 agentrail next            # current step + context
 agentrail plan            # the saga plan

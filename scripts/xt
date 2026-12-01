@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# (Adapted from X_eTaL-tensors' scripts/xt.) The known-good xetal
+# (bin/xetal, scripts/xetal.sh) with every library on the search path:
+# each libs/<Name>/src of this repository, then the X_eTaL-tensors
+# libraries used here (scripts/tensors.sh), then the X_eTaL-libraries
+# ones (scripts/libraries.sh), written relative to the
+# current directory so messages and goldens do not depend on where the
+# repository is checked out. "xt run FILE" adds --seed 1 --ascii and
+# --draw work/draw (as the tests run); "xt path" prints XETAL_PATH; any
+# other command passes through. XETAL_LIBS_ROOT overrides where libs/ is
+# (scripts/selftest-libs.sh); XETAL_BIN another xetal.
+#   scripts/xt run prog.xtl
+#   scripts/xt type ../src/Ret.xtl
+#   scripts/xt eval -e "'+ r_/ 1 2 3"
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+xetal="${XETAL_BIN:-$root/bin/xetal}"
+libs="${XETAL_LIBS_ROOT:-$root}"
+[ -x "$xetal" ] || "$root/scripts/xetal.sh" >&2
+used="$("$root/scripts/tensors.sh")
+$("$root/scripts/libraries.sh")"
+XETAL_PATH="$(uv run --no-project python3 - "$libs" "$used" <<'PY'
+import os, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+dirs = sorted(str(d) for d in root.glob("libs/*/src") if d.is_dir())
+dirs += [d for d in sys.argv[2].splitlines() if d]
+print(":".join(os.path.relpath(d) for d in dirs))
+PY
+)"
+export XETAL_PATH
+if [ "${1:-}" = path ]; then echo "$XETAL_PATH"; exit 0; fi
+# Pictures ([]S_HOW) go to work/draw/ (git-ignored), named relative to
+# the current directory so a baseline's "drawn ..." line is stable.
+draw="$(uv run --no-project python3 -c 'import os,sys; print(os.path.relpath(sys.argv[1]))' "$root/work/draw")"
+mkdir -p "$root/work/draw"
+if [ "${1:-}" = run ]; then shift; exec "$xetal" run --seed 1 --ascii --draw "$draw" "$@"; fi
+exec "$xetal" "$@"

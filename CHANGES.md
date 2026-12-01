@@ -1,0 +1,25 @@
+# Changes
+
+Every commit, newest first, grouped by day in Pacific time, as committed.
+
+Categories: `feat` new capability, `fix` a bug or wrong behavior,
+`refactor` structure without behavior change, `test` tests only,
+`build` build and tooling, `lib` a library or a change to one, `demo`
+an educational demo, `docs` documentation, `plan` saga planning and
+reordering, `release` milestone release, `chore` agentrail bookkeeping
+(step complete, saga archive), `vendor` a move of a pinned commit
+(XETAL_COMMIT, LIBRARIES_COMMIT, TENSORS_COMMIT).
+
+Each entry begins with its commit's time (HH:MM, Pacific), as in
+X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
+
+## Versions
+
+Each version is an annotated tag (`git tag -l --format='%(contents)'
+TAG` gives its notes).
+
+## 2026-12-01
+
+- 12:52 `build` the scaffold (Saga 1 step 1): pins for X_eTaL (bcdd353), X_eTaL-libraries (c7e812e) and X_eTaL-tensors (711c32f); justfile and scripts adapted from X_eTaL-tensors (scripts/tensors.sh, check-tensors.sh); the library template; the four asks docs; README; CLAUDE.md policy
+- 12:48 `plan` docs/plan.md (decisions R1-R16, the library catalog, Sagas 1-6) from the research; Saga 1 toy-ret initialized with agentrail; CLAUDE.md with the agentrail briefing, AGENTS.md linking it
+- 12:41 `docs` the research (docs/research.pdf)

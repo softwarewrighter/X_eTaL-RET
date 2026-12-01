@@ -1,0 +1,37 @@
+# cargo (the later Rust tooling)
+target/
+**/*.rs.bk
+
+# reg-rs: .rgt + .out/.err baselines are committed; .tdb* files are caches
+*.tdb
+*.tdb.lock
+
+# agentrail raw session transcripts (large, local only)
+.agentrail/sessions/*.jsonl
+.agentrail-archive/*/sessions/*.jsonl
+
+# Claude Code local state (shared slash commands may live in .claude/commands/)
+.claude/*
+!.claude/commands/
+
+# editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# local scratch and the pinned clones: work/xetal (X_eTaL at
+# XETAL_COMMIT), work/libraries (X_eTaL-libraries at LIBRARIES_COMMIT),
+# work/tensors (X_eTaL-tensors at TENSORS_COMMIT),
+# work/draw (pictures programs show); bin/xetal links the clone's build
+/tmp/
+work/
+/bin/
+
+# the uv environment (scripts run Python only through uv)
+/.venv/
+__pycache__/
+
+# the site's build output (published to gh-pages, not tracked on main)
+/pages/

@@ -1,6 +1,6 @@
 number = 1
 slug = "scaffold"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 1 step 1 (toy-ret): scaffold. Host: either.
 
