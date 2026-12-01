@@ -1,0 +1,12 @@
+number = 5
+slug = "ret-backward"
+status = "pending"
+description = """
+Saga 1 step 5 (toy-ret): ret-backward. Host: either.
+
+Gradients by hand (plan..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T12:48:42"
+task_type = "toy-ret"
+commits = []

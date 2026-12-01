@@ -1,0 +1,12 @@
+number = 4
+slug = "ret-forward"
+status = "pending"
+description = """
+Saga 1 step 4 (toy-ret): ret-forward. Host: either.
+
+Library Ret (alias rt:),..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T12:48:42"
+task_type = "toy-ret"
+commits = []

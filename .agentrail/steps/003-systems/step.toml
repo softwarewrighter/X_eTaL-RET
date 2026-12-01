@@ -1,0 +1,12 @@
+number = 3
+slug = "systems"
+status = "pending"
+description = """
+Saga 1 step 3 (toy-ret): systems. Host: either.
+
+Library Systems (alias sy:, ..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T12:48:42"
+task_type = "toy-ret"
+commits = []

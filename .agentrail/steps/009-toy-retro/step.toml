@@ -1,0 +1,12 @@
+number = 9
+slug = "toy-retro"
+status = "pending"
+description = """
+Saga 1 step 9 (toy-ret): toy-retro. Host: either.
+
+- Numbered educational dem..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T12:48:42"
+task_type = "toy-ret"
+commits = []

@@ -1,0 +1,12 @@
+number = 2
+slug = "paper-analysis"
+status = "pending"
+description = """
+Saga 1 step 2 (toy-ret): paper-analysis. Host: either.
+
+docs/research.txt is ..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T12:48:42"
+task_type = "toy-ret"
+commits = []

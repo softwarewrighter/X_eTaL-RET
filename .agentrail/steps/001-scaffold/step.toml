@@ -1,0 +1,12 @@
+number = 1
+slug = "scaffold"
+status = "pending"
+description = """
+Saga 1 step 1 (toy-ret): scaffold. Host: either.
+
+Give X_eTaL-RET the process..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T12:48:42"
+task_type = "toy-ret"
+commits = []

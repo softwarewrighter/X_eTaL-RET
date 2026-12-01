@@ -1,0 +1,12 @@
+number = 7
+slug = "gas-experiment"
+status = "pending"
+description = """
+Saga 1 step 7 (toy-ret): gas-experiment. Host: either.
+
+The first experiment ..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T12:48:42"
+task_type = "toy-ret"
+commits = []
