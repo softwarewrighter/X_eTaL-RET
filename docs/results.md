@@ -80,7 +80,21 @@ Largest difference over largest magnitude, on the fixtures.
 | Trace files: X_eTaL reads every Rust-rewritten fixture as exactly what it wrote | all fixture files, exact |
 | A defect found in Candle 0.11.1 | `gelu_erf`'s backward uses 0.398942 for 1/sqrt(2 pi): gradients 1.75e-6 off; worked around |
 
-## 4. Speed
+## 4. Capturing Pythia-160M natively
+
+Source: `crates/ret-capture/tests/pythia.rs`, `crates/ret-cli/tests/cli.rs`,
+`just capture` (data/manifests/traces); details in
+[gpu-backends.md](gpu-backends.md).
+
+| Measurement | Number |
+| ----------- | ------ |
+| Our GPT-NeoX forward against the paper's extractor, layer 6, f32 (CPU, Metal) | 1.9e-6, 1.7e-6 of the largest magnitude |
+| ... f16 on Metal against the paper's in f16 | 4.3e-4 (the paper's own f16-to-f32 gap: 6.1e-4) |
+| Throughput to layer 6, Metal f16, the Pile's 512-token chunks | about 9,300 tokens/s (1.02 M tokens in 110 s) |
+| Captured (work/traces, f16) | Pile 2,000 training and 500 held-out chunks (1.28 M tokens, 1.9 GB), TinyStories 200 stories, NuminaMath 100 problems, 6 planted-scene prompts |
+| The paper's 98.3 M Pythia training tokens | about 3 hours to extract at this rate; 140.6 GiB if cached, so training extracts in its loop |
+
+## 5. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -92,5 +106,5 @@ Largest difference over largest magnitude, on the fixtures.
 ## Not yet measured
 
 The paper's own results on Pythia-160M (closure against PCA, the
-planted-boundary contrast) are Saga 2's goal; nothing about language
-models is claimed here until then.
+planted-boundary contrast) are Saga 2's goal; the hidden states are
+captured, but no RET result about a language model exists yet.

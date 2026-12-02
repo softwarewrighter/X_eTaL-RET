@@ -1,0 +1,44 @@
+{
+  "trace": "work/traces/tinystories",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "200",
+    "tokens": "37250",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "4.9",
+    "tokens_per_second": "7538",
+    "dataset_source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStories-valid.txt",
+    "dataset_license": "CDLA-Sharing-1.0",
+    "dataset_part": "the first 200 stories, each truncated to 512 tokens",
+    "dataset_set": "tinystories",
+    "dataset_sequences": "200",
+    "dataset_tokens": "37250",
+    "dataset_tokens_file": "work/data/tinystories/tokens.jsonl",
+    "dataset_tokens_sha256": "be84fef9fd04ebab7fd5dd060bd25535078a21f1ed158f86df657ff6a82731f3",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 57233408,
+      "sha256": "c5e17f31d7be0f9accdf4db9475c9b1487d8c56b8cc24eacddb85cda3e1b942e"
+    },
+    "index.jsonl": {
+      "bytes": 188699,
+      "sha256": "0a0c8caf6a4f09451e41f5828e3607ceae592773c87d75aad4e895f95847d62b"
+    },
+    "meta.json": {
+      "bytes": 1151,
+      "sha256": "cca7e84022592cf84de2fd9e902d36b6e3fa734a93eb9f401b54f5bc17b453f7"
+    }
+  }
+}

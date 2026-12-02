@@ -1,0 +1,16 @@
+{
+  "source": "https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/00.jsonl.zst",
+  "license": "other (the Pile with copyrighted subsets removed; see the dataset card)",
+  "range_bytes": "0-67108863",
+  "chunk_length": 512,
+  "order": "file order (the reference shuffles a stream: buffer 10,000, seed 42)",
+  "documents_read": 1030,
+  "part": "the next 500 chunks",
+  "set": "pile-heldout",
+  "sequences": 500,
+  "tokens": 256000,
+  "tokens_file": "work/data/pile-heldout/tokens.jsonl",
+  "tokens_sha256": "baa76f2c331754a787e7d83be7ad19d8e6f579ec4ea5b329a74c035dd48db008",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

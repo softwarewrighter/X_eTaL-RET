@@ -1,0 +1,12 @@
+{
+  "source": "data/prompts/planted_scenes.json",
+  "license": "MIT (this repository)",
+  "part": "every prompt; boundaries are each scene's first token",
+  "set": "planted-scenes",
+  "sequences": 6,
+  "tokens": 630,
+  "tokens_file": "work/data/planted-scenes/tokens.jsonl",
+  "tokens_sha256": "2f14dc4276910438db23e8164fc8976730808b4800006928de85d7111f55d87d",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

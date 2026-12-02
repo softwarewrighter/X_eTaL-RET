@@ -1,0 +1,29 @@
+{
+  "about": "Prompts with planted scene changes, written for X_eTaL-RET in the style the RET paper describes (Appendix H: e.g. a soccer goal, then a rainstorm, then a library). Each prompt is a list of scenes; the capture records the token position where each scene starts. Our own text, MIT like this repository.",
+  "prompts": [
+    {"id": "soccer-rain-library", "scenes": [
+      "The striker took one touch to settle the ball, looked up at the keeper, and curled a shot into the top corner while the whole stadium rose to its feet and roared.",
+      "Then the clouds broke open. Rain hammered the street in heavy gray sheets, gutters overflowed, and people ran for doorways with newspapers held over their heads.",
+      "Inside the library it was very quiet. Rows of old books stood on tall wooden shelves, a clock ticked above the desk, and a student turned the pages of an atlas slowly."]},
+    {"id": "kitchen-desert-orchestra", "scenes": [
+      "She cracked three eggs into the pan, added a pinch of salt and some chopped onion, and stirred while the butter sizzled and the kitchen filled with the smell of breakfast.",
+      "Far away, the desert stretched to the horizon under a white sun. Dunes shifted in the wind, a lizard darted between the rocks, and nothing else moved for miles.",
+      "The conductor raised her baton. The violins began softly, the cellos answered, and the brass joined in until the whole orchestra filled the concert hall with music."]},
+    {"id": "surgery-farm-chess", "scenes": [
+      "The surgeon asked for the scalpel, made a careful incision, and the nurses watched the monitors as the team worked under the bright lights of the operating room.",
+      "On the farm, the cows waited at the gate for the evening milking, chickens scratched in the dirt, and the farmer drove the tractor slowly back toward the red barn.",
+      "Across the chessboard, the old man moved his bishop to threaten the queen. His opponent frowned, studied the position for a long time, and finally castled to safety."]},
+    {"id": "volcano-classroom-ocean", "scenes": [
+      "The volcano rumbled and then erupted, throwing ash high into the sky while rivers of glowing lava crept down its slopes and set the trees below on fire.",
+      "In the classroom, the teacher wrote the multiplication table on the board and asked the children to copy it into their notebooks before the bell rang for lunch.",
+      "Out at sea, the sailboat leaned into the wind. Waves slapped against the hull, gulls circled overhead, and the sailor adjusted the rope to catch the breeze."]},
+    {"id": "market-space-garden", "scenes": [
+      "The market was crowded and loud. Vendors shouted their prices, customers haggled over tomatoes and fish, and a boy carried a stack of bread on his head between the stalls.",
+      "Aboard the space station, the astronaut floated past the window. Earth turned slowly below, blue and white, and the instruments beeped as she checked the oxygen supply.",
+      "In the garden, roses climbed the old stone wall. Bees moved from flower to flower, a hose dripped onto the warm soil, and an old woman knelt to pull the weeds."]},
+    {"id": "trial-snow-factory", "scenes": [
+      "The judge called the court to order. The lawyer stood, buttoned his jacket, and asked the witness where she had been on the night of the robbery.",
+      "Snow fell all night over the mountain village. By morning the roofs were white, the paths were buried, and children dragged their sleds up the hill behind the church.",
+      "In the factory, machines stamped metal sheets into car doors. Sparks flew from the welding robots, conveyor belts carried parts along the line, and a siren marked the shift change."]}
+  ]
+}

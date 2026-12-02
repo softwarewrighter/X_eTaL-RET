@@ -1,0 +1,44 @@
+{
+  "trace": "work/traces/planted-scenes",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "6",
+    "tokens": "630",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "0.1",
+    "tokens_per_second": "4228",
+    "dataset_source": "data/prompts/planted_scenes.json",
+    "dataset_license": "MIT (this repository)",
+    "dataset_part": "every prompt; boundaries are each scene's first token",
+    "dataset_set": "planted-scenes",
+    "dataset_sequences": "6",
+    "dataset_tokens": "630",
+    "dataset_tokens_file": "work/data/planted-scenes/tokens.jsonl",
+    "dataset_tokens_sha256": "2f14dc4276910438db23e8164fc8976730808b4800006928de85d7111f55d87d",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 968176,
+      "sha256": "05097e4c8e9d354682ea813e016cf5fbc2b036c4d53ca682806fa9189e6ae0c7"
+    },
+    "index.jsonl": {
+      "bytes": 3808,
+      "sha256": "d3c6ef2aa955e1769952bf5b1eb980bc993f540b355fc250afd2c6b3ea024e15"
+    },
+    "meta.json": {
+      "bytes": 1099,
+      "sha256": "8969190e067306d613580229879e116d6c7e9d9ea744f9707da2de1db1a693a5"
+    }
+  }
+}

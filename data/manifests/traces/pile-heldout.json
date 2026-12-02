@@ -1,0 +1,48 @@
+{
+  "trace": "work/traces/pile-heldout",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "500",
+    "tokens": "256000",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "27.2",
+    "tokens_per_second": "9414",
+    "dataset_source": "https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/00.jsonl.zst",
+    "dataset_license": "other (the Pile with copyrighted subsets removed; see the dataset card)",
+    "dataset_range_bytes": "0-67108863",
+    "dataset_chunk_length": "512",
+    "dataset_order": "file order (the reference shuffles a stream: buffer 10,000, seed 42)",
+    "dataset_documents_read": "1030",
+    "dataset_part": "the next 500 chunks",
+    "dataset_set": "pile-heldout",
+    "dataset_sequences": "500",
+    "dataset_tokens": "256000",
+    "dataset_tokens_file": "work/data/pile-heldout/tokens.jsonl",
+    "dataset_tokens_sha256": "baa76f2c331754a787e7d83be7ad19d8e6f579ec4ea5b329a74c035dd48db008",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 393260616,
+      "sha256": "66cde04b17d5d9c31a3f5714a4c5d8d87da023cf197fdaf4365cc151f9dd5617"
+    },
+    "index.jsonl": {
+      "bytes": 1184097,
+      "sha256": "b7f1609aebe0615eaa236e35299045570b2a43fcc8ba601e0a8ed8e4f3e78030"
+    },
+    "meta.json": {
+      "bytes": 1380,
+      "sha256": "356463df1ae34d188aac7a85a2c26a87ef2033a8436b7858dc90974ce0341389"
+    }
+  }
+}

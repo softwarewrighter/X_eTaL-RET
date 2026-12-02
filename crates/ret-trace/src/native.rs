@@ -52,7 +52,7 @@ impl Dtype {
         }
     }
 
-    fn st(self) -> StDtype {
+    pub(crate) fn st(self) -> StDtype {
         match self {
             Dtype::F64 => StDtype::F64,
             Dtype::F32 => StDtype::F32,
@@ -79,7 +79,7 @@ impl Dtype {
 }
 
 /// Little-endian bytes of a safetensors dtype back to 64-bit values.
-fn decode(dtype: StDtype, b: &[u8]) -> Result<Vec<f64>> {
+pub(crate) fn decode(dtype: StDtype, b: &[u8]) -> Result<Vec<f64>> {
     Ok(match dtype {
         StDtype::F64 => b
             .as_chunks::<8>()
@@ -114,7 +114,7 @@ fn decode(dtype: StDtype, b: &[u8]) -> Result<Vec<f64>> {
 }
 
 /// One trajectory's line in `index.jsonl`.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct IndexLine {
     /// The trajectory's number, from 1.
     pub id: usize,
@@ -124,6 +124,15 @@ pub struct IndexLine {
     pub tensor: String,
     /// Its number of steps (tokens).
     pub length: usize,
+    /// Where it came from (a document, a prompt), when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    /// The token ids its hidden states belong to, for a language model.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token_ids: Option<Vec<u32>>,
+    /// Positions where something planted begins (a scene), when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boundaries: Option<Vec<usize>>,
 }
 
 /// Serialize named tensors (each stored in `dtype`) with metadata.
@@ -258,6 +267,7 @@ fn write_shards(
             shard: format!("{prefix}-{k:05}.safetensors"),
             tensor: name.clone(),
             length: shape[0],
+            ..Default::default()
         });
         size += v.len() * per;
         shard.push((name.clone(), shape.clone(), v.clone()));
@@ -461,6 +471,7 @@ fn macrostate_index(dir: &Path, hidden: &[IndexLine]) -> Result<Option<Vec<Index
                 shard: s.clone(),
                 tensor: name.to_string(),
                 length: 0,
+                ..Default::default()
             });
         }
     }

@@ -71,6 +71,37 @@ residual stream after the seventh decoder block, index 6
 paper's configuration does, moves those hidden states by up to 6.1e-4
 of their largest magnitude.
 
+## Capture: Pythia-160M on Candle
+
+`crates/ret-capture` is a GPT-NeoX forward of our own (Candle has
+none), following transformers' modeling_gpt_neox: the fused QKV laid
+out per head (`[heads, 3 x 64]`, then split), rotary embeddings on the
+first 16 of each head's 64 dimensions in rotate-half form (cos and sin
+computed in f32), the parallel residual, the exact GELU, LayerNorm in
+f32. It loads only the blocks up to the hook and stops there.
+
+| Check (`crates/ret-capture/tests/pythia.rs`, against fixtures/reference/pythia) | Measured |
+| ------------------------------------------------------------------------------- | -------- |
+| CPU f32 against the reference extractor in f32 | 1.9e-6 of the largest magnitude |
+| Metal f32 | 1.7e-6 |
+| Metal f16 against the reference in f16 | 4.3e-4 (the reference's own f16-to-f32 gap is 6.1e-4) |
+| CPU f16 | 1.1e-2: Candle's CPU product in f16 loses precision; capture in f16 on Metal, or in f32 |
+| Blocks 5 and 7 | both differ from the hook by more than 1%: the hook is block 6 |
+
+**f16 overflow.** In f16, `q k^T` overflows (above 65,504) in block 5 for
+ordinary text under Candle's f16 product, giving infinities and then
+NaN; PyTorch accumulates in f32 and rounds only the result. The
+attention scores are therefore computed in f32 (q and k converted),
+then the softmax in f32, as transformers does.
+
+Throughput to block 6, batches of 8 x 512 tokens (`throughput`, an
+ignored test): Metal f32 about 9,600 tokens/s, Metal f16 about 9,100,
+CPU f32 about 2,700. At that rate the paper's 98.3 M training tokens
+take about 3 hours to extract; cached, they would be 140.6 GiB. So
+training (step 7) extracts hidden states inside its loop from a token
+stream, as the reference code does, and only evaluation sets are
+cached as traces (`just capture`).
+
 ## Devices
 
 | Host | Hardware | Backends | Role (plan R13) |

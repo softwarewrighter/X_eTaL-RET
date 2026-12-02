@@ -1,0 +1,20 @@
+[package]
+name = "ret-capture"
+description = "Hidden-state capture for X_eTaL-RET: a GPT-NeoX (Pythia) forward on Candle, stopping at the hooked block"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
+
+[features]
+default = []
+metal = ["candle-core/metal"]
+
+[dependencies]
+candle-core.workspace = true
+anyhow.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+ret-trace = { path = "../ret-trace" }

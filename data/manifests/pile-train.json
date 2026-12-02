@@ -1,0 +1,16 @@
+{
+  "source": "https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/00.jsonl.zst",
+  "license": "other (the Pile with copyrighted subsets removed; see the dataset card)",
+  "range_bytes": "0-67108863",
+  "chunk_length": 512,
+  "order": "file order (the reference shuffles a stream: buffer 10,000, seed 42)",
+  "documents_read": 1030,
+  "part": "chunks 1 to 2000",
+  "set": "pile-train",
+  "sequences": 2000,
+  "tokens": 1024000,
+  "tokens_file": "work/data/pile-train/tokens.jsonl",
+  "tokens_sha256": "988d57de34b8c3a9193e353d451c21fec42aaed1f61e4cea6ab4be83ca3552d8",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

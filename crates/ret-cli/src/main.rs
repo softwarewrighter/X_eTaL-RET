@@ -1,5 +1,7 @@
 //! `ret`: X_eTaL-RET's native tools.
 
+mod capture;
+
 use std::path::{Path, PathBuf};
 
 use clap::{Parser, Subcommand};
@@ -18,6 +20,35 @@ enum Command {
     /// Trace files: convert between the text and native forms, describe one.
     #[command(subcommand)]
     Trace(TraceCommand),
+    /// Capture a language model's hidden states at one block for prepared
+    /// token sequences (reference/python/prepare_data.py) as a native trace.
+    Capture {
+        /// The tokens.jsonl to read.
+        tokens: PathBuf,
+        /// The trace directory to write.
+        out: PathBuf,
+        /// The model in the local Hugging Face cache.
+        #[arg(long, default_value = "EleutherAI/pythia-160m")]
+        model: String,
+        /// The hooked block (the paper: 6 for Pythia-160M).
+        #[arg(long, default_value_t = 6)]
+        block: usize,
+        /// cpu, metal or best.
+        #[arg(long, default_value = "best")]
+        device: String,
+        /// The model's precision: f32 or f16 (f16 on Metal; on the CPU, f32).
+        #[arg(long, default_value = "f16")]
+        compute: String,
+        /// The stored precision: f64, f32, f16 or bf16.
+        #[arg(long, default_value = "f16")]
+        store: String,
+        /// Sequences of equal length per forward pass.
+        #[arg(long, default_value_t = 8)]
+        batch: usize,
+        /// A dataset manifest (data/manifests/<set>.json) for the metadata.
+        #[arg(long)]
+        manifest: Option<PathBuf>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -95,6 +126,30 @@ fn main() -> anyhow::Result<()> {
         }
         Command::Trace(TraceCommand::ToText { from, to }) => read(&from)?.write_text(&to)?,
         Command::Trace(TraceCommand::Info { dir }) => info(&dir)?,
+        Command::Capture {
+            tokens,
+            out,
+            model,
+            block,
+            device,
+            compute,
+            store,
+            batch,
+            manifest,
+        } => {
+            let store = native::Dtype::parse(&store)?;
+            capture::run(&capture::Options {
+                tokens: &tokens,
+                out: &out,
+                model: &model,
+                block,
+                device: &device,
+                compute: &compute,
+                store,
+                batch,
+                manifest: manifest.as_deref(),
+            })?
+        }
     }
     Ok(())
 }

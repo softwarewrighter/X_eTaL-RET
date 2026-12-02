@@ -22,6 +22,15 @@ that Tier B is checked against: a second oracle beside Tier A.
 | `depth0/` | the reference `CausalTransformerEncoder` with 0 layers (d_h 8, z 4) and `Predictor` (16 by 2), float64, seed 0; a perturbed copy as the teacher; the macrostates, the reference `l1_prediction_loss`, every gradient |
 | `depth1/` | the same with 1 transformer layer (2 heads, RoPE), seed 1: the paper's encoder in small, for Saga 2 step 6 |
 
+`prepare_data.py` (`just prepare-data`) tokenizes text for capture,
+as the reference code does: the uncopyrighted Pile (a 64 MiB range of
+its first shard: 2,000 training and 500 held-out 512-token chunks, in
+file order, where the reference shuffles a stream), the first 200
+TinyStories validation stories, the 100 NuminaMath-CoT test problems
+with solutions, and this repository's planted-scene prompts
+(data/prompts/planted_scenes.json) with each scene's first token. It
+adds zstandard, pyarrow and requests to this environment.
+
 What it showed (also in docs/gpu-backends.md and docs/results.md):
 
 - The paper's "layer 6" hook equals transformers'

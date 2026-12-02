@@ -154,10 +154,25 @@ bf16 8e-3 relative), shards, the model hash, damaged files, and,
 against the pinned xetal itself, that X_eTaL reads every file Rust
 rewrites from the fixtures as exactly the array X_eTaL wrote (a
 deliberate 6-decimal rounding on the Rust side makes that test fail).
-In this version an in-memory trace is rectangular, `[N, T, D]`: the
-native files allow trajectories of different lengths, and reading
-them into one array is refused with an error until the capture step
-needs it.
+An in-memory `Trace` is rectangular, `[N, T, D]`. Traces of unequal
+lengths, and traces too large for memory, are written and read one
+trajectory at a time: `stream::ShardWriter` (as `ret capture` does) and
+`stream::Reader` (memory-mapped). Their `index.jsonl` lines may also
+carry `source`, `token_ids` and `boundaries` (where a planted scene
+begins).
+
+## Captured traces
+
+`just prepare-data` (reference/python/prepare_data.py) tokenizes text
+for capture as the reference code does (Pythia's tokenizer, no special
+tokens; the Pile concatenated and cut into 512-token chunks) into
+`work/data/<set>/tokens.jsonl`, with `data/manifests/<set>.json`
+(source, license, counts, SHA-256). `just capture` writes
+`work/traces/<set>` (Metal, f16) and `data/manifests/traces/<set>.json`
+(the metadata and every file's size and SHA-256). The data and traces
+stay in `work/`: the sources' licenses (the uncopyrighted Pile:
+"other"; TinyStories: CDLA-Sharing-1.0; NuminaMath-CoT: Apache-2.0)
+are recorded, and anything published later must respect them.
 
 ## How big traces get
 

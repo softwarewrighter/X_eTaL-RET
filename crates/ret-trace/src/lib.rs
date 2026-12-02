@@ -17,6 +17,7 @@ pub mod array;
 pub mod error;
 pub mod meta;
 pub mod native;
+pub mod stream;
 pub mod text;
 pub mod trace;
 

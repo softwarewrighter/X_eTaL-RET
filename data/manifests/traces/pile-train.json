@@ -1,0 +1,52 @@
+{
+  "trace": "work/traces/pile-train",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "2000",
+    "tokens": "1024000",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "109.9",
+    "tokens_per_second": "9320",
+    "dataset_source": "https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/00.jsonl.zst",
+    "dataset_license": "other (the Pile with copyrighted subsets removed; see the dataset card)",
+    "dataset_range_bytes": "0-67108863",
+    "dataset_chunk_length": "512",
+    "dataset_order": "file order (the reference shuffles a stream: buffer 10,000, seed 42)",
+    "dataset_documents_read": "1030",
+    "dataset_part": "chunks 1 to 2000",
+    "dataset_set": "pile-train",
+    "dataset_sequences": "2000",
+    "dataset_tokens": "1024000",
+    "dataset_tokens_file": "work/data/pile-train/tokens.jsonl",
+    "dataset_tokens_sha256": "988d57de34b8c3a9193e353d451c21fec42aaed1f61e4cea6ab4be83ca3552d8",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 1073602696,
+      "sha256": "bc29d465f5d4d622b1b8b8cc85b42ffbca184e2d09f134bd9f2f5f078c52e449"
+    },
+    "hidden-00001.safetensors": {
+      "bytes": 499441832,
+      "sha256": "43900a86a69186c3ec2d77cce1276a3d8de88958635289cc069273dc55e78e35"
+    },
+    "index.jsonl": {
+      "bytes": 4783369,
+      "sha256": "d195fb4641ab3d17c1739c1164b4d3f5133ee8536a2c40df0404d80faea0d9bd"
+    },
+    "meta.json": {
+      "bytes": 1378,
+      "sha256": "faeea8b765a688649f9a36bfe2f42a341a7cccb7a505000d8f8db50d42629e71"
+    }
+  }
+}

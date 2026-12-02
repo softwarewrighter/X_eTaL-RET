@@ -81,3 +81,52 @@ fn help_version_and_errors() {
         !o.status.success() && String::from_utf8_lossy(&o.stderr).contains("f64, f32, f16 or bf16")
     );
 }
+
+/// `ret capture` end to end on the reference fixture's two sentences:
+/// the trace it writes holds the hidden states the paper's extractor
+/// gave (fixtures/reference/pythia), with the token ids in its index.
+/// Needs Pythia-160M in the Hugging Face cache (`just reference-fixtures`).
+#[test]
+fn capture_matches_the_reference_extractor() {
+    let t = Trace::read_text(&fixture("reference/pythia")).unwrap();
+    let ids = &t.array("token_ids").unwrap().data;
+    let d = tempfile::tempdir().unwrap();
+    let tokens = d.path().join("tokens.jsonl");
+    let lines: Vec<String> = ids
+        .chunks(24)
+        .enumerate()
+        .map(|(i, r)| {
+            format!(
+                "{{\"id\":{},\"source\":\"fixture {}\",\"token_ids\":{:?}}}",
+                i + 1,
+                i + 1,
+                r.iter().map(|&x| x as u32).collect::<Vec<_>>()
+            )
+        })
+        .collect();
+    std::fs::write(&tokens, lines.join("\n")).unwrap();
+    let out = d.path().join("trace");
+    let o = ret(&[
+        "capture",
+        s(&tokens),
+        s(&out),
+        "--device",
+        "cpu",
+        "--compute",
+        "f32",
+        "--store",
+        "f64",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let mut r = ret_trace::stream::Reader::open(&out).unwrap();
+    assert_eq!(r.meta().get("layer"), Some("6"));
+    assert_eq!(r.index()[1].token_ids.as_ref().map(Vec::len), Some(24));
+    let got: Vec<f64> = (0..2).flat_map(|i| r.trajectory(i).unwrap().data).collect();
+    let scale = t.hidden.data.iter().fold(0.0f64, |a, x| a.max(x.abs()));
+    let e = got
+        .iter()
+        .zip(&t.hidden.data)
+        .fold(0.0f64, |a, (g, w)| a.max((g - w).abs()))
+        / scale;
+    assert!(e < 1e-5, "{e}");
+}

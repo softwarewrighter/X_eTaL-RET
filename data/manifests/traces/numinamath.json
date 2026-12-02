@@ -1,0 +1,44 @@
+{
+  "trace": "work/traces/numinamath",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "100",
+    "tokens": "37363",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "4.4",
+    "tokens_per_second": "8412",
+    "dataset_source": "https://huggingface.co/datasets/AI-MO/NuminaMath-CoT/resolve/main/data/test-00000-of-00001.parquet",
+    "dataset_license": "Apache-2.0",
+    "dataset_part": "the test split, problem then solution, each truncated to 512 tokens",
+    "dataset_set": "numinamath",
+    "dataset_sequences": "100",
+    "dataset_tokens": "37363",
+    "dataset_tokens_file": "work/data/numinamath/tokens.jsonl",
+    "dataset_tokens_sha256": "c002a2a91163c664b39686dc591bb07c8c2582732fdf13f037c271376bca0901",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 57398232,
+      "sha256": "e3e0958f7a2b0f09930d33b6317f7d1192337b241719271b6fcfaec5fbacc273"
+    },
+    "index.jsonl": {
+      "bytes": 169363,
+      "sha256": "d0d9fa3e1bc97cab7d0316f0d74e700f0f0ab51e7e30b853bc3b1cf2308c7418"
+    },
+    "meta.json": {
+      "bytes": 1168,
+      "sha256": "e0e1e6fe74deba6bfb79a5e6687e49cfc4f7634ce22a7d36994123bc8a3660d1"
+    }
+  }
+}

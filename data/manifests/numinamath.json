@@ -1,0 +1,12 @@
+{
+  "source": "https://huggingface.co/datasets/AI-MO/NuminaMath-CoT/resolve/main/data/test-00000-of-00001.parquet",
+  "license": "Apache-2.0",
+  "part": "the test split, problem then solution, each truncated to 512 tokens",
+  "set": "numinamath",
+  "sequences": 100,
+  "tokens": 37363,
+  "tokens_file": "work/data/numinamath/tokens.jsonl",
+  "tokens_sha256": "c002a2a91163c664b39686dc591bb07c8c2582732fdf13f037c271376bca0901",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

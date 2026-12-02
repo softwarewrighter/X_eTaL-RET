@@ -1256,12 +1256,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "ret-capture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "candle-core",
+ "ret-trace",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ret-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "candle-core",
  "clap",
+ "ret-backend",
+ "ret-capture",
  "ret-trace",
+ "serde",
+ "serde_json",
  "tempfile",
 ]
 

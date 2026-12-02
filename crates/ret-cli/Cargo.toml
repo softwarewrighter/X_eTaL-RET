@@ -6,12 +6,21 @@ license.workspace = true
 repository.workspace = true
 version.workspace = true
 
+[features]
+default = []
+metal = ["ret-capture/metal", "ret-backend/metal"]
+
 [[bin]]
 name = "ret"
 path = "src/main.rs"
 
 [dependencies]
 ret-trace = { path = "../ret-trace" }
+ret-capture = { path = "../ret-capture" }
+ret-backend = { path = "../ret-backend" }
+candle-core.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.154"
 clap = { version = "4.6.10", features = ["derive"] }
 anyhow.workspace = true
 

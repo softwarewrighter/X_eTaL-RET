@@ -93,7 +93,7 @@ fixtures:
 
 # Build the native tools (crates/), with Metal on a Mac: just build [--release]
 build *ARGS:
-    cargo build {{ARGS}} $( [ "$(uname -s)" = Darwin ] && echo --features ret-backend/metal,ret-model/metal )
+    cargo build {{ARGS}} $( [ "$(uname -s)" = Darwin ] && echo --features ret-backend/metal,ret-model/metal,ret-capture/metal,ret-cli/metal )
 
 # Test the native tools (fmt, clippy -D warnings, tests; CPU and, on a Mac, Metal)
 test-rust:
@@ -114,6 +114,14 @@ reference:
 # Make fixtures/reference/ from the paper's own code (uv; downloads Pythia-160M once, about 375 MB)
 reference-fixtures: reference
     cd reference/python && uv run python make_fixtures.py
+
+# Prepare the token sequences to capture (work/data, data/manifests; downloads from the Hugging Face hub)
+prepare-data:
+    cd reference/python && uv run python prepare_data.py
+
+# Capture Pythia-160M's layer-6 hidden states for the prepared sets (work/traces, data/manifests/traces): just capture [set...]
+capture *SETS:
+    scripts/capture.sh {{SETS}}
 
 # American spellings only: every tracked file we own, British forms flagged
 spelling:
