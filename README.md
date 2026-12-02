@@ -1,5 +1,9 @@
 # X_eTaL-RET
 
+**Live site: [softwarewrighter.github.io/X_eTaL-RET](https://softwarewrighter.github.io/X_eTaL-RET/)**
+-- a hidden-state explorer of Pythia-160M on stories with planted scene
+changes, charts of every experiment, and all results so far.
+
 Representational Effective Theory (RET) for
 [X_eTaL](https://github.com/softwarewrighter/X_eTaL), the eXperimental
 Extensible Typed Array Language: learning a small macrostate that
@@ -106,6 +110,7 @@ that puts every library used here in reach of your own `xetal`.
 | `experiments/` | experiment programs and their recorded outputs |
 | `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`) |
 | `crates/` | the native tools (Rust, Candle): Tier B |
+| `site/` | the live site's pages, scripts and data (built by `scripts/pages.py`, deployed by GitHub Actions) |
 | `scripts/` | the logic behind the `just` recipes |
 | `docs/plan.md` | the decisions and the roadmap |
 | `docs/*-asks.md` | what this project needs from X_eTaL and its siblings |

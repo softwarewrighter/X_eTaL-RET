@@ -123,6 +123,18 @@ prepare-data:
 capture *SETS:
     scripts/capture.sh {{SETS}}
 
+# Export the site's data from recorded results and traces (site/data, committed; needs work/traces)
+site-data:
+    uv run --project reference/python python3 scripts/site_data.py
+
+# Build the site into pages/ (GitHub Actions does the same on every push to main and deploys it)
+pages:
+    scripts/pages.py
+
+# Build the site and serve it at http://localhost:8000
+serve-pages: pages
+    cd pages && python3 -m http.server 8000
+
 # American spellings only: every tracked file we own, British forms flagged
 spelling:
     @scripts/check-spelling.py

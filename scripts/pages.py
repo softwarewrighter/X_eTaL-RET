@@ -1,0 +1,142 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["markdown>=3.6"]
+# ///
+"""Build the GitHub Pages site into pages/ (gitignored) from committed
+files only: site/ (pages, scripts, styles, data exported by
+scripts/site_data.py) and the docs, rendered from markdown. GitHub
+Actions runs it (.github/workflows/pages.yml) and deploys pages/; `just
+pages` runs it here.
+
+  scripts/pages.py            build pages/
+  scripts/pages.py --check    build into a temporary directory and check
+                              that every local link and asset resolves
+                              and the data parses (the gate runs this)
+"""
+import html
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import markdown
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = "https://github.com/softwarewrighter/X_eTaL-RET"
+DOCS = ["results", "experiments", "ELI5-paper", "ELI5-project", "paper-analysis", "gpu-backends", "trace-format", "mathematics"]
+NAV = [("index.html", "Home"), ("explorer.html", "Explorer"), ("experiments.html", "Charts"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
+
+
+def commit() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def layout(title: str, body: str, depth: int) -> str:
+    up = "../" * depth
+    nav = "".join(f'<a href="{up}{href}">{name}</a>' for href, name in NAV)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)} - X_eTaL-RET</title>
+<link rel="stylesheet" href="{up}style.css">
+</head>
+<body>
+<header><a class="brand" href="{up}index.html">X_eTaL-RET</a><nav>{nav}</nav></header>
+<main>
+{body}
+</main>
+<footer>Copyright (c) 2026 Michael A Wright. MIT License. <a href="{REPO}">Source on GitHub</a>. Built from commit {commit()}.</footer>
+</body>
+</html>
+"""
+
+
+def doc_link(m: re.Match) -> str:
+    """Links inside a rendered doc: other rendered docs stay on the site;
+    anything else in the repository goes to GitHub."""
+    href = m.group(1)
+    if re.match(r"^[a-z]+:|^#", href):
+        return m.group(0)
+    path, _, anchor = href.partition("#")
+    name = Path(path).name
+    if name.endswith(".md") and name[:-3] in DOCS and not path.startswith(".."):
+        return f'href="{name[:-3]}.html' + (f"#{anchor}" if anchor else "") + '"'
+    target = (Path("docs") / path).as_posix()
+    parts = []
+    for p in target.split("/"):
+        if p == "..":
+            parts and parts.pop()
+        elif p not in ("", "."):
+            parts.append(p)
+    return f'href="{REPO}/blob/main/{"/".join(parts)}' + (f"#{anchor}" if anchor else "") + '"'
+
+
+def build(out: Path) -> None:
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "docs").mkdir(parents=True)
+    site = ROOT / "site"
+    for f in site.rglob("*"):
+        if f.is_file() and f.suffix != ".html":
+            dest = out / f.relative_to(site)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dest)
+    for f in site.glob("*.html"):
+        text = f.read_text()
+        m = re.match(r"<!-- page: (.*?) -->\n", text)
+        (out / f.name).write_text(layout(m.group(1) if m else f.stem, text[m.end() if m else 0:], 0))
+    for name in DOCS:
+        src = (ROOT / "docs" / f"{name}.md").read_text()
+        body = markdown.markdown(src, extensions=["tables", "fenced_code", "toc"])
+        body = re.sub(r'href="([^"]+)"', doc_link, body)
+        title = next((l[2:] for l in src.splitlines() if l.startswith("# ")), name)
+        (out / "docs" / f"{name}.html").write_text(layout(title, body, 1))
+    (out / ".nojekyll").write_text("")
+
+
+def check(out: Path) -> list[str]:
+    problems = []
+    for page in out.rglob("*.html"):
+        text = page.read_text()
+        for ref in re.findall(r'(?:href|src)="([^"]+)"', text):
+            if re.match(r"^[a-z]+:|^#", ref):
+                continue
+            if not (page.parent / ref.split("#")[0]).resolve().exists():
+                problems.append(f"{page.relative_to(out)}: {ref} does not exist")
+    for js in out.glob("*.js"):
+        for ref in re.findall(r'fetch\("([^"]+)"\)', js.read_text()):
+            target = out / ref
+            if not target.exists():
+                problems.append(f"{js.name}: fetches {ref}, which does not exist")
+            else:
+                json.loads(target.read_text())
+    return problems
+
+
+if __name__ == "__main__":
+    if "--check" in sys.argv:
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "pages"
+            build(out)
+            problems = check(out)
+            for p in problems:
+                print(f"pages: {p}", file=sys.stderr)
+            if problems:
+                sys.exit(1)
+            print(f"pages: ok ({len(list(out.rglob('*.html')))} pages, links and data checked)")
+    else:
+        out = ROOT / "pages"
+        build(out)
+        problems = check(out)
+        for p in problems:
+            print(f"pages: {p}", file=sys.stderr)
+        sys.exit(1 if problems else 0)

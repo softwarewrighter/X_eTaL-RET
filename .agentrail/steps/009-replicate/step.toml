@@ -1,0 +1,12 @@
+number = 9
+slug = "replicate"
+status = "pending"
+description = """
+Saga 2 step 8 (native): replicate. Host: super.
+
+Reproduce the paper's Pythia..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T18:41:44"
+task_type = "native"
+commits = []

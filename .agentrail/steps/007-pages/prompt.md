@@ -1,0 +1,7 @@
+Saga 2 step 7 (native): pages, inserted at the user's request (2026-12-01: "when will the README have a link to a gh pages live-demo?", asked twice). Host: super.
+
+A first public GitHub Pages site, linked from the top of the README, showing only measured results (R10), labeled honestly:
+- the project in brief (from the ELI5 pages) and the results (docs/results.md, docs/experiments.md) rendered from the repository's markdown;
+- interactive charts of the synthetic experiments (closure, rollout, probes per representation), from the recorded experiment outputs;
+- a live explorer of real Pythia-160M layer-6 hidden states for the planted-scene prompts: the tokens, a cosine-similarity matrix over positions with the scene boundaries marked (the kind of view the paper's Figure 3 shows for its macrostates; here raw hidden states, labeled so), a 2-D PCA trajectory colored by scene, and the boundary contrast computed for the raw states; RET's macrostates join after step 8.
+Site data is exported by a script from the traces into site/data (small JSON, committed, so the site builds without work/); `just pages` builds into pages/ (gitignored), with a check of links and data in the gate; `just publish` force-pushes pages/ to gh-pages from a clean, pushed main (adapted from X_eTaL-tensors' publish-pages.sh), and GitHub Pages is enabled for the gh-pages branch. Data licenses respected: only our own prompts' hidden states and our own results are published. README link, docs, CHANGES. Commit with .agentrail, complete, push, publish.

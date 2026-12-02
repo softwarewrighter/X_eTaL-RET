@@ -95,7 +95,22 @@ Source: `crates/ret-capture/tests/pythia.rs`, `crates/ret-cli/tests/cli.rs`,
 | Captured (work/traces, f16) | Pile 2,000 training and 500 held-out chunks (1.28 M tokens, 1.9 GB), TinyStories 200 stories, NuminaMath 100 problems, 6 planted-scene prompts |
 | The paper's 98.3 M Pythia training tokens | about 3 hours to extract at this rate; 140.6 GiB if cached, so training extracts in its loop |
 
-## 5. Speed
+## 5. Pythia-160M's raw hidden states on planted scenes
+
+Source: `scripts/site_data.py` on work/traces/planted-scenes (Metal,
+f16); shown in the live site's explorer. Raw layer-6 hidden states, not
+RET macrostates.
+
+| Measurement | Number |
+| ----------- | ------ |
+| Within-scene minus between-scene mean cosine similarity, six prompts (this project's measure, outliers left out) | 0.025 to 0.059 (mean 0.041): the raw states barely separate the scenes |
+| Positions whose hidden state's norm is above 5 times the median | the first token and the first full stop of every prompt (norms of about 270 to 325 in the PCA projection against about 10 for the rest): very large activations of the kind GPT-style models are known to show |
+
+The paper reports that RET's macrostates make the boundaries sharp
+(its boundary contrast: RET about 0.64 against 0.11 for T-SAE); whether
+ours do is the replication step's question.
+
+## 6. Speed
 
 | What | Number |
 | ---- | ------ |

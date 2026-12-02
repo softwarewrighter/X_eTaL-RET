@@ -1,9 +1,0 @@
-number = 7
-slug = "gpu-training"
-status = "pending"
-description = "Saga 2 step 7 (native): gpu-training. Host: super (Metal); CUDA in the rtx309..."
-role = "production"
-context_files = []
-created_at = "2026-12-01T18:41:44"
-task_type = "native"
-commits = []
