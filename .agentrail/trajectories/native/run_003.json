@@ -1,0 +1,11 @@
+{
+  "task_type": "native",
+  "state": {
+    "number": 3,
+    "step": "tier-a-parity"
+  },
+  "action": "X_eTaL writes new parity fixtures; Candle model mirroring rt:t_rain; parity tests; diagnosed gradient gap by reading candle backprop; Metal dtype fix; docs",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-01T19:28:38"
+}

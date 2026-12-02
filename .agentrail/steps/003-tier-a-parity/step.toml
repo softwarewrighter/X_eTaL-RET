@@ -1,6 +1,6 @@
 number = 3
 slug = "tier-a-parity"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 2 step 3 (native): tier-a-parity. Host: super.
 
@@ -8,5 +8,6 @@ Tier A in Rust on the ch..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T18:41:44"
+completed_at = "2026-12-01T19:28:38"
 task_type = "native"
-commits = []
+commits = ["2383924eb4bd05d5c5e456f57e45c56ee5da6332"]

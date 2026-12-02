@@ -1,0 +1,1 @@
+ret-model: Tier A in Candle; f64 parity with X_eTaL fixtures at 1e-13..1e-16 (macrostates, loss, grads, 3 and 150 training steps); Metal f32 within 3.5e-7 / 1.5e-4. Found and worked around Candle gelu_erf backward constant (1e-6 error). Fixtures extended (init, grad, steps3). Gate green.
