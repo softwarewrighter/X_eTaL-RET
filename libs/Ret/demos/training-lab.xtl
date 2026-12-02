@@ -1,0 +1,29 @@
+#!/usr/bin/env xetal
+# Ret: the training laboratory. One batch stepped through stage by
+# stage with its shapes, then 100 training steps on the rotator (a
+# hidden point turning by 0.3 a step, seen in 6 dimensions with noise),
+# the loss and the macrostate's variance every 10 steps.
+# Run with "just demo Ret training-lab".
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"sy:" u_se< "Systems"
+(hs, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, r_ange 8)
+(enc, pred) := (6, 3, 16) rt:i_nit 1
+### One step, stage by stage
+zs := enc rt:m_acrostates hs
+"input: hidden states            " c_at f_ormat s_hape hs
+"encoder: macrostates             " c_at f_ormat s_hape zs
+"predictor: from z_1 .. z_19      " c_at f_ormat s_hape pred rt:p_redict -1 d_rop_2 zs
+"teacher: targets z_2 .. z_20     " c_at f_ormat s_hape 1 d_rop_2 enc rt:m_acrostates hs
+(loss, ge, gp, dh) := (enc, pred, enc) rt:g_rad hs
+g := rt:f_latten (ge, gp)
+"loss: mean absolute difference   " c_at f_ormat loss
+"gradient: one vector of          " c_at (f_ormat t_ally g) c_at " values, norm " c_at f_ormat s_qrt '+ r_/ g * g
+c := 1.0 op:c_lip g
+"clipped to norm 1                " c_at f_ormat s_qrt '+ r_/ c * c
+"dh, for steering later           " c_at f_ormat s_hape dh
+### 100 steps: step, loss, learning rate, mean and smallest variance of z
+(_, _, log) := ((enc, pred), (100, 0.003, 0.01, 20, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain hs
+"step  loss  rate  mean-var  min-var"
+rows := 1 c_at 10 * r_ange 10
+(o_\ (1 c_at 11) r_eshape f_loat rows - 1) c_at_2 rows s_elect log

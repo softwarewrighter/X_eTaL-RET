@@ -1,4 +1,4 @@
-## Ret: the RET model (Tier A): the depth-0 encoder, the residual-MLP predictor, the EMA teacher and the L1 loss
+## Ret: the RET model (Tier A): the depth-0 encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their gradients and training
 ## Import it with an alias of your choice: "rt:" u_se< "Ret".
 ## Put libs/Ret/src on XETAL_PATH ("just path"); the reference is libs/Ret/docs.
 ## Names with l: are exported; those under h: are private to this file.
@@ -20,6 +20,8 @@
 
 "nn:" u_se< "Neural"
 "sy:" u_se< "Systems"
+"ct:" u_se< "Contract"
+"op:" u_se< "Optim"
 
 ### Messages
 
@@ -150,4 +152,194 @@ l:l_oss := { (enc, pred, teacher) hs ->
   y := 1 d_rop_2 teacher l:m_acrostates b
   d := r_avel a_bs p - y
   ('+ r_/ d) / f_loat t_ally d
+}
+
+### Gradients (docs/mathematics.md section 3)
+
+## Every backward function works on matrices whose rows are examples
+## (rt:g_rad flattens trajectories into rows); a parameter's gradient
+## sums over the rows.
+
+## A vector v (one value per row) repeated along n columns: [rows, n].
+h:c_ol := { v n -> o_\ (n c_at t_ally v) r_eshape v }
+
+## A vector v repeated as each of r rows: [r, n].
+h:r_ep := { v r -> (r c_at t_ally v) r_eshape v }
+
+## The rows of x: every axis but the last flattened, [rows, last].
+h:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+
+## l_inearBack (x, w, dy): the gradients of a linear layer y = x . w^T
+## + b given dy = dL/dy (rows): (dx = dy . w, dw = dy^T . x summed over
+## rows, db = dy summed over rows).
+l:l_inearBack := { (x, w, dy) ->
+  (dy ct:m_atmul w, (o_\ dy) ct:m_atmul x, '+ r_/ dy)
+}
+
+## LayerNorm along each row, keeping what the backward needs:
+## (output, normalized xhat, standard deviation per row).
+h:l_nForward := { (g, c) x ->
+  n := f_irst -1 t_ake s_hape x
+  r := f_irst s_hape x
+  mu := ('+ r_/_2 x) / f_loat n
+  d := x - mu h:c_ol n
+  s := s_qrt 0.00001 + ('+ r_/_2 d * d) / f_loat n
+  xh := d / s h:c_ol n
+  ((c h:r_ep r) + (g h:r_ep r) * xh, xh, s)
+}
+
+## The LayerNorm backward from the forward's xhat and s: (dx, dg, dc),
+## dx = (dxh - mean dxh - xhat mean (dxh xhat)) / s with dxh = dy g.
+h:l_nBack := { (g, xh, s, dy) ->
+  n := f_irst -1 t_ake s_hape dy
+  dxh := dy * g h:r_ep f_irst s_hape dy
+  m1 := (('+ r_/_2 dxh) / f_loat n) h:c_ol n
+  m2 := (('+ r_/_2 dxh * xh) / f_loat n) h:c_ol n
+  (((dxh - m1) - xh * m2) / s h:c_ol n, '+ r_/ dy * xh, '+ r_/ dy)
+}
+
+## l_ayerNormBack ((g, c), x, dy): the gradients of LayerNorm along
+## the rows of x given dy: (dx, dg, dc).
+l:l_ayerNormBack := { ((g, c), x, dy) ->
+  (_, xh, s) := (g, c) h:l_nForward x
+  h:l_nBack (g, xh, s, dy)
+}
+
+## g_eluGrad x: the derivative of the exact GELU, Phi(x) + x phi(x).
+l:g_eluGrad := { x ->
+  (0.5 * 1.0 + e_rf x / s_qrt 2.0) + x * (e_xp n_eg 0.5 * x * x) / s_qrt 2.0 * p_i @
+}
+
+## l_1Grad (p, y): the gradient of mean |p - y| with respect to p:
+## sign (p - y) / P over its P elements, 0 where p = y (the subgradient
+## PyTorch's abs uses at the kink).
+l:l_1Grad := { (p, y) ->
+  d := p - y
+  ((f_loat d > 0.0) - f_loat d < 0.0) / f_loat t_ally r_avel d
+}
+
+## The predictor forward on rows z, keeping the intermediates:
+## (p, r, s, n1, xh1, s1, n2, xh2, s2).
+h:p_redForward := { (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3) z ->
+  (n1, xh1, s1) := (g1, c1) h:l_nForward l:l_inear (z, w1, b1)
+  r := l:g_eluExact n1
+  (n2, xh2, s2) := (g2, c2) h:l_nForward l:l_inear (r, w2, b2)
+  s := r + l:g_eluExact n2
+  (l:l_inear (s, w3, b3), r, s, n1, xh1, s1, n2, xh2, s2)
+}
+
+## The predictor backward from its input rows z, its intermediates and
+## dp: (dz, the predictor's gradient tuple).
+h:p_redBack := { ((w1, b1, g1, c1, w2, b2, g2, c2, w3, b3), z, (r, s, n1, xh1, s1, n2, xh2, s2), dp) ->
+  (ds, dw3, db3) := l:l_inearBack (s, w3, dp)
+  (du2, dg2, dc2) := h:l_nBack (g2, xh2, s2, ds * l:g_eluGrad n2)
+  (drb, dw2, db2) := l:l_inearBack (r, w2, du2)
+  (du1, dg1, dc1) := h:l_nBack (g1, xh1, s1, (ds + drb) * l:g_eluGrad n1)
+  (dz, dw1, db1) := l:l_inearBack (z, w1, du1)
+  (dz, (dw1, db1, dg1, dc1, dw2, db2, dg2, dc2, dw3, db3))
+}
+
+## (encoder, predictor, teacher) g_rad hs: the loss and its gradients:
+## (loss, the encoder's gradient tuple, the predictor's, dh with hs's
+## shape). The teacher gets no gradient (the stop-gradient). Only
+## z_1 .. z_(T-1) feed the predictor, so z_T's encoder gradient is 0.
+l:g_rad := { (enc, pred, teacher) hs ->
+  (we, be, ge, ce) := enc
+  b := h:b_atched hs
+  (n, t, d) := (1 s_elect s_hape b, 2 s_elect s_hape b, 3 s_elect s_hape b)
+  k := f_irst s_hape be
+  hr := h:r_ows b
+  (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (hr, we, be)
+  zin := h:r_ows -1 d_rop_2 (n c_at t c_at k) r_eshape z
+  y := h:r_ows 1 d_rop_2 teacher l:m_acrostates b
+  (p, r, s, n1, xh1, s1, n2, xh2, s2) := pred h:p_redForward zin
+  dp := l:l_1Grad (p, y)
+  (dzin, gp) := h:p_redBack (pred, zin, (r, s, n1, xh1, s1, n2, xh2, s2), dp)
+  dz := h:r_ows ((n c_at (t - 1) c_at k) r_eshape dzin) c_at_2 (n c_at 1 c_at k) r_eshape 0.0
+  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz)
+  (dhr, dwe, dbe) := l:l_inearBack (hr, we, da)
+  (('+ r_/ r_avel a_bs p - y) / f_loat t_ally r_avel p, (dwe, dbe, dge, dce), gp, (s_hape hs) r_eshape dhr)
+}
+
+### Flat parameter vectors
+
+## f_latten (encoder, predictor): every parameter in one Float vector,
+## the encoder's four arrays then the predictor's ten, each row-major
+## (the order Optim's vectors use).
+l:f_latten := { ((we, be, ge, ce), (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3)) ->
+  (r_avel we) c_at be c_at ge c_at ce c_at (r_avel w1) c_at b1 c_at g1 c_at c1 c_at (r_avel w2) c_at b2 c_at g2 c_at c2 c_at (r_avel w3) c_at b3
+}
+
+## Take an array shaped like a from the front of v: (it, rest of v).
+h:l_ike := { a v -> ((s_hape a) r_eshape (t_ally r_avel a) t_ake v, (t_ally r_avel a) d_rop v) }
+
+## model u_nflatten v: a model shaped like the template model, its
+## values taken in order from the vector v (the inverse of f_latten).
+l:u_nflatten := { ((we, be, ge, ce), (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3)) v ->
+  n := t_ally l:f_latten ((we, be, ge, ce), (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3))
+  n != t_ally v ? "length-mismatch" []S_IGNAL "a vector of " c_at (f_ormat t_ally v) c_at " values for a model of " c_at f_ormat n
+  (a1, v1) := we h:l_ike v
+  (a2, v2) := be h:l_ike v1
+  (a3, v3) := ge h:l_ike v2
+  (a4, v4) := ce h:l_ike v3
+  (p1, u1) := w1 h:l_ike v4
+  (p2, u2) := b1 h:l_ike u1
+  (p3, u3) := g1 h:l_ike u2
+  (p4, u4) := c1 h:l_ike u3
+  (p5, u5) := w2 h:l_ike u4
+  (p6, u6) := b2 h:l_ike u5
+  (p7, u7) := g2 h:l_ike u6
+  (p8, u8) := c2 h:l_ike u7
+  (p9, u9) := w3 h:l_ike u8
+  (q0, _) := b3 h:l_ike u9
+  ((a1, a2, a3, a4), (p1, p2, p3, p4, p5, p6, p7, p8, p9, q0))
+}
+
+## (encoder, predictor) l_ossOf (teacher, hs): rt:l_oss with the model
+## as one argument (for finite differences over a flat vector).
+l:l_ossOf := { (enc, pred) (teacher, hs) -> (enc, pred, teacher) l:l_oss hs }
+
+### Training
+
+## v_ariances zs: the variance of each macrostate dimension over every
+## trajectory and step (the collapse watch: a dimension whose variance
+## goes to 0 carries no information).
+l:v_ariances := { zs ->
+  z := h:r_ows zs
+  r := f_loat f_irst s_hape z
+  d := z - (('+ r_/ z) / r) h:r_ep f_irst s_hape z
+  ('+ r_/ d * d) / r
+}
+
+## (model, config) t_rain hs: train RET on hidden states hs as the
+## reference code does, full batch: each step takes the gradient
+## (g_rad), clips its global norm, takes an AdamW step with the
+## scheduled learning rate, then moves the teacher toward the encoder
+## with the scheduled momentum. config is (steps, lr, wd, warmup,
+## floor, clip, m0, m, u): the paper's are (_, 3e-4, 0.01, 300, 0.1,
+## 1.0, 0.99, 0.996, 1000). The teacher starts as the encoder. Gives
+## (the trained model, its teacher, a log of steps rows: loss,
+## learning rate, mean and smallest variance of the student's
+## macrostates before the step).
+l:t_rain := { ((enc, pred), cfg) hs ->
+  (steps, lr, wd, warmup, floor, clip, m0, m, u) := cfg
+  b := h:b_atched hs
+  s0 := op:a_damInit l:f_latten (enc, pred)
+  (st, teacher, _, log) := steps '{ (st, te, k, log) -> h:s_tep ((enc, pred), cfg, b, st, te, k, log) } p_ower (s0, enc, 0, 0 t_ake 0.0)
+  (w, _, _, _) := st
+  ((enc, pred) l:u_nflatten w, teacher, (steps c_at 4) r_eshape log)
+}
+
+## One training step of t_rain (k counted from 0).
+h:s_tep := { (template, (steps, lr, wd, warmup, floor, clip, m0, m, u), b, st, te, k, log) ->
+  (w, _, _, _) := st
+  (e, q) := template l:u_nflatten w
+  (loss, ge, gq, _) := (e, q, te) l:g_rad b
+  rate := lr * (warmup, steps, floor) op:s_chedule k
+  st1 := (rate, wd) op:a_damW (st, clip op:c_lip l:f_latten (ge, gq))
+  (w1, _, _, _) := st1
+  (e1, _) := template l:u_nflatten w1
+  v := l:v_ariances e l:m_acrostates b
+  mom := (m0, m, u) op:m_omentum k
+  (st1, mom l:e_ma (e1, te), k + 1, log c_at loss c_at rate c_at (('+ r_/ v) / f_loat t_ally v) c_at 'm_in r_/ v)
 }

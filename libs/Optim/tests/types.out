@@ -1,0 +1,7 @@
+l:f_initeDiff : (Float -> Float) -> Float -> Float
+l:s_gd : Num a => a -> (a, a) -> a
+l:a_damInit : Num a => Float -> (Float, Float, Float, a)
+l:a_damW : Num a => (Float, Float) -> ((Float, Float, Float, a), Float) -> (Float, Float, Float, a)
+l:c_lip : Float -> Float -> Float
+l:s_chedule : Num a => (a, a, Float) -> a -> Float
+l:m_omentum : Num a => (Float, Float, a) -> a -> Float

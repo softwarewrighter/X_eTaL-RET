@@ -1,0 +1,42 @@
+#!/usr/bin/env xetal
+# Ret: every gradient derived by hand (docs/mathematics.md section 3)
+# against central finite differences (Optim). A gradient passes when
+# max |g - fd| / max(1e-3, |g| + |fd|) < 1e-5 over all its elements.
+# Run with "just run Ret gradients".
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u:e_rr := { g fd -> 'm_ax r_/ r_avel (a_bs g - fd) / 0.001 m_ax (a_bs g) + a_bs fd }
+x := 4 3 r_eshape 12 sy:u_niform 21
+w := 2 3 r_eshape (2.0 * 6 sy:u_niform 22) - 1.0
+b := 0.3 -0.2
+dy := 4 2 r_eshape (2.0 * 8 sy:u_niform 23) - 1.0
+### Linear: L = sum (dy * linear (x, w, b))
+(dx, dw, db) := rt:l_inearBack (x, w, dy)
+ch:r_eport ("linear dx" ch:t_est ch:t_rue 1e-5 > dx u:e_rr (s_hape x) r_eshape '{ v -> '+ r_/ r_avel dy * rt:l_inear ((s_hape x) r_eshape v, w, b) } op:f_initeDiff r_avel x) ch:a_nd ("linear dw" ch:t_est ch:t_rue 1e-5 > dw u:e_rr (s_hape w) r_eshape '{ v -> '+ r_/ r_avel dy * rt:l_inear (x, (s_hape w) r_eshape v, b) } op:f_initeDiff r_avel w) ch:a_nd ("linear db" ch:t_est ch:t_rue 1e-5 > db u:e_rr '{ v -> '+ r_/ r_avel dy * rt:l_inear (x, w, v) } op:f_initeDiff b)
+### LayerNorm: L = sum (dy3 * layernorm x)
+g := 1.5 0.5 1.0
+c := 0.0 1.0 -0.5
+dy3 := 4 3 r_eshape (2.0 * 12 sy:u_niform 24) - 1.0
+(lx, lg, lc) := rt:l_ayerNormBack ((g, c), x, dy3)
+ch:r_eport ("layernorm dx" ch:t_est ch:t_rue 1e-5 > lx u:e_rr (s_hape x) r_eshape '{ v -> '+ r_/ r_avel dy3 * (g, c) rt:l_ayerNorm (s_hape x) r_eshape v } op:f_initeDiff r_avel x) ch:a_nd ("layernorm dg" ch:t_est ch:t_rue 1e-5 > lg u:e_rr '{ v -> '+ r_/ r_avel dy3 * (v, c) rt:l_ayerNorm x } op:f_initeDiff g) ch:a_nd ("layernorm dc" ch:t_est ch:t_rue 1e-5 > lc u:e_rr '{ v -> '+ r_/ r_avel dy3 * (g, v) rt:l_ayerNorm x } op:f_initeDiff c)
+### GELU: the derivative Phi(x) + x phi(x)
+xs := -2.5 -1.0 -0.1 0.0 0.4 1.0 3.0
+ch:r_eport ("gelu'" ch:t_est ch:t_rue 1e-5 > (rt:g_eluGrad xs) u:e_rr '{ v -> '+ r_/ rt:g_eluExact v } op:f_initeDiff xs)
+### The L1 loss: sign (p - y) / P, and 0 where p = y (the kink's subgradient)
+ch:r_eport ("l1 gradient" ch:t_est 0.0 -0.25 0.25 0.25 ch:n_ear rt:l_1Grad (1.0 2.0 5.0 0.0, 1.0 3.0 4.0 -1.0))
+### The whole model: D 3, K 3, H 4, 2 trajectories of 3 steps, a teacher different from the student
+(enc, pred) := (3, 3, 4) rt:i_nit 31
+(teacher, _) := (3, 3, 4) rt:i_nit 32
+hs := 2 3 3 r_eshape (2.0 * 18 sy:u_niform 33) - 1.0
+(loss, ge, gp, dh) := (enc, pred, teacher) rt:g_rad hs
+v0 := rt:f_latten (enc, pred)
+fd := '{ v -> ((enc, pred) rt:u_nflatten v) rt:l_ossOf (teacher, hs) } op:f_initeDiff v0
+p := pred rt:p_redict -1 d_rop_2 enc rt:m_acrostates hs
+y := 1 d_rop_2 teacher rt:m_acrostates hs
+ch:r_eport ("the loss is rt:l_oss" ch:t_est ((enc, pred, teacher) rt:l_oss hs) ch:n_ear loss) ch:a_nd ("no residual near the kink" ch:t_est ch:t_rue 0.0001 < 'm_in r_/ r_avel a_bs p - y) ch:a_nd ("every parameter's gradient" ch:t_est ch:t_rue 1e-5 > (rt:f_latten (ge, gp)) u:e_rr fd) ch:a_nd ("85 parameters" ch:t_est 85 ch:i_s t_ally v0) ch:a_nd ("flatten and unflatten" ch:t_est v0 ch:i_s rt:f_latten (enc, pred) rt:u_nflatten v0) ch:a_nd ("dh, through the student only (the teacher's targets held constant: the stop-gradient)" ch:t_est ch:t_rue 1e-5 > dh u:e_rr (s_hape hs) r_eshape '{ v -> ('+ r_/ r_avel a_bs (pred rt:p_redict -1 d_rop_2 enc rt:m_acrostates (s_hape hs) r_eshape v) - y) / f_loat t_ally r_avel y } op:f_initeDiff r_avel hs)
+### A batch of one equals the trajectory alone
+(l1, g1, q1, d1) := (enc, pred, teacher) rt:g_rad 1 s_elect hs
+(l2, g2, q2, d2) := (enc, pred, teacher) rt:g_rad (1 3 3) r_eshape 1 s_elect hs
+ch:r_eport ("same loss" ch:t_est l1 ch:n_ear l2) ch:a_nd ("same gradients" ch:t_est (rt:f_latten (g1, q1)) ch:n_ear rt:f_latten (g2, q2)) ch:a_nd ("dh keeps the input's shape" ch:t_est 3 3 ch:i_s s_hape d1)

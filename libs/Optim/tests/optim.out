@@ -1,0 +1,17 @@
+ok: sum of squares, within 1e-8 (rounding, not truncation: the error of a central difference on a quadratic is rounding alone)
+ok: sines
+2 checks, all passed
+ok: sgd
+1 check, all passed
+ok: step 1
+ok: step 2
+ok: steps counted
+3 checks, all passed
+ok: clipped
+ok: small gradients untouched
+2 checks, all passed
+ok: schedule
+ok: no warmup starts at 1
+2 checks, all passed
+ok: momentum
+1 check, all passed

@@ -1,6 +1,6 @@
 number = 6
 slug = "ret-backward"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 1 step 5 (toy-ret): ret-backward. Host: either.
 

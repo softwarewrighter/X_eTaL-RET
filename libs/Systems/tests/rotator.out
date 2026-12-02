@@ -1,0 +1,11 @@
+ok: micro 20 by 6, hidden 20 by 2
+ok: each step turns by 0.3
+ok: the radius is kept
+ok: no noise: x = E z
+ok: noise within its bound
+ok: the same hidden points
+ok: embedding row 3 is cos 3, sin 6
+7 checks, all passed
+ok: batch 3 by 20 by 6
+ok: row 1 is seed 4
+2 checks, all passed

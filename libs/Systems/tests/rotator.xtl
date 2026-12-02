@@ -1,0 +1,12 @@
+#!/usr/bin/env xetal
+# Systems: the rotator, a hidden point turning by a fixed angle, seen
+# through a fixed embedding. Run with "just run Systems rotator".
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+(x, z) := sy:r_otatorRun (6, 20, 0.3, 0.0, 4)
+(xn, zn) := sy:r_otatorRun (6, 20, 0.3, 0.05, 4)
+e := sy:r_otatorEmbedding 6
+r := 2 2 r_eshape (c_os 0.3) c_at (n_eg s_in 0.3) c_at (s_in 0.3) c_at c_os 0.3
+ch:r_eport ("micro 20 by 6, hidden 20 by 2" ch:t_est (20 6 c_at 20 2) ch:i_s (s_hape x) c_at s_hape z) ch:a_nd ("each step turns by 0.3" ch:t_est (1 d_rop z) ch:n_ear (-1 d_rop z) '+ '* i_nner o_\ r) ch:a_nd ("the radius is kept" ch:t_est ch:t_rue 1e-12 > 'm_ax r_/ a_bs ('+ r_/_2 z * z) - '+ r_/ (1 s_elect z) * 1 s_elect z) ch:a_nd ("no noise: x = E z" ch:t_est x ch:n_ear z '+ '* i_nner o_\ e) ch:a_nd ("noise within its bound" ch:t_est ch:t_rue 0.05 > 'm_ax r_/ r_avel a_bs xn - x) ch:a_nd ("the same hidden points" ch:t_est z ch:i_s zn) ch:a_nd ("embedding row 3 is cos 3, sin 6" ch:t_est ((c_os 3.0) c_at s_in 6.0) ch:n_ear 3 s_elect e)
+(bx, bz) := sy:r_otatorBatch (6, 20, 0.3, 0.05, 4 5 6)
+ch:r_eport ("batch 3 by 20 by 6" ch:t_est 3 20 6 ch:i_s s_hape bx) ch:a_nd ("row 1 is seed 4" ch:t_est xn ch:i_s 1 s_elect bx)

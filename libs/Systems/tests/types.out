@@ -14,3 +14,6 @@ l:c_hainRun : (Int, Int, Float, Float, Int) -> Float
 l:c_hainBatch : (Int, Int, Float, Float, Int) -> Float
 l:c_hainEnergy : Float -> Float
 l:m_odeEnergies : Float -> Float
+l:r_otatorEmbedding : Int -> Float
+l:r_otatorRun : Num a => (Int, Int, a, Float, Int) -> (Float, Float)
+l:r_otatorBatch : Num a => (Int, Int, a, Float, Int) -> (Float, Float)

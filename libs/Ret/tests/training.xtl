@@ -1,0 +1,17 @@
+#!/usr/bin/env xetal
+# Ret: training on the rotator (a hidden point turning by 0.3 a step,
+# seen in 6 dimensions with noise 0.05): the loss falls, on held-out
+# trajectories too, and the macrostate does not collapse. 100 steps,
+# full batch of 8 trajectories of 20 steps. Run with "just run Ret training".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+(hs, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, r_ange 8)
+(ht, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, 101 102 103 104)
+(enc, pred) := (6, 3, 16) rt:i_nit 1
+cfg := (100, 0.003, 0.01, 20, 0.1, 1.0, 0.99, 0.996, 100)
+((e1, p1), te, log) := ((enc, pred), cfg) rt:t_rain hs
+loss := 1 s_elect_2 log
+rate := 2 s_elect_2 log
+(_, _, log2) := ((enc, pred), cfg) rt:t_rain hs
+ch:r_eport ("a log row per step" ch:t_est 100 4 ch:i_s s_hape log) ch:a_nd ("the first loss is the initial model's" ch:t_est ((enc, pred, enc) rt:l_oss hs) ch:n_ear f_irst loss) ch:a_nd ("the loss falls below a fifth" ch:t_est ch:t_rue (0.2 * f_irst loss) > (e1, p1, te) rt:l_oss hs) ch:a_nd ("held-out trajectories too" ch:t_est ch:t_rue (0.2 * (enc, pred, enc) rt:l_oss ht) > (e1, p1, te) rt:l_oss ht) ch:a_nd ("warmup: rate 0 at step 0, 0.003 at step 20" ch:t_est 0.0 0.003 ch:n_ear 1 21 s_elect rate) ch:a_nd ("no collapse: every dimension's variance above 0.05" ch:t_est ch:t_rue 0.05 < 'm_in r_/ rt:v_ariances e1 rt:m_acrostates hs) ch:a_nd ("deterministic" ch:t_est log ch:i_s log2)

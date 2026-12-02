@@ -1,0 +1,76 @@
+## Optim: optimization over a flat parameter vector: finite differences, SGD, AdamW, clipping, schedules, EMA momentum
+## Import it with an alias of your choice: "op:" u_se< "Optim".
+## Put libs/Optim/src on XETAL_PATH ("just path"); the reference is libs/Optim/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Every function here works on one Float vector holding all of a
+## model's parameters (Ret's f_latten and u_nflatten convert), so one
+## gradient's global norm is the vector's norm and one AdamW state
+## covers the whole model, as PyTorch's single parameter group does in
+## the RET reference code. Formulas: docs/mathematics.md section 4.
+
+### Messages
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+### Gradients by finite differences
+
+## f_ op:f_initeDiff x: the gradient of a function f_ from a Float
+## vector to a number, at x, by central differences with step 1e-6:
+## (f(x + e) - f(x - e)) / 2e for each element. For checking
+## gradients derived by hand, not for training.
+l:f_initeDiff := { f_ x ->
+  e := 0.000001
+  '{ i -> ((f_ x a_mend (i, e + i s_elect x)) - f_ x a_mend (i, (i s_elect x) - e)) / 2.0 * e } e_ach r_ange t_ally x
+}
+
+### Updates
+
+## lr s_gd (w, g): one step of plain gradient descent, w - lr g.
+l:s_gd := { lr (w, g) -> w - lr * g }
+
+## a_damInit w: a fresh AdamW state for parameters w: (w, first
+## moments 0, second moments 0, steps taken 0).
+l:a_damInit := { w -> (w, 0.0 * w, 0.0 * w, 0) }
+
+## (lr, wd) a_damW (state, g): one AdamW step (PyTorch's, betas 0.9
+## and 0.999, eps 1e-8): the weights decay by lr wd first (decoupled,
+## on every parameter), then move by lr times the bias-corrected first
+## moment over the square root of the bias-corrected second moment.
+## Gives the next state.
+l:a_damW := { (lr, wd) ((w, m, v, k), g) ->
+  n_ot (s_hape w) m_atch s_hape g ? "shape-mismatch" []S_IGNAL "a gradient of shape " c_at (h:s_hown s_hape g) c_at " for parameters of shape " c_at h:s_hown s_hape w
+  j := k + 1
+  m1 := (0.9 * m) + 0.1 * g
+  v1 := (0.999 * v) + 0.001 * g * g
+  mh := m1 / 1.0 - 0.9 ^ f_loat j
+  vh := v1 / 1.0 - 0.999 ^ f_loat j
+  ((w * 1.0 - lr * wd) - lr * mh / 0.00000001 + s_qrt vh, m1, v1, j)
+}
+
+### Clipping and schedules
+
+## mx c_lip g: g scaled so that its norm is at most mx (PyTorch's
+## clip_grad_norm_: the factor mx / (norm + 1e-6), never above 1).
+l:c_lip := { mx g ->
+  n := s_qrt '+ r_/ g * g
+  g * 1.0 m_in mx / n + 0.000001
+}
+
+## (warmup, total, floor) s_chedule k: the learning-rate factor at
+## step k (counted from 0, as PyTorch's LambdaLR does): k / warmup
+## while k < warmup, then a cosine from 1 down to floor at step total.
+l:s_chedule := { (warmup, total, floor) k ->
+  k < warmup ? (f_loat k) / f_loat warmup m_ax 1
+  p := (f_loat k - warmup) / f_loat 1 m_ax total - warmup
+  floor + (1.0 - floor) * 0.5 * 1.0 + c_os (p_i @) * p
+}
+
+## (m0, m, u) m_omentum j: the EMA teacher's momentum after j updates,
+## rising linearly from m0 to m over u updates, then m (the reference
+## code's warmup: 0.99 to 0.996 over 1000).
+l:m_omentum := { (m0, m, u) j ->
+  j >= u ? m
+  m0 + ((f_loat j) / f_loat u) * m - m0
+}

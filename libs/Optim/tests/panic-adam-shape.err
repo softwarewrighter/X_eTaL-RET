@@ -1,0 +1,9 @@
+error[shape-mismatch]: a gradient of shape 3 for parameters of shape 2
+  --> ../src/Optim.xtl:43:37
+   |
+43 |   n_ot (s_hape w) m_atch s_hape g ? "shape-mismatch" []S_IGNAL "a gradient of shape " c_at (h:s_hown s_hape g) c_at " for parameters of shape " c_at h:s_hown s_hape w
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-adam-shape.xtl:4:1
+   |
+ 4 | (0.1, 0.0) op:a_damW (op:a_damInit 1.0 2.0, 1.0 2.0 3.0)
+   | -------------------------------------------------------- called from the program here

@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Optim: an error, as it should be. Run with "just run Optim panic-adam-shape".
+"op:" u_se< "Optim"
+(0.1, 0.0) op:a_damW (op:a_damInit 1.0 2.0, 1.0 2.0 3.0)

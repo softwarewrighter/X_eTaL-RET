@@ -1,7 +1,7 @@
 error[shape-mismatch]: a bias of shape 3 for weights of shape 2 3: one bias per output, shape 2
-  --> ../src/Ret.xtl:38:45
+  --> ../src/Ret.xtl:40:45
    |
-38 |   n_ot (s_hape b) m_atch 1 t_ake s_hape w ? "shape-mismatch" []S_IGNAL "a bias of shape " c_at (h:s_hown s_hape b) c_at " for weights of shape " c_at (h:s_hown s_hape w) c_at ": one bias per output, shape " c_at f_ormat 1 t_ake s_hape w
+40 |   n_ot (s_hape b) m_atch 1 t_ake s_hape w ? "shape-mismatch" []S_IGNAL "a bias of shape " c_at (h:s_hown s_hape b) c_at " for weights of shape " c_at (h:s_hown s_hape w) c_at ": one bias per output, shape " c_at f_ormat 1 t_ake s_hape w
    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: panic-linear-bias.xtl:4:1
    |

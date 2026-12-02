@@ -1,0 +1,23 @@
+ok: linear dx
+ok: linear dw
+ok: linear db
+3 checks, all passed
+ok: layernorm dx
+ok: layernorm dg
+ok: layernorm dc
+3 checks, all passed
+ok: gelu'
+1 check, all passed
+ok: l1 gradient
+1 check, all passed
+ok: the loss is rt:l_oss
+ok: no residual near the kink
+ok: every parameter's gradient
+ok: 85 parameters
+ok: flatten and unflatten
+ok: dh, through the student only (the teacher's targets held constant: the stop-gradient)
+6 checks, all passed
+ok: same loss
+ok: same gradients
+ok: dh keeps the input's shape
+3 checks, all passed

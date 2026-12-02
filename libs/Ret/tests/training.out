@@ -1,0 +1,8 @@
+ok: a log row per step
+ok: the first loss is the initial model's
+ok: the loss falls below a fifth
+ok: held-out trajectories too
+ok: warmup: rate 0 at step 0, 0.003 at step 20
+ok: no collapse: every dimension's variance above 0.05
+ok: deterministic
+7 checks, all passed

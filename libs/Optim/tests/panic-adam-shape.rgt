@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-adam-shape.xtl"
+exit_code = 1

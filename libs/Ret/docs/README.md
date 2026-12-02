@@ -29,10 +29,10 @@ teacher:   zbar from the encoder's moving average, never differentiated
 ```
 
 Pages that show results from this library say "RET, encoder depth 0":
-it is not the paper's one-layer transformer encoder. The gradients
-and training are in the next library; this one is the forward pass.
-The equations, and the gradients still to come, are in
-`docs/mathematics.md` at the repository's root.
+it is not the paper's one-layer transformer encoder. X_eTaL has no
+automatic differentiation, so every gradient here is derived by hand
+and checked against finite differences. The equations and the
+gradients are in `docs/mathematics.md` at the repository's root.
 
 Shapes: hidden states are `[T, D]` (one trajectory) or `[N, T, D]` (a
 batch); macrostates `[T, K]` or `[N, T, K]`. Weights are stored as
@@ -76,6 +76,53 @@ an encoder tuple.
 
 The stop-gradient of the paper's loss is structural here: nothing in
 Tier A differentiates the teacher.
+
+### Gradients
+
+Each backward function takes rows (a matrix with one example per row)
+and the gradient of the loss with respect to its output, and returns
+the gradients of its input and parameters, summed over the rows
+(`docs/mathematics.md` section 3).
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `rt:l_inearBack (x, w, dy)` | `Num a => (a, a, a) -> (a, a, a)` | `(dy . w, dy^T . x, dy summed)`: (dx, dw, db) |
+| `rt:l_ayerNormBack ((g, c), x, dy)` | `((Float, Float), Float, Float) -> (Float, Float, Float)` | (dx, dg, dc), with `dx = (dxh - mean dxh - xhat mean(dxh xhat)) / s` and `dxh = dy g` |
+| `rt:g_eluGrad x` | `Float -> Float` | the exact GELU's derivative, `Phi(x) + x phi(x)` |
+| `rt:l_1Grad (p, y)` | `(Float, Float) -> Float` | the gradient of `mean |p - y|`: `sign(p - y) / P`, 0 where `p = y` (PyTorch's subgradient at the kink) |
+| `(encoder, predictor, teacher) rt:g_rad hs` | `(...) -> Float -> (Float, encoder, predictor, Float)` | (loss, the encoder's gradient tuple, the predictor's, `dh` shaped like hs). The teacher gets none (the stop-gradient); `dh` flows through the student only, as steering needs it |
+
+### Flat vectors and training
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `rt:f_latten (encoder, predictor)` | `(...) -> Float` | every parameter in one vector, the encoder's four arrays then the predictor's ten, each row-major |
+| `model rt:u_nflatten v` | `(...) -> Float -> (...)` | the inverse: a model shaped like the template, filled from v |
+| `(encoder, predictor) rt:l_ossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:l_oss` with the model as one argument |
+| `rt:v_ariances zs` | `Float -> Float` | each macrostate dimension's variance over all trajectories and steps: the collapse watch |
+| `(model, config) rt:t_rain hs` | `(...) -> Float -> (model, teacher, log)` | full-batch training as the reference code trains: gradient, global-norm clipping, AdamW at the scheduled rate, then the teacher moved toward the encoder at the scheduled momentum. config is `(steps, lr, wd, warmup, floor, clip, m0, m, u)`; the paper's are `(_, 3e-4, 0.01, 300, 0.1, 1.0, 0.99, 0.996, 1000)`. The log has a row per step: loss, learning rate, mean and smallest variance of the student's macrostates |
+
+## Training on the rotator: what happened
+
+The rotator (Systems) is a hidden point turning by 0.3 radians a step,
+seen in 6 dimensions with noise 0.05: its effective theory is known
+and linear. Trained on 8 trajectories of 20 steps (D 6, K 3, H 16,
+learning rate 0.003, warmup 20, the paper's other settings):
+
+| | loss on 4 held-out trajectories | smallest variance of a macrostate dimension |
+| - | - | - |
+| at initialization | 0.884 | 0.468 |
+| 300 steps, EMA teacher (0.99 rising to 0.996) | 0.032 | 0.186 |
+| 300 steps, no EMA (the teacher a copy of the student each step) | 0.027 | 0.694 |
+
+The loss falls by a factor of almost 30 on trajectories the model never
+saw, and **neither run collapsed**. At this size the EMA teacher is
+not what prevents collapse: without it the macrostate's variance even
+grows. What does prevent it here is not yet tested (the output
+LayerNorm, which forbids a zero vector, and the stop-gradient are the
+candidates). A falling loss alone does not show that the macrostate
+carries the rotation: that is measured with closure scores, probes
+and baselines in the Closure and Baselines libraries.
 
 ## Examples
 
@@ -123,8 +170,27 @@ predictor of width 8, and the macrostates of a batch:
   that constant macrostate), and not 0 for another teacher.
 - Errors: weights or bias of the wrong shape, an input of the wrong
   width, a trajectory of one step.
+- **Every gradient against finite differences** (`tests/gradients.xtl`):
+  linear (dx, dw, db), LayerNorm (dx, dg, dc), GELU's derivative, and
+  the whole model's 85 parameter gradients and `dh`, each within
+  `max |g - fd| / max(1e-3, |g| + |fd|) < 1e-5`, on random inputs whose
+  residuals stay away from the L1 kink (checked); the kink's
+  subgradient by hand; `f_latten` and `u_nflatten` inverse to each
+  other; a batch of one equal to the trajectory alone. Reintroducing
+  a right-to-left grouping error into LayerNorm's backward makes three
+  of these checks fail.
+- **Training** (`tests/training.xtl`, 100 steps on the rotator): the
+  loss falls below a fifth of its start, on held-out trajectories too;
+  the warmup's first rate is 0; no dimension's variance falls below
+  0.05; the run is deterministic.
 
 ## Demos
+
+- [`demos/training-lab.xtl`](../demos/training-lab.xtl): one batch
+  stepped through stage by stage with its shapes (hidden states, the
+  macrostates, the predictor's inputs, the teacher's targets, the
+  loss, a 478-value gradient and its clipping, `dh`), then 100 training
+  steps with the loss and the macrostate's variance every 10 steps.
 
 - [`demos/pipeline.xtl`](../demos/pipeline.xtl): the shapes through
   the pipeline on 8 gas trajectories (`8 50 64` hidden states to
@@ -133,6 +199,12 @@ predictor of width 8, and the macrostates of a batch:
   is 0.75 MiB in FP16, its macrostates 0.125 MiB, and a depth-0 model
   has 231,424 parameters (the paper's one-layer transformer encoder at
   `d_h = 768` adds several million more).
+
+## Speed
+
+A training step at the rotator's size (160 rows, 478 parameters) takes
+about 26 milliseconds in the interpreter: 100 steps in under 3
+seconds, 300 in about 8.
 
 ## Provenance
 

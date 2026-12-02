@@ -79,6 +79,21 @@ the velocities, `2m` values a step.
 | `sy:c_hainEnergy ms` | `Float -> Float` | the total energy at each step |
 | `sy:m_odeEnergies ms` | `Float -> Float` | the energy in each mode at each step, T by m; the rows sum to the total |
 
+### The rotator
+
+The simplest system with a known effective theory: a hidden point in
+the plane turning by a fixed angle each step, `z_(t+1) = R z_t`, a
+linear and closed macro-dynamics, seen through a fixed embedding into
+`d` dimensions (row `i` is `(cos i, sin 2i)`) plus uniform noise. A
+good macrostate recovers the plane, up to a linear map, and predicts
+its next value from its current one alone.
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `sy:r_otatorEmbedding d` | `Int -> Float` | the fixed embedding, d by 2 |
+| `sy:r_otatorRun (d, steps, angle, noise, seed)` | `(Int, Int, Float, Float, Int) -> (Float, Float)` | (microstate, steps by d; the hidden points, steps by 2), the start uniform in `(-1, 1)^2` |
+| `sy:r_otatorBatch (d, steps, angle, noise, seeds)` | `(Int, Int, Float, Float, Int) -> (Float, Float)` | one run per seed: (N by steps by d, N by steps by 2) |
+
 ## Examples
 
 From `../tests/examples.xtl`:
@@ -124,6 +139,9 @@ A gas of 16 particles for 200 steps is a 200 by 64 microstate:
   200 steps of 0.02 (measured: 0.024% and 0.017%; at a step of 0.05
   they are 0.15% and 0.10%, which the test would reject); the mode
   energies summing to the total.
+- The rotator: each step turns the hidden point by the angle (checked
+  against the rotation matrix), the radius is kept, without noise the
+  microstate is exactly `E z`, the noise stays in its bound.
 - Batches equal to the runs of their seeds.
 - Errors: a seed out of range, a step too long for the gas, heats of
   the wrong length, a chain of no masses.

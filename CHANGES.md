@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 16:47 `lib` Ret's gradients and training, Optim, Systems' rotator (Saga 1 step 6): every backward derived by hand and checked by finite differences (a mutation of LayerNorm's backward is caught); AdamW, clipping and schedules against a Python oracle; rt:t_rain; on the rotator the held-out loss falls 0.884 -> 0.032 with no collapse, and without the EMA too (0.027): the EMA is not what prevents collapse at this size
 - 16:03 `docs` docs/ELI5-paper.md and docs/ELI5-project.md (Saga 1 step 5, the user's request): the paper and this project explained simply, linked from the README
 - 16:00 `lib` Ret (Saga 1 step 4): the forward pass of Tier A -- linear in PyTorch's layout over Neural's d_ense, LayerNorm, exact GELU, PyTorch-style initialization, the depth-0 encoder, the residual-MLP predictor, the EMA teacher, the L1 loss; checked against an independent plain-Python reference; causality and zero-loss tests; the pipeline demo; step 5 (eli5-docs) inserted at the user's request
 - 15:44 `lib` Systems (Saga 1 step 3): a pure Park-Miller generator; the particle gas and its temperature, momentum, wall pressure and density; the oscillator chain, its exact normal modes and energies; batches; 12 baselines, the reference page and two demos

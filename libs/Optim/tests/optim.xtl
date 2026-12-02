@@ -1,0 +1,24 @@
+#!/usr/bin/env xetal
+# Optim: AdamW, clipping and the schedules against values from a
+# separate plain-Python implementation of PyTorch's documented
+# formulas; finite differences on functions with known gradients.
+# Run with "just run Optim optim".
+"op:" u_se< "Optim"
+"ch:" u_se< "Check"
+### Finite differences: the gradient of sum x^2 is 2x; of sin x . 1 is cos x
+ch:r_eport ("sum of squares, within 1e-8 (rounding, not truncation: the error of a central difference on a quadratic is rounding alone)" ch:t_est ch:t_rue 1e-8 > 'm_ax r_/ a_bs 2.0 -4.0 6.0 - '{ v -> '+ r_/ v * v } op:f_initeDiff 1.0 -2.0 3.0) ch:a_nd ("sines" ch:t_est ch:t_rue 1e-9 > 'm_ax r_/ a_bs (c_os 0.3 1.2) - '{ v -> '+ r_/ s_in v } op:f_initeDiff 0.3 1.2)
+### SGD: w - lr g
+ch:r_eport ("sgd" ch:t_est 0.95 -2.01 ch:n_ear 0.1 op:s_gd (1.0 -2.0, 0.5 0.1))
+### AdamW (betas 0.9 0.999, eps 1e-8, decoupled decay): two steps, lr 0.1, decay 0.01
+s0 := op:a_damInit 1.0 -2.0
+s1 := (0.1, 0.01) op:a_damW (s0, 0.5 0.1)
+s2 := (0.1, 0.01) op:a_damW (s1, -0.5 0.3)
+(w1, _, _, k1) := s1
+(w2, _, _, k2) := s2
+ch:r_eport ("step 1" ch:t_est 0.899000002 -2.097999990000001 ch:n_ear w1) ch:a_nd ("step 2" ch:t_est 0.9033641597874735 -2.1876800978044098 ch:n_ear w2) ch:a_nd ("steps counted" ch:t_est 1 2 ch:i_s k1 c_at k2)
+### Global-norm clipping to 1: 3 4 has norm 5
+ch:r_eport ("clipped" ch:t_est 0.599999880000024 0.799999840000032 ch:n_ear 1.0 op:c_lip 3.0 4.0) ch:a_nd ("small gradients untouched" ch:t_est 0.3 0.4 ch:n_ear 1.0 op:c_lip 0.3 0.4)
+### Linear warmup (10 steps) then cosine to a floor of 0.1 at step 110
+ch:r_eport ("schedule" ch:t_est 0.0 0.5 1.0 0.55 0.1 ch:n_ear '{ k -> (10, 110, 0.1) op:s_chedule k } e_ach 0 5 10 60 110) ch:a_nd ("no warmup starts at 1" ch:t_est 1.0 ch:n_ear (0, 100, 0.1) op:s_chedule 0)
+### The teacher's momentum: 0.99 rising to 0.996 over 1000 updates
+ch:r_eport ("momentum" ch:t_est 0.99 0.993 0.996 0.996 ch:n_ear '{ j -> (0.99, 0.996, 1000) op:m_omentum j } e_ach 0 500 1000 2000)

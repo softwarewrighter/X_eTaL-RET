@@ -1,8 +1,9 @@
 # Systems
 
 Synthetic microscopic systems with known macrovariables: a particle
-gas (temperature, pressure, momentum, density) and a chain of
-oscillators (total and normal-mode energies), each deterministic from
+gas (temperature, pressure, momentum, density), a chain of
+oscillators (total and normal-mode energies) and a rotator (a hidden
+point turning in the plane), each deterministic from
 a seed, as the ground truth an effective theory should rediscover.
 
 ```

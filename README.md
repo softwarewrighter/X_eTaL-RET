@@ -41,14 +41,16 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 
 | Library | Alias | What |
 | ------- | ----- | ---- |
-| [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model's forward pass (Tier A): the paper's encoder at depth 0, the residual-MLP predictor, the EMA teacher, the L1 loss |
-| [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density) and a chain of oscillators (total and normal-mode energies), deterministic from a seed |
+| [Optim](libs/Optim/docs/README.md) | `op:` | optimization over a flat parameter vector: finite differences, SGD, AdamW, clipping, schedules, the teacher's momentum |
+| [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model (Tier A): the paper's encoder at depth 0, the residual-MLP predictor, the EMA teacher, the L1 loss, their hand-derived gradients and training |
+| [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density), a chain of oscillators (total and normal-mode energies) and a rotator, deterministic from a seed |
 
 ## Status
 
-The synthetic systems and the Tier A model's forward pass are in
-place; its gradients and training come next. There are no RET results
-yet. Every number this project publishes will
+The synthetic systems and the Tier A model, with hand-derived
+gradients and training, are in place; closure scores and baselines
+come next. RET trains without collapse on the rotator, but whether its
+macrostate captures the rotation is not yet measured. Every number this project publishes will
 come from a recorded run, beside matched baselines (random projection,
 PCA, temporal averaging, autoencoders), with negative results kept.
 

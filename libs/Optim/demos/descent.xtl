@@ -1,0 +1,17 @@
+#!/usr/bin/env xetal
+# Optim: SGD and AdamW minimizing a stretched bowl, f(w) = w1^2 + 25 w2^2,
+# from (1, 1), 50 steps each. SGD's step must be small for the steep
+# direction, so it crawls along the shallow one; AdamW scales each
+# direction by its own gradient history. Run with "just demo Optim descent".
+"op:" u_se< "Optim"
+u:g_rad := { w -> 2.0 * w * 1.0 25.0 }
+u:b_owl := { w -> '+ r_/ w * w * 1.0 25.0 }
+u:a_dam := { s ->
+  (w, _, _, _) := s
+  (0.1, 0.0) op:a_damW (s, u:g_rad w)
+}
+sgd := 50 '{ w -> 0.03 op:s_gd (w, u:g_rad w) } p_ower 1.0 1.0
+(ad, _, _, _) := 50 'u:a_dam p_ower op:a_damInit 1.0 1.0
+"start f    " c_at f_ormat u:b_owl 1.0 1.0
+"SGD w, f   " c_at (f_ormat sgd) c_at "   " c_at f_ormat u:b_owl sgd
+"AdamW w, f " c_at (f_ormat ad) c_at "   " c_at f_ormat u:b_owl ad

@@ -1,4 +1,4 @@
-## Systems: synthetic microscopic systems with known macrovariables: a particle gas and a chain of oscillators
+## Systems: synthetic microscopic systems with known macrovariables: a particle gas, a chain of oscillators and a rotator
 ## Import it with an alias of your choice: "sy:" u_se< "Systems".
 ## Put libs/Systems/src on XETAL_PATH ("just path"); the reference is libs/Systems/docs.
 ## Names with l: are exported; those under h: are private to this file.
@@ -254,4 +254,49 @@ l:m_odeEnergies := { ms ->
   q := x '+ '* i_nner o_\ phi
   p := v '+ '* i_nner o_\ phi
   0.5 * (p * p) + (q * q) * ((f_irst s_hape q) c_at t_ally w) r_eshape w * w
+}
+
+### The rotator
+
+## The simplest system with a known effective theory: a hidden point
+## in the plane turning by a fixed angle each step, z_(t+1) = R z_t, a
+## linear and closed macro-dynamics; what is observed is the point seen
+## through a fixed embedding into d dimensions, plus noise. A good
+## macrostate recovers the plane (up to a linear map) and predicts its
+## next value from its current one alone.
+
+## r_otatorEmbedding d: the fixed embedding, d by 2: row i is (cos i,
+## sin 2i), deterministic so that every trajectory shares it.
+l:r_otatorEmbedding := { d ->
+  i := f_loat r_ange d
+  o_\ (2 c_at d) r_eshape (c_os i) c_at s_in 2.0 * i
+}
+
+## r_otatorRun (d, steps, angle, noise, seed): a trajectory of the
+## rotator: the start point uniform in (-1, 1)^2, turned by angle
+## (radians) each step; observed as x_t = E z_t + noise, the noise
+## uniform in (-noise, noise). Gives (the microstate, steps by d; the
+## hidden points, steps by 2).
+l:r_otatorRun := { (d, steps, angle, noise, seed) ->
+  d < 2 ? "domain" []S_IGNAL "the rotator needs at least 2 observed dimensions, got " c_at f_ormat d
+  u := (2 + steps * d) l:u_niform seed
+  z0 := (2.0 * 2 t_ake u) - 1.0
+  (c, s) := (c_os angle, s_in angle)
+  (_, zs) := steps '{ (p, acc) -> h:t_urn (c, s, p, acc) } p_ower (z0, 0 t_ake 0.0)
+  z := (steps c_at 2) r_eshape zs
+  x := z '+ '* i_nner o_\ l:r_otatorEmbedding d
+  (x + noise * (2.0 * (steps c_at d) r_eshape 2 d_rop u) - 1.0, z)
+}
+
+## One turn of the rotator, the point recorded before it turns.
+h:t_urn := { (c, s, p, acc) ->
+  (x, y) := (1 s_elect p, 2 s_elect p)
+  (((c * x) - s * y) c_at (s * x) + c * y, acc c_at p)
+}
+
+## r_otatorBatch (d, steps, angle, noise, seeds): one r_otatorRun per
+## seed: (microstates, N by steps by d; hidden points, N by steps by 2).
+l:r_otatorBatch := { (d, steps, angle, noise, seeds) ->
+  rs := '{ k -> l:r_otatorRun (d, steps, angle, noise, k) } m_ap seeds
+  (m_ix '{ r -> (x, _) := d_isclose r; x } m_ap rs, m_ix '{ r -> (_, z) := d_isclose r; z } m_ap rs)
 }
