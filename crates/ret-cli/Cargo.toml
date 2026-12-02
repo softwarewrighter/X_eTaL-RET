@@ -1,0 +1,19 @@
+[package]
+name = "ret-cli"
+description = "The ret command: X_eTaL-RET's native tools"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "ret"
+path = "src/main.rs"
+
+[dependencies]
+ret-trace = { path = "../ret-trace" }
+clap = { version = "4.6.10", features = ["derive"] }
+anyhow.workspace = true
+
+[dev-dependencies]
+tempfile = "3.27.0"

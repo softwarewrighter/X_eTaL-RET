@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 19:14 `feat` trace files in Rust (Saga 2 step 2): crates/ret-trace (text form exact both ways with X_eTaL's Trace, metadata, native safetensors shards, memory-mapped reading) and the ret command (trace info, to-native, to-text)
 - 19:01 `build` the native workspace (Saga 2 step 1): Cargo workspace, crates/ret-backend (device selection), capability tests, Candle 0.11.1 chosen on evidence (docs/gpu-backends.md), Rust checks in the gate, just build / test-rust / capabilities
 - 18:40 `plan` Saga 1 retro (Saga 1 step 10): what was delivered and found, what X_eTaL did well and what cost the most, the deferred list, Saga 2 reviewed with hosts (super: M1 Ultra, Metal; CUDA as a lane); offers R2, R3 to X_eTaL-tensors; the docs say plainly that the gas is the paper's analogy and this project's test bed, not an LLM (the user's question)
 - 18:37 `lib` the trace format (Saga 1 step 9): docs/trace-format.md (text and native forms, state_dict names, storage arithmetic), Trace (tr:) with exact round trips, fixtures/gas and fixtures/chain (`just fixtures`) checked by tests; Saga 2 put next and step 10 trimmed (the user's choice)

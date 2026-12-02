@@ -112,7 +112,9 @@ trace/
 ```
 
 - **Tensors**: one per trajectory and layer, `traj.<id>.layer.<L>`, of
-  shape `[T_i, D]` and the stored precision (`F16`, `BF16` or `F32`).
+  shape `[T_i, D]` and the stored precision (`F16`, `BF16`, `F32`, or
+  `F64` for exact traces such as Tier A's fixtures); `meta.json` says
+  which (`dtype`).
   Trajectories keep their own lengths: no padding and no mask tensor;
   the length is the tensor's first axis.
 - **index.jsonl** lines: `id`, `shard`, `tensor`, `length`, `prompt_id`,
@@ -125,8 +127,37 @@ trace/
   the file name and in its `__metadata__`), so macrostates are never
   separated from their encoder.
 
-The Rust crate for this form is Saga 2's (`ret-trace`); its tests read
-the text fixtures below and must agree with them value for value.
+- **arrays.safetensors** holds every other array whole (targets,
+  labels, the training log), under its name. Splits go to
+  `splits.json`, macrostates to their own shards when a `model` is
+  present.
+- **The `format` key belongs to the form**: each form's writer adds its
+  own (`ret-trace-text 1`, or `ret-trace-native 1` with `dtype`), and
+  its reader checks and removes it, so converting between forms keeps
+  the rest of the metadata unchanged.
+
+## The Rust side
+
+`crates/ret-trace` reads and writes both forms (`Trace::read_text`,
+`write_text`; `native::read`, `native::write` with a dtype and a shard
+size); the `ret` command converts and describes traces:
+
+```bash
+cargo run --release -p ret-cli -- trace info fixtures/gas
+cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native --dtype f32
+cargo run --release -p ret-cli -- trace to-text work/gas-native work/gas-text
+```
+
+Its tests check the fixtures' text-to-native-to-text round trip
+exactly in f64 and within each precision otherwise (f32 1e-6, f16 1e-3,
+bf16 8e-3 relative), shards, the model hash, damaged files, and,
+against the pinned xetal itself, that X_eTaL reads every file Rust
+rewrites from the fixtures as exactly the array X_eTaL wrote (a
+deliberate 6-decimal rounding on the Rust side makes that test fail).
+In this version an in-memory trace is rectangular, `[N, T, D]`: the
+native files allow trajectories of different lengths, and reading
+them into one array is refused with an error until the capture step
+needs it.
 
 ## How big traces get
 
