@@ -35,3 +35,6 @@ __pycache__/
 
 # the site's build output (published to gh-pages, not tracked on main)
 /pages/
+
+# the reference environment (uv, reference/python)
+reference/python/.venv/

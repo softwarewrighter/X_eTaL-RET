@@ -206,3 +206,45 @@ fn metal_f32_is_close_to_tier_a() {
         assert!(ze < 1e-5 && le < 1e-3, "{name}: {ze} {le}");
     }
 }
+
+/// The paper's own code: the reference encoder at depth 0 and predictor
+/// (fixtures/reference/depth0, from reference/python/make_fixtures.py,
+/// float64) give the macrostates, loss and gradients Tier B gives. So
+/// Tier A is the authors' model, not only X_eTaL's version of it.
+#[test]
+fn the_reference_codes_depth0_model_is_tier_as() {
+    let t = Trace::read_text(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/reference/depth0"),
+    )
+    .unwrap();
+    let dev = Device::Cpu;
+    let p = Params::from_model(model(&t, "model"), 14, &dev, DType::F64).unwrap();
+    let h = tensor(&t.hidden, &dev, DType::F64);
+    let ze = err(
+        &values(&encode(p.encoder(), &h).unwrap()),
+        &t.array("macrostates").unwrap().data,
+    );
+    let vars: Vec<candle_core::Var> =
+        p.0.iter()
+            .map(|x| candle_core::Var::from_tensor(x).unwrap())
+            .collect();
+    let live: Vec<Tensor> = vars.iter().map(|v| v.as_tensor().clone()).collect();
+    let teacher = Params::from_model(model(&t, "teacher"), 4, &dev, DType::F64).unwrap();
+    let l = loss(&live, &teacher.0, &h).unwrap();
+    let g = l.backward().unwrap();
+    let grad = model(&t, "grad");
+    let want = grad.arrays.iter().find(|a| a.name == "loss").unwrap().data[0];
+    let le = (l.to_scalar::<f64>().unwrap() - want).abs() / want.abs();
+    let ge = vars
+        .iter()
+        .zip(NAMES)
+        .map(|(v, n)| {
+            err(
+                &values(g.get(v.as_tensor()).unwrap()),
+                &grad.arrays.iter().find(|a| a.name == n).unwrap().data,
+            )
+        })
+        .fold(0.0, f64::max);
+    println!("reference depth 0: macrostates {ze:.2e}, loss {le:.2e}, gradients {ge:.2e}");
+    assert!(ze < 1e-12 && le < 1e-12 && ge < 1e-12, "{ze} {le} {ge}");
+}

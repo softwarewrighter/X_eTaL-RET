@@ -64,7 +64,10 @@ The microstate is the prefix of hidden vectors at one middle layer,
 1). In the code, `h` is the output of decoder block `layer_index`
 taken by a forward hook (`ret/extraction/hooks.py`: the block's output
 tuple's first element, the residual stream after that block), with an
-early exit after the hooked layer.
+early exit after the hooked layer. Checked by running it
+(fixtures/reference/pythia): for Pythia-160M, `layers[6]`'s output is
+exactly transformers' `output_hidden_states[7]`, the residual stream
+after the seventh block.
 
 ### Encoder (App. C; `ret/models/encoders.py`)
 

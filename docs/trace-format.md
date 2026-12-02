@@ -186,6 +186,13 @@ between that and caching a subset (a few GiB fits every machine here).
 | `fixtures/gas/` | `hidden` [20, 30, 24], `macrostates` [20, 30, 8], `temperature`, `momentum`, `wall_impulse`, the three splits, `training_log`, `model/` and `teacher/` (RET trained as in experiments/gas/main.xtl), `init/` (the model before training), `grad/` (Tier A's `loss` and every parameter's gradient for `model/` and `teacher/` on the training trajectories), `steps3/` and `steps3_teacher/` (after 3 steps of the same configuration), `meta.txt` |
 | `fixtures/chain/` | `hidden` [20, 40, 8], `macrostates` [20, 40, 4], `mode_energies`, the splits, `training_log`, `model/`, `teacher/`, `init/`, `grad/`, `steps3/`, `steps3_teacher/`, `meta.txt` |
 
+`fixtures/reference/` holds fixtures from the RET paper's own code
+(reference/python, `just reference-fixtures`): `pythia/` (Pythia-160M's
+layer-6 hidden states for two committed sentences, float32 and float16,
+with token ids), `depth0/` and `depth1/` (a tiny reference encoder and
+predictor in float64 with macrostates, loss and every gradient). See
+reference/python/README.md.
+
 The Trace library's `tests/fixtures.xtl` checks that they are current:
 the hidden states equal a fresh simulation, the split is `cl:s_plit`'s,
 and the stored model reproduces the stored macrostates exactly. They

@@ -9,7 +9,7 @@ Behavior via Representational Effective Theory"
 ([arXiv 2605.09294](https://arxiv.org/abs/2605.09294)).
 
 New here? Read [the paper, explained simply](docs/ELI5-paper.md) and
-[this project, explained simply](docs/ELI5-project.md).
+[this project, explained simply](docs/ELI5-project.md). Every measured result so far is in [docs/results.md](docs/results.md).
 
 ## The idea
 

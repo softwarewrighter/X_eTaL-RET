@@ -1,0 +1,96 @@
+# Results
+
+Every measured result of this project, newest first within each part,
+each with the program or test that produced it and where the details
+are. A number appears here only if a recorded run or a test produces
+it (plan R10); nothing is an illustration. Updated by every step that
+measures something.
+
+All RET results so far are **Tier A or its Rust twin with the paper's
+encoder at depth 0**, `z_t = LayerNorm(W h_t + b)`, on simulated
+systems. The paper's gas is an analogy for an LLM's hidden states; this
+project's simulated systems are a test bed with known answers, so these
+results test the method, not language models. No language-model result
+exists yet.
+
+## 1. Does RET rediscover known macrovariables? (simulated systems)
+
+Source: `experiments/gas/*.xtl`, `experiments/chain/*.xtl` (recorded,
+`just test-experiments`); details and caveats in
+[experiments.md](experiments.md). Test-set scores; trajectories split
+whole; settings fixed before running.
+
+| Finding | Numbers |
+| ------- | ------- |
+| On the gas, RET's macrostate is the most self-predictable (closure R^2) | RET 0.867 (0.79 to 0.92 across K 4/8 and two seeds) against 0.36 to 0.71 for raw states, PCA, random projection, causal averaging, a linear autoencoder |
+| ... and the only one still predictable 3 steps ahead | RET 0.579; the others -0.85 to 0.11 |
+| But it does not carry the gas's physics | linear probes from RET: temperature 0.049, momentum -0.133; even when RET is given squared states (temperature then linear in its input): -3.1 |
+| The information is there for a quadratic reader | squared states give temperature 1.000; raw states give momentum 1.000 |
+| On the chain of oscillators, nothing separates RET | closure 0.962 to 0.971 for every linear representation, RET 0.966; RET's 3-step rollout the weakest (0.748) |
+| No linear summary carries an energy | mode-energy probes -0.50 to -0.34 for all; pairwise products 1.000 |
+| The EMA teacher helps closure | gas 0.867 with, 0.792 without; chain 0.966 with, 0.946 without |
+| K 2 is degenerate under LayerNorm | chain closure -8256 (each dimension only takes two values) |
+
+Interpretation: RET's objective keeps what is predictable from itself;
+in these systems that is not temperature or the mode energies. Closure
+and "about the physics" came apart.
+
+## 2. Does the measuring apparatus work? (known answers)
+
+Source: Closure's `tests/closure.xtl` and `demos/known-answers.xtl`;
+Systems' tests.
+
+| Check | Numbers |
+| ----- | ------- |
+| Closure of the rotator's true hidden points (a closed linear system) | 0.998 |
+| Closure of noise of the same shape | -0.025 |
+| Rollout of the true points 3 steps ahead | above 0.9 |
+| The gas simulation obeys the ideal-gas law, P = N T | 5.98 against 6.06 |
+| The oscillator chain conserves energy (leapfrog, dt 0.02) | total within 0.024%, each mode within 0.017% |
+| Every hand-derived Tier A gradient against finite differences | all within 1e-5 relative (85 parameters, dh); a deliberate error in LayerNorm's backward fails 3 checks |
+| Tier A's forward pass against an independent Python implementation | equal to Check's tolerance |
+
+## 3. Does Tier B (Rust, GPU) compute what Tier A computes?
+
+Source: `crates/ret-model/tests/parity.rs` (`just parity`),
+`crates/ret-backend/tests/capabilities.rs` (`just capabilities`),
+`crates/ret-trace/tests/`; details in [gpu-backends.md](gpu-backends.md).
+Largest difference over largest magnitude, on the fixtures.
+
+| Comparison | Gas | Chain |
+| ---------- | --- | ----- |
+| Macrostates, f64 CPU | 8.5e-16 | 6.9e-16 |
+| Loss and every gradient, f64 CPU | 1.1e-15, 3.6e-15 | 1.6e-16, 4.2e-15 |
+| Model after 3 training steps, f64 CPU | 5.4e-16 | 3.6e-16 |
+| 150-step training: log, model, teacher, f64 CPU | 5.3e-15, 4.2e-14, 9.4e-15 | 3.2e-15, 1.5e-13, 4.9e-14 |
+| Macrostates, Metal f32 | 2.2e-7 | 3.5e-7 |
+| 150-step loss curve, Metal f32 | 1.5e-4 | 2.1e-5 |
+
+| Against the paper's own code (fixtures/reference) | Number |
+| ------------------------------------------------- | ------ |
+| Tier B's depth-0 model against the reference encoder and predictor at depth 0 (float64): macrostates, loss, gradients | 2.6e-16, 2.3e-16, 9.1e-16: Tier A is the authors' model at depth 0 |
+| The paper's "layer 6" hook on Pythia-160M | exactly transformers' `output_hidden_states[7]` (after the seventh block) |
+| Pythia-160M loaded in float16 (the paper's setting) against float32 | hidden states differ by up to 6.1e-4 of their largest magnitude |
+
+| Other measurement | Number |
+| ----------------- | ------ |
+| Candle autodiff against finite differences (85 gradients, f64) | 7.3e-8 |
+| Metal f32 gradients against CPU f64 | 2.3e-5 |
+| 1024^3 f32 matrix product, Mac Studio M1 Ultra | Metal 0.5 ms (about 4.7 TFLOP/s), CPU 2.5 to 3.1 ms |
+| Trace files: X_eTaL reads every Rust-rewritten fixture as exactly what it wrote | all fixture files, exact |
+| A defect found in Candle 0.11.1 | `gelu_erf`'s backward uses 0.398942 for 1/sqrt(2 pi): gradients 1.75e-6 off; worked around |
+
+## 4. Speed
+
+| What | Number |
+| ---- | ------ |
+| X_eTaL's matrix product (`'+ '* i_nner`) | about 100 ns per multiply-add (ask X1) |
+| One Tier A training step, rotator size (160 rows, 478 parameters) | about 26 ms |
+| One experiment program (several models trained and scored) | about 2.5 minutes |
+| Training both fixtures, 150 steps each | X_eTaL about 27 s; Tier B a fraction of a second on the CPU |
+
+## Not yet measured
+
+The paper's own results on Pythia-160M (closure against PCA, the
+planted-boundary contrast) are Saga 2's goal; nothing about language
+models is claimed here until then.

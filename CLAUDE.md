@@ -452,7 +452,9 @@ Read before working:
 
 1. `just gate` passes.
 2. Docs updated: README, the library's README, its docs page and
-   demos, `CHANGES.md`, `docs/plan.md`, the asks docs as needed.
+   demos, `CHANGES.md`, `docs/plan.md`, the asks docs as needed, and
+   `docs/results.md` whenever the step measured something (the user's
+   request, 2026-12-01: every measured result, with its source).
 3. `.gitignore` covers new build output (`git status` shows nothing
    unexpected).
 4. A detailed commit to `main`, including `.agentrail/`.

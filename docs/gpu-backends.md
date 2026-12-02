@@ -63,9 +63,13 @@ dimensions (16) with base 10000, `use_parallel_residual: true`
 (`x + attention(LN1(x)) + MLP(LN2(x))`), untied input and output
 embeddings, vocabulary 50,304, weights stored as float16. The paper
 hooks the output of block 6 (`layer_index: 6` in its config, a forward
-hook on `layers[6]`: the residual stream after the seventh block,
-counting from 0). Step 5 checks which block that is against the
-reference environment's hidden states before capturing anything.
+hook on `layers[6]`). The reference environment settled which entry
+that is: the hook's output equals transformers'
+`output_hidden_states[7]` exactly (entry 0 being the embeddings), the
+residual stream after the seventh decoder block, index 6
+(fixtures/reference/pythia). Loading the model in float16, as the
+paper's configuration does, moves those hidden states by up to 6.1e-4
+of their largest magnitude.
 
 ## Devices
 
@@ -90,6 +94,7 @@ when present, `Want::Cpu` for parity runs.
 | ... the 150-step run: log, model, teacher | f64, CPU | 1e-9 | 5.3e-15, 4.2e-14, 9.4e-15 (gas); 3.2e-15, 1.5e-13, 4.9e-14 (chain) |
 | Metal against Tier A: macrostates | f32 | 1e-5 | 2.2e-7 (gas), 3.5e-7 (chain) |
 | ... the 150-step loss curve | f32 | 1e-3 | 1.5e-4 (gas), 2.1e-5 (chain) |
+| Tier B against the paper's own code (fixtures/reference/depth0, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 2.6e-16, 2.3e-16, 9.1e-16 |
 
 `just parity` runs these (`crates/ret-model/tests/parity.rs`) and prints
 the numbers. Tier A's training of both fixtures takes about 27 seconds

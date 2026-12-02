@@ -1,0 +1,41 @@
+# The reference environment
+
+The RET paper's own code, run in isolation (plan R7) to make fixtures
+that Tier B is checked against: a second oracle beside Tier A.
+
+- `scripts/reference.sh` (`just reference`) clones
+  [github.com/ustaomeroglu/RET](https://github.com/ustaomeroglu/RET)
+  (MIT) at commit `8eccd28bb3d4821dce08ff3899080ff73668bbb5` into
+  `work/ret-reference`. It is imported from there, never installed,
+  never edited.
+- This directory is a uv project (Python only through uv): torch,
+  transformers, numpy, pyyaml, safetensors. The reference package's own
+  dependency list (wandb, datasets, spacy, accelerate, sae-lens and
+  others) is not installed: the modules used here need none of them.
+- `make_fixtures.py` (`just reference-fixtures`) writes
+  `fixtures/reference/` in the trace text form (docs/trace-format.md),
+  numbers as the shortest decimals that read back exactly:
+
+| Directory | What |
+| --------- | ---- |
+| `pythia/` | Pythia-160M's hidden states at the paper's layer for two committed sentences (24 tokens each), through the reference `HiddenStateExtractor` (a forward hook on `gpt_neox.layers[6]`), in float32 and float16, with the token ids |
+| `depth0/` | the reference `CausalTransformerEncoder` with 0 layers (d_h 8, z 4) and `Predictor` (16 by 2), float64, seed 0; a perturbed copy as the teacher; the macrostates, the reference `l1_prediction_loss`, every gradient |
+| `depth1/` | the same with 1 transformer layer (2 heads, RoPE), seed 1: the paper's encoder in small, for Saga 2 step 6 |
+
+What it showed (also in docs/gpu-backends.md and docs/results.md):
+
+- The paper's "layer 6" hook equals transformers'
+  `output_hidden_states[7]` exactly: the residual stream after the
+  seventh decoder block, entry 0 being the embeddings.
+- Loading the model in float16 (the paper's configuration) moves the
+  hidden states by up to 6.1e-4 of their largest magnitude.
+- Tier B's depth-0 model gives the reference depth-0 model's
+  macrostates, loss and gradients to 1e-15
+  (`crates/ret-model/tests/parity.rs`): Tier A is the authors' model at
+  depth 0.
+
+Versions recorded in each fixture's `meta.txt` (Python 3.12, torch
+2.15.0, transformers 5.25.0, numpy 2.5.5; Pythia-160M revision
+`50f5173d932e8e61f858120bcb800b97af589f46`). The first run downloads
+Pythia-160M (375 MB) and takes about 30 seconds on the Mac Studio's
+CPU; later runs about 2 seconds.

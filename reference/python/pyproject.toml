@@ -1,0 +1,15 @@
+[project]
+name = "ret-reference"
+version = "0.1.0"
+description = "The RET paper's reference code run in isolation to make Tier B's fixtures (plan R7)"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch>=2.8",
+    "transformers>=4.46",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "safetensors>=0.4",
+]
+
+[tool.uv]
+package = false

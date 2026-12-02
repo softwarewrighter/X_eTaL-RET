@@ -1,0 +1,17 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET reference/python/make_fixtures.py
+reference github.com/ustaomeroglu/RET at 8eccd28bb3d4821dce08ff3899080ff73668bbb5
+python 3.12.16
+torch 2.15.0
+transformers 5.25.0
+numpy 2.5.5
+encoder CausalTransformerEncoder(d_h 8, z_dim 4, num_heads 2, num_layers 0, proj_position end)
+predictor Predictor(z_dim 4, hidden_dim 16, num_layers 2, autonomous)
+teacher the encoder copied, every parameter plus 0.05 standard normal
+loss ret.losses.prediction.l1_prediction_loss(predictor(z[:, :-1]), teacher z[:, 1:])
+seed torch.manual_seed(0)
+precision float64
+trajectories 2
+steps 6
+hidden_dim 8

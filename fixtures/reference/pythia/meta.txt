@@ -1,0 +1,20 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET reference/python/make_fixtures.py
+reference github.com/ustaomeroglu/RET at 8eccd28bb3d4821dce08ff3899080ff73668bbb5
+python 3.12.16
+torch 2.15.0
+transformers 5.25.0
+numpy 2.5.5
+model EleutherAI/pythia-160m
+revision 50f5173d932e8e61f858120bcb800b97af589f46
+layer 6
+hook forward hook on gpt_neox.layers[6], its output's first element (the reference HiddenStateExtractor)
+hook_equals output_hidden_states[7] (max difference 0; embeddings are entry 0)
+precision hidden float32; hidden_float16 from the model loaded in float16 (the paper's config)
+texts two committed sentences in reference/python/make_fixtures.py, first 24 tokens each
+trajectories 2
+steps 24
+hidden_dim 768
+float16_difference largest |float16 - float32| 0.176, 0.000612 of the largest |value|
+seconds 2.1 (both precisions, CPU, including loading)

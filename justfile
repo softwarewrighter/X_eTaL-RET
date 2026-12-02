@@ -107,6 +107,14 @@ parity:
 capabilities:
     cargo test --release -p ret-backend --features metal --test capabilities -- --nocapture --test-threads 1
 
+# Get the RET paper's reference code at its pinned commit (work/ret-reference)
+reference:
+    scripts/reference.sh
+
+# Make fixtures/reference/ from the paper's own code (uv; downloads Pythia-160M once, about 375 MB)
+reference-fixtures: reference
+    cd reference/python && uv run python make_fixtures.py
+
 # American spellings only: every tracked file we own, British forms flagged
 spelling:
     @scripts/check-spelling.py

@@ -1,0 +1,5 @@
+ret-trace-array 1
+name predictor.net.4.bias
+shape 4
+data
+-0.15000000000000002 0.15000000000000002 0.05 0
