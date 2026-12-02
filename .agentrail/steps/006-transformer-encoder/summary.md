@@ -1,0 +1,1 @@
+Paper's causal transformer encoder in ret-model (any depth, named params); equals reference depth-1 to 1.3e-15 incl. gradients; causal; Metal f32 1.6e-7; all Tier A parity unchanged. README states copyright/license explicitly (user request). Gate green.
