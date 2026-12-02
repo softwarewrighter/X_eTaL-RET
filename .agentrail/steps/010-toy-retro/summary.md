@@ -1,0 +1,1 @@
+Saga 1 retro, deferred list, Saga 2 reviewed with hosts (super = M1 Ultra Metal; CUDA as a lane); offers R2/R3; clarified the gas is the paper's analogy and our test bed. Saga 1 done.

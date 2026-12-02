@@ -1,6 +1,6 @@
 number = 10
 slug = "toy-retro"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 10 (toy-ret): toy-retro, trimmed. Host: either.
 
@@ -8,5 +8,6 @@ Decided with the..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T18:41:04"
 task_type = "toy-ret"
-commits = []
+commits = ["61716ef63e2ace03312348559e1ab2406f721f07"]
