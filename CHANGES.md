@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 13:56 `feat` the replication (Saga 2 step 9, replicate): the paper's Pythia-160M numbers reproduced, boundary contrast 0.621 against 0.643 (within a standard error) and closure 0.941 / 0.934 / 0.916 on the Pile / TinyStories / NuminaMath (test 0.942 / 0.942 / 0.916) against hPCA and raw 0.26-0.60; depth-0 closure 0.57-0.64; not reproduced: the sharpness drop (negative); TinyStories' splits differ (a linear check shows it is the data); docs/experiments.md section 2 results and discussion, docs/results.md section 7 (Speed now 8), plan row 9, README and the site's home page
 - 13:01 `build` CHANGES.md in the common form (the user: every repository keeps it the same way): untimed entries given their commit's Pacific time (from git blame) and moved to its day, each day's entries newest first, the header's wording shared; scripts/check-changes.py, the same file in every X_eTaL repository, in the gate and `just check-changes`; CLAUDE.md's rule says so
 - 12:54 `docs` README: a link to the Deep Learning blog series (https://blog.softwarewrighter.com/series/#deep-learning), research papers reproduced and analyzed in X_eTaL (the user).
 - 12:21 `feat` raw states' closure on the Pile and RET's on NuminaMath (Saga 2 step 9, in progress): the Pile raw 0.264 (test 0.206) against hPCA 0.286 and RET 0.941; NuminaMath RET 0.916 (test 0.916); on the Replication page

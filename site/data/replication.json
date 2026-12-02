@@ -103,6 +103,99 @@
      }
     },
     {
+     "rep": "ret-d0",
+     "label": "RET, depth 0 (linear encoder; this project's ablation)",
+     "paper": {
+      "width": 512,
+      "val": 0.5782,
+      "val_last": 0.5782,
+      "test": 0.5797,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.5782,
+      "val_last": 0.5782,
+      "test": 0.5797,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.5127,
+       "last_val_r2": 0.5119,
+       "test_r2": 0.5138,
+       "best_step": 3600,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 687.6352
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.5569,
+       "last_val_r2": 0.5556,
+       "test_r2": 0.5574,
+       "best_step": 3600,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 635.2843
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.569,
+       "last_val_r2": 0.569,
+       "test_r2": 0.5717,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 463.1429
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.5782,
+       "last_val_r2": 0.5782,
+       "test_r2": 0.5797,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 461.9205
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.6132,
+      "min_variance": 0.3959,
+      "effective_rank": 109.7105
+     },
+     "source": "runs/replicate/closure-ret-d0.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 1024000,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 128000,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 128000,
+       "width": 128
+      }
+     }
+    },
+    {
      "rep": "hpca",
      "label": "hPCA (128)",
      "paper": {
@@ -409,6 +502,99 @@
       "effective_rank": 46.425
      },
      "source": "runs/replicate/closure-ret-tinystories.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 405938,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 64324,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 63249,
+       "width": 128
+      }
+     }
+    },
+    {
+     "rep": "ret-d0",
+     "label": "RET, depth 0 (linear encoder; this project's ablation)",
+     "paper": {
+      "width": 512,
+      "val": 0.5672,
+      "val_last": 0.5604,
+      "test": 0.5769,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.5672,
+      "val_last": 0.5604,
+      "test": 0.5769,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.4746,
+       "last_val_r2": 0.4708,
+       "test_r2": 0.4806,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 225.1214
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.5216,
+       "last_val_r2": 0.518,
+       "test_r2": 0.5294,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 243.9922
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.5499,
+       "last_val_r2": 0.5449,
+       "test_r2": 0.559,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 247.6379
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.5672,
+       "last_val_r2": 0.5604,
+       "test_r2": 0.5769,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 296.2712
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.4213,
+      "min_variance": 0.2351,
+      "effective_rank": 104.7154
+     },
+     "source": "runs/replicate/closure-ret-d0-tinystories.json",
      "data": {
       "train": {
        "sequences": 2000,
@@ -749,6 +935,325 @@
        "sequences": 250,
        "tokens": 116033,
        "width": 128
+      }
+     }
+    },
+    {
+     "rep": "ret-d0",
+     "label": "RET, depth 0 (linear encoder; this project's ablation)",
+     "paper": {
+      "width": 512,
+      "val": 0.6387,
+      "val_last": 0.6378,
+      "test": 0.6399,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.6387,
+      "val_last": 0.6378,
+      "test": 0.6399,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.5383,
+       "last_val_r2": 0.5372,
+       "test_r2": 0.5397,
+       "best_step": 3600,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 225.2032
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.5865,
+       "last_val_r2": 0.5851,
+       "test_r2": 0.5875,
+       "best_step": 3600,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 231.9683
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.6168,
+       "last_val_r2": 0.6161,
+       "test_r2": 0.6181,
+       "best_step": 3600,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 238.5343
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.6387,
+       "last_val_r2": 0.6378,
+       "test_r2": 0.6399,
+       "best_step": 3600,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 270.1406
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.5235,
+      "min_variance": 0.2937,
+      "effective_rank": 104.5798
+     },
+     "source": "runs/replicate/closure-ret-d0-numinamath.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 938739,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 117469,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 116033,
+       "width": 128
+      }
+     }
+    },
+    {
+     "rep": "hpca",
+     "label": "hPCA (128)",
+     "paper": {
+      "width": 2048,
+      "val": 0.5047,
+      "val_last": 0.4861,
+      "test": 0.4849,
+      "widths": [
+       256,
+       512,
+       1024,
+       2048
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.488,
+      "val_last": 0.4795,
+      "test": 0.4916,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.4251,
+       "last_val_r2": 0.4052,
+       "test_r2": 0.4267,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 57600,
+       "seconds": 481.6218
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.4603,
+       "last_val_r2": 0.417,
+       "test_r2": 0.452,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 57600,
+       "seconds": 543.5272
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.4853,
+       "last_val_r2": 0.4569,
+       "test_r2": 0.4769,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 57600,
+       "seconds": 631.1338
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.488,
+       "last_val_r2": 0.4795,
+       "test_r2": 0.4916,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 57600,
+       "seconds": 753.0957
+      },
+      {
+       "width": 1024,
+       "best_val_r2": 0.5036,
+       "last_val_r2": 0.4553,
+       "test_r2": 0.4712,
+       "best_step": 1800,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 671.0891
+      },
+      {
+       "width": 2048,
+       "best_val_r2": 0.5047,
+       "last_val_r2": 0.4861,
+       "test_r2": 0.4849,
+       "best_step": 3400,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 949.2741
+      }
+     ],
+     "collapse": {
+      "mean_variance": 4.644,
+      "min_variance": 0.2604,
+      "effective_rank": 80.0477
+     },
+     "source": "runs/replicate/closure-hpca-numinamath.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 938739,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 117469,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 116033,
+       "width": 128
+      }
+     }
+    },
+    {
+     "rep": "raw",
+     "label": "Raw hidden states (768)",
+     "paper": {
+      "width": 2048,
+      "val": 0.5097,
+      "val_last": 0.499,
+      "test": 0.4621,
+      "widths": [
+       256,
+       512,
+       1024,
+       2048
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.4812,
+      "val_last": 0.4341,
+      "test": 0.4539,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.401,
+       "last_val_r2": 0.363,
+       "test_r2": 0.3958,
+       "best_step": 400,
+       "stopped_at": 3400,
+       "updates": 51543,
+       "seconds": 381.0786
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.441,
+       "last_val_r2": 0.4334,
+       "test_r2": 0.4053,
+       "best_step": 2200,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 444.8856
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.4642,
+       "last_val_r2": 0.4332,
+       "test_r2": 0.4368,
+       "best_step": 2400,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 466.8464
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.4812,
+       "last_val_r2": 0.4341,
+       "test_r2": 0.4539,
+       "best_step": 3400,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 584.4864
+      },
+      {
+       "width": 1024,
+       "best_val_r2": 0.5011,
+       "last_val_r2": 0.478,
+       "test_r2": 0.4776,
+       "best_step": 3200,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 545.5894
+      },
+      {
+       "width": 2048,
+       "best_val_r2": 0.5097,
+       "last_val_r2": 0.499,
+       "test_r2": 0.4621,
+       "best_step": 1800,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 764.9034
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.8452,
+      "min_variance": 0.1532,
+      "effective_rank": 495.435
+     },
+     "source": "runs/replicate/closure-raw-numinamath.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 938739,
+       "width": 768
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 117469,
+       "width": 768
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 116033,
+       "width": 768
       }
      }
     }

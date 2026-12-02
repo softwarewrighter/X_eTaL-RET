@@ -1,19 +1,21 @@
 <!-- page: X_eTaL-RET -->
 <h1>Representational Effective Theory, rebuilt and checked</h1>
 <p>Can a small learned summary of a language model's hidden states (a <em>macrostate</em>) predict its own future, show phases of reasoning, and steer the model? That is the claim of Ustaomeroglu and Qu, <a href="https://arxiv.org/abs/2605.09294">arXiv 2605.09294</a>. This project rebuilds the method from scratch in <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> (readable, every gradient derived by hand) and in Rust on Metal and CUDA, checks both against the authors' own code, and measures what it can.</p>
-<p class="note">Everything on this site is a measured result or real captured data; nothing is an illustration. No RET result about a language model exists yet: the language-model data shown here are Pythia-160M's raw hidden states. RET's macrostates join when the replication step has trained them.</p>
+<p class="note">Everything on this site is a measured result or real captured data; nothing is an illustration.</p>
 <div class="cards">
-  <a class="card" href="explorer.html"><h3>Hidden-state explorer</h3><p class="muted">Pythia-160M's layer-6 hidden states (the paper's layer) for stories with planted scene changes: similarity across positions, scene boundaries, a 2-D trajectory.</p></a>
+  <a class="card" href="explorer.html"><h3>Explorer</h3><p class="muted">Pythia-160M's layer-6 hidden states (the paper's layer) beside RET's macrostates, for stories with planted scene changes: similarity across positions, scene boundaries, a 2-D trajectory.</p></a>
+  <a class="card" href="replication.html"><h3>The paper's numbers, reproduced</h3><p class="muted">Closure of RET against PCA and the raw states on three datasets, and the planted-boundary contrast, beside the paper's; the encoder with and without its attention layer.</p></a>
   <a class="card" href="experiments.html"><h3>Experiment charts</h3><p class="muted">RET against PCA, random projection, averaging and an autoencoder on simulated physics with known answers: closure, rollout, probes.</p></a>
   <a class="card" href="docs/results.html"><h3>All results</h3><p class="muted">Every measured number so far, with the test or program that produced it.</p></a>
   <a class="card" href="docs/ELI5-paper.html"><h3>The paper, explained simply</h3><p class="muted">Gas, temperature, and what an effective theory of a language model would be.</p></a>
   <a class="card" href="docs/ELI5-project.html"><h3>This project, explained simply</h3><p class="muted">Two tiers, why simulated systems first, what counts as success.</p></a>
-  <a class="card" href="docs/experiments.html"><h3>The first experiment in detail</h3><p class="muted">Setup, tables, what worked and what did not.</p></a>
+  <a class="card" href="docs/experiments.html"><h3>The experiments in detail</h3><p class="muted">Setup, tables, what worked and what did not: simulated systems, then Pythia-160M.</p></a>
 </div>
 <h2>Where it stands</h2>
 <ul>
   <li>Tier A (X_eTaL) and Tier B (Rust, Candle) agree to 1e-13 or better, and Tier B equals the authors' encoder (depth 0 and the paper's transformer layer) to about 1e-15, gradients included.</li>
   <li>Pythia-160M runs natively on Metal; its layer-6 hidden states match the authors' extractor to 2e-6.</li>
   <li>On a simulated gas, RET's macrostate is far more self-predictable than any baseline, yet carries no temperature: closure and meaning came apart.</li>
-  <li>Next: training RET on Pythia-160M as the paper did, then its numbers.</li>
+  <li>RET trained on Pythia-160M by the paper's recipe (on Metal) reproduces its numbers: boundary contrast 0.621 against the paper's 0.643, and closure 0.92 to 0.94 against 0.26 to 0.60 for PCA and the raw states. Without its attention layer, the encoder loses most of both.</li>
+  <li>Next: a retrospective and the traces published, then a trajectory explorer running X_eTaL's own engine in the browser.</li>
 </ul>

@@ -1,8 +1,9 @@
 # X_eTaL-RET
 
 **Live site: [softwarewrighter.github.io/X_eTaL-RET](https://softwarewrighter.github.io/X_eTaL-RET/)**
--- a hidden-state explorer of Pythia-160M on stories with planted scene
-changes, charts of every experiment, and all results so far.
+-- an explorer of Pythia-160M's hidden states and RET's macrostates on
+stories with planted scene changes, the replication of the paper's
+Pythia-160M numbers, charts of every experiment, and all results so far.
 
 **Blog series: [Deep Learning](https://blog.softwarewrighter.com/series/#deep-learning)** -- research papers
 reproduced and analyzed in X_eTaL.
@@ -62,8 +63,15 @@ and training, the measurements and the first experiment are in place.
 Its result ([docs/experiments.md](docs/experiments.md)): on a gas, RET's
 macrostate is far more closed than every baseline's, but it does not
 carry temperature or momentum; on a chain of oscillators, nothing
-separates it from linear baselines. Every number this project publishes will
-come from a recorded run, beside matched baselines (random projection,
+separates it from linear baselines.
+
+On Pythia-160M (docs/experiments.md section 2), RET trained natively on
+Metal reproduces the paper's numbers: the planted-boundary contrast
+0.621 against the paper's 0.643 (raw hidden states 0.082), and closure
+0.92 to 0.94 on the Pile, TinyStories and NuminaMath against 0.26 to
+0.60 for PCA and the raw states. With its attention layer removed, the
+encoder loses most of both. Every number this project publishes
+comes from a recorded run, beside matched baselines (random projection,
 PCA, temporal averaging, autoencoders), with negative results kept.
 
 ## The native tools
@@ -80,6 +88,7 @@ just capabilities          # the backend's measurements: gradients, Metal agains
 just parity                # Tier B against Tier A on the fixtures: f64 to 1e-9, Metal f32 measured
 just prepare-data pile-run # the Pythia run's 192,500 Pile chunks (downloads from the Hugging Face hub)
 just train                 # the paper's Pythia-160M RET run on the GPU, Pythia's states extracted in the loop (hours)
+just replicate             # the paper's closure and boundary numbers from the trained runs (hours)
 cargo run --release -p ret-cli -- trace info fixtures/gas      # describe a trace
 cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native   # convert it
 ```

@@ -289,3 +289,128 @@ averaged over the six stories (the reference has no averaging code; the
 plain mean is assumed). For RET and the raw states, at depth 1 and 0.
 The reference's sharpness (the adjacent-position cosine before minus
 across each boundary) is reported beside it.
+
+### Results: the planted boundaries
+
+Source: runs/replicate/boundary-*.json (`just replicate boundary`).
+Boundary contrast, the mean over the stories (the paper's six; this
+project's six planted-scene prompts beside them):
+
+| Representation | The paper's stories | Per story (abrupt_01, 02, 03, 04, and_variety, abrupt_05) | Sharpness drop | This project's stories | Its drop |
+| -------------- | ------------------- | ------------------------------------------------------- | -------------- | ---------------------- | -------- |
+| RET, depth 1 | 0.621 (standard error 0.030) | 0.640, 0.734, 0.665, 0.558, 0.598, 0.533 | -0.286 | 0.705 | -0.259 |
+| RET, depth 0 | 0.154 (0.017) | 0.144, 0.226, 0.158, 0.130, 0.104, 0.161 | -0.126 | 0.195 | -0.065 |
+| Raw hidden states | 0.082 (0.011) | 0.079, 0.132, 0.090, 0.062, 0.063, 0.068 | -0.048 | 0.092 | +0.059 |
+| The paper: RET | 0.643 +- 0.026 | abrupt_02 0.68, abrupt_03 0.65, abrupt_04 0.66 | | | |
+| The paper: T-SAE | 0.107 +- 0.033 | (raw h on abrupt_03: 0.09) | | | |
+
+### Results: closure
+
+Source: runs/replicate/closure-*.json (`just replicate REP@SET`). R^2
+of the width that is best on validation; "matched" restricts every
+representation to RET's widths, 64 to 512. In parentheses: the test
+R^2 of that width's kept state.
+
+| Set | Representation | The paper's way: best validation (last evaluation) | Width | Test | Matched (test) | Effective rank (of d) |
+| --- | -------------- | -------------------------------------------------- | ----- | ---- | -------------- | --------------------- |
+| The Pile | RET, depth 1 | 0.941 (0.941) | 512 | 0.942 | 0.941 (0.942) | 57.5 of 128 |
+| | RET, depth 0 | 0.578 (0.578) | 512 | 0.580 | 0.578 (0.580) | 109.7 of 128 |
+| | hPCA 128 | 0.286 (0.241) | 512 | 0.252 | 0.286 (0.252) | 77.3 of 128 |
+| | Raw | 0.264 (0.229) | 1,024 | 0.206 | 0.257 (0.205) | 557.7 of 768 |
+| TinyStories | RET, depth 1 | 0.934 (0.933) | 512 | 0.942 | 0.934 (0.942) | 46.4 of 128 |
+| | RET, depth 0 | 0.567 (0.560) | 512 | 0.577 | 0.567 (0.577) | 104.7 of 128 |
+| | hPCA 128 | 0.600 (0.572) | 512 | 0.691 | 0.600 (0.691) | 68.5 of 128 |
+| | Raw | 0.583 (0.567) | 2,048 | 0.673 | 0.575 (0.651) | 442.8 of 768 |
+| NuminaMath | RET, depth 1 | 0.916 (0.916) | 512 | 0.916 | 0.916 (0.916) | 53.3 of 128 |
+| | RET, depth 0 | 0.639 (0.638) | 512 | 0.640 | 0.639 (0.640) | 104.6 of 128 |
+| | hPCA 128 | 0.505 (0.486) | 2,048 | 0.485 | 0.488 (0.492) | 80.0 of 128 |
+| | Raw | 0.510 (0.499) | 2,048 | 0.462 | 0.481 (0.454) | 495.4 of 768 |
+
+The paper (App. D, four settings, not labeled by model and dataset):
+RET 0.908, 0.924, 0.979, 0.925; the matched baselines' best 0.716,
+0.574, 0.786, 0.705.
+
+### What the replication says
+
+**The boundary contrast is reproduced.** RET at depth 1 scores 0.621
+on the paper's six stories against the paper's 0.643; the difference
+(0.022) is less than one standard error over the stories (0.030 here).
+The paper's +- 0.026 is, by its size, most likely the same standard
+error (an inference: the paper does not say). Per story, abrupt_03
+agrees (0.665 against 0.65), abrupt_02 is higher (0.734 against 0.68)
+and abrupt_04 lower (0.558 against 0.66): a different training run
+(this one's Pile sample and order) moves single stories by up to 0.1.
+The raw states' 0.090 on abrupt_03 is the paper's 0.09. On this
+project's six prompts, planted before the paper's stories were read,
+RET scores 0.705 and the raw states 0.092: the result holds on stories
+the paper did not choose.
+
+**Closure is reproduced.** RET's closure is 0.941, 0.934 and 0.916 on
+the Pile, TinyStories and NuminaMath, inside the paper's 0.908 to
+0.979, and its lead over the better baseline on the two sets the paper
+uses is 0.33 (TinyStories) and 0.41 (NuminaMath), against the paper's
+0.19 to 0.35. The paper's way and the held-out way agree for RET to
+0.01: its predictors were still improving at step 4,000 on every set
+(the kept state is from step 3,800 or 4,000), so nothing was chosen on
+validation that test does not confirm, and the 4,000-step cap, not the
+predictor, bounds the number.
+
+**The baselines differ more than the paper's do, and are less stable.**
+hPCA and the raw states reach 0.49 to 0.60 on the document sets (the
+paper's baselines 0.57 to 0.79) and only 0.26 to 0.29 on the Pile,
+whose mixed text a 128-dimensional linear summary, or the raw states
+with a 2-layer predictor, follows poorly. hPCA's best validation state
+comes early (step 600 or 800 at most widths; the raw states' anywhere
+from 400 to 3,400), and the last evaluation is 0.01 to 0.05 lower: the paper's last-evaluation number understates them by
+that much, and best validation, as reported here, is the kinder
+reading. Matching the widths (64 to 512 for all) changes no baseline by
+more than 0.03; wider predictors do not rescue them.
+
+**Depth 0 against depth 1: the attention layer carries the result.**
+With the encoder made pointwise (this project's ablation, same data,
+settings and seed), closure falls to 0.57 to 0.64 and the boundary
+contrast to 0.154 (0.195 on this project's stories), close to the raw
+states. Its training loss ends at 0.413 against depth 1's 0.163. Depth
+0 is still more closed than the baselines on the Pile (0.578 against
+0.286) and on NuminaMath, not on TinyStories (0.567 against 0.600): a
+linear map trained for closure finds more predictable directions than
+PCA, but most of RET's closure and all of its scene structure need
+context from earlier positions.
+
+**The collapse watch finds no collapse.** RET's validation
+macrostates have effective ranks of 46 to 58 of 128 (depth 0: 105 to
+110) and every dimension's variance is at least 0.03 (TinyStories) to
+0.23 (the Pile). Not nearly constant: the closure is not the trivial
+kind. On TinyStories the macrostates are less spread (mean variance
+0.14 against 0.64 on the Pile, the training data), a sign of the
+distribution shift; closure holds regardless.
+
+### What did not reproduce, and caveats
+
+- **The sharpness drop is negative.** The reference's measure (the
+  adjacent cosine within the old scene minus the one across the
+  boundary; checked against its code) is -0.286 for RET on the paper's
+  stories and -0.259 on this project's: crossing a boundary changes the
+  macrostate *less* than the step before it, which ends the old scene
+  (usually on its full stop). The contrast, which compares whole
+  scenes, is unaffected. This project does not have the paper's own
+  drop values to compare; the result is recorded as found.
+- **TinyStories' test split is easier than its validation split**: the
+  baselines score 0.07 to 0.09 higher on test. Not the closure
+  predictors: the two splits have the same length (257 and 253 tokens
+  on average) and variance (0.81 and 0.82 per dimension), and a linear
+  ridge predictor fitted on 800 training documents (this project's
+  check, outside the protocol) also scores higher on test (0.286
+  against 0.243), with the median document higher too. On NuminaMath
+  the same check gives equal splits (0.257 and 0.259), and so do the
+  closure fits. The splits are consecutive documents in file order;
+  random splits, as the reference's, would average this out.
+- **Smaller closure data than the paper's**: 2,000 training sequences
+  cycled against the reference's 64,000, and 250 for validation and
+  test against 3,000 and 1,000. RET's predictors still improving at
+  step 4,000 suggest the cap, not the data, limits them.
+- **The paper's settings are unlabeled**, so its Pythia closure is one
+  or two of the four values; the comparison is with the range.
+- **T-SAE was not trained.** The paper's 0.107 is quoted, not
+  reproduced; the raw states (0.082) stand in as the unlearned
+  baseline. One RET run per depth, one seed.

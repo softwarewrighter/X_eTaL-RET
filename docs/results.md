@@ -6,12 +6,12 @@ are. A number appears here only if a recorded run or a test produces
 it (plan R10); nothing is an illustration. Updated by every step that
 measures something.
 
-All RET results so far are **Tier A or its Rust twin with the paper's
+Sections 1 to 3 are **Tier A or its Rust twin with the paper's
 encoder at depth 0**, `z_t = LayerNorm(W h_t + b)`, on simulated
-systems. The paper's gas is an analogy for an LLM's hidden states; this
-project's simulated systems are a test bed with known answers, so these
-results test the method, not language models. No language-model result
-exists yet.
+systems: a test bed with known answers, so they test the method, not
+language models. Sections 4 to 7 are Pythia-160M: its captured hidden
+states, a RET run with the paper's encoder (one causal transformer
+layer) and the replication of the paper's numbers.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -106,9 +106,9 @@ RET macrostates.
 | Within-scene minus between-scene mean cosine similarity, six prompts (this project's measure, outliers left out) | 0.025 to 0.059 (mean 0.041): the raw states barely separate the scenes |
 | Positions whose hidden state's norm is above 5 times the median | the first token and the first full stop of every prompt (norms of about 270 to 325 in the PCA projection against about 10 for the rest): very large activations of the kind GPT-style models are known to show |
 
-The paper reports that RET's macrostates make the boundaries sharp
-(its boundary contrast: RET about 0.64 against 0.11 for T-SAE); whether
-ours do is the replication step's question.
+The paper's boundary contrast (RET about 0.64 against 0.11 for T-SAE)
+is measured on RET's macrostates in section 7: 0.621, against 0.082
+for these raw states by the paper's measure.
 
 ## 6. Training RET on Pythia-160M (Metal)
 
@@ -148,9 +148,48 @@ What the run shows:
   1.80); the last step's norm was 0.35.
 
 Whether these macrostates describe the computation (closure against
-PCA, the planted boundaries) is the replication step's question.
+PCA, the planted boundaries): section 7. A second run with the encoder
+at depth 0 (runs/pythia160m-l6-d0, the same settings, data and seed;
+3,000 steps in 12,106 s, 0.15 s RET per step, 983 MiB) ends at a
+held-out loss of 0.413 with an effective rank of 110.7 and a smallest
+variance of 0.41: no collapse, and less predictable.
 
-## 7. Speed
+
+## 7. The paper's Pythia-160M numbers, reproduced
+
+Source: runs/replicate/ (`just replicate`; closure-*.json and
+boundary-*.json, written by `ret closure` and `ret boundary`), the two
+runs of section 6; the protocols, every fit and the discussion in
+[experiments.md](experiments.md) section 2; the live site's Replication
+page. Closure: the reference's protocol (a fresh 2-layer residual MLP
+per representation, Adam 1e-3, up to 4,000 steps, early stopping on
+validation), the R^2 of the width best on validation, then the test
+R^2 of that width's kept state. Boundary contrast: the reference's own
+functions (checked in fixtures/reference/boundary), the paper's six
+stories.
+
+| Measurement | RET, depth 1 | RET, depth 0 | hPCA 128 | Raw hidden states | The paper |
+| ----------- | ------------ | ------------ | -------- | ----------------- | --------- |
+| Boundary contrast, the paper's stories | 0.621 | 0.154 | | 0.082 | RET 0.643 +- 0.026, T-SAE 0.107 +- 0.033 |
+| Boundary contrast, this project's stories | 0.705 | 0.195 | | 0.092 | |
+| Closure, the Pile (test) | 0.941 (0.942) | 0.578 (0.580) | 0.286 (0.252) | 0.264 (0.206) | |
+| Closure, TinyStories (test) | 0.934 (0.942) | 0.567 (0.577) | 0.600 (0.691) | 0.583 (0.673) | RET 0.908 to 0.979, baselines 0.574 to 0.786 (four settings, unlabeled) |
+| Closure, NuminaMath (test) | 0.916 (0.916) | 0.639 (0.640) | 0.505 (0.485) | 0.510 (0.462) | |
+
+- **Reproduced**: the boundary contrast (0.621 against 0.643, within
+  one standard error over the six stories, 0.030) and RET's closure
+  (inside the paper's range on every set, ahead of the better baseline
+  by 0.33 and 0.41 on the paper's two sets against its 0.19 to 0.35).
+- **Depth 0 (this project's ablation) loses most of both**: the
+  attention layer carries the closure and all of the scene structure.
+- **Not reproduced**: the reference's sharpness drop is negative here
+  (RET -0.286): the boundary step changes the macrostate less than the
+  step before it. T-SAE was not trained.
+- TinyStories' test split is easier than its validation split (the
+  baselines 0.07 to 0.09 higher, a linear check 0.04 higher); RET's
+  validation and test agree to 0.01 everywhere.
+
+## 8. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -159,10 +198,11 @@ PCA, the planted boundaries) is the replication step's question.
 | One experiment program (several models trained and scored) | about 2.5 minutes |
 | Training both fixtures, 150 steps each | X_eTaL about 27 s; Tier B a fraction of a second on the CPU |
 | The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
+| The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
+| One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |
 
 ## Not yet measured
 
-The paper's own results on Pythia-160M (closure against PCA, the
-planted-boundary contrast) are Saga 2's goal; a RET model is trained
-(section 6), but its macrostates have not yet been scored. The CUDA run
-(docs/cuda-lane.md) has not been run.
+T-SAE (the paper's other learned baseline) has not been trained. The
+CUDA run (docs/cuda-lane.md) has not been run. More seeds, and RET
+trained on a larger model, are later sagas' (docs/plan.md).
