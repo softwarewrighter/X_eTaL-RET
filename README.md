@@ -8,6 +8,9 @@ after Ustaomeroglu and Qu, "Understanding, Predicting, and Steering LLM
 Behavior via Representational Effective Theory"
 ([arXiv 2605.09294](https://arxiv.org/abs/2605.09294)).
 
+New here? Read [the paper, explained simply](docs/ELI5-paper.md) and
+[this project, explained simply](docs/ELI5-project.md).
+
 ## The idea
 
 A gas is billions of molecules, yet temperature, pressure and density

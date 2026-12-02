@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 16:03 `docs` docs/ELI5-paper.md and docs/ELI5-project.md (Saga 1 step 5, the user's request): the paper and this project explained simply, linked from the README
 - 16:00 `lib` Ret (Saga 1 step 4): the forward pass of Tier A -- linear in PyTorch's layout over Neural's d_ense, LayerNorm, exact GELU, PyTorch-style initialization, the depth-0 encoder, the residual-MLP predictor, the EMA teacher, the L1 loss; checked against an independent plain-Python reference; causality and zero-loss tests; the pipeline demo; step 5 (eli5-docs) inserted at the user's request
 - 15:44 `lib` Systems (Saga 1 step 3): a pure Park-Miller generator; the particle gas and its temperature, momentum, wall pressure and density; the oscillator chain, its exact normal modes and energies; batches; 12 baselines, the reference page and two demos
 - 14:36 `docs` the paper analysis (Saga 1 step 2): docs/paper-analysis.md from the paper (v3) and the authors' code (8eccd28), docs/mathematics.md with the Tier A gradients (LayerNorm and GELU checked numerically); plan R4 revised to the paper's depth-0 encoder, the closure, prediction and steering protocols corrected; tensors ask R1 (exact GELU); steps 4-6 re-prompted

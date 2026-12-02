@@ -1,6 +1,6 @@
 number = 5
 slug = "eli5-docs"
-status = "pending"
+status = "in-progress"
 description = """Saga 1 (toy-ret): eli5-docs (inserted at the user's request, 2026-12-01: "add..."""
 role = "production"
 context_files = []
