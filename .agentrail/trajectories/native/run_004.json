@@ -1,0 +1,11 @@
+{
+  "task_type": "native",
+  "state": {
+    "number": 4,
+    "step": "reference-env"
+  },
+  "action": "Read reference imports; isolated uv project; authors' extractor and classes; Python writer matching trace format; Rust cross-check; docs",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-01T19:54:58"
+}

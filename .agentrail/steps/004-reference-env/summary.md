@@ -1,0 +1,1 @@
+Reference env (uv, authors' code at 8eccd28, minimal deps); fixtures/reference: Pythia-160M layer-6 hidden (f32/f16), tiny depth0/depth1 reference models with grads. Tier B = authors' depth-0 model to 1e-15; layer-6 hook = hidden_states[7]; fp16 diff 6.1e-4. Added docs/results.md at the user's request + CLAUDE.md rule. Gate green.

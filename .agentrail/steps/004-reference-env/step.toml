@@ -1,6 +1,6 @@
 number = 4
 slug = "reference-env"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 2 step 4 (native): reference-env. Host: super (CPU or MPS).
 
@@ -8,5 +8,6 @@ reference/p..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T18:41:44"
+completed_at = "2026-12-01T19:54:58"
 task_type = "native"
-commits = []
+commits = ["82e74b14749a48b33522239d7af96496800962db"]
