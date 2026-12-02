@@ -7,7 +7,7 @@ Nothing here is tuned on test data: every setting was fixed before the
 first run, and every choice a program makes (a predictor's stopping
 step) is made on validation trajectories.
 
-All RET results here are **Tier A: the paper's encoder at depth 0**,
+Section 1's RET results are **Tier A: the paper's encoder at depth 0**,
 `z_t = LayerNorm(W h_t + b)`, not its one-layer transformer.
 
 ## 1. Synthetic systems: does RET rediscover known macrovariables?
@@ -127,6 +127,83 @@ From `experiments/gas/sensitivity.xtl` and
   energies. With K 8 on the chain (as many dimensions as the
   microstate), total energy appears (0.678).
 
+### What the results say
+
+**On the gas, RET's macrostate is the most closed representation, by a
+wide margin**: one-step closure 0.867 against 0.36 to 0.71 for every
+baseline and the raw states, and the only rollout that stays clearly
+positive three steps ahead (0.579). That is the property RET is trained
+for, and it delivers it, with no collapse (effective rank 5.5 of 8).
+
+**But it is not closed *about* the gas's known macrovariables.** A
+linear probe finds almost no temperature in it (0.049), no momentum
+(-0.133), no wall impulse and no density. Being predictable and
+carrying the physics turned out to be different things here: RET found
+directions of the microstate that are easy to predict from themselves,
+and temperature and momentum were not among them. The paper itself
+warns that closure is necessary, not sufficient; this is a concrete
+case.
+
+**On the chain, nothing distinguishes RET.** The chain's dynamics are
+linear, so every linear summary of its state is almost equally closed
+(0.962 to 0.971), RET included; RET's rollout (0.748) is the weakest of
+them, and its effective rank the lowest (2.6 of 4).
+
+**No linear representation can carry an energy, and none does; but
+capacity is not the whole story.** Temperature and mode energies are
+quadratic in the microstate, and every summary here (RET at depth 0
+too: a linear map followed by LayerNorm) is linear or nearly so. The
+references show the information is there: squared states give
+temperature exactly (1.000), pairwise products give every mode energy
+and the total energy exactly (1.000). Yet when RET itself is given the
+squared states, where temperature is linear in its input, its
+macrostate still carries none. RET keeps what is predictable from
+itself. A likely explanation, not yet tested: in this gas, smooth
+directions of the state (positions drifting at constant velocity
+between bounces) are more predictable than temperature, which changes
+only through each trajectory's heating rate, which no representation
+sees. Either way, the objective, not only the encoder, decides what
+the macrostate is about.
+
+### What did not work, and caveats
+
+- **Negative probe scores far below 0.** A probe fitted on 12
+  trajectories with 24 or 36 features overfits: the squared states'
+  probe for momentum scores -151 on test trajectories. Probes are only
+  meaningful where they generalize; the ridge here (1e-6) is nearly
+  none, a choice fixed before the run.
+- **The wall impulse is an event, not a state.** It counts collisions
+  in a step; no representation of the state before or after predicts
+  it (all near 0 or below), as expected.
+- **One split, one seed for the baselines, small sizes.** Twelve
+  training trajectories, one validation choice, predictors of one
+  width (16) instead of the paper's sweep, all forced by X_eTaL's
+  matrix-product speed (ask X1 in docs/xetal-asks.md): an experiment
+  takes about 2.5 minutes. Differences of a few hundredths between
+  baselines are within what another split would change.
+- **High-dimensional representations are disadvantaged by the closure
+  predictor.** The same width-16 predictor and 200 steps fit 24 or 36
+  inputs less well than 4 or 8, which may explain the raw states' and
+  the quadratic features' low closure as much as their dynamics do.
+
+### What next
+
+Proposed in docs/plan.md, for the user to choose:
+
+1. **Ask the question the objective answers.** RET finds what is
+   predictable from itself; a system whose macrovariable *drives* the
+   dynamics (temperature setting the speed of every particle, or a
+   collision term mixing velocities so that only energy is conserved)
+   tests whether that is the physics. A gas with particle-particle
+   collisions is the classic case: there, energy is the slow variable
+   and positions are not.
+2. **A nonlinear encoder in Tier A** (an MLP), now as a second
+   question rather than the fix: the squared-input run shows capacity
+   alone did not bring temperature in.
+3. Probes with a ridge chosen on validation trajectories, more
+   trajectories and a second split seed, once ask X1 makes it
+   affordable.
+
 ## 2. Pythia-160M: the paper's closure and boundary numbers
 
 Tier B (Rust on Metal) on Pythia-160M's layer-6 hidden states (the
@@ -212,80 +289,3 @@ averaged over the six stories (the reference has no averaging code; the
 plain mean is assumed). For RET and the raw states, at depth 1 and 0.
 The reference's sharpness (the adjacent-position cosine before minus
 across each boundary) is reported beside it.
-
-## What the results say
-
-**On the gas, RET's macrostate is the most closed representation, by a
-wide margin**: one-step closure 0.867 against 0.36 to 0.71 for every
-baseline and the raw states, and the only rollout that stays clearly
-positive three steps ahead (0.579). That is the property RET is trained
-for, and it delivers it, with no collapse (effective rank 5.5 of 8).
-
-**But it is not closed *about* the gas's known macrovariables.** A
-linear probe finds almost no temperature in it (0.049), no momentum
-(-0.133), no wall impulse and no density. Being predictable and
-carrying the physics turned out to be different things here: RET found
-directions of the microstate that are easy to predict from themselves,
-and temperature and momentum were not among them. The paper itself
-warns that closure is necessary, not sufficient; this is a concrete
-case.
-
-**On the chain, nothing distinguishes RET.** The chain's dynamics are
-linear, so every linear summary of its state is almost equally closed
-(0.962 to 0.971), RET included; RET's rollout (0.748) is the weakest of
-them, and its effective rank the lowest (2.6 of 4).
-
-**No linear representation can carry an energy, and none does; but
-capacity is not the whole story.** Temperature and mode energies are
-quadratic in the microstate, and every summary here (RET at depth 0
-too: a linear map followed by LayerNorm) is linear or nearly so. The
-references show the information is there: squared states give
-temperature exactly (1.000), pairwise products give every mode energy
-and the total energy exactly (1.000). Yet when RET itself is given the
-squared states, where temperature is linear in its input, its
-macrostate still carries none. RET keeps what is predictable from
-itself. A likely explanation, not yet tested: in this gas, smooth
-directions of the state (positions drifting at constant velocity
-between bounces) are more predictable than temperature, which changes
-only through each trajectory's heating rate, which no representation
-sees. Either way, the objective, not only the encoder, decides what
-the macrostate is about.
-
-## What did not work, and caveats
-
-- **Negative probe scores far below 0.** A probe fitted on 12
-  trajectories with 24 or 36 features overfits: the squared states'
-  probe for momentum scores -151 on test trajectories. Probes are only
-  meaningful where they generalize; the ridge here (1e-6) is nearly
-  none, a choice fixed before the run.
-- **The wall impulse is an event, not a state.** It counts collisions
-  in a step; no representation of the state before or after predicts
-  it (all near 0 or below), as expected.
-- **One split, one seed for the baselines, small sizes.** Twelve
-  training trajectories, one validation choice, predictors of one
-  width (16) instead of the paper's sweep, all forced by X_eTaL's
-  matrix-product speed (ask X1 in docs/xetal-asks.md): an experiment
-  takes about 2.5 minutes. Differences of a few hundredths between
-  baselines are within what another split would change.
-- **High-dimensional representations are disadvantaged by the closure
-  predictor.** The same width-16 predictor and 200 steps fit 24 or 36
-  inputs less well than 4 or 8, which may explain the raw states' and
-  the quadratic features' low closure as much as their dynamics do.
-
-## What next
-
-Proposed in docs/plan.md, for the user to choose:
-
-1. **Ask the question the objective answers.** RET finds what is
-   predictable from itself; a system whose macrovariable *drives* the
-   dynamics (temperature setting the speed of every particle, or a
-   collision term mixing velocities so that only energy is conserved)
-   tests whether that is the physics. A gas with particle-particle
-   collisions is the classic case: there, energy is the slow variable
-   and positions are not.
-2. **A nonlinear encoder in Tier A** (an MLP), now as a second
-   question rather than the fix: the squared-input run shows capacity
-   alone did not bring temperature in.
-3. Probes with a ridge chosen on validation trajectories, more
-   trajectories and a second split seed, once ask X1 makes it
-   affordable.

@@ -101,6 +101,119 @@
        128
       ]
      }
+    },
+    {
+     "rep": "hpca",
+     "label": "hPCA (128)",
+     "paper": {
+      "width": 512,
+      "val": 0.2864,
+      "val_last": 0.2406,
+      "test": 0.2523,
+      "widths": [
+       256,
+       512,
+       1024,
+       2048
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.2864,
+      "val_last": 0.2406,
+      "test": 0.2523,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.2551,
+       "last_val_r2": 0.1927,
+       "test_r2": 0.2171,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 2714.047
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.2704,
+       "last_val_r2": 0.1984,
+       "test_r2": 0.2309,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 1989.2067
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.2567,
+       "last_val_r2": 0.1831,
+       "test_r2": 0.2166,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 428.8323
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.2864,
+       "last_val_r2": 0.2406,
+       "test_r2": 0.2523,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 414.4182
+      },
+      {
+       "width": 1024,
+       "best_val_r2": 0.2729,
+       "last_val_r2": 0.2124,
+       "test_r2": 0.2295,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 580.4783
+      },
+      {
+       "width": 2048,
+       "best_val_r2": 0.264,
+       "last_val_r2": 0.2343,
+       "test_r2": 0.2124,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 718.0493
+      }
+     ],
+     "collapse": {
+      "mean_variance": 4.0907,
+      "min_variance": 0.2704,
+      "effective_rank": 77.2991
+     },
+     "source": "runs/replicate/closure-hpca.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 1024000,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 128000,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 128000,
+       "width": 128
+      }
+     }
     }
    ]
   },
@@ -198,6 +311,232 @@
        "sequences": 250,
        "tokens": 63249,
        "width": 128
+      }
+     }
+    },
+    {
+     "rep": "hpca",
+     "label": "hPCA (128)",
+     "paper": {
+      "width": 512,
+      "val": 0.6002,
+      "val_last": 0.5721,
+      "test": 0.691,
+      "widths": [
+       256,
+       512,
+       1024,
+       2048
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.6002,
+      "val_last": 0.5721,
+      "test": 0.691,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.5811,
+       "last_val_r2": 0.5457,
+       "test_r2": 0.6716,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 1209.7695
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.5842,
+       "last_val_r2": 0.5309,
+       "test_r2": 0.6821,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 1199.0597
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.5953,
+       "last_val_r2": 0.5489,
+       "test_r2": 0.6859,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 1296.6015
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.6002,
+       "last_val_r2": 0.5721,
+       "test_r2": 0.691,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 1299.273
+      },
+      {
+       "width": 1024,
+       "best_val_r2": 0.5984,
+       "last_val_r2": 0.5471,
+       "test_r2": 0.693,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 1579.1838
+      },
+      {
+       "width": 2048,
+       "best_val_r2": 0.5984,
+       "last_val_r2": 0.5804,
+       "test_r2": 0.6887,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 1825.203
+      }
+     ],
+     "collapse": {
+      "mean_variance": 6.9174,
+      "min_variance": 0.2346,
+      "effective_rank": 68.4815
+     },
+     "source": "runs/replicate/closure-hpca-tinystories.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 405938,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 64324,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 63249,
+       "width": 128
+      }
+     }
+    },
+    {
+     "rep": "raw",
+     "label": "Raw hidden states (768)",
+     "paper": {
+      "width": 2048,
+      "val": 0.5829,
+      "val_last": 0.5674,
+      "test": 0.6729,
+      "widths": [
+       256,
+       512,
+       1024,
+       2048
+      ]
+     },
+     "matched": {
+      "width": 256,
+      "val": 0.5751,
+      "val_last": 0.5437,
+      "test": 0.6508,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.5293,
+       "last_val_r2": 0.4807,
+       "test_r2": 0.6143,
+       "best_step": 2800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 207.2249
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.5569,
+       "last_val_r2": 0.5336,
+       "test_r2": 0.6257,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 201.3504
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.5751,
+       "last_val_r2": 0.5437,
+       "test_r2": 0.6508,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 194.7964
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.569,
+       "last_val_r2": 0.5232,
+       "test_r2": 0.6506,
+       "best_step": 1200,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 210.6802
+      },
+      {
+       "width": 1024,
+       "best_val_r2": 0.5776,
+       "last_val_r2": 0.5687,
+       "test_r2": 0.6643,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 277.5644
+      },
+      {
+       "width": 2048,
+       "best_val_r2": 0.5829,
+       "last_val_r2": 0.5674,
+       "test_r2": 0.6729,
+       "best_step": 800,
+       "stopped_at": 3800,
+       "updates": 25852,
+       "seconds": 465.6396
+      }
+     ],
+     "collapse": {
+      "mean_variance": 1.2169,
+      "min_variance": 0.1288,
+      "effective_rank": 442.823
+     },
+     "source": "runs/replicate/closure-raw-tinystories.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 405938,
+       "width": 768
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 64324,
+       "width": 768
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 63249,
+       "width": 768
       }
      }
     }
