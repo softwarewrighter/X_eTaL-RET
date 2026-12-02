@@ -18,9 +18,11 @@ import html
 import json
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 import markdown
@@ -36,6 +38,19 @@ def commit() -> str:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def build_info() -> str:
+    """The footer's build line, as the other demos show it:
+    build(<host> <short-sha> <timestamp>), the host the site was built
+    on (a GitHub Actions runner for the live site), the commit, and the
+    build time in UTC."""
+    host = socket.gethostname().split(".")[0] or "unknown"
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return f"build({host} {commit()} {stamp})"
+
+
+BUILD = build_info()
 
 
 def layout(title: str, body: str, depth: int) -> str:
@@ -54,7 +69,7 @@ def layout(title: str, body: str, depth: int) -> str:
 <main>
 {body}
 </main>
-<footer>Copyright (c) 2026 Michael A Wright. MIT License. <a href="{REPO}">Source on GitHub</a>. Built from commit {commit()}.</footer>
+<footer>Copyright (c) 2026 Michael A Wright. MIT License. <a href="{REPO}">Source on GitHub</a>. <span class="build">{html.escape(BUILD)}</span></footer>
 </body>
 </html>
 """

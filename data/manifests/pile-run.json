@@ -1,0 +1,24 @@
+{
+  "set": "pile-run",
+  "source": "https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/00.jsonl.zst",
+  "license": "other (the Pile with copyrighted subsets removed; see the dataset card)",
+  "chunk_length": 512,
+  "documents_read": 70912,
+  "order": "file order, documents concatenated without separators (the reference shuffles a stream: buffer 10,000, seed 42)",
+  "format": "little-endian uint16 token ids, chunk after chunk",
+  "train": {
+    "file": "work/data/pile-run/train.u16",
+    "chunks": 192000,
+    "tokens": 98304000,
+    "sha256": "244f0d6d1bfcf5d702b2ed00f24e04fe40596524699226c35710bb7f381677de"
+  },
+  "heldout": {
+    "file": "work/data/pile-run/heldout.u16",
+    "chunks": 500,
+    "tokens": 256000,
+    "sha256": "e28c074b8b3cd29fd1f25ad95660c53adf55405a1344ae3fefd7368f86f5edd8"
+  },
+  "part": "the first 192000 chunks for training (3,000 steps of 64, each once), the next 500 held out",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py pile-run"
+}

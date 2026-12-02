@@ -20,7 +20,15 @@ source, license, counts, the tokens file's SHA-256):
   split, one sequence each (at most 512 tokens).
 - planted-scenes: data/prompts/planted_scenes.json, the scenes joined
   by a space, with each scene's first token position.
+- pile-run (only when named: `prepare_data.py pile-run`): the Pythia
+  run's 192,000 training chunks (3,000 steps of 64, each used once) and
+  500 held-out chunks, streamed from the same shard, stored as uint16
+  token ids (work/data/pile-run/*.u16).
+
+With set names as arguments only those sets are made; with none, every
+set but pile-run.
 """
+import array
 import hashlib
 import io
 import json
@@ -127,9 +135,70 @@ def planted(tok) -> None:
     write("planted-scenes", rows, {"source": "data/prompts/planted_scenes.json", "license": "MIT (this repository)", "part": "every prompt; boundaries are each scene's first token"})
 
 
+
+def pile_run(tok, train_chunks: int, heldout_chunks: int) -> None:
+    """The Pythia run's data (gpu-training): the paper's 3,000 steps of 64
+    chunks, each chunk used once, and 500 held-out chunks (the config's
+    val_chunks) from the documents after them; streamed from the start
+    of the uncopyrighted Pile's first shard. Stored as little-endian
+    uint16 token ids (Pythia's vocabulary is under 65,536), 512 per
+    chunk, in work/data/pile-run/{train,heldout}.u16."""
+    url, lic = SOURCES["pile"]
+    want = (train_chunks + heldout_chunks) * CHUNK
+    ids = array.array("H")
+    docs = 0
+    with requests.get(url, stream=True, timeout=600) as r:
+        r.raise_for_status()
+        reader = zstandard.ZstdDecompressor().stream_reader(r.raw, read_across_frames=True)
+        lines = io.TextIOWrapper(reader, encoding="utf-8", errors="replace")
+        texts: list[str] = []
+        for line in lines:
+            text = json.loads(line)["text"]
+            if not text.strip():
+                continue
+            texts.append(text)
+            if len(texts) == 256:
+                docs += len(texts)
+                for e in tok(texts, add_special_tokens=False)["input_ids"]:
+                    ids.extend(e)
+                texts = []
+                print(f"pile-run: {docs} documents, {len(ids) // CHUNK} chunks", file=sys.stderr, flush=True)
+                if len(ids) >= want:
+                    break
+    if len(ids) < want:
+        sys.exit(f"pile-run: only {len(ids) // CHUNK} chunks")
+    if sys.byteorder != "little":
+        ids.byteswap()
+    out = WORK / "pile-run"
+    out.mkdir(parents=True, exist_ok=True)
+    n = train_chunks * CHUNK
+    parts = {"train": ids[:n], "heldout": ids[n:want]}
+    files = {}
+    for name, a in parts.items():
+        b = a.tobytes()
+        (out / f"{name}.u16").write_bytes(b)
+        files[name] = {"file": f"work/data/pile-run/{name}.u16", "chunks": len(a) // CHUNK, "tokens": len(a), "sha256": hashlib.sha256(b).hexdigest()}
+    manifest = {
+        "set": "pile-run", "source": url, "license": lic, "chunk_length": CHUNK, "documents_read": docs,
+        "order": "file order, documents concatenated without separators (the reference shuffles a stream: buffer 10,000, seed 42)",
+        "format": "little-endian uint16 token ids, chunk after chunk", "train": files["train"], "heldout": files["heldout"],
+        "part": f"the first {train_chunks} chunks for training (3,000 steps of 64, each once), the next {heldout_chunks} held out",
+        "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)", "producer": "reference/python/prepare_data.py pile-run",
+    }
+    (MANIFESTS / "pile-run.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"pile-run: {files['train']['chunks']} training and {files['heldout']['chunks']} held-out chunks from {docs} documents")
+
+
 if __name__ == "__main__":
     t = tokenizer()
-    planted(t)
-    numinamath(t)
-    tinystories(t, 200)
-    pile(t, train_chunks=2000, heldout_chunks=500, range_mb=64)
+    sets = sys.argv[1:] or ["planted", "numinamath", "tinystories", "pile"]
+    if "planted" in sets:
+        planted(t)
+    if "numinamath" in sets:
+        numinamath(t)
+    if "tinystories" in sets:
+        tinystories(t, 200)
+    if "pile" in sets:
+        pile(t, train_chunks=2000, heldout_chunks=500, range_mb=64)
+    if "pile-run" in sets:
+        pile_run(t, train_chunks=192_000, heldout_chunks=500)

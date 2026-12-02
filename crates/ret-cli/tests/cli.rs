@@ -130,3 +130,38 @@ fn capture_matches_the_reference_extractor() {
         / scale;
     assert!(e < 1e-5, "{e}");
 }
+
+#[test]
+fn train_checks_its_token_files_before_loading_a_model() {
+    let d = tempfile::tempdir().unwrap();
+    let odd = d.path().join("odd.u16");
+    std::fs::write(&odd, [0u8; 1001]).unwrap();
+    let out = ret(&[
+        "train",
+        s(&odd),
+        s(&odd),
+        s(&d.path().join("run")),
+        "--device",
+        "cpu",
+    ]);
+    assert!(!out.status.success());
+    let e = String::from_utf8_lossy(&out.stderr);
+    assert!(e.contains("not a whole number of 512-token chunks"), "{e}");
+    let short = d.path().join("short.u16");
+    std::fs::write(&short, vec![0u8; 2 * 512 * 3]).unwrap();
+    let out = ret(&[
+        "train",
+        s(&short),
+        s(&short),
+        s(&d.path().join("run")),
+        "--device",
+        "cpu",
+        "--steps",
+        "2",
+        "--batch",
+        "2",
+    ]);
+    let e = String::from_utf8_lossy(&out.stderr);
+    assert!(e.contains("need 4 chunks") && e.contains("has 3"), "{e}");
+    assert!(!d.path().join("run").exists());
+}

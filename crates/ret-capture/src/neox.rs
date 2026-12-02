@@ -85,6 +85,11 @@ impl Neox {
     /// Load the embeddings and blocks `0..=last` from a snapshot
     /// directory (`config.json`, `model.safetensors`), on a device, in a
     /// dtype (the stored float16 weights converted).
+    /// The hidden states' width.
+    pub fn hidden_size(&self) -> usize {
+        self.cfg.hidden_size
+    }
+
     pub fn load(dir: &Path, last: usize, device: &Device, dtype: DType) -> Result<Neox> {
         let cfg: Config = serde_json::from_str(&std::fs::read_to_string(dir.join("config.json"))?)?;
         if last >= cfg.num_hidden_layers {

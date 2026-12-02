@@ -45,3 +45,24 @@ pub fn describe(d: &Device) -> String {
         Device::Cuda(_) => "cuda".to_string(),
     }
 }
+
+/// Bytes the device's allocator holds (Metal's `currentAllocatedSize`,
+/// Candle's buffer pool included), and the working set Metal recommends;
+/// `None` on the CPU.
+pub fn memory(d: &Device) -> Option<(usize, usize)> {
+    metal_memory(d)
+}
+
+#[cfg(feature = "metal")]
+fn metal_memory(d: &Device) -> Option<(usize, usize)> {
+    let m = d.as_metal_device().ok()?.device();
+    Some((
+        m.current_allocated_size(),
+        m.recommended_max_working_set_size(),
+    ))
+}
+
+#[cfg(not(feature = "metal"))]
+fn metal_memory(_: &Device) -> Option<(usize, usize)> {
+    None
+}

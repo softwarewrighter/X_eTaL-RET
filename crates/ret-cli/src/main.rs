@@ -1,6 +1,7 @@
 //! `ret`: X_eTaL-RET's native tools.
 
 mod capture;
+mod train;
 
 use std::path::{Path, PathBuf};
 
@@ -49,6 +50,77 @@ enum Command {
         #[arg(long)]
         manifest: Option<PathBuf>,
     },
+    /// Train RET on a frozen language model's hidden states, extracted in
+    /// the loop; defaults are the paper's Pythia-160M run
+    /// (configs/Pythia160M/ret_pile.yaml).
+    Train(Box<TrainArgs>),
+}
+
+#[derive(clap::Args)]
+struct TrainArgs {
+    /// Training chunks (uint16 token ids, `seq` per chunk).
+    tokens: PathBuf,
+    /// Held-out chunks (the same format).
+    heldout: PathBuf,
+    /// The run directory to write.
+    out: PathBuf,
+    /// The model in the local Hugging Face cache.
+    #[arg(long, default_value = "EleutherAI/pythia-160m")]
+    model: String,
+    /// The hooked block.
+    #[arg(long, default_value_t = 6)]
+    block: usize,
+    /// cpu, metal or best.
+    #[arg(long, default_value = "best")]
+    device: String,
+    /// The language model's precision: f32 or f16.
+    #[arg(long, default_value = "f16")]
+    compute: String,
+    /// RET's precision: f32, or f64 on the CPU.
+    #[arg(long, default_value = "f32")]
+    train: String,
+    /// Tokens per chunk.
+    #[arg(long, default_value_t = 512)]
+    seq: usize,
+    /// Chunks per step.
+    #[arg(long, default_value_t = 64)]
+    batch: usize,
+    /// Chunks per language-model forward pass.
+    #[arg(long, default_value_t = 16)]
+    llm_batch: usize,
+    /// Optimizer steps.
+    #[arg(long, default_value_t = 3000)]
+    steps: usize,
+    /// Peak learning rate.
+    #[arg(long, default_value_t = 3e-4)]
+    lr: f64,
+    /// Warmup steps.
+    #[arg(long, default_value_t = 300)]
+    warmup: usize,
+    /// Encoder layers.
+    #[arg(long, default_value_t = 1)]
+    depth: usize,
+    /// Attention heads.
+    #[arg(long, default_value_t = 4)]
+    heads: usize,
+    /// The macrostate's width.
+    #[arg(long, default_value_t = 128)]
+    z: usize,
+    /// The predictor's hidden width.
+    #[arg(long, default_value_t = 256)]
+    predictor: usize,
+    /// Initialization seed.
+    #[arg(long, default_value_t = 42)]
+    seed: u64,
+    /// Steps between held-out evaluations.
+    #[arg(long, default_value_t = 200)]
+    eval_every: usize,
+    /// Steps between checkpoints (the last step always writes one).
+    #[arg(long, default_value_t = 1000)]
+    checkpoint_every: usize,
+    /// A dataset manifest (data/manifests/<set>.json) for meta.json.
+    #[arg(long)]
+    manifest: Option<PathBuf>,
 }
 
 #[derive(Subcommand)]
@@ -150,6 +222,41 @@ fn main() -> anyhow::Result<()> {
                 manifest: manifest.as_deref(),
             })?
         }
+        Command::Train(a) => train::run(&train::Options {
+            shape: ret_model::Shape {
+                depth: a.depth,
+                hidden: 0,
+                z: a.z,
+                predictor: a.predictor,
+                heads: a.heads,
+            },
+            cfg: ret_model::Config {
+                steps: a.steps,
+                lr: a.lr,
+                wd: 0.01,
+                warmup: a.warmup,
+                floor: 0.1,
+                clip: 1.0,
+                m0: 0.99,
+                m: 0.996,
+                u: 1000,
+            },
+            tokens: a.tokens,
+            heldout: a.heldout,
+            out: a.out,
+            model: a.model,
+            block: a.block,
+            device: a.device,
+            compute: a.compute,
+            train: a.train,
+            seq: a.seq,
+            batch: a.batch,
+            llm_batch: a.llm_batch,
+            seed: a.seed,
+            eval_every: a.eval_every,
+            checkpoint_every: a.checkpoint_every,
+            manifest: a.manifest,
+        })?,
     }
     Ok(())
 }

@@ -87,6 +87,28 @@ fn macrostates_and_teacher_carry_the_models_hash() {
 }
 
 #[test]
+fn checkpoints_round_trip_and_need_a_model() {
+    let t = Trace::read_text(&fixture("gas")).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let step = dir.path().join("step-00003");
+    let sha8 = native::write_checkpoint(&step, &t.models, Dtype::F64).unwrap();
+    for m in &t.models {
+        let back = native::read_model(&step.join(format!("{}-{sha8}.safetensors", m.dir))).unwrap();
+        assert_eq!(back.dir, m.dir);
+        let mut want = m.arrays.clone();
+        want.sort_by(|a, b| a.name.cmp(&b.name));
+        assert_eq!(back.arrays, want);
+    }
+    let teacher: Vec<_> = t
+        .models
+        .iter()
+        .filter(|m| m.dir != "model")
+        .cloned()
+        .collect();
+    assert!(native::write_checkpoint(&step, &teacher, Dtype::F64).is_err());
+}
+
+#[test]
 fn damaged_native_traces_are_errors() {
     let t = Trace::read_text(&fixture("gas")).unwrap();
     let dir = tempfile::tempdir().unwrap();

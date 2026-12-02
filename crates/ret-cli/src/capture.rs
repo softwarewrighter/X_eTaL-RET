@@ -42,7 +42,8 @@ pub struct Options<'a> {
     pub manifest: Option<&'a Path>,
 }
 
-fn device(name: &str) -> Result<Device> {
+/// The device named cpu, metal or best.
+pub fn device(name: &str) -> Result<Device> {
     let want = match name {
         "cpu" => ret_backend::Want::Cpu,
         "metal" => ret_backend::Want::Metal,

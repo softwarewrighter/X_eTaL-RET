@@ -41,19 +41,30 @@ impl AdamW {
     }
 }
 
+/// The gradients' global norm: the square root of every element's
+/// square summed (each tensor's sum on its device, the total in f64 on
+/// the CPU: one transfer).
+pub fn global_norm(g: &[Tensor]) -> Result<f64> {
+    let sums = g
+        .iter()
+        .map(|t| t.sqr()?.sum_all())
+        .collect::<Result<Vec<_>>>()?;
+    let v: Vec<f64> = Tensor::stack(&sums, 0)?
+        .to_device(&candle_core::Device::Cpu)?
+        .to_dtype(candle_core::DType::F64)?
+        .to_vec1()?;
+    Ok(v.iter().sum::<f64>().sqrt())
+}
+
 /// Gradients scaled to a global norm of at most `max` (PyTorch's
 /// clip_grad_norm_: the factor `max / (norm + 1e-6)`, never above 1).
 pub fn clip(g: &[Tensor], max: f64) -> Result<Vec<Tensor>> {
-    let mut sq = 0.0;
-    for t in g {
-        sq += t
-            .sqr()?
-            .sum_all()?
-            .to_device(&candle_core::Device::Cpu)?
-            .to_dtype(candle_core::DType::F64)?
-            .to_scalar::<f64>()?;
-    }
-    let f = (max / (sq.sqrt() + 1e-6)).min(1.0);
+    clip_by(g, max, global_norm(g)?)
+}
+
+/// [`clip`] with the global norm already known.
+pub fn clip_by(g: &[Tensor], max: f64, norm: f64) -> Result<Vec<Tensor>> {
+    let f = (max / (norm + 1e-6)).min(1.0);
     g.iter().map(|t| t * f).collect()
 }
 

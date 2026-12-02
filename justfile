@@ -115,13 +115,17 @@ reference:
 reference-fixtures: reference
     cd reference/python && uv run python make_fixtures.py
 
-# Prepare the token sequences to capture (work/data, data/manifests; downloads from the Hugging Face hub)
-prepare-data:
-    cd reference/python && uv run python prepare_data.py
+# Prepare token sequences (work/data, data/manifests; downloads from the Hugging Face hub): just prepare-data [set...]; pile-run only when named
+prepare-data *SETS:
+    cd reference/python && uv run python prepare_data.py {{SETS}}
 
 # Capture Pythia-160M's layer-6 hidden states for the prepared sets (work/traces, data/manifests/traces): just capture [set...]
 capture *SETS:
     scripts/capture.sh {{SETS}}
+
+# The paper's Pythia-160M RET run on the GPU, hidden states extracted in the loop (hours; needs `just prepare-data pile-run`): just train [name] [options]
+train *ARGS:
+    scripts/train.sh {{ARGS}}
 
 # Export the site's data from recorded results and traces (site/data, committed; needs work/traces)
 site-data:

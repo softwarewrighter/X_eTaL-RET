@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 22:40 `feat` the Pythia run's trainer (Saga 2 step 8, in progress): ret-model's Trainer (a batch per step, the same steps as train), PyTorch-default initialization, the collapse watch (variances, effective rank); `ret train` extracts Pythia-160M's layer-6 states in the loop on Metal; checkpoints in the trace format's naming; prepare_data.py pile-run (192,500 Pile chunks); the site's footer reads build(<host> <short-sha> <timestamp>) (the user's request)
 - 21:01 `feat` the live site (Saga 2 step 7, the user's request): GitHub Pages by Actions on every push; a Pythia-160M hidden-state explorer on the planted scenes, charts of every experiment, the docs; README links it
 - 20:55 `feat` the paper's encoder (Saga 2 step 6): ret-model runs the causal transformer encoder at any depth, equal to the reference's depth-1 encoder to 1.3e-15 (macrostates, loss, gradients), causal, Metal f32 1.6e-7; parameters by name; README states copyright and license (the user's request)
 - 20:47 `feat` capture (Saga 2 step 5): Pythia-160M's layer-6 hidden states natively (crates/ret-capture, ret capture), within 1.9e-6 of the paper's extractor in f32 and 4.3e-4 in Metal f16; streaming ragged traces; just prepare-data and just capture (Pile, TinyStories, NuminaMath, planted scenes; about 9,300 tokens/s on Metal; manifests committed)

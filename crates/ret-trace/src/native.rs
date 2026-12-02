@@ -280,6 +280,23 @@ fn write_shards(
 
 /// Write the models; the model file's sha8, if there is a `model`.
 fn write_models(dir: &Path, tr: &Trace, dtype: Dtype) -> Result<Option<String>> {
+    if tr.models.is_empty() {
+        return Ok(None);
+    }
+    write_checkpoint(dir, &tr.models, dtype).map(Some)
+}
+
+/// Write a checkpoint into `dir` (made if missing) in the trace
+/// format's naming: the model named `model` as
+/// `model-<sha8>.safetensors`, `<sha8>` the first 8 hex digits of that
+/// file's SHA-256, and every other (a teacher) as
+/// `<name>-<sha8>.safetensors`, naming the model in its metadata. Gives
+/// `<sha8>`.
+pub fn write_checkpoint(dir: &Path, models: &[Model], dtype: Dtype) -> Result<String> {
+    std::fs::create_dir_all(dir).map_err(|source| Error::Io {
+        path: dir.to_path_buf(),
+        source,
+    })?;
     let bytes = |m: &Model, info| {
         let t: Vec<_> = m
             .arrays
@@ -288,14 +305,11 @@ fn write_models(dir: &Path, tr: &Trace, dtype: Dtype) -> Result<Option<String>> 
             .collect();
         safetensors_bytes(&t, dtype, info)
     };
-    let Some(model) = tr.models.iter().find(|m| m.dir == "model") else {
-        return match tr.models.first() {
-            Some(m) => format(format!(
-                "a trace's models need a \"model\" for \"{}\" to belong to",
-                m.dir
-            )),
-            None => Ok(None),
-        };
+    let Some(model) = models.iter().find(|m| m.dir == "model") else {
+        return format(format!(
+            "a checkpoint's models need a \"model\" for \"{}\" to belong to",
+            models.first().map(|m| m.dir.as_str()).unwrap_or("")
+        ));
     };
     let b = bytes(model, BTreeMap::new())?;
     let sha8: String = Sha256::digest(&b)
@@ -304,14 +318,28 @@ fn write_models(dir: &Path, tr: &Trace, dtype: Dtype) -> Result<Option<String>> 
         .map(|x| format!("{x:02x}"))
         .collect();
     error::write(&dir.join(format!("model-{sha8}.safetensors")), &b)?;
-    for m in tr.models.iter().filter(|m| m.dir != "model") {
+    for m in models.iter().filter(|m| m.dir != "model") {
         let info = BTreeMap::from([("model".to_string(), format!("model-{sha8}.safetensors"))]);
         error::write(
             &dir.join(format!("{}-{sha8}.safetensors", m.dir)),
             &bytes(m, info)?,
         )?;
     }
-    Ok(Some(sha8))
+    Ok(sha8)
+}
+
+/// Read one model file (`model-<sha8>.safetensors` or a teacher's) as a
+/// model named by the file's first word.
+pub fn read_model(path: &Path) -> Result<Model> {
+    let stem = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let dir = stem.split('-').next().unwrap_or("model").to_string();
+    Ok(Model {
+        dir,
+        arrays: Mapped::open(path)?.arrays()?,
+    })
 }
 
 /// A memory-mapped safetensors file.

@@ -14,3 +14,6 @@ metal = ["candle-core/metal"]
 candle-core.workspace = true
 anyhow.workspace = true
 ret-trace = { path = "../ret-trace" }
+
+[dev-dependencies]
+tempfile = "3.27.0"

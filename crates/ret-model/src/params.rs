@@ -65,7 +65,112 @@ pub fn names(depth: usize, predictor: bool) -> Vec<String> {
     v
 }
 
+/// A model's sizes: the encoder's layers and attention heads, the
+/// hidden states' width, the macrostate's width and the predictor's
+/// hidden width. The paper's Pythia-160M run: depth 1, heads 4, hidden
+/// 768, z 128, predictor 256 (configs/Pythia160M/ret_pile.yaml).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shape {
+    /// Encoder layers.
+    pub depth: usize,
+    /// The hidden states' width, d_h.
+    pub hidden: usize,
+    /// The macrostate's width, d_z.
+    pub z: usize,
+    /// The predictor's hidden width.
+    pub predictor: usize,
+    /// Attention heads per encoder layer.
+    pub heads: usize,
+}
+
+/// SplitMix64, a small seeded generator for initialization (PyTorch's
+/// own generator is not reproduced: a fresh model here matches the
+/// reference's in distribution, not in values).
+struct SplitMix(u64);
+
+impl SplitMix {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^ (z >> 31)
+    }
+
+    /// Uniform in [-b, b).
+    fn uniform(&mut self, b: f64) -> f64 {
+        ((self.next() >> 11) as f64 / (1u64 << 53) as f64 * 2.0 - 1.0) * b
+    }
+}
+
+/// The shape of each named parameter.
+fn shape_of(name: &str, s: &Shape) -> Vec<usize> {
+    let (h, z, p) = (s.hidden, s.z, s.predictor);
+    let (module, kind) = name.rsplit_once('.').unwrap_or((name, ""));
+    let module = match module.strip_prefix("encoder.layers.") {
+        Some(rest) => rest.split_once('.').map(|(_, m)| m).unwrap_or(rest),
+        None => module,
+    };
+    let (out, fan_in) = match module {
+        "norm1" | "norm2" => (h, 0),
+        "attn.qkv" => (3 * h, h),
+        "attn.out_proj" => (h, h),
+        "ff.0" => (4 * h, h),
+        "ff.2" => (h, 4 * h),
+        "encoder.output_proj" => (z, h),
+        "encoder.output_norm" => (z, 0),
+        "predictor.net.0" => (p, z),
+        "predictor.net.1" | "predictor.net.3.block.1" => (p, 0),
+        "predictor.net.3.block.0" => (p, p),
+        "predictor.net.4" => (z, p),
+        other => unreachable!("no shape for {other}"),
+    };
+    if kind == "weight" && fan_in > 0 {
+        vec![out, fan_in]
+    } else {
+        vec![out]
+    }
+}
+
+/// Whether a parameter belongs to a LayerNorm.
+fn is_norm(name: &str) -> bool {
+    name.contains("norm") || name.contains("predictor.net.1.") || name.contains("block.1.")
+}
+
 impl Params {
+    /// A fresh model (encoder and predictor) of shape `s` with PyTorch's
+    /// default initialization, as the reference's modules start: every
+    /// LayerNorm scale 1 and shift 0; every Linear's weight and bias
+    /// uniform in `+-1/sqrt(fan_in)` (kaiming_uniform with a = sqrt 5
+    /// gives exactly that bound for the weight). Seeded by `seed`.
+    pub fn init(s: &Shape, seed: u64, device: &Device, dtype: DType) -> Result<Params> {
+        let mut rng = SplitMix(seed);
+        let names = names(s.depth, true);
+        let tensors = names
+            .iter()
+            .map(|n| {
+                let shape = shape_of(n, s);
+                let count: usize = shape.iter().product();
+                let data: Vec<f64> = if is_norm(n) {
+                    vec![if n.ends_with(".weight") { 1.0 } else { 0.0 }; count]
+                } else {
+                    let w = n.replace(".bias", ".weight");
+                    let fan_in = *shape_of(&w, s).last().unwrap_or(&1);
+                    let b = 1.0 / (fan_in as f64).sqrt();
+                    (0..count).map(|_| rng.uniform(b)).collect()
+                };
+                Ok(Tensor::from_vec(data, shape, &Device::Cpu)?
+                    .to_dtype(dtype)?
+                    .to_device(device)?)
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Params {
+            names,
+            tensors,
+            heads: s.heads,
+        })
+    }
+
     /// From a trace's model arrays: the encoder's depth found from the
     /// names present, the predictor read when present.
     pub fn from_model(m: &Model, heads: usize, device: &Device, dtype: DType) -> Result<Params> {
