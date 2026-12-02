@@ -1,0 +1,17 @@
+ok: a perfect predictor: R^2 1
+ok: the mean: R^2 0
+ok: worse than the mean: negative
+ok: MSE and MAE by hand
+ok: a constant target: R^2 0
+5 checks, all passed
+ok: variances
+ok: a constant is collapsed
+ok: noise is not
+3 checks, all passed
+ok: sizes 11 4 5
+ok: every trajectory once
+ok: deterministic
+3 checks, all passed
+ok: held-out R^2 1
+ok: weights and bias recovered
+2 checks, all passed

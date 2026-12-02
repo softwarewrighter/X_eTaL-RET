@@ -82,7 +82,7 @@ The X_eTaL libraries, each with tests and a reference page:
 | Systems | the gas, the chain and a rotator, with their known macrovariables | built |
 | Ret | the model: encoder, predictor, teacher, loss, gradients, training | built |
 | Optim | the optimizer: AdamW, clipping, schedules, the teacher's averaging | built |
-| Closure, Baselines | the paper's closure score, collapse checks, and the summaries RET must beat (PCA, random projection, averaging, autoencoder) | next |
+| Closure, Baselines | the paper's closure score, collapse checks, and the summaries RET must beat (PCA, random projection, averaging, autoencoder) | built |
 | Phases, Probes, Steer | clusters into phases, early-warning detectors, steering | later, on real models |
 
 The tensor arithmetic underneath comes from

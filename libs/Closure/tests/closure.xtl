@@ -1,0 +1,18 @@
+#!/usr/bin/env xetal
+# Closure: the paper's closure protocol on representations whose answer
+# is known: the rotator's true hidden points (a closed, linear
+# dynamics: near 1) and noise of the same shape (nothing to predict:
+# near 0). 12 trajectories of 20 steps split by trajectory; one width,
+# 200 steps. Run with "just run Closure closure".
+"cl:" u_se< "Closure"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+(_, z) := sy:r_otatorBatch (6, 20, 0.3, 0.0, r_ange 12)
+nz := (s_hape z) r_eshape (2.0 * (t_ally r_avel z) sy:u_niform 77) - 1.0
+(tr, va, te) := (12, 0.25, 0.25) cl:s_plit 1
+cfg := (1 r_eshape 8, 200, 0.01, 20, 1)
+(t, score) := cfg cl:c_losure (tr s_elect z, va s_elect z, te s_elect z)
+(_, noise) := cfg cl:c_losure (tr s_elect nz, va s_elect nz, te s_elect nz)
+(p, _, _) := (8, 200, 0.01, 20, 1) cl:f_it (tr s_elect z, va s_elect z)
+ro := p cl:r_ollout (te s_elect z, 3)
+ch:r_eport ("a row per width: width, validation R^2, step, test R^2" ch:t_est 1 4 ch:i_s s_hape t) ch:a_nd ("the true rotation is closed: above 0.95" ch:t_est ch:t_rue score > 0.95) ch:a_nd ("noise is not: below 0.2" ch:t_est ch:t_rue noise < 0.2) ch:a_nd ("the test score is the table's" ch:t_est score ch:n_ear 4 s_elect f_irst t) ch:a_nd ("rollout: 3 horizons" ch:t_est 3 ch:i_s t_ally ro) ch:a_nd ("one step is the closure score" ch:t_est score ch:n_ear f_irst ro) ch:a_nd ("three steps ahead still above 0.9" ch:t_est ch:t_rue 0.9 < 3 s_elect ro)

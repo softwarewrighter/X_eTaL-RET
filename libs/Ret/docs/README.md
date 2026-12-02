@@ -98,6 +98,9 @@ the gradients of its input and parameters, summed over the rows
 | -------- | ---- | ---- |
 | `rt:f_latten (encoder, predictor)` | `(...) -> Float` | every parameter in one vector, the encoder's four arrays then the predictor's ten, each row-major |
 | `model rt:u_nflatten v` | `(...) -> Float -> (...)` | the inverse: a model shaped like the template, filled from v |
+| `rt:p_latten predictor` | `(...) -> Float` | a predictor's ten arrays in one vector |
+| `predictor rt:p_unflatten v` | `(...) -> Float -> (...)` | the inverse, shaped like the template predictor |
+| `predictor rt:p_redictorMse (z, y)` | `(...) -> (Float, Float) -> (Float, predictor)` | a predictor alone mapping rows z to rows y, by mean squared error: (loss, its gradient tuple); the closure protocol trains its fresh predictors with it (checked by finite differences) |
 | `(encoder, predictor) rt:l_ossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:l_oss` with the model as one argument |
 | `rt:v_ariances zs` | `Float -> Float` | each macrostate dimension's variance over all trajectories and steps: the collapse watch |
 | `(model, config) rt:t_rain hs` | `(...) -> Float -> (model, teacher, log)` | full-batch training as the reference code trains: gradient, global-norm clipping, AdamW at the scheduled rate, then the teacher moved toward the encoder at the scheduled momentum. config is `(steps, lr, wd, warmup, floor, clip, m0, m, u)`; the paper's are `(_, 3e-4, 0.01, 300, 0.1, 1.0, 0.99, 0.996, 1000)`. The log has a row per step: loss, learning rate, mean and smallest variance of the student's macrostates |

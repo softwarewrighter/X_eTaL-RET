@@ -1,0 +1,13 @@
+ok: covariance by hand
+1 check, all passed
+ok: eigenvalues 4 2 1
+ok: A v = lambda v
+ok: orthonormal vectors
+3 checks, all passed
+ok: identity-like: 3
+ok: rank one: 1
+ok: 4 2 1: by hand
+3 checks, all passed
+ok: a zero pivot needs a row swap; A x = B
+ok: the first column 1 2 1
+2 checks, all passed

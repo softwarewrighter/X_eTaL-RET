@@ -1,0 +1,238 @@
+## Closure: measuring a representation: R^2, closure, rollout, variance, effective rank, collapse, splits, probes
+## Import it with an alias of your choice: "cl:" u_se< "Closure".
+## Put libs/Closure/src on XETAL_PATH ("just path"); the reference is libs/Closure/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A representation is a Float array whose last axis holds its
+## dimensions: [N, T, K] for N trajectories of T steps, or rows. Its
+## closure is how well its own next value is predicted from its
+## current one, measured as the RET paper does (docs/paper-analysis.md,
+## "Closure"): a fresh predictor of Ret's form, trained by mean squared
+## error, scored by held-out R^2. A score is never reported alone:
+## beside it go the variances and the effective rank, since a
+## representation that collapsed to a constant predicts itself
+## perfectly and says nothing.
+
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"sy:" u_se< "Systems"
+
+### Helpers
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+## The rows of x: every axis but the last flattened, [rows, last].
+h:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+
+## The n by n identity matrix.
+h:e_ye := { n -> (n c_at n) r_eshape 1.0 c_at n r_eshape 0.0 }
+
+### Scores
+
+## p r_2 y: the coefficient of determination of predictions p for
+## targets y (same shape, rows along the last axis), summed over
+## dimensions: 1 - sum |p - y|^2 / sum |y - mean y|^2, the means taken
+## per dimension. 1 is perfect, 0 is the per-dimension mean, below 0 is
+## worse; 0 for targets with no variance (as the reference code).
+l:r_2 := { p y ->
+  n_ot (s_hape p) m_atch s_hape y ? "shape-mismatch" []S_IGNAL "predictions of shape " c_at (h:s_hown s_hape p) c_at " for targets of shape " c_at h:s_hown s_hape y
+  r := h:r_ows y
+  d := r - (f_irst s_hape r) h:r_epeat ('+ r_/ r) / f_loat f_irst s_hape r
+  t := '+ r_/ r_avel d * d
+  t < 1e-12 ? 0.0
+  e := r_avel p - y
+  1.0 - ('+ r_/ e * e) / t
+}
+
+## A vector repeated as each of n rows.
+h:r_epeat := { n v -> (n c_at t_ally v) r_eshape v }
+
+## p m_se y: the mean squared error.
+l:m_se := { p y ->
+  e := r_avel p - y
+  ('+ r_/ e * e) / f_loat t_ally e
+}
+
+## p m_ae y: the mean absolute error.
+l:m_ae := { p y ->
+  e := r_avel p - y
+  ('+ r_/ a_bs e) / f_loat t_ally e
+}
+
+### Variance, rank and collapse
+
+## v_ariances zs: each dimension's variance over all rows.
+l:v_ariances := { zs -> rt:v_ariances zs }
+
+## c_ovariance x: the covariance of x's dimensions over its rows (each
+## centered, divided by the number of rows), K by K.
+l:c_ovariance := { x ->
+  r := h:r_ows x
+  n := f_irst s_hape r
+  c := r - n h:r_epeat ('+ r_/ r) / f_loat n
+  ((o_\ c) '+ '* i_nner c) / f_loat n
+}
+
+## One power iteration: a v normalized (v unchanged when a v is 0).
+h:p_ow := { a v ->
+  u := a '+ '* i_nner v
+  n := s_qrt '+ r_/ u * u
+  n < 1e-150 ? v
+  u / n
+}
+
+## One eigenpair of e_igen: the next vector by 500 power iterations
+## from v0, its Rayleigh quotient, the matrix deflated.
+h:e_igen1 := { (a, vals, vecs, u) ->
+  n := f_irst s_hape a
+  v := 500 '{ v -> a h:p_ow v } p_ower n t_ake u
+  l := '+ r_/ v * a '+ '* i_nner v
+  (a - l * v '* t_able v, vals c_at l, vecs c_at v, n d_rop u)
+}
+
+## k e_igen a: the k largest eigenvalues of a symmetric positive
+## semi-definite matrix a and their unit eigenvectors (rows of a k by n
+## matrix), by power iteration (500 steps, from a fixed start) with
+## deflation. Accurate when the eigenvalues are separated; enough for
+## the effective rank and PCA here, not a general solver.
+l:e_igen := { k a ->
+  n := f_irst s_hape a
+  (2 != t_ally s_hape a) | n != f_irst -1 t_ake s_hape a ? "shape-mismatch" []S_IGNAL "e_igen takes a square matrix, got shape " c_at h:s_hown s_hape a
+  (k < 1) | k > n ? "domain" []S_IGNAL "from 1 to " c_at (f_ormat n) c_at " eigenpairs of this matrix, asked for " c_at f_ormat k
+  (_, vals, vecs, _) := k 'h:e_igen1 p_ower (a, 0 t_ake 0.0, 0 t_ake 0.0, (n * k) sy:u_niform 1)
+  (vals, (k c_at n) r_eshape vecs)
+}
+
+## e_ffectiveRank c: the effective rank of a covariance matrix c,
+## exp(-sum q log q) over its eigenvalues normalized to sum to 1
+## (negative round-off taken as 0): n for n equal eigenvalues, 1 for
+## one; between, it counts the dimensions that carry the variance.
+l:e_ffectiveRank := { c ->
+  (vals, _) := (f_irst s_hape c) l:e_igen c
+  l := 0.0 m_ax vals
+  q := l / '+ r_/ l
+  e_xp n_eg '+ r_/ q * l_og 1e-300 m_ax q
+}
+
+## c_ollapsed? zs: 1 when the representation is (nearly) constant: the
+## variances of all its dimensions sum below 1e-6; else 0. Partial
+## (dimensional) collapse shows in the effective rank instead.
+l:c_ollapsed? := { zs -> 1e-6 > '+ r_/ l:v_ariances zs }
+
+### Splits
+
+## (n, fval, ftest) s_plit seed: n trajectories split at random into
+## training, validation and test sets of whole trajectories (numbers
+## from 1, each set sorted): fval and ftest of them, rounded down but
+## at least 1 each, the rest for training. A trajectory is never in
+## two sets, so no step of a test trajectory is ever trained on.
+l:s_plit := { (n, fval, ftest) seed ->
+  p := g_rade n sy:u_niform seed
+  nv := 1 m_ax f_loor fval * f_loat n
+  nt := 1 m_ax f_loor ftest * f_loat n
+  n <= nv + nt ? "domain" []S_IGNAL "splitting " c_at (f_ormat n) c_at " trajectories leaves none for training"
+  (s_ort (nv + nt) d_rop p, s_ort nv t_ake p, s_ort nt t_ake nv d_rop p)
+}
+
+### Linear algebra and probes
+
+## One Gauss-Jordan column j of the augmented matrix m: the row with
+## the largest pivot swapped up, scaled to pivot 1, the column cleared.
+h:g_j := { (m, j) ->
+  c := j s_elect_2 m
+  p := (j - 1) + f_irst g_rade n_eg a_bs (j - 1) d_rop c
+  1e-12 > a_bs p s_elect c ? "domain" []S_IGNAL "s_olve: the matrix is singular"
+  m1 := m a_mend (j c_at p, (p c_at j) s_elect m)
+  r := (j s_elect m1) / j s_elect j s_elect m1
+  k := (j s_elect_2 m1) a_mend (j, 0.0)
+  ((m1 a_mend (j, r)) - k '* t_able r, j + 1)
+}
+
+## a s_olve b: x with a x = b, for a square, non-singular matrix a and
+## a matrix b of right-hand sides (Gauss-Jordan elimination with
+## partial pivoting).
+l:s_olve := { a b ->
+  n := f_irst s_hape a
+  (n != f_irst -1 t_ake s_hape a) | n != f_irst s_hape b ? "shape-mismatch" []S_IGNAL "s_olve needs a square matrix and as many rows on the right: got " c_at (h:s_hown s_hape a) c_at " and " c_at h:s_hown s_hape b
+  (m, _) := n 'h:g_j p_ower (a c_at_2 b, 1)
+  n d_rop_2 m
+}
+
+## Rows with a column of 1s appended (for a bias).
+h:w_ithBias := { x -> x c_at_2 ((f_irst s_hape x) c_at 1) r_eshape 1.0 }
+
+## ((x, y), (xt, yt)) p_robe ridge: a linear probe from a
+## representation to targets: least squares on (x, y) with the bias
+## unpenalized and the weights penalized by ridge (0 for none), scored
+## on (xt, yt). Gives (the weights, with the bias as the last row;
+## held-out R^2).
+l:p_robe := { ((x, y), (xt, yt)) ridge ->
+  a := h:w_ithBias h:r_ows x
+  b := h:r_ows y
+  n := f_irst -1 t_ake s_hape a
+  pen := ridge * (h:e_ye n) * (n c_at n) r_eshape ((n - 1) r_eshape 1.0) c_at 0.0
+  w := (pen + (o_\ a) '+ '* i_nner a) l:s_olve (o_\ a) '+ '* i_nner b
+  (w, ((h:w_ithBias h:r_ows xt) '+ '* i_nner w) l:r_2 h:r_ows yt)
+}
+
+### Closure, the paper's protocol
+
+## A representation's (current, next) pairs as rows: (r_t, r_(t+1)).
+h:p_airs := { r -> (h:r_ows -1 d_rop_2 r, h:r_ows 1 d_rop_2 r) }
+
+## One step of a closure fit: an AdamW step on the MSE, and every
+## `every` steps the validation R^2, the best parameters kept.
+h:f_itStep := { (pred0, (x, y), (xv, yv), lr, every, (st, best, bw, bs, i)) ->
+  (w, _, _, _) := st
+  (_, g) := (pred0 rt:p_unflatten w) rt:p_redictorMse (x, y)
+  st1 := (lr, 0.0) op:a_damW (st, rt:p_latten g)
+  (w1, _, _, _) := st1
+  0 != (i + 1) m_od every ? (st1, best, bw, bs, i + 1)
+  r := ((pred0 rt:p_unflatten w1) rt:p_redict xv) l:r_2 yv
+  r > best ? (st1, r, w1, i + 1, i + 1)
+  (st1, best, bw, bs, i + 1)
+}
+
+## (width, steps, lr, every, seed) f_it (train, val): a fresh predictor
+## of Ret's form and this width (initialized from seed) fitted to the
+## training pairs by AdamW on the mean squared error (no decay),
+## keeping the parameters with the best validation R^2 (checked every
+## `every` steps: early stopping). Gives (the predictor, its validation
+## R^2, the step it was reached).
+l:f_it := { (width, steps, lr, every, seed) (rtr, rva) ->
+  k := f_irst -1 t_ake s_hape rtr
+  (_, pred0) := (k, k, width) rt:i_nit seed
+  w0 := rt:p_latten pred0
+  (_, best, bw, bs, _) := steps '{ s -> h:f_itStep (pred0, h:p_airs rtr, h:p_airs rva, lr, every, s) } p_ower (op:a_damInit w0, -1e300, w0, 0, 0)
+  (pred0 rt:p_unflatten bw, best, bs)
+}
+
+## (widths, steps, lr, every, seed) c_losure (train, val, test): the
+## closure of a representation split by trajectory ([N, T, K] each):
+## for each predictor width, a fit (f_it), and its R^2 on the test
+## trajectories. Gives (a row per width: width, validation R^2, the
+## step it was reached, test R^2; the test R^2 of the width with the
+## best validation R^2 -- the closure score). Choosing the width and
+## the stopping step on validation data and reporting test data is
+## stricter than reporting the best held-out score.
+l:c_losure := { (widths, steps, lr, every, seed) (rtr, rva, rte) ->
+  rows := '{ w -> h:c_losure1 ((w, steps, lr, every, seed), rtr, rva, rte) } m_ap widths
+  t := m_ix rows
+  (t, (f_irst g_rade n_eg 2 s_elect_2 t) s_elect 4 s_elect_2 t)
+}
+
+## One width of c_losure: width, validation R^2, step, test R^2.
+h:c_losure1 := { (cfg, rtr, rva, rte) ->
+  (p, best, bs) := cfg l:f_it (rtr, rva)
+  (x, y) := h:p_airs rte
+  (width, _, _, _, _) := cfg
+  (f_loat width) c_at best c_at (f_loat bs) c_at (p rt:p_redict x) l:r_2 y
+}
+
+## predictor r_ollout (r, h): how far ahead the predictor alone
+## predicts: for each horizon 1 to h, the R^2 of applying it that many
+## times from r_t (never re-observing r) against r_(t + horizon).
+l:r_ollout := { pred (r, h) ->
+  '{ k -> ((k '{ z -> pred rt:p_redict z } p_ower (n_eg k) d_rop_2 r) l:r_2 k d_rop_2 r) } e_ach r_ange h
+}

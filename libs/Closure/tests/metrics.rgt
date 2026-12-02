@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run metrics.xtl"
+exit_code = 0

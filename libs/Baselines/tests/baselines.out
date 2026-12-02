@@ -1,0 +1,18 @@
+ok: mean near 0
+ok: variance near 1
+ok: projection 3 by 6
+ok: applied along the last axis
+4 checks, all passed
+ok: components 2 by 6, orthonormal
+ok: the planted directions lie in their span
+ok: the mean
+ok: reconstruction within the noise
+ok: projected shape keeps leading axes
+5 checks, all passed
+ok: 1, (1+3)/2, (3+5)/2, (5+9)/2
+ok: a trajectory alone
+ok: a window of 1 changes nothing
+3 checks, all passed
+ok: encoder 2 by 6
+ok: error below 1% of the data's variance
+2 checks, all passed

@@ -13,6 +13,9 @@ l:g_eluGrad : Float -> Float
 l:l_1Grad : (Float, Float) -> Float
 l:g_rad : ((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float)) -> Float -> (Float, (Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), Float)
 l:f_latten : ((a, a, a, a), (a, a, a, a, a, a, a, a, a, a)) -> a
+l:p_latten : (a, a, a, a, a, a, a, a, a, a) -> a
+l:p_unflatten : (a, a, a, a, a, a, a, a, a, a) -> b -> (b, b, b, b, b, b, b, b, b, b)
+l:p_redictorMse : (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -> (Float, Float) -> (Float, (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float))
 l:u_nflatten : ((a, a, a, a), (a, a, a, a, a, a, a, a, a, a)) -> b -> ((b, b, b, b), (b, b, b, b, b, b, b, b, b, b))
 l:l_ossOf : Num a => ((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)) -> ((Float, Float, Float, Float), a) -> Float
 l:v_ariances : Float -> Float

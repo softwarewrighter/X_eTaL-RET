@@ -1,0 +1,7 @@
+l:g_aussian : Int -> Int -> Float
+l:r_andomProjection : (Int, Int) -> Int -> Float
+l:a_pply : Num a => Float -> a -> Float
+l:p_ca : Int -> Float -> (Float, Float)
+l:p_roject : Num a => (Float, Float) -> a -> Float
+l:s_mooth : Int -> Float -> Float
+l:a_utoencoder : (Int, Int, Float, Int) -> Float -> ((Float, Float), Float)

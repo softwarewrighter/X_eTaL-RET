@@ -1,0 +1,10 @@
+#!/usr/bin/env xetal
+# Closure: the examples on the reference page. Run with "just run Closure examples".
+"cl:" u_se< "Closure"
+(4 1 r_eshape 1.0 2.0 2.0 4.0) cl:r_2 4 1 r_eshape 1.0 2.0 3.0 4.0
+cl:v_ariances 2 2 r_eshape 0.0 5.0 2.0 5.0
+(vals, _) := 3 cl:e_igen 3 3 r_eshape 3.0 1.0 0.0 1.0 3.0 0.0 0.0 0.0 1.0
+vals
+cl:e_ffectiveRank 3 3 r_eshape 2.0 0.0 0.0 0.0
+(20, 0.2, 0.25) cl:s_plit 3
+(2 2 r_eshape 2.0 1.0 1.0 3.0) cl:s_olve 2 1 r_eshape 3.0 5.0

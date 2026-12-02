@@ -21,3 +21,7 @@ ok: same loss
 ok: same gradients
 ok: dh keeps the input's shape
 3 checks, all passed
+ok: the mean squared error
+ok: the predictor's gradient
+ok: p_unflatten inverts p_latten
+3 checks, all passed

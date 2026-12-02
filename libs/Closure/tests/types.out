@@ -1,0 +1,14 @@
+l:r_2 : Float -> Float -> Float
+l:m_se : Float -> Float -> Float
+l:m_ae : Float -> Float -> Float
+l:v_ariances : Float -> Float
+l:c_ovariance : Float -> Float
+l:e_igen : Int -> Float -> (Float, Float)
+l:e_ffectiveRank : Float -> Float
+l:c_ollapsed? : Truthy a => Float -> a
+l:s_plit : (Int, Float, Float) -> Int -> (Int, Int, Int)
+l:s_olve : Float -> Float -> Float
+l:p_robe : ((Float, Float), (Float, Float)) -> Float -> (Float, Float)
+l:f_it : (Int, Int, Float, Int, Int) -> (Float, Float) -> ((Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), Float, Int)
+l:c_losure : (Int, Int, Float, Int, Int) -> (Float, Float, Float) -> (Float, Float)
+l:r_ollout : (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -> (Float, Int) -> Float

@@ -1,0 +1,117 @@
+## Baselines: the representations RET must beat: raw states, random projection, PCA, causal averaging, a linear autoencoder
+## Import it with an alias of your choice: "bl:" u_se< "Baselines".
+## Put libs/Baselines/src on XETAL_PATH ("just path"); the reference is libs/Baselines/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A learned macrostate means something only beside simpler
+## representations of the same size scored the same way (plan R10).
+## Each baseline here maps hidden states [.., D] to [.., K] and is fitted
+## on training trajectories only; Closure scores them all with the same
+## predictor. The raw states themselves (K = D) need no function.
+
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"cl:" u_se< "Closure"
+"sy:" u_se< "Systems"
+
+### Helpers
+
+## The rows of x: every axis but the last flattened, [rows, last].
+h:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+
+## A vector repeated as each of n rows.
+h:r_epeat := { n v -> (n c_at t_ally v) r_eshape v }
+
+### Random projection
+
+## n g_aussian seed: n standard normal values (Box-Muller from 2n of
+## Systems' uniform values).
+l:g_aussian := { n seed ->
+  u := (2 * n) sy:u_niform seed
+  (s_qrt -2.0 * l_og n t_ake u) * c_os 2.0 * (p_i @) * n d_rop u
+}
+
+## (d, k) r_andomProjection seed: a k by d matrix of independent normal
+## values divided by sqrt k (Johnson-Lindenstrauss scaling).
+l:r_andomProjection := { (d, k) seed ->
+  ((k c_at d) r_eshape (d * k) l:g_aussian seed) / s_qrt f_loat k
+}
+
+## w a_pply x: x . w^T along x's last axis (w is k by d).
+l:a_pply := { w x -> rt:l_inear (x, w, (f_irst s_hape w) r_eshape 0.0) }
+
+### PCA
+
+## k p_ca x: the principal components of x's rows: (the mean, d
+## values; the top k components, a k by d matrix with orthonormal
+## rows), from the covariance's eigenvectors (Closure's e_igen).
+l:p_ca := { k x ->
+  r := h:r_ows x
+  (_, v) := k cl:e_igen cl:c_ovariance r
+  (('+ r_/ r) / f_loat f_irst s_hape r, v)
+}
+
+## (mean, components) p_roject x: x centered by the mean and projected
+## on the components along its last axis: [.., d] to [.., k].
+l:p_roject := { (mu, v) x ->
+  r := h:r_ows f_loat x
+  y := (r - (f_irst s_hape r) h:r_epeat mu) '+ '* i_nner o_\ v
+  ((-1 d_rop s_hape x) c_at f_irst s_hape v) r_eshape y
+}
+
+### Causal averaging
+
+## [T, D] as a batch of one, [1, T, D]; [N, T, D] unchanged.
+h:b_atched := { hs -> 3 = t_ally s_hape hs ? hs; (1 c_at s_hape hs) r_eshape hs }
+
+## w s_mooth hs: each hidden state replaced by the mean of the last w
+## steps up to it (fewer at the start), along the time axis of
+## [N, T, D] or [T, D]: a representation with memory but no learning.
+l:s_mooth := { w hs ->
+  b := h:b_atched hs
+  (n, t, d) := (1 s_elect s_hape b, 2 s_elect s_hape b, 3 s_elect s_hape b)
+  c := '+ s_\_2 b
+  k := t m_in w
+  back := ((n c_at k c_at d) r_eshape 0.0) c_at_2 (n_eg k) d_rop_2 c
+  cnt := (n c_at t c_at d) r_eshape o_\ (d c_at t) r_eshape f_loat w m_in r_ange t
+  (s_hape hs) r_eshape (c - back) / cnt
+}
+
+### A linear autoencoder
+
+## An autoencoder's four arrays (we, be, wd, bd) from a flat vector.
+h:a_e := { (d, k) v ->
+  we := (k c_at d) r_eshape (k * d) t_ake v
+  be := k t_ake (k * d) d_rop v
+  wd := (d c_at k) r_eshape (d * k) t_ake (k + k * d) d_rop v
+  (we, be, wd, (d * k) d_rop (k + k * d) d_rop v)
+}
+
+## One training step of the autoencoder: the reconstruction's mean
+## squared error, its gradient by hand, an AdamW step.
+h:a_eStep := { ((d, k), x, lr, st) ->
+  (w, _, _, _) := st
+  (we, be, wd, bd) := (d, k) h:a_e w
+  z := rt:l_inear (x, we, be)
+  e := (rt:l_inear (z, wd, bd)) - x
+  (dz, dwd, dbd) := rt:l_inearBack (z, wd, 2.0 * e / f_loat t_ally r_avel e)
+  (_, dwe, dbe) := rt:l_inearBack (x, we, dz)
+  (lr, 0.0) op:a_damW (st, (r_avel dwe) c_at dbe c_at (r_avel dwd) c_at dbd)
+}
+
+## (k, steps, lr, seed) a_utoencoder x: a linear autoencoder trained on
+## x's rows (d values each) to reconstruct them through k: z = x
+## we^T + be, x_hat = z wd^T + bd, by AdamW on the mean squared error,
+## full batch, initialized as PyTorch's linear layers. Gives the
+## encoder (we, be), to apply with rt:l_inear, and the final error.
+l:a_utoencoder := { (k, steps, lr, seed) x ->
+  r := h:r_ows x
+  d := f_irst -1 t_ake s_hape r
+  u := ((2 * k * d) + k + d) sy:u_niform seed
+  sc := (((k * d) + k) r_eshape 1.0 / s_qrt f_loat d) c_at ((d * k) + d) r_eshape 1.0 / s_qrt f_loat k
+  w0 := sc * (2.0 * u) - 1.0
+  (w, _, _, _) := steps '{ st -> h:a_eStep ((d, k), r, lr, st) } p_ower op:a_damInit w0
+  (we, be, wd, bd) := (d, k) h:a_e w
+  e := (rt:l_inear (rt:l_inear (r, we, be), wd, bd)) - r
+  ((we, be), ('+ r_/ r_avel e * e) / f_loat t_ally r_avel e)
+}

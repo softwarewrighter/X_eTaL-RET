@@ -1,0 +1,22 @@
+#!/usr/bin/env xetal
+# Closure: R^2, errors, variances, collapse, splits, probes.
+# Run with "just run Closure metrics".
+"cl:" u_se< "Closure"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+y := 2 3 2 r_eshape 12 sy:u_niform 5
+ybar := (s_hape y) r_eshape ('+ r_/ 6 2 r_eshape y) / 6.0
+ch:r_eport ("a perfect predictor: R^2 1" ch:t_est 1.0 ch:n_ear y cl:r_2 y) ch:a_nd ("the mean: R^2 0" ch:t_est 0.0 ch:n_ear ybar cl:r_2 y) ch:a_nd ("worse than the mean: negative" ch:t_est ch:t_rue 0.0 > (0.0 * y) cl:r_2 y) ch:a_nd ("MSE and MAE by hand" ch:t_est 0.25 0.5 ch:n_ear ((y + 0.5) cl:m_se y) c_at (y + 0.5) cl:m_ae y) ch:a_nd ("a constant target: R^2 0" ch:t_est 0.0 ch:n_ear y cl:r_2 0.0 * y)
+### Variances and collapse
+ch:r_eport ("variances" ch:t_est 1.0 0.0 ch:n_ear cl:v_ariances 2 2 r_eshape 0.0 5.0 2.0 5.0) ch:a_nd ("a constant is collapsed" ch:t_est 1 ch:i_s cl:c_ollapsed? 4 3 r_eshape 1.0 2.0 3.0) ch:a_nd ("noise is not" ch:t_est 0 ch:i_s cl:c_ollapsed? y)
+### Splits by whole trajectory
+(tr, va, te) := (20, 0.2, 0.25) cl:s_plit 3
+(_, _, te2) := (20, 0.2, 0.25) cl:s_plit 3
+ch:r_eport ("sizes 11 4 5" ch:t_est 11 4 5 ch:i_s (t_ally tr) c_at (t_ally va) c_at t_ally te) ch:a_nd ("every trajectory once" ch:t_est (r_ange 20) ch:i_s s_ort tr c_at va c_at te) ch:a_nd ("deterministic" ch:t_est te ch:i_s te2)
+### Linear probes recover a planted linear map
+x := 30 3 r_eshape 90 sy:u_niform 6
+w := 2 3 r_eshape 1.0 -2.0 0.5 0.0 3.0 1.0
+t := (x '+ '* i_nner o_\ w) + 30 2 r_eshape 0.7 -0.4
+(xt, _) := sy:r_otatorRun (3, 10, 0.1, 0.5, 9)
+(wf, r2) := ((x, t), (xt, (xt '+ '* i_nner o_\ w) + 10 2 r_eshape 0.7 -0.4)) cl:p_robe 0.0
+ch:r_eport ("held-out R^2 1" ch:t_est 1.0 ch:n_ear r2) ch:a_nd ("weights and bias recovered" ch:t_est ((o_\ w) c_at 1 2 r_eshape 0.7 -0.4) ch:n_ear wf)

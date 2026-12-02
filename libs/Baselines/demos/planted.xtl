@@ -1,0 +1,25 @@
+#!/usr/bin/env xetal
+# Baselines: 6-dimensional data that really lives on a plane (plus a
+# little noise), reduced to 2 dimensions three ways: PCA, a linear
+# autoencoder and a random projection. All three keep nearly all of it
+# (reconstruction error as a fraction of the data's variance): when the
+# data lies on a plane, almost any 2-dimensional view of it can be
+# undone. Reconstruction alone cannot rank representations; closure and
+# probes on held-out trajectories can. Run with "just demo Baselines planted".
+"bl:" u_se< "Baselines"
+"cl:" u_se< "Closure"
+"sy:" u_se< "Systems"
+m := 2 6 r_eshape 1.0 0.0 2.0 0.0 -1.0 1.0 0.0 1.0 0.0 1.0 1.0 -2.0
+lat := 50 2 r_eshape (2.0 * 100 sy:u_niform 8) - 1.0
+x := (lat '+ '* i_nner m) + 0.01 * 50 6 r_eshape (2.0 * 300 sy:u_niform 9) - 1.0
+var := '+ r_/ cl:v_ariances x
+(mu, v) := 2 bl:p_ca x
+e := x - (50 6 r_eshape mu) + ((mu, v) bl:p_roject x) '+ '* i_nner v
+"PCA                 " c_at f_ormat (('+ r_/ r_avel e * e) / 50.0) / var
+(_, ae) := (2, 400, 0.02, 1) bl:a_utoencoder x
+"linear autoencoder  " c_at f_ormat (6.0 * ae) / var
+r := (6, 2) bl:r_andomProjection 5
+y := r bl:a_pply x
+(w, _) := ((y, x), (y, x)) cl:p_robe 0.0
+er := x - (y c_at_2 50 1 r_eshape 1.0) '+ '* i_nner w
+"random projection   " c_at f_ormat (('+ r_/ r_avel er * er) / 50.0) / var

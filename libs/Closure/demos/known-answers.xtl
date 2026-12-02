@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Closure: scoring representations of the rotator whose answers are
+# known, every one by the same protocol (a fresh predictor of width 8,
+# 200 steps, chosen on validation trajectories, scored on test ones).
+# The hidden points are closed; noise is not; the 6 observed dimensions
+# and their 2-dimensional PCA contain the points, plus noise.
+# Run with "just demo Closure known-answers".
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+"sy:" u_se< "Systems"
+(x, z) := sy:r_otatorBatch (6, 20, 0.3, 0.05, r_ange 12)
+(tr, va, te) := (12, 0.25, 0.25) cl:s_plit 1
+cfg := (1 r_eshape 8, 200, 0.01, 20, 1)
+u:s_core := { r ->
+  (_, s) := cfg cl:c_losure (tr s_elect r, va s_elect r, te s_elect r)
+  s c_at (cl:e_ffectiveRank cl:c_ovariance r) c_at '+ r_/ cl:v_ariances r
+}
+pca := (2 bl:p_ca tr s_elect x) bl:p_roject x
+rnd := ((6, 2) bl:r_andomProjection 5) bl:a_pply x
+noise := (s_hape z) r_eshape (2.0 * (t_ally r_avel z) sy:u_niform 77) - 1.0
+"representation         closure R^2, effective rank, total variance"
+"the hidden points       " c_at f_ormat u:s_core z
+"noise                   " c_at f_ormat u:s_core noise
+"the 6 observed values   " c_at f_ormat u:s_core x
+"PCA to 2                " c_at f_ormat u:s_core pca
+"random projection to 2  " c_at f_ormat u:s_core rnd

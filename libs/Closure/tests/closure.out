@@ -1,0 +1,8 @@
+ok: a row per width: width, validation R^2, step, test R^2
+ok: the true rotation is closed: above 0.95
+ok: noise is not: below 0.2
+ok: the test score is the table's
+ok: rollout: 3 horizons
+ok: one step is the closure score
+ok: three steps ahead still above 0.9
+7 checks, all passed

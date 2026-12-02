@@ -1,0 +1,22 @@
+#!/usr/bin/env xetal
+# Closure: the linear algebra underneath -- covariance, eigenpairs by
+# power iteration with deflation, effective rank, a linear solver.
+# Run with "just run Closure linalg".
+"cl:" u_se< "Closure"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+### Covariance (dividing by the number of rows)
+x := 4 2 r_eshape 1.0 2.0 3.0 2.0 5.0 6.0 7.0 6.0
+ch:r_eport ("covariance by hand" ch:t_est (2 2 r_eshape 5.0 4.0 4.0 4.0) ch:n_ear cl:c_ovariance x)
+### Eigenpairs of a symmetric matrix with eigenvalues 4, 2, 1
+a := 3 3 r_eshape 3.0 1.0 0.0 1.0 3.0 0.0 0.0 0.0 1.0
+(vals, vecs) := 3 cl:e_igen a
+ch:r_eport ("eigenvalues 4 2 1" ch:t_est 4.0 2.0 1.0 ch:n_ear vals) ch:a_nd ("A v = lambda v" ch:t_est ch:t_rue 1e-9 > 'm_ax r_/ r_avel a_bs (vecs '+ '* i_nner a) - vecs * o_\ 3 3 r_eshape vals) ch:a_nd ("orthonormal vectors" ch:t_est (3 3 r_eshape 1.0 0.0 0.0 0.0) ch:n_ear vecs '+ '* i_nner o_\ vecs)
+### Effective rank: exp of the entropy of the normalized eigenvalues
+q := 4.0 2.0 1.0 / 7.0
+ch:r_eport ("identity-like: 3" ch:t_est 3.0 ch:n_ear cl:e_ffectiveRank 3 3 r_eshape 2.0 0.0 0.0 0.0) ch:a_nd ("rank one: 1" ch:t_est 1.0 ch:n_ear cl:e_ffectiveRank (1.0 2.0 3.0) '* t_able 1.0 2.0 3.0) ch:a_nd ("4 2 1: by hand" ch:t_est (e_xp n_eg '+ r_/ q * l_og q) ch:n_ear cl:e_ffectiveRank a)
+### Solving A x = B by Gauss-Jordan with partial pivoting
+m := 3 3 r_eshape 0.0 2.0 1.0 1.0 1.0 1.0 2.0 1.0 3.0
+b := 3 2 r_eshape 5.0 1.0 4.0 1.0 7.0 3.0
+sol := m cl:s_olve b
+ch:r_eport ("a zero pivot needs a row swap; A x = B" ch:t_est b ch:n_ear m '+ '* i_nner sol) ch:a_nd ("the first column 1 2 1" ch:t_est 1.0 2.0 1.0 ch:n_ear 1 s_elect_2 sol)

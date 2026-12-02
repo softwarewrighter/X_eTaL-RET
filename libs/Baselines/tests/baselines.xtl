@@ -1,0 +1,24 @@
+#!/usr/bin/env xetal
+# Baselines: random projection, PCA recovering a planted subspace, the
+# causal average by hand, the autoencoder against PCA.
+# Run with "just run Baselines baselines".
+"bl:" u_se< "Baselines"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+### Normal values and random projection
+g := 20000 bl:g_aussian 3
+p := (6, 3) bl:r_andomProjection 4
+ch:r_eport ("mean near 0" ch:t_est ch:t_rue 0.03 > a_bs ('+ r_/ g) / 20000.0) ch:a_nd ("variance near 1" ch:t_est ch:t_rue 0.03 > a_bs 1.0 - ('+ r_/ g * g) / 20000.0) ch:a_nd ("projection 3 by 6" ch:t_est 3 6 ch:i_s s_hape p) ch:a_nd ("applied along the last axis" ch:t_est 2 5 3 ch:i_s s_hape p bl:a_pply 2 5 6 r_eshape 1.0)
+### PCA recovers a planted 2-dimensional subspace of 6 dimensions
+m := 2 6 r_eshape 1.0 0.0 2.0 0.0 -1.0 1.0 0.0 1.0 0.0 1.0 1.0 -2.0
+lat := 50 2 r_eshape (2.0 * 100 sy:u_niform 8) - 1.0
+x := (lat '+ '* i_nner m) + 0.001 * (50 6 r_eshape (2.0 * 300 sy:u_niform 9) - 1.0) + 50 6 r_eshape 3.0 -1.0 0.0 0.0 2.0 5.0
+(mu, v) := 2 bl:p_ca x
+back := ((mu, v) bl:p_roject x) '+ '* i_nner v
+ch:r_eport ("components 2 by 6, orthonormal" ch:t_est (2 2 r_eshape 1.0 0.0 0.0) ch:n_ear v '+ '* i_nner o_\ v) ch:a_nd ("the planted directions lie in their span" ch:t_est ch:t_rue 0.01 > 'm_ax r_/ r_avel a_bs m - (m '+ '* i_nner o_\ v) '+ '* i_nner v) ch:a_nd ("the mean" ch:t_est ch:t_rue 0.1 > 'm_ax r_/ a_bs mu - ('+ r_/ x) / 50.0) ch:a_nd ("reconstruction within the noise" ch:t_est ch:t_rue 0.002 > 'm_ax r_/ r_avel a_bs x - back + 50 6 r_eshape mu) ch:a_nd ("projected shape keeps leading axes" ch:t_est 5 10 2 ch:i_s s_hape (mu, v) bl:p_roject 5 10 6 r_eshape x)
+### The causal average over 2 steps, by hand
+s := 2 bl:s_mooth 1 4 1 r_eshape 1.0 3.0 5.0 9.0
+ch:r_eport ("1, (1+3)/2, (3+5)/2, (5+9)/2" ch:t_est (1 4 1 r_eshape 1.0 2.0 4.0 7.0) ch:n_ear s) ch:a_nd ("a trajectory alone" ch:t_est (4 1 r_eshape 1.0 2.0 4.0 7.0) ch:n_ear 2 bl:s_mooth 4 1 r_eshape 1.0 3.0 5.0 9.0) ch:a_nd ("a window of 1 changes nothing" ch:t_est x ch:n_ear 1 bl:s_mooth x)
+### The linear autoencoder approaches PCA's reconstruction error
+((we, be), err) := (2, 400, 0.02, 1) bl:a_utoencoder x
+ch:r_eport ("encoder 2 by 6" ch:t_est 2 6 ch:i_s s_hape we) ch:a_nd ("error below 1% of the data's variance" ch:t_est ch:t_rue 0.01 > err / ('+ r_/ r_avel (x - 50 6 r_eshape mu) ^ 2.0) / 300.0)

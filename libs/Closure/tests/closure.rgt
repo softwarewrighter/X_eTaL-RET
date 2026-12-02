@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run closure.xtl"
+exit_code = 0
