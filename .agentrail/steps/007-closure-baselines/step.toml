@@ -1,6 +1,6 @@
 number = 7
 slug = "closure-baselines"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 6 (toy-ret): closure-baselines. Host: either.
 
@@ -8,5 +8,6 @@ Libraries Closure ..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T17:18:47"
 task_type = "toy-ret"
-commits = []
+commits = ["a33b3692d4bac9b1be466b62d79dd917858c9d30"]
