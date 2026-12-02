@@ -1,6 +1,6 @@
 number = 9
 slug = "trace-format"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 8 (toy-ret): trace-format. Host: either.
 
@@ -8,5 +8,6 @@ The trace contract shar..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T18:38:46"
 task_type = "toy-ret"
-commits = []
+commits = ["cf67a86296e30ac84b9cd6687bdace2ad069b83e"]

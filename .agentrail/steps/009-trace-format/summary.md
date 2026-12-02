@@ -1,0 +1,1 @@
+Trace format doc (text+native, state_dict names, storage math), Trace library with exact round trips and format errors, fixtures for gas and chain (data, splits, targets, trained RET models) verified bit-exact by tests. Recorded the user's decision: Saga 2 next; step 10 trimmed.
