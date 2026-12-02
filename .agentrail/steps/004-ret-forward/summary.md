@@ -1,0 +1,1 @@
+Ret library (rt:): forward pass of Tier A - linear (PyTorch layout via nn:d_ense), LayerNorm, exact GELU, PyTorch init, depth-0 encoder, residual-MLP predictor, EMA, L1 loss; matches an independent plain-Python oracle; causality, EMA and zero-loss tests; pipeline demo; 10 baselines; gate green. Inserted step 5 eli5-docs at the user's request.

@@ -1,6 +1,6 @@
 number = 4
 slug = "ret-forward"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 4 (toy-ret): ret-forward. Host: either.
 
@@ -8,5 +8,6 @@ Library Ret (alias rt:),..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T16:02:15"
 task_type = "toy-ret"
-commits = []
+commits = ["0b531fdd827415d51d8334389e30fbeb9301602c"]

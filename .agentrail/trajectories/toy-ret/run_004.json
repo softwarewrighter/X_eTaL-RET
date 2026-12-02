@@ -1,0 +1,11 @@
+{
+  "task_type": "toy-ret",
+  "state": {
+    "number": 4,
+    "step": "ret-forward"
+  },
+  "action": "Python oracle in scratchpad for expected values; tests first; fixed review-found bugs and test arithmetic errors; just bless/test-lib/gate; agentrail insert",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-01T16:02:15"
+}
