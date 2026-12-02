@@ -1,10 +1,209 @@
 {
  "paper": {
   "boundary": "RET 0.643 +- 0.026 over the six stories; T-SAE 0.107 +- 0.033 (App. H). Per story (figure captions): abrupt_04 RET 0.66, abrupt_02 0.68, abrupt_03 0.65; raw h on abrupt_03 0.09.",
-  "closure": "Four settings (GPT-OSS-20B and Pythia-160M, each on NuminaMath and TinyStories; App. D): RET 0.908, 0.924, 0.979, 0.925; the matched baselines' best 0.716, 0.574, 0.786, 0.705. The paper does not say which setting is which; 0.908 is GPT-OSS-20B on NuminaMath (App. N), so Pythia's are two of the other three.",
+  "closure": "Four settings (GPT-OSS-20B and Pythia-160M, each on NuminaMath and TinyStories; App. D): RET 0.908, 0.924, 0.979, 0.925; the matched baselines' best 0.716, 0.574, 0.786, 0.705. The paper does not say which setting is which; 0.908 is also the GPT-OSS-20B paper configuration's closure in App. N, so Pythia's are likely two of the other three.",
   "note": "Read from the paper's HTML (v3); the closure values are as summarized in docs/paper-analysis.md, not re-verified against the PDF."
  },
- "closure": [],
+ "closure": [
+  {
+   "set": "pile",
+   "label": "The Pile (held-out chunks)",
+   "rows": [
+    {
+     "rep": "ret",
+     "label": "RET, depth 1 (the paper's encoder)",
+     "paper": {
+      "width": 512,
+      "val": 0.9414,
+      "val_last": 0.9414,
+      "test": 0.942,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.9414,
+      "val_last": 0.9414,
+      "test": 0.942,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.9348,
+       "last_val_r2": 0.9348,
+       "test_r2": 0.9358,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 1376.4638
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.9395,
+       "last_val_r2": 0.9395,
+       "test_r2": 0.9407,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 765.0947
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.9409,
+       "last_val_r2": 0.9409,
+       "test_r2": 0.9416,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 922.2675
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.9414,
+       "last_val_r2": 0.9414,
+       "test_r2": 0.942,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 3500.8879
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.6355,
+      "min_variance": 0.234,
+      "effective_rank": 57.5156
+     },
+     "source": "runs/replicate/closure-ret.json",
+     "data": {
+      "train": [
+       2000,
+       512,
+       128
+      ],
+      "val": [
+       250,
+       512,
+       128
+      ],
+      "test": [
+       250,
+       512,
+       128
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "set": "tinystories",
+   "label": "TinyStories",
+   "rows": [
+    {
+     "rep": "ret",
+     "label": "RET, depth 1 (the paper's encoder)",
+     "paper": {
+      "width": 512,
+      "val": 0.9345,
+      "val_last": 0.9334,
+      "test": 0.9424,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.9345,
+      "val_last": 0.9334,
+      "test": 0.9424,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.9296,
+       "last_val_r2": 0.9292,
+       "test_r2": 0.9373,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 424.7414
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.933,
+       "last_val_r2": 0.9317,
+       "test_r2": 0.9399,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 435.7132
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.9334,
+       "last_val_r2": 0.9329,
+       "test_r2": 0.9414,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 415.5243
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.9345,
+       "last_val_r2": 0.9334,
+       "test_r2": 0.9424,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 27200,
+       "seconds": 368.9289
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.1449,
+      "min_variance": 0.0343,
+      "effective_rank": 46.425
+     },
+     "source": "runs/replicate/closure-ret-tinystories.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 405938,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 64324,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 63249,
+       "width": 128
+      }
+     }
+    }
+   ]
+  }
+ ],
  "boundary": [
   {
    "set": "The paper's six stories",

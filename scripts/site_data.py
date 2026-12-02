@@ -14,12 +14,10 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
   project's six) in each representation (raw hidden states, RET at
   depth 1 and 0 when traced): tokens, scene starts, the paper's
   median-centered cosine matrix, a 2-D PCA, the recorded boundary
-  contrast (runs/replicate). OLD:
-  as text, the scene starts, the cosine similarity of Pythia-160M's
-  layer-6 hidden states between every two positions, a 2-D PCA
-  projection (fitted on every planted token together), and this
-  project's within-scene minus between-scene similarity. Hidden states
-  only: no RET macrostates exist for these yet.
+  contrast (runs/replicate).
+- replication.json: the closure fits (runs/replicate/closure-*.json),
+  the representation each width sweep chose by validation, and the
+  boundary contrasts, beside the paper's numbers.
 """
 import json
 import re
@@ -208,7 +206,7 @@ def replication() -> dict:
     return {
         "paper": {
             "boundary": "RET 0.643 +- 0.026 over the six stories; T-SAE 0.107 +- 0.033 (App. H). Per story (figure captions): abrupt_04 RET 0.66, abrupt_02 0.68, abrupt_03 0.65; raw h on abrupt_03 0.09.",
-            "closure": "Four settings (GPT-OSS-20B and Pythia-160M, each on NuminaMath and TinyStories; App. D): RET 0.908, 0.924, 0.979, 0.925; the matched baselines' best 0.716, 0.574, 0.786, 0.705. The paper does not say which setting is which; 0.908 is GPT-OSS-20B on NuminaMath (App. N), so Pythia's are two of the other three.",
+            "closure": "Four settings (GPT-OSS-20B and Pythia-160M, each on NuminaMath and TinyStories; App. D): RET 0.908, 0.924, 0.979, 0.925; the matched baselines' best 0.716, 0.574, 0.786, 0.705. The paper does not say which setting is which; 0.908 is also the GPT-OSS-20B paper configuration's closure in App. N, so Pythia's are likely two of the other three.",
             "note": "Read from the paper's HTML (v3); the closure values are as summarized in docs/paper-analysis.md, not re-verified against the PDF.",
         },
         "closure": closure, "boundary": boundary,

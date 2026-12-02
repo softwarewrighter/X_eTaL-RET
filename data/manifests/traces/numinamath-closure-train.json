@@ -1,0 +1,48 @@
+{
+  "trace": "work/traces/numinamath-closure-train",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "2000",
+    "tokens": "938739",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "231.8",
+    "tokens_per_second": "4050",
+    "dataset_source": "https://huggingface.co/datasets/AI-MO/NuminaMath-CoT/resolve/main/data/train-00000-of-00005.parquet",
+    "dataset_license": "Apache-2.0",
+    "dataset_part": "the first training shard's rows in order, problem then solution: documents 1 to 2000, each at most 1024 tokens",
+    "dataset_set": "numinamath-closure-train",
+    "dataset_sequences": "2000",
+    "dataset_tokens": "938739",
+    "dataset_tokens_file": "work/data/numinamath-closure-train/tokens.jsonl",
+    "dataset_tokens_sha256": "12a720b16d00968e9770a2bd469c521cee20965c80f0db0c0ce22ae88f9825d0",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 1073415280,
+      "sha256": "70a748262dc682fc7cc663b3f7dfca822f7a233b3d5d3ea083f3e459449b474c"
+    },
+    "hidden-00001.safetensors": {
+      "bytes": 368668448,
+      "sha256": "b83f3374c7622712ca2a9ad42327bbee0ab2fb14af5f392c9b65c6b59d287909"
+    },
+    "index.jsonl": {
+      "bytes": 4180768,
+      "sha256": "3fbe927abb2182ea765c6a14d84ee63383c2ec3c363989507ebcdca5b76af362"
+    },
+    "meta.json": {
+      "bytes": 1246,
+      "sha256": "7acfe38dd99a972772aec5b0ab88bbb36e8e281ef4f27cc7d59f254dbb02ef8c"
+    }
+  }
+}
