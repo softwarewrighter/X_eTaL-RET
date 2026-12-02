@@ -17,12 +17,11 @@ pages` runs it here.
 import html
 import json
 import re
+import os
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
 from pathlib import Path
 
 import markdown
@@ -40,14 +39,30 @@ def commit() -> str:
         return "unknown"
 
 
+def build_host() -> str:
+    """The development machine that published this commit: the BUILD_HOST
+    file, which the gate writes (scripts/gate.sh) on whichever machine
+    the work was done and committed. GitHub Actions only renders the
+    site; its runner's name says nothing about where the work came from."""
+    f = ROOT / "BUILD_HOST"
+    return f.read_text().strip() if f.exists() and f.read_text().strip() else "unknown"
+
+
+def commit_time() -> str:
+    """HEAD's commit time in UTC (the moment the published work was
+    committed, not when a runner rendered it)."""
+    try:
+        return subprocess.run(["git", "log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%SZ"], cwd=ROOT,
+                              capture_output=True, text=True, check=True, env={**os.environ, "TZ": "UTC"}).stdout.strip() or "unknown"
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
 def build_info() -> str:
     """The footer's build line, as the other demos show it:
-    build(<host> <short-sha> <timestamp>), the host the site was built
-    on (a GitHub Actions runner for the live site), the commit, and the
-    build time in UTC."""
-    host = socket.gethostname().split(".")[0] or "unknown"
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return f"build({host} {commit()} {stamp})"
+    build(<host> <short-sha> <timestamp>): the development machine that
+    published it (BUILD_HOST), the commit, and its commit time in UTC."""
+    return f"build({build_host()} {commit()} {commit_time()})"
 
 
 BUILD = build_info()

@@ -20,6 +20,9 @@ echo "libraries: ok ($(cut -c1-7 "$root/LIBRARIES_COMMIT"))"
 "$root/scripts/selftest-libs.sh"
 "$root/scripts/test-libs.sh"
 "$root/scripts/check-examples.py"
+# The site's footer names the machine the work is published from (the
+# Actions runner that renders it cannot know): record this one.
+hostname -s > "$root/BUILD_HOST"
 "$root/scripts/pages.py" --check
 "$root/scripts/rust-check.sh"
 "$root/scripts/check-spelling.py" --self-test
