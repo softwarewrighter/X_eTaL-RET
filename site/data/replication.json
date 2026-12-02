@@ -214,6 +214,119 @@
        "width": 128
       }
      }
+    },
+    {
+     "rep": "raw",
+     "label": "Raw hidden states (768)",
+     "paper": {
+      "width": 1024,
+      "val": 0.2642,
+      "val_last": 0.2289,
+      "test": 0.2057,
+      "widths": [
+       256,
+       512,
+       1024,
+       2048
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.2569,
+      "val_last": 0.1877,
+      "test": 0.2045,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.2052,
+       "last_val_r2": 0.1647,
+       "test_r2": 0.1269,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 460.8892
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.2247,
+       "last_val_r2": 0.1579,
+       "test_r2": 0.1969,
+       "best_step": 400,
+       "stopped_at": 3400,
+       "updates": 54400,
+       "seconds": 461.7131
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.2308,
+       "last_val_r2": 0.2055,
+       "test_r2": 0.1738,
+       "best_step": 1600,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 544.7456
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.2569,
+       "last_val_r2": 0.1877,
+       "test_r2": 0.2045,
+       "best_step": 600,
+       "stopped_at": 3600,
+       "updates": 57600,
+       "seconds": 524.1399
+      },
+      {
+       "width": 1024,
+       "best_val_r2": 0.2642,
+       "last_val_r2": 0.2289,
+       "test_r2": 0.2057,
+       "best_step": 2000,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 760.1072
+      },
+      {
+       "width": 2048,
+       "best_val_r2": 0.2547,
+       "last_val_r2": 0.2094,
+       "test_r2": 0.2406,
+       "best_step": 3200,
+       "stopped_at": 4000,
+       "updates": 64000,
+       "seconds": 1228.4667
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.7992,
+      "min_variance": 0.1717,
+      "effective_rank": 557.7317
+     },
+     "source": "runs/replicate/closure-raw.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 1024000,
+       "width": 768
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 128000,
+       "width": 768
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 128000,
+       "width": 768
+      }
+     }
     }
    ]
   },
@@ -537,6 +650,105 @@
        "sequences": 250,
        "tokens": 63249,
        "width": 768
+      }
+     }
+    }
+   ]
+  },
+  {
+   "set": "numinamath",
+   "label": "NuminaMath",
+   "rows": [
+    {
+     "rep": "ret",
+     "label": "RET, depth 1 (the paper's encoder)",
+     "paper": {
+      "width": 512,
+      "val": 0.9157,
+      "val_last": 0.9157,
+      "test": 0.9162,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "matched": {
+      "width": 512,
+      "val": 0.9157,
+      "val_last": 0.9157,
+      "test": 0.9162,
+      "widths": [
+       64,
+       128,
+       256,
+       512
+      ]
+     },
+     "fits": [
+      {
+       "width": 64,
+       "best_val_r2": 0.9059,
+       "last_val_r2": 0.9059,
+       "test_r2": 0.9071,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 392.1634
+      },
+      {
+       "width": 128,
+       "best_val_r2": 0.9105,
+       "last_val_r2": 0.9105,
+       "test_r2": 0.9115,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 442.6922
+      },
+      {
+       "width": 256,
+       "best_val_r2": 0.9135,
+       "last_val_r2": 0.9134,
+       "test_r2": 0.9143,
+       "best_step": 3800,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 487.1653
+      },
+      {
+       "width": 512,
+       "best_val_r2": 0.9157,
+       "last_val_r2": 0.9157,
+       "test_r2": 0.9162,
+       "best_step": 4000,
+       "stopped_at": 4000,
+       "updates": 60640,
+       "seconds": 528.6245
+      }
+     ],
+     "collapse": {
+      "mean_variance": 0.4332,
+      "min_variance": 0.1208,
+      "effective_rank": 53.2574
+     },
+     "source": "runs/replicate/closure-ret-numinamath.json",
+     "data": {
+      "train": {
+       "sequences": 2000,
+       "tokens": 938739,
+       "width": 128
+      },
+      "val": {
+       "sequences": 250,
+       "tokens": 117469,
+       "width": 128
+      },
+      "test": {
+       "sequences": 250,
+       "tokens": 116033,
+       "width": 128
       }
      }
     }
