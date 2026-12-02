@@ -1,0 +1,12 @@
+number = 3
+slug = "tier-a-parity"
+status = "pending"
+description = """
+Saga 2 step 3 (native): tier-a-parity. Host: super.
+
+Tier A in Rust on the ch..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T18:41:44"
+task_type = "native"
+commits = []

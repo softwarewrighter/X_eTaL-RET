@@ -1,0 +1,12 @@
+number = 4
+slug = "reference-env"
+status = "pending"
+description = """
+Saga 2 step 4 (native): reference-env. Host: super (CPU or MPS).
+
+reference/p..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T18:41:44"
+task_type = "native"
+commits = []

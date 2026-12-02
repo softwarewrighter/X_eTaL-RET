@@ -1,0 +1,12 @@
+number = 9
+slug = "native-retro"
+status = "pending"
+description = """
+Saga 2 step 9 (native): native-retro. Host: super.
+
+Retro in docs/plan.md (de..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T18:41:44"
+task_type = "native"
+commits = []

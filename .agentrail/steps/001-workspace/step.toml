@@ -1,0 +1,9 @@
+number = 1
+slug = "workspace"
+status = "pending"
+description = "Saga 2 step 1 (native): workspace. Host: super (Mac Studio, M1 Ultra, Metal)...."
+role = "production"
+context_files = []
+created_at = "2026-12-01T18:41:44"
+task_type = "native"
+commits = []

@@ -1,0 +1,3 @@
+Saga 2 step 6 (native): transformer-encoder. Host: super.
+
+The paper's encoder in Tier B: one pre-norm causal transformer layer at d_h (768 for Pythia) with rotary position embeddings (base 10000, the reference code's rotate-half form), 4 heads, no bias on QKV and output projections, feed-forward 4 d_h with exact GELU, then a projection to 128 and LayerNorm (docs/paper-analysis.md; reference: ret/models/encoders.py at 8eccd28). Parity on CPU with the reference environment's depth-1 fixture (outputs and gradients); a causality test (outputs at t unchanged when inputs after t change); Metal parity in f32 recorded. Depth configurable (0 reproduces Tier A exactly). CHANGES. Commit with .agentrail, complete, push.

@@ -1,0 +1,3 @@
+Saga 2 step 7 (native): gpu-training. Host: super (Metal); CUDA in the rtx3090 lane.
+
+The paper's Pythia-160M run on Metal: batch 64, 3000 steps, AdamW 3e-4, weight decay 0.01, warmup 300, cosine to 10%, clipping 1.0, EMA 0.99 -> 0.996 over 1000 steps, d_z 128, predictor 256 x 2, on the captured Pile traces (or extraction in the loop, as step 5 decided). Checkpoints in the trace format's model naming; training logs; throughput and memory measured. A collapse watch (variance, effective rank) logged. Write the CUDA lane's instructions (branch rtx3090, lane prefix per the briefing) as a handoff document; do not run CUDA here. docs/gpu-backends.md: Metal measurements, the CUDA plan, tolerances. CHANGES. Commit with .agentrail, complete, push.

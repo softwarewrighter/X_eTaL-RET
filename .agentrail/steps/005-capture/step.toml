@@ -1,0 +1,12 @@
+number = 5
+slug = "capture"
+status = "pending"
+description = """
+Saga 2 step 5 (native): capture. Host: super (Metal).
+
+crates/ret-capture: Py..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T18:41:44"
+task_type = "native"
+commits = []

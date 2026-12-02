@@ -1,0 +1,12 @@
+number = 6
+slug = "transformer-encoder"
+status = "pending"
+description = """
+Saga 2 step 6 (native): transformer-encoder. Host: super.
+
+The paper's encode..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T18:41:44"
+task_type = "native"
+commits = []
