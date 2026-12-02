@@ -1,9 +1,8 @@
-Saga 1 step 9 (toy-ret): toy-retro. Host: either.
+Saga 1 step 10 (toy-ret): toy-retro, trimmed. Host: either.
 
-- Numbered educational demos (as X_eTaL-tensors did): 01 micro vs. macro, 02 the RET pipeline's shapes, 03 one training step with gradients, 04 finite differences, 05 EMA, 06 closure vs. baselines, 07 what the macrostate learned (probes), each with a reg-rs baseline.
-- README tour (what and how only).
-- A static GitHub Pages site generated from tracked sources and recorded baselines, adapted from X_eTaL-tensors' scripts/pages.py and publish-pages.sh (plain HTML, every demo drawn beside its recorded output, library reference and source pages, links checked by the gate). Publish only from a clean, pushed main (`just publish`).
-- docs/plan.md: Saga 1 retro (delivered, what X_eTaL did well, asks filed, what moved, what to watch); Saga 2's steps reviewed against docs/paper-analysis.md, and the user asked to confirm Saga 2 (or reorder: the explorer of Saga 3 could come first on synthetic traces).
-- Offers upstream (R5): Optim, PCA, effective rank to X_eTaL-tensors or X_eTaL-libraries as asks, if they settled.
+Decided with the user, 2026-12-01: "native-GPU saga first then plan the others" -- Saga 2 (native: Tier B and Pythia-160M) comes next; the experiments proposed after step 8 (a gas with collisions, an MLP encoder, validated probes) are planned after Saga 2; the numbered demos and the static Pages site are deferred until after Saga 2.
 
-Gate passes. Commit with .agentrail, complete with --done, archive the saga (`agentrail archive --reason "Saga 1 toy-ret done"`), commit, push.
+- docs/plan.md: the Saga 1 retro (delivered, what X_eTaL did well, asks filed, what moved, what to watch), and a "Deferred from Saga 1" list (numbered demos, static site, the proposed experiments).
+- Saga 2's steps reviewed against docs/paper-analysis.md and docs/trace-format.md, with Host: lines (R13): which steps need the RTX 3090 or the Mac Studio. Note what this machine is (check: uname, sysctl hw.model, GPU) and record it.
+- Offers upstream (R5) as asks if settled: Optim to X_eTaL-tensors (AdamW, clip, schedules), PCA/effective rank.
+- Gate (and just test-experiments if anything they use changed). Commit with .agentrail, complete with --done, archive the saga (agentrail archive --reason "Saga 1 toy-ret done"), commit, push. Then initialize Saga 2 (agentrail init with its plan; steps added from docs/plan.md), commit, push, and report its first step without starting it.

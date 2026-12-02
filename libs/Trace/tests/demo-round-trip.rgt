@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../demos/round-trip.xtl"
+exit_code = 0

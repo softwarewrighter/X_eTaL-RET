@@ -46,6 +46,7 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 | [Optim](libs/Optim/docs/README.md) | `op:` | optimization over a flat parameter vector: finite differences, SGD, AdamW, clipping, schedules, the teacher's momentum |
 | [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model (Tier A): the paper's encoder at depth 0, the residual-MLP predictor, the EMA teacher, the L1 loss, their hand-derived gradients and training |
 | [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density), a chain of oscillators (total and normal-mode energies) and a rotator, deterministic from a seed |
+| [Trace](libs/Trace/docs/README.md) | `tr:` | trace files in text form: named arrays with shapes, metadata; the fixtures' format |
 
 ## Status
 
@@ -87,6 +88,7 @@ that puts every library used here in reach of your own `xetal`.
 | `libs/<Name>/` | a library: `src/`, `tests/` (reg-rs baselines), `docs/README.md` (its reference), `demos/` |
 | `templates/Library/` | what `just new-lib` copies |
 | `experiments/` | experiment programs and their recorded outputs |
+| `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`) |
 | `scripts/` | the logic behind the `just` recipes |
 | `docs/plan.md` | the decisions and the roadmap |
 | `docs/*-asks.md` | what this project needs from X_eTaL and its siblings |

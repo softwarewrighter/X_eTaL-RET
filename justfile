@@ -87,6 +87,10 @@ test-experiments *SYSTEMS:
 bless-experiments *SYSTEMS:
     XETAL_BLESS=1 scripts/test-experiments.sh {{SYSTEMS}}
 
+# Write the synthetic traces in text form into fixtures/ (deterministic; about 2 minutes)
+fixtures:
+    scripts/xt run fixtures/make.xtl
+
 # American spellings only: every tracked file we own, British forms flagged
 spelling:
     @scripts/check-spelling.py

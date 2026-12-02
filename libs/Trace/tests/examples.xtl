@@ -1,0 +1,6 @@
+#!/usr/bin/env xetal
+# Trace: the examples on the reference page. Run with "just run Trace examples".
+"tr:" u_se< "Trace"
+tr:t_ext ("v", 2 2 r_eshape 1.5 -2.0 0.25 4.0)
+tr:p_arse tr:t_ext ("v", 2 2 r_eshape 1.5 -2.0 0.25 4.0)
+"seed" tr:m_etaGet tr:m_eta "system systems/gas" "seed 1"

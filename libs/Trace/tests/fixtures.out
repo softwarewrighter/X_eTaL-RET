@@ -1,0 +1,9 @@
+ok: the gas's hidden states are the simulation's
+ok: the training split
+ok: 14 model arrays
+ok: the stored model gives the stored macrostates, exactly
+ok: the metadata
+5 checks, all passed
+ok: the chain's hidden states are the simulation's
+ok: its stored model gives its stored macrostates
+2 checks, all passed

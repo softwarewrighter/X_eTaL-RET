@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Trace: an error, as it should be. Run with "just run Trace panic-bad-magic".
+"tr:" u_se< "Trace"
+tr:p_arse "hello\nshape 2\ndata\n1 2\n"

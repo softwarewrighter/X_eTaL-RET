@@ -1,0 +1,12 @@
+ok: the name
+ok: exactly the same array
+ok: the header
+3 checks, all passed
+ok: awkward values exact
+ok: one value
+ok: an empty array keeps its shape
+3 checks, all passed
+ok: a value by key
+ok: another
+ok: the first line
+3 checks, all passed

@@ -1,0 +1,163 @@
+# Trace format
+
+A **trace** is a recorded run: the hidden states a system or a model
+produced, and whatever was computed from them (macrostates, targets,
+labels, the model that made the macrostates), with metadata saying
+exactly how. Capturing hidden states from a language model is the
+expensive part of RET (the paper: 10 to 30 GPU-hours per backbone),
+so it happens once, on the machine that has the model, and training,
+analysis and the browser all read the files (plan R12, R13).
+
+There are two forms of one logical content:
+
+| Form | For | Arrays | Metadata |
+| ---- | --- | ------ | -------- |
+| text | X_eTaL (the Trace library), tests, fixtures, the browser's replay of small traces | one `NAME.txt` per array | `meta.txt` |
+| native | the Rust tools: capture, GPU training, large traces | sharded safetensors | `meta.json`, `index.jsonl` |
+
+The format's version is **1**. Readers reject a different major
+version and ignore fields they do not know; adding an optional field
+or array keeps the version, and removing or renaming one changes it.
+
+## The logical content
+
+A trace is a directory.
+
+| Entry | Shape | Required | What |
+| ----- | ----- | -------- | ---- |
+| metadata | | yes | the fields below |
+| `hidden` | `[N, T, D]`, or `[T_i, D]` per trajectory | yes | the microstate: hidden states of one layer (several layers: `hidden.L6`, `hidden.L11`, ...) |
+| `macrostates` | `[N, T, K]` | no | an encoder's output for `hidden`, with that encoder in `model/` |
+| targets | `[N, T, m]` | no | known macrovariables, named for what they are (`temperature`, `mode_energies`) |
+| labels | `[N]` or `[N, T]` | no | behavioral outcomes (sycophantic or not, the program compiles or not) |
+| `split_train`, `split_validation`, `split_test` | `[n]` | no | trajectory numbers (from 1), whole trajectories only (plan R10) |
+| `training_log` | `[steps, 4]` | no | loss, learning rate, mean and smallest macrostate variance per step (`rt:t_rain`'s log) |
+| `model/`, `teacher/` | | no | the encoder and predictor (and the EMA teacher) that made the macrostates, one array per parameter, named as the RET reference code's PyTorch `state_dict` names them |
+
+Parameter names for Tier A's model (encoder depth 0, a two-layer
+predictor), so that the same files load into the reference code and
+into the Rust trainer:
+
+| Name | Shape | Ret |
+| ---- | ----- | --- |
+| `encoder.output_proj.weight` | `[K, D]` | `W_e` |
+| `encoder.output_proj.bias` | `[K]` | `b_e` |
+| `encoder.output_norm.weight`, `.bias` | `[K]` | `g_e`, `c_e` |
+| `predictor.net.0.weight`, `.bias` | `[H, K]`, `[H]` | `W_1`, `b_1` |
+| `predictor.net.1.weight`, `.bias` | `[H]` | `g_1`, `c_1` (LayerNorm) |
+| `predictor.net.3.block.0.weight`, `.bias` | `[H, H]`, `[H]` | `W_2`, `b_2` (the residual block's linear) |
+| `predictor.net.3.block.1.weight`, `.bias` | `[H]` | `g_2`, `c_2` (its LayerNorm) |
+| `predictor.net.4.weight`, `.bias` | `[K, H]`, `[K]` | `W_3`, `b_3` |
+
+A deeper encoder adds the reference code's `encoder.layers.N.*` names.
+
+### Metadata fields
+
+| Field | Example | Required |
+| ----- | ------- | -------- |
+| `format` | `ret-trace-text 1`, `ret-trace-native 1` | yes |
+| `producer` | the program and its version or commit | yes |
+| `system` or `model` | `systems/gas`; `EleutherAI/pythia-160m` | yes |
+| `revision` | the model's weight revision (a commit hash) | for models |
+| `precision` | of the model run and of the stored arrays: `float16`, `bfloat16`, `float32`, `float64`; quantized runs say so (plan R14) | yes |
+| `layer` | the hooked decoder block (the output of block 6 for Pythia-160M) | for models |
+| `hidden_dim`, `trajectories`, `steps` | | yes |
+| `dataset`, `prompts` | where the prompts came from, and their ids | for models |
+| `sampling` | decoding: greedy (temperature 0, as the paper's closure analysis), or temperature, top-p and seed | for generated text |
+| `seeds` | every seed that made the trace | yes |
+| `split` | how the split files were made | when present |
+| `encoder`, `z_dim`, `predictor_hidden`, `predictor_layers`, `train`, `init` | how `model/` was trained | when present |
+
+## The text form
+
+Each array is a file `NAME.txt`:
+
+```
+ret-trace-array 1
+name hidden
+shape 20 30 24
+data
+0.1765... 0.8021... (D numbers: one row of the last axis per line)
+...
+```
+
+The numbers are written by X_eTaL's `f_ormat` and read by `n_umbers`,
+which round-trip 64-bit floats exactly (the Trace tests check
+awkward values such as 1e-300 and -2.5e17, and the fixtures' tens of
+thousands of values come back bit for bit); arrays are Float. An empty
+array keeps its shape. The metadata file is `key value` lines:
+
+```
+ret-trace-meta 1
+format ret-trace-text 1
+system systems/gas
+...
+```
+
+The Trace library (`tr:`) reads and writes both, checking the magic
+line, the header and the number count (errors of kind `format`). Text
+is for traces of thousands of values, not billions.
+
+## The native form
+
+```
+trace/
+  meta.json                     the metadata fields above, as JSON
+  index.jsonl                   one line per trajectory
+  hidden-00000.safetensors      shards of about 1 GiB
+  hidden-00001.safetensors
+  macrostates-<sha8>-00000.safetensors   an encoder's output, <sha8> its checkpoint's
+  model-<sha8>.safetensors      that checkpoint, state_dict names as above
+  splits.json                   {"train": [...], "validation": [...], "test": [...]}
+```
+
+- **Tensors**: one per trajectory and layer, `traj.<id>.layer.<L>`, of
+  shape `[T_i, D]` and the stored precision (`F16`, `BF16` or `F32`).
+  Trajectories keep their own lengths: no padding and no mask tensor;
+  the length is the tensor's first axis.
+- **index.jsonl** lines: `id`, `shard`, `tensor`, `length`, `prompt_id`,
+  `prompt` (text), `token_ids`, `tokens` (text pieces), `generated_from`
+  (the position where generation starts), `labels` (an object), `seed`.
+- **Memory-mapped reading**: safetensors' header gives each tensor's
+  offset, so a reader maps a shard and takes trajectories without
+  reading the rest.
+- A macrostate file names the checkpoint that made it (its SHA-256 in
+  the file name and in its `__metadata__`), so macrostates are never
+  separated from their encoder.
+
+The Rust crate for this form is Saga 2's (`ret-trace`); its tests read
+the text fixtures below and must agree with them value for value.
+
+## How big traces get
+
+One captured layer takes `S = N x T x D x B` bytes (N trajectories of T
+tokens, D hidden dimensions, B bytes a value), before compression:
+
+| Case | N | T | D | B | Size |
+| ---- | - | - | - | - | ---- |
+| the research's example | 10,000 | 512 | 4,096 | 2 (FP16) | 39.06 GiB |
+| GPT-OSS-20B, layer 11 | 10,000 | 512 | 2,880 | 2 | 27.47 GiB |
+| Pythia-160M, layer 6 | 10,000 | 512 | 768 | 2 | 7.32 GiB |
+| the paper's Pythia training, cached | 3,000 steps x 64 chunks | 512 | 768 | 2 | 140.63 GiB (98,304,000 tokens) |
+| this repository's gas fixture (text) | 20 | 30 | 24 | about 20 characters | 0.6 MB |
+
+The last Pythia row is why the reference code extracts hidden states
+inside its training loop instead of caching them. Saga 2 decides
+between that and caching a subset (a few GiB fits every machine here).
+
+## Fixtures
+
+`fixtures/` holds the first experiment's synthetic traces in text form
+(written by `fixtures/make.xtl`, `just fixtures`, deterministic):
+
+| Directory | Arrays |
+| --------- | ------ |
+| `fixtures/gas/` | `hidden` [20, 30, 24], `macrostates` [20, 30, 8], `temperature`, `momentum`, `wall_impulse`, the three splits, `training_log`, `model/` and `teacher/` (RET trained as in experiments/gas/main.xtl), `meta.txt` |
+| `fixtures/chain/` | `hidden` [20, 40, 8], `macrostates` [20, 40, 4], `mode_energies`, the splits, `training_log`, `model/`, `teacher/`, `meta.txt` |
+
+The Trace library's `tests/fixtures.xtl` checks that they are current:
+the hidden states equal a fresh simulation, the split is `cl:s_plit`'s,
+and the stored model reproduces the stored macrostates exactly. They
+are Saga 2's parity data: the Rust trainer must load `model/`, encode
+`hidden` and match `macrostates`, and compute the loss and gradients
+Tier A computes.

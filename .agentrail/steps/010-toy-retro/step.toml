@@ -2,9 +2,9 @@ number = 10
 slug = "toy-retro"
 status = "pending"
 description = """
-Saga 1 step 9 (toy-ret): toy-retro. Host: either.
+Saga 1 step 10 (toy-ret): toy-retro, trimmed. Host: either.
 
-- Numbered educational dem..."""
+Decided with the..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"

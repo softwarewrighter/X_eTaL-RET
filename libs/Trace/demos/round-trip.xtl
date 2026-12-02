@@ -1,0 +1,10 @@
+#!/usr/bin/env xetal
+# Trace: a gas trajectory written to work/ in text form and read back.
+# Run with "just demo Trace round-trip".
+"tr:" u_se< "Trace"
+"sy:" u_se< "Systems"
+(m, _) := sy:g_asRun (4, 5, 0.02, 1.0, 5 r_eshape 1.0, 3)
+n := ("hidden", m) tr:w_rite "../../../work/trace-demo/hidden.txt"
+(name, back) := tr:r_ead "../../../work/trace-demo/hidden.txt"
+"wrote " c_at (f_ormat n) c_at " characters; read " c_at name c_at ", shape " c_at f_ormat s_hape back
+"unchanged: " c_at f_ormat m m_atch back

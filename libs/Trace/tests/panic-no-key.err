@@ -1,0 +1,9 @@
+error[format]: no metadata key "seed"
+   --> ../src/Trace.xtl:106:21
+    |
+106 |   0 = '+ r_/ hits ? "format" []S_IGNAL "no metadata key \"" c_at k c_at "\""
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-no-key.xtl:4:1
+    |
+  4 | "seed" tr:m_etaGet tr:m_eta "model x" "layer 0"
+    | ----------------------------------------------- called from the program here

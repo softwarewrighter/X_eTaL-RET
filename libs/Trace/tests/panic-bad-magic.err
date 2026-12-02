@@ -1,0 +1,9 @@
+error[format]: not a trace array: the first line is "hello", not "ret-trace-array 1"
+  --> ../src/Trace.xtl:53:50
+   |
+53 |   n_ot "ret-trace-array 1" m_atch 1 h:l_ine ls ? "format" []S_IGNAL "not a trace array: the first line is \"" c_at (1 h:l_ine ls) c_at "\", not \"ret-trace-array 1\""
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-bad-magic.xtl:4:1
+   |
+ 4 | tr:p_arse "hello\nshape 2\ndata\n1 2\n"
+   | --------------------------------------- called from the program here

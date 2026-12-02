@@ -1,0 +1,9 @@
+error[format]: shape 2 2 needs 4 numbers; the data has 3
+  --> ../src/Trace.xtl:59:28
+   |
+59 |   ('* r_/ s) != t_ally v ? "format" []S_IGNAL "shape " c_at (h:s_hown s) c_at " needs " c_at (f_ormat '* r_/ s) c_at " numbers; the data has " c_at f_ormat t_ally v
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-bad-count.xtl:4:1
+   |
+ 4 | tr:p_arse "ret-trace-array 1\nname x\nshape 2 2\ndata\n1 2 3\n"
+   | --------------------------------------------------------------- called from the program here

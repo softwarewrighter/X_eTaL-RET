@@ -1,0 +1,8 @@
+l:t_ext : Num a => (Char, a) -> Char
+l:p_arse : Char -> (Char, Float)
+l:w_rite : Num a => (Char, a) -> Char -> Int
+l:r_ead : Char -> (Char, Float)
+l:w_riteAll : Num a => Char -> (Box Char, Box a) -> Int
+l:r_eadAll : Char -> Box Char -> Box Float
+l:m_eta : Box Char -> Char
+l:m_etaGet : Char -> Char -> Char

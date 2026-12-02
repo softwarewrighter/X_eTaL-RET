@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-bad-magic.xtl"
+exit_code = 1

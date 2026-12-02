@@ -1,0 +1,48 @@
+#!/usr/bin/env xetal
+# Fixtures: the synthetic traces of the first experiment (the same data,
+# split and RET training as experiments/gas/main.xtl and
+# experiments/chain/main.xtl), written in Trace's text form for the
+# native tools' parity tests and the browser's replay
+# (docs/trace-format.md). Run from the repository's root with
+# "just fixtures"; deterministic, so running it again changes nothing.
+# A model's arrays are named as the RET reference code's state_dict
+# names them (an encoder of depth 0, a two-layer predictor).
+"tr:" u_se< "Trace"
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+names := "encoder.output_proj.weight" "encoder.output_proj.bias" "encoder.output_norm.weight" "encoder.output_norm.bias" "predictor.net.0.weight" "predictor.net.0.bias" "predictor.net.1.weight" "predictor.net.1.bias" "predictor.net.3.block.0.weight" "predictor.net.3.block.0.bias" "predictor.net.3.block.1.weight" "predictor.net.3.block.1.bias" "predictor.net.4.weight" "predictor.net.4.bias"
+u:b_oxes := { ((we, be, ge, ce), (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3)) ->
+  (e_nclose we) c_at (e_nclose be) c_at (e_nclose ge) c_at (e_nclose ce) c_at (e_nclose w1) c_at (e_nclose b1) c_at (e_nclose g1) c_at (e_nclose c1) c_at (e_nclose w2) c_at (e_nclose b2) c_at (e_nclose g2) c_at (e_nclose c2) c_at (e_nclose w3) c_at e_nclose b3
+}
+u:t_eacher := { (we, be, ge, ce) ->
+  (e_nclose we) c_at (e_nclose be) c_at (e_nclose ge) c_at e_nclose ce
+}
+tnames := 4 t_ake names
+### The gas
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, js) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+temp := (20 30 1) r_eshape m_ix '{ i -> sy:t_emperature i s_elect hs } m_ap r_ange 20
+mom := m_ix '{ i -> sy:m_omentum i s_elect hs } m_ap r_ange 20
+model := ((24, 8, 16) rt:i_nit 1)
+cfg := (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)
+((enc, pred), teacher, log) := (model, cfg) rt:t_rain tr s_elect hs
+d := "fixtures/gas"
+gas1 := d tr:w_riteAll ("hidden" "macrostates" "temperature" "momentum" "wall_impulse" "split_train" "split_validation" "split_test" "training_log", (e_nclose hs) c_at (e_nclose enc rt:m_acrostates hs) c_at (e_nclose temp) c_at (e_nclose mom) c_at (e_nclose js) c_at (e_nclose f_loat tr) c_at (e_nclose f_loat va) c_at (e_nclose f_loat te) c_at e_nclose log)
+gas2 := (d c_at "/model") tr:w_riteAll (names, u:b_oxes (enc, pred))
+gas3 := (d c_at "/teacher") tr:w_riteAll (tnames, u:t_eacher teacher)
+"gas: " c_at (f_ormat gas1 + gas2 + gas3) c_at " characters"
+"gas meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET fixtures/make.xtl" "system systems/gas" "trajectories 20" "steps 30" "hidden_dim 24" "particles 6" "dt 0.02" "speed 1.0" "heat_rates seed 500, uniform 0.98 to 1.02" "seeds 1001 to 1020" "split cl:s_plit (20, 0.2, 0.2) seed 1" "encoder depth 0" "z_dim 8" "predictor_hidden 16" "predictor_layers 2" "train steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100" "init rt:i_nit (24, 8, 16) seed 1" "precision float64") []N_PUT d c_at "/meta.txt"
+### The chain
+amps := 0.3 + 1.2 * 20 sy:u_niform 600
+hc := sy:c_hainBatch (4, 40, 0.1, amps, 2000 + r_ange 20)
+modes := m_ix '{ i -> sy:m_odeEnergies i s_elect hc } m_ap r_ange 20
+((ec, pc), tc, lc) := (((8, 4, 16) rt:i_nit 1), cfg) rt:t_rain tr s_elect hc
+c := "fixtures/chain"
+chain1 := c tr:w_riteAll ("hidden" "macrostates" "mode_energies" "split_train" "split_validation" "split_test" "training_log", (e_nclose hc) c_at (e_nclose ec rt:m_acrostates hc) c_at (e_nclose modes) c_at (e_nclose f_loat tr) c_at (e_nclose f_loat va) c_at (e_nclose f_loat te) c_at e_nclose lc)
+chain2 := (c c_at "/model") tr:w_riteAll (names, u:b_oxes (ec, pc))
+chain3 := (c c_at "/teacher") tr:w_riteAll (tnames, u:t_eacher tc)
+"chain: " c_at (f_ormat chain1 + chain2 + chain3) c_at " characters"
+"chain meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET fixtures/make.xtl" "system systems/chain" "trajectories 20" "steps 40" "hidden_dim 8" "masses 4" "dt 0.1" "amplitudes seed 600, uniform 0.3 to 1.5" "seeds 2001 to 2020" "split cl:s_plit (20, 0.2, 0.2) seed 1" "encoder depth 0" "z_dim 4" "predictor_hidden 16" "predictor_layers 2" "train steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100" "init rt:i_nit (8, 4, 16) seed 1" "precision float64") []N_PUT c c_at "/meta.txt"

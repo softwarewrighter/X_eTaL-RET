@@ -1,0 +1,28 @@
+#!/usr/bin/env xetal
+# Trace: the committed fixtures (fixtures/, written by "just fixtures")
+# are current and consistent: the hidden states are the simulation's,
+# the split is cl:s_plit's, the stored model reproduces the stored
+# macrostates, and the metadata names the system.
+# Run with "just run Trace fixtures".
+"tr:" u_se< "Trace"
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"ch:" u_se< "Check"
+d := "../../../fixtures/gas"
+names := "encoder.output_proj.weight" "encoder.output_proj.bias" "encoder.output_norm.weight" "encoder.output_norm.bias" "predictor.net.0.weight" "predictor.net.0.bias" "predictor.net.1.weight" "predictor.net.1.bias" "predictor.net.3.block.0.weight" "predictor.net.3.block.0.bias" "predictor.net.3.block.1.weight" "predictor.net.3.block.1.bias" "predictor.net.4.weight" "predictor.net.4.bias"
+(_, hs) := tr:r_ead d c_at "/hidden.txt"
+(_, zs) := tr:r_ead d c_at "/macrostates.txt"
+(_, tr1) := tr:r_ead d c_at "/split_train.txt"
+m := (d c_at "/model") tr:r_eadAll names
+enc := (d_isclose 1 s_elect m, d_isclose 2 s_elect m, d_isclose 3 s_elect m, d_isclose 4 s_elect m)
+heats := o_\ (30 c_at 20) r_eshape 0.98 + 0.04 * 20 sy:u_niform 500
+(hsim, _) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, _, _) := (20, 0.2, 0.2) cl:s_plit 1
+ch:r_eport ("the gas's hidden states are the simulation's" ch:t_est hsim ch:i_s hs) ch:a_nd ("the training split" ch:t_est (f_loat tr) ch:i_s tr1) ch:a_nd ("14 model arrays" ch:t_est 14 ch:i_s t_ally m) ch:a_nd ("the stored model gives the stored macrostates, exactly" ch:t_est zs ch:i_s enc rt:m_acrostates hs) ch:a_nd ("the metadata" ch:t_est "systems/gas" ch:i_s "system" tr:m_etaGet []N_GET d c_at "/meta.txt")
+c := "../../../fixtures/chain"
+(_, hc) := tr:r_ead c c_at "/hidden.txt"
+(_, zc) := tr:r_ead c c_at "/macrostates.txt"
+mc := (c c_at "/model") tr:r_eadAll names
+ec := (d_isclose 1 s_elect mc, d_isclose 2 s_elect mc, d_isclose 3 s_elect mc, d_isclose 4 s_elect mc)
+ch:r_eport ("the chain's hidden states are the simulation's" ch:t_est (sy:c_hainBatch (4, 40, 0.1, 0.3 + 1.2 * 20 sy:u_niform 600, 2000 + r_ange 20)) ch:i_s hc) ch:a_nd ("its stored model gives its stored macrostates" ch:t_est zc ch:i_s ec rt:m_acrostates hc)

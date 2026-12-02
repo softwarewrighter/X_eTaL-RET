@@ -1,0 +1,108 @@
+## Trace: trace files in text form: arrays with a name and a shape, metadata as key-value lines
+## Import it with an alias of your choice: "tr:" u_se< "Trace".
+## Put libs/Trace/src on XETAL_PATH ("just path"); the reference is libs/Trace/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A trace is a recorded run: hidden states, macrostates, targets and
+## weights, each an array, with metadata (docs/trace-format.md). This is
+## its text form, small enough for X_eTaL, the browser and tests to
+## share with the native tools. An array's file:
+##   ret-trace-array 1
+##   name hidden
+##   shape 20 30 24
+##   data
+##   (the numbers, a row of the last axis per line)
+## Numbers are written by f_ormat and read by n_umbers, which round-trip
+## every Float exactly; arrays are Float. Metadata is "key value" lines
+## after the line "ret-trace-meta 1".
+
+"st:" u_se< "Strings"
+
+### Messages
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+### Arrays
+
+## An array as text rows: a matrix of its last axis for rank 2 or
+## more, the values on one line otherwise.
+h:b_ody := { a ->
+  s := s_hape a
+  2 > t_ally s ? f_ormat r_avel a
+  f_ormat (('* r_/ -1 d_rop s) c_at f_irst -1 t_ake s) r_eshape a
+}
+
+## t_ext (name, a): an array's text form, its values as Floats. A name
+## is one word.
+l:t_ext := { (name, a) ->
+  "ret-trace-array 1\nname " c_at name c_at "\nshape " c_at (f_ormat s_hape a) c_at "\ndata\n" c_at (h:b_ody f_loat a) c_at "\n"
+}
+
+## The header line i of the lines ls, as text.
+h:l_ine := { i ls -> d_isclose i s_elect ls }
+
+## p_arse t: the (name, array) of an array's text form. Anything else
+## is an error of kind format naming what is wrong: not a trace array,
+## a missing or misplaced header line, a count of numbers that is not
+## the product of the shape.
+l:p_arse := { t ->
+  nl := w_here t = f_irst "\n"
+  4 > t_ally nl ? "format" []S_IGNAL "a trace array starts with 4 header lines (ret-trace-array 1, name, shape, data); this text has " c_at (f_ormat t_ally nl) c_at " lines"
+  ls := st:l_ines (4 s_elect nl) t_ake t
+  n_ot "ret-trace-array 1" m_atch 1 h:l_ine ls ? "format" []S_IGNAL "not a trace array: the first line is \"" c_at (1 h:l_ine ls) c_at "\", not \"ret-trace-array 1\""
+  n_ot "name " st:p_refix? 2 h:l_ine ls ? "format" []S_IGNAL "the second line must be \"name ...\", got \"" c_at (2 h:l_ine ls) c_at "\""
+  n_ot "shape" st:p_refix? 3 h:l_ine ls ? "format" []S_IGNAL "the third line must be \"shape ...\", got \"" c_at (3 h:l_ine ls) c_at "\""
+  n_ot "data" m_atch 4 h:l_ine ls ? "format" []S_IGNAL "the fourth line must be \"data\", got \"" c_at (4 h:l_ine ls) c_at "\""
+  s := f_loor n_umbers 5 d_rop 3 h:l_ine ls
+  v := n_umbers (4 s_elect nl) d_rop t
+  ('* r_/ s) != t_ally v ? "format" []S_IGNAL "shape " c_at (h:s_hown s) c_at " needs " c_at (f_ormat '* r_/ s) c_at " numbers; the data has " c_at f_ormat t_ally v
+  (5 d_rop 2 h:l_ine ls, s r_eshape v)
+}
+
+## (name, a) w_rite path: the array's text form written to the file at
+## path (made with its directories); the characters written.
+l:w_rite := { (name, a) path -> (l:t_ext (name, a)) []N_PUT path }
+
+## r_ead path: the (name, array) in the file at path (p_arse).
+l:r_ead := { path -> l:p_arse []N_GET path }
+
+## dir w_riteAll (names, arrays): each array (a vector of boxed
+## arrays) written under its name (a vector of strings, one word each)
+## to dir/NAME.txt; the characters written in all.
+l:w_riteAll := { dir (names, arrays) ->
+  (t_ally names) != t_ally arrays ? "length-mismatch" []S_IGNAL (f_ormat t_ally names) c_at " names for " c_at (f_ormat t_ally arrays) c_at " arrays"
+  '+ r_/ '{ i -> h:w_rite1 (dir, d_isclose i s_elect names, d_isclose i s_elect arrays) } e_ach r_ange t_ally names
+}
+
+## One array of w_riteAll.
+h:w_rite1 := { (dir, n, a) -> (n, a) l:w_rite dir c_at "/" c_at n c_at ".txt" }
+
+## dir r_eadAll names: the arrays in dir/NAME.txt for each name, boxed,
+## each file's own name checked against the one asked for.
+l:r_eadAll := { dir names -> '{ b -> h:r_ead1 (dir, d_isclose b) } m_ap names }
+
+## One array of r_eadAll.
+h:r_ead1 := { (dir, n) ->
+  (m, a) := l:r_ead dir c_at "/" c_at n c_at ".txt"
+  n_ot n m_atch m ? "format" []S_IGNAL "the file for " c_at n c_at " names its array " c_at m
+  a
+}
+
+### Metadata
+
+## m_eta lines: metadata text from "key value" lines (a vector of
+## strings, as a strand of string literals is).
+l:m_eta := { ls -> "ret-trace-meta 1\n" c_at ("\n" st:j_oin ls) c_at "\n" }
+
+## key m_etaGet m: the value of the first line of metadata m that
+## starts with key and a space; an error of kind format when none does,
+## or when m is not metadata.
+l:m_etaGet := { k m ->
+  ls := st:l_ines m
+  n_ot "ret-trace-meta 1" m_atch d_isclose f_irst ls ? "format" []S_IGNAL "not trace metadata: the first line is not \"ret-trace-meta 1\""
+  p := k c_at " "
+  hits := '{ b -> p st:p_refix? d_isclose b } e_ach ls
+  0 = '+ r_/ hits ? "format" []S_IGNAL "no metadata key \"" c_at k c_at "\""
+  (t_ally p) d_rop d_isclose f_irst hits r_eplicate ls
+}

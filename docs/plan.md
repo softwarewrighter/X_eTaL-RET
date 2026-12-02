@@ -210,10 +210,10 @@ temperature and pressure? -- with its result, positive or negative.
 | 6 | ret-backward | (done) Ret and Optim: backward for every layer, the finite-difference checker, SGD, AdamW, clipping, warmup and cosine, EMA with momentum warmup, a training loop with a loss curve |
 | 7 | closure-baselines | (done) Closure and Baselines: the paper's closure protocol, rollout error, collapse checks, trajectory splits, linear probes; raw states, random projection, PCA (the paper's hPCA), temporal averaging, linear autoencoder |
 | 8 | gas-experiment | (done) experiments/gas and experiments/chain, docs/experiments.md: on the gas RET's macrostate is by far the most closed (0.867 against 0.36-0.71) but carries no temperature or momentum, even on squared-state input; on the chain nothing separates RET from linear baselines; quadratic reference features carry the energies exactly; the EMA teacher helps closure; K 2 is degenerate under LayerNorm. Speed ask X1 filed; experiments run outside the gate (`just test-experiments`) |
-| 9 | trace-format | `docs/trace-format.md` (R12): the safetensors + JSONL layout and its X_eTaL text form; Tier A reads and writes the text form; synthetic runs exported as traces |
-| 10 | toy-retro | the numbered demos, a static Pages site from the sources and recorded baselines (as X_eTaL-tensors' T14), a retro, Saga 2's steps confirmed with the user |
+| 9 | trace-format | (done) docs/trace-format.md (text and native forms, metadata, the reference code's state_dict names, storage arithmetic: the paper's Pythia run would be 140.6 GiB cached); Trace (tr:), exact round trips; fixtures/gas and fixtures/chain with RET models, checked by tests (Saga 2's parity data) |
+| 10 | toy-retro | (trimmed, the user's choice of Saga 2 first) the Saga 1 retro, Saga 2's steps reviewed against docs/paper-analysis.md and initialized; the numbered demos and the static Pages site deferred until after Saga 2 |
 
-### Proposed after the first experiment (2026-12-01, for the user to confirm)
+### Proposed after the first experiment (2026-12-01; the user: "native-GPU saga first then plan the others": Saga 2 next, these planned after it)
 
 What the experiment found (docs/experiments.md): on the gas, RET's
 macrostate is the most closed representation (0.79 to 0.92 across K
@@ -221,8 +221,8 @@ and seeds, against at most 0.71) but carries no temperature or
 momentum, even when given squared states as input; on the chain,
 nothing separates it from linear baselines. The objective keeps what
 is predictable from itself, and in these systems that is not the
-physics. Candidate steps, to insert before Saga 2 or to fold into
-Saga 4 (the user's choice):
+physics. Candidate steps, to be planned after Saga 2 (the user's decision,
+2026-12-01), perhaps as their own saga:
 
 1. A system whose macrovariable drives the dynamics: the gas with
    particle-particle collisions (energy becomes the slow, conserved

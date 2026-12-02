@@ -1,6 +1,6 @@
 number = 9
 slug = "trace-format"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 1 step 8 (toy-ret): trace-format. Host: either.
 

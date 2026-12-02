@@ -83,6 +83,7 @@ The X_eTaL libraries, each with tests and a reference page:
 | Ret | the model: encoder, predictor, teacher, loss, gradients, training | built |
 | Optim | the optimizer: AdamW, clipping, schedules, the teacher's averaging | built |
 | Closure, Baselines | the paper's closure score, collapse checks, and the summaries RET must beat (PCA, random projection, averaging, autoencoder) | built |
+| Trace | recorded runs as files: the format shared by X_eTaL, the browser and the GPU tools | built |
 | Phases, Probes, Steer | clusters into phases, early-warning detectors, steering | later, on real models |
 
 The tensor arithmetic underneath comes from

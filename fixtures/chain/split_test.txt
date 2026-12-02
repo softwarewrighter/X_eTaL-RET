@@ -1,0 +1,5 @@
+ret-trace-array 1
+name split_test
+shape 4
+data
+2.0 6.0 15.0 20.0

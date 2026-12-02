@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Trace: an error, as it should be. Run with "just run Trace panic-no-key".
+"tr:" u_se< "Trace"
+"seed" tr:m_etaGet tr:m_eta "model x" "layer 0"

@@ -1,0 +1,19 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET fixtures/make.xtl
+system systems/chain
+trajectories 20
+steps 40
+hidden_dim 8
+masses 4
+dt 0.1
+amplitudes seed 600, uniform 0.3 to 1.5
+seeds 2001 to 2020
+split cl:s_plit (20, 0.2, 0.2) seed 1
+encoder depth 0
+z_dim 4
+predictor_hidden 16
+predictor_layers 2
+train steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100
+init rt:i_nit (8, 4, 16) seed 1
+precision float64

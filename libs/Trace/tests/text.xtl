@@ -1,0 +1,18 @@
+#!/usr/bin/env xetal
+# Trace: the text form of an array and of metadata, pure (no files):
+# round trips, exactness, and every malformed input an error.
+# Run with "just run Trace text".
+"tr:" u_se< "Trace"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+a := 2 3 4 r_eshape (24 sy:u_niform 5) - 0.5
+t := tr:t_ext ("hidden", a)
+(n, b) := tr:p_arse t
+ch:r_eport ("the name" ch:t_est "hidden" ch:i_s n) ch:a_nd ("exactly the same array" ch:t_est a ch:i_s b) ch:a_nd ("the header" ch:t_est "ret-trace-array 1" ch:i_s 17 t_ake t)
+(_, v) := tr:p_arse tr:t_ext ("v", 0.1 1e-300 -2.5e17 0.000001234)
+(_, s) := tr:p_arse tr:t_ext ("s", 1 r_eshape 7.5)
+(_, e) := tr:p_arse tr:t_ext ("e", 0 3 r_eshape 0.0)
+ch:r_eport ("awkward values exact" ch:t_est 0.1 1e-300 -2.5e17 0.000001234 ch:i_s v) ch:a_nd ("one value" ch:t_est (1 r_eshape 7.5) ch:i_s s) ch:a_nd ("an empty array keeps its shape" ch:t_est 0 3 ch:i_s s_hape e)
+### Metadata: key value lines
+m := tr:m_eta "model systems/gas" "layer 0" "seed 1"
+ch:r_eport ("a value by key" ch:t_est "systems/gas" ch:i_s "model" tr:m_etaGet m) ch:a_nd ("another" ch:t_est "1" ch:i_s "seed" tr:m_etaGet m) ch:a_nd ("the first line" ch:t_est "ret-trace-meta 1" ch:i_s 16 t_ake m)

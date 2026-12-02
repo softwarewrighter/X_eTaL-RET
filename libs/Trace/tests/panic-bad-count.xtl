@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Trace: an error, as it should be. Run with "just run Trace panic-bad-count".
+"tr:" u_se< "Trace"
+tr:p_arse "ret-trace-array 1\nname x\nshape 2 2\ndata\n1 2 3\n"
