@@ -12,6 +12,13 @@ fixtures/reference/:
   reference extractor's hook on layers[6], float32 and float16) for two
   short committed texts, with their token ids; and which of
   transformers' output_hidden_states entries the hook equals.
+- boundary/: the planted-boundary metric (App. H) on seeded rows in
+  three scenes: the reference's own pairwise_cosine_similarity
+  (scripts/embedding_analysis/event_structure.py), boundary_contrast,
+  boundary_sharpness and _mean_offdiag
+  (event_boundary_structure.py), taken from their source with `ast`
+  and run alone (the scripts import umap, matplotlib and scipy, which
+  this environment does not install).
 - depth0/, depth1/: a tiny encoder (the reference CausalTransformerEncoder
   with 0 and 1 layers) and predictor (the reference Predictor) in
   float64 from a fixed seed, a perturbed copy as the teacher, random
@@ -151,7 +158,50 @@ def tiny(depth: int) -> None:
     print(f"depth{depth}: loss {loss.item():.6f}, {sum(p.numel() for p in enc.parameters())} encoder parameters")
 
 
+def reference_functions(path: Path, names: list[str]) -> dict:
+    """The named top-level functions of a reference script, unchanged, run alone."""
+    import ast
+    tree = ast.parse(path.read_text())
+    body = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
+    if len(body) != len(names):
+        sys.exit(f"{path}: found {[n.name for n in body]} of {names}")
+    scope = {"np": np, "torch": torch}
+    exec(compile(ast.Module(body=body, type_ignores=[]), str(path), "exec"), scope)
+    return scope
+
+
+def boundary() -> None:
+    d = REF / "scripts" / "embedding_analysis"
+    f = reference_functions(d / "event_structure.py", ["pairwise_cosine_similarity"])
+    f.update(reference_functions(d / "event_boundary_structure.py", ["boundary_contrast", "boundary_sharpness", "_mean_offdiag"]))
+    g = np.random.default_rng(7)
+    ends = [9, 17, 24]  # the reference's cumulative scene ends
+    centers = g.normal(size=(3, 5)) * 2.0
+    scene = np.repeat(np.arange(3), np.diff([0] + ends))
+    h = centers[scene] + g.normal(size=(24, 5)) + 3.0  # a common offset, removed by the median
+    h[4] *= 20.0  # one very large row, as a massive activation
+    sim = f["pairwise_cosine_similarity"](h)
+    c = f["boundary_contrast"](sim, ends)
+    s = f["boundary_sharpness"](sim, ends)
+    out = OUT / "boundary"
+    write_array(out / "rows.txt", "rows", h)
+    write_array(out / "similarity.txt", "similarity", sim)
+    write_array(out / "metric.txt", "metric", [c["within_event_mean"], c["cross_event_mean"], c["contrast"], s["within_step"], s["cross_step"], s["drop"]])
+    write_array(out / "ends.txt", "ends", ends)
+    (out / "README.md").write_text(
+        "# boundary\n\nThe reference's planted-boundary metric on seeded rows (make_fixtures.py,\n"
+        "`boundary`): rows.txt (24 x 5, three scenes ending at ends.txt), similarity.txt\n"
+        "(median-centered cosine), metric.txt (within, cross, contrast, within_step,\n"
+        "cross_step, drop).\n")
+    print(f"boundary: contrast {c['contrast']:.6f}, drop {s['drop']:.6f}")
+
+
 if __name__ == "__main__":
-    tiny(0)
-    tiny(1)
-    pythia()
+    want = sys.argv[1:] or ["tiny", "pythia", "boundary"]
+    if "tiny" in want:
+        tiny(0)
+        tiny(1)
+    if "pythia" in want:
+        pythia()
+    if "boundary" in want:
+        boundary()

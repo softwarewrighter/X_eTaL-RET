@@ -40,3 +40,4 @@ canvas { display: block; }
 .plot { width: 100%; max-width: 720px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .plot .grid { stroke: #eceae4; }
 .plot .tick { fill: var(--muted); font-size: 11px; }
+.rbar { display: inline-block; height: 10px; background: #6f42c1; border-radius: 2px; vertical-align: middle; }

@@ -127,6 +127,92 @@ From `experiments/gas/sensitivity.xtl` and
   energies. With K 8 on the chain (as many dimensions as the
   microstate), total energy appears (0.678).
 
+## 2. Pythia-160M: the paper's closure and boundary numbers
+
+Tier B (Rust on Metal) on Pythia-160M's layer-6 hidden states (the
+residual stream after block 6), RET trained by the paper's
+configuration (docs/results.md section 6). This section is a
+replication: the paper's protocols, from its code (the reference at
+8eccd28), with this project's held-out test added.
+
+### Setup (fixed before any closure number was computed; the boundary metric, the reference's own, leaves nothing to choose, and was computed once first)
+
+Representations:
+
+- **RET, depth 1** (the paper's encoder: one causal transformer layer,
+  4 heads, d_z 128): runs/pythia160m-l6, the step-3,000 checkpoint's
+  student encoder (the reference's scripts load the checkpoint's
+  `encoder`, not the EMA teacher). The last step, not a chosen one: the
+  run's held-out evaluations chose nothing.
+- **RET, depth 0** (a pointwise linear encoder,
+  `z_t = LayerNorm(W h_t + b)`, Tier A's): runs/pythia160m-l6-d0, the
+  same configuration, data and seed with `--depth 0`, its step-3,000
+  student encoder. This project's ablation: the paper's "depth 0" row
+  is, by a later reading, its predictor's (docs/paper-analysis.md).
+- **hPCA**: PCA of the hidden states to 128, centered, not whitened,
+  fitted on every position of the first 320 training sequences (the
+  reference: 20 batches of 16).
+- **Raw** hidden states (768 dimensions).
+
+Closure (the reference's scripts/closure/train.py, autonomous, its
+headline): a fresh residual-MLP predictor (2 layers, exact GELU,
+PyTorch's default initialization, seed 42) maps `r_t` to `r_(t+1)` with
+MSE; Adam at a constant 1e-3, no weight decay, no clipping; a step
+takes the next 16 sequences and makes one update per 512 pairs; up to
+4,000 steps; every 200 steps the validation MSE is measured, the best
+state kept, and training stops after 15 evaluations without an
+improvement of 1e-6. R^2 is pooled over every dimension (1 - SS_res /
+SS_tot, the mean per dimension). Widths: the paper's configs sweep
+64, 128, 256, 512 for RET and 256, 512, 1024, 2048 for its baselines;
+here RET gets 64 to 512 and hPCA and raw 64 to 2048, so both the
+paper's comparison and a matched one (64 to 512 for all) can be read.
+
+Data, three sets (each representation is scored on each):
+
+- **The Pile**: training pairs from the first 2,000 of the run's training chunks
+(the reference trains its closure predictors on the RET training
+stream; it cycles 64,000 sequences, these cycle 2,000); validation the
+first 250 and test the last 250 of the 500 held-out chunks no RET run
+trained on (work/traces/closure-val, closure-test). Every chunk is
+512 tokens of the Pile, BOS-free, as the reference's chunked mode.
+- **TinyStories and NuminaMath**, where the paper measures Pythia's
+  closure (its plotting script reads closure_on_tinystories and
+  closure_on_numina of the Pile-trained RET): documents one sequence
+  each, 2,000 for training, 250 for validation, 250 for test, in file
+  order from TinyStories' training file and NuminaMath-CoT's first
+  training shard (problem, a blank line, the solution), at most 512
+  and 1,024 tokens (prepare_data.py docs-closure). The reference
+  samples its splits at random from 64,000/3,000/1,000. Added after the
+  Pile's closure runs had started, when the paper's code showed where
+  its Pythia numbers come from, and before any of their numbers.
+
+Two numbers per representation:
+
+- **the paper's**: the validation R^2, best over the widths. The
+  reference reports the R^2 of its last evaluation and has no test set;
+  the kept state's validation R^2 is reported here, and the last
+  evaluation's beside it.
+- **this project's**: the test R^2 of the width whose kept state is
+  best on validation. Test chose nothing.
+
+Next to each: the collapse watch on the validation representation
+(mean and smallest variance, effective rank), since a nearly constant
+representation predicts itself trivially.
+
+Boundary contrast (App. H; the reference's
+scripts/embedding_analysis/event_boundary_structure.py, checked against
+its own functions in fixtures/reference/boundary): the paper's six
+stories (data/abrupt_change_stories.json of the reference: three scenes
+each), tokenized as the reference does (BOS first, each scene encoded
+alone with a leading space after the first) and run whole; the BOS
+dropped; each story's rows centered on their per-feature median and
+L2-normalized; contrast = the mean over scenes of the mean within-scene
+cosine minus the mean over scene pairs of the mean cross-scene cosine;
+averaged over the six stories (the reference has no averaging code; the
+plain mean is assumed). For RET and the raw states, at depth 1 and 0.
+The reference's sharpness (the adjacent-position cosine before minus
+across each boundary) is reported beside it.
+
 ## What the results say
 
 **On the gas, RET's macrostate is the most closed representation, by a

@@ -1,0 +1,12 @@
+<!-- page: Replication -->
+<h1>Replicating the paper on Pythia-160M</h1>
+<p>Two of the paper's Pythia-160M results, measured here by its own protocols (read from its code) on a RET model trained here by its recipe: <strong>closure</strong>, how well a fresh predictor maps a representation at one token to the next (R<sup>2</sup>, 1 perfect, 0 no better than the mean), and the <strong>boundary contrast</strong>, how much more alike the positions within a planted scene are than positions across scenes. Settings were fixed before running; the full protocol, caveats and negative results are in <a href="docs/experiments.html">the experiments</a>.</p>
+<h2>Boundary contrast</h2>
+<p class="muted" id="paper-boundary"></p>
+<div id="boundary"></div>
+<h2>Closure</h2>
+<p class="muted" id="paper-closure"></p>
+<p>Each representation gets fresh predictors at several widths. <strong>Paper's way</strong>: the validation R<sup>2</sup> of the best width over the paper's sweep (RET 64 to 512, baselines 256 to 2048). <strong>Held-out</strong>: that width's R<sup>2</sup> on test documents that chose nothing (this project's addition). <strong>Matched</strong>: the same, every representation swept over 64 to 512.</p>
+<div id="closure"></div>
+<p class="muted" id="prov"></p>
+<script src="replication.js"></script>

@@ -1,0 +1,44 @@
+{
+  "trace": "work/traces/paper-stories",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "6",
+    "tokens": "514",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "10.4",
+    "tokens_per_second": "50",
+    "dataset_source": "data/abrupt_change_stories.json of the RET reference code (8eccd28, MIT)",
+    "dataset_license": "MIT (the RET reference code)",
+    "dataset_part": "all six stories; token 0 is BOS (dropped by the metric); boundaries are each scene's first token after the BOS",
+    "dataset_set": "paper-stories",
+    "dataset_sequences": "6",
+    "dataset_tokens": "514",
+    "dataset_tokens_file": "work/data/paper-stories/tokens.jsonl",
+    "dataset_tokens_sha256": "731672eb22cfe8262284a15ccbcfcd77b07fddeeee7b2e7a94a20bbc917dbc81",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 790000,
+      "sha256": "7a2b7741b95e3c6562120ac40cb37cfb9c55bfff7f90cf43037c6d5a9249475e"
+    },
+    "index.jsonl": {
+      "bytes": 3263,
+      "sha256": "07faab29ce2b131364659940ff986db0cd5533efac8fcf1fa4df29d83d66ec07"
+    },
+    "meta.json": {
+      "bytes": 1200,
+      "sha256": "4539c931da9c09161fba9d51be94e26e9cf2133cd632dbb293554e18d514bab4"
+    }
+  }
+}

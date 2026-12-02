@@ -1,6 +1,6 @@
 number = 9
 slug = "replicate"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 2 step 8 (native): replicate. Host: super.
 

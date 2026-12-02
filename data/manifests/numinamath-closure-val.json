@@ -1,0 +1,12 @@
+{
+  "source": "https://huggingface.co/datasets/AI-MO/NuminaMath-CoT/resolve/main/data/train-00000-of-00005.parquet",
+  "license": "Apache-2.0",
+  "part": "the first training shard's rows in order, problem then solution: documents 2001 to 2250, each at most 1024 tokens",
+  "set": "numinamath-closure-val",
+  "sequences": 250,
+  "tokens": 117469,
+  "tokens_file": "work/data/numinamath-closure-val/tokens.jsonl",
+  "tokens_sha256": "5c8521292ed3977a587be9c8882e60713583d73e48f32f807922f6c042bb29b7",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

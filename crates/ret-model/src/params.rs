@@ -144,8 +144,39 @@ impl Params {
     /// uniform in `+-1/sqrt(fan_in)` (kaiming_uniform with a = sqrt 5
     /// gives exactly that bound for the weight). Seeded by `seed`.
     pub fn init(s: &Shape, seed: u64, device: &Device, dtype: DType) -> Result<Params> {
+        Params::fresh(names(s.depth, true), s, seed, device, dtype)
+    }
+
+    /// A fresh predictor alone (`predictor.net.*`), mapping width `d` to
+    /// width `d` through hidden width `width`, initialized as [`Params::init`]
+    /// does: the closure measurement's fresh predictor (the reference's
+    /// `build_mlp_net(d, d, width, 2)`).
+    pub fn predictor(
+        d: usize,
+        width: usize,
+        seed: u64,
+        device: &Device,
+        dtype: DType,
+    ) -> Result<Params> {
+        let s = Shape {
+            depth: 0,
+            hidden: d,
+            z: d,
+            predictor: width,
+            heads: 1,
+        };
+        let names = NAMES[4..].iter().map(|n| n.to_string()).collect();
+        Params::fresh(names, &s, seed, device, dtype)
+    }
+
+    fn fresh(
+        names: Vec<String>,
+        s: &Shape,
+        seed: u64,
+        device: &Device,
+        dtype: DType,
+    ) -> Result<Params> {
         let mut rng = SplitMix(seed);
-        let names = names(s.depth, true);
         let tensors = names
             .iter()
             .map(|n| {

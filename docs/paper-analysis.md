@@ -86,10 +86,21 @@ normalization is applied to `h`.
 
 `L = 1` in every paper configuration. With `num_layers: 0` the same
 class is a *pointwise linear encoder*, `z_t = LayerNorm(W_o h_t +
-b_o)`: the "linear encoder (depth 0)" of the paper's ablation
-(App. N, Table 6), which scored a closure R^2 of 0.927 against the
-paper configuration's 0.908 on GPT-OSS-20B *(unverified: a summary
-value)*. This matters for Tier A (plan R4, revised).
+b_o)`. This matters for Tier A (plan R4, revised).
+
+Correction (2026-12-02, Saga 2 step 9): this analysis first read App.
+N Table 6's "depth 0 (linear)" row (closure R^2 0.927 against the
+paper configuration's 0.908 on GPT-OSS-20B) as a linear *encoder*.
+A second reading of the paper's HTML places that row under the
+table's *predictor* block ("Predictor (default: width 512, depth 2,
+autonomous)"), and lists the encoder ablations as 2, 4 and 8 layers,
+16 and 48 heads and a pointwise MLP, with no zero-layer encoder; the
+Pythia table (Table 7) likewise has a linear predictor row (boundary
+contrast 0.872). Both readings are summaries of the HTML, not the
+table read verbatim. Either way, a depth-0 encoder is the reference
+code's `num_layers: 0`, but whether the paper evaluated one is not
+established; this project's depth-0 Pythia run
+(runs/pythia160m-l6-d0) is its own ablation.
 
 The code also has a pointwise MLP encoder and sparse and VQ wrappers;
 none is used in the paper's configurations.
@@ -192,7 +203,8 @@ is not mapped in the text read):
 | T-SAE | 0.610, 0.457, 0.706, 0.450 |
 
 Ablations on GPT-OSS-20B *(unverified: summary values, App. N Table
-6)*: d_z 64 0.948, d_z 512 0.795, linear encoder (depth 0) 0.927,
+6)*: d_z 64 0.948, d_z 512 0.795, a depth-0 (linear) row 0.927 (the
+predictor's, by the later reading; see the correction above),
 8 encoder layers 0.930, layer 19 0.841, layers 11+12 0.942, another
 seed 0.922; hPCA 0.720 (App. D says 0.716). Effective rank of `z`:
 31.5 for the paper configuration, 19-84 across settings.
@@ -278,7 +290,7 @@ Pythia-160M is not used for prediction.
 | 128-d macrostate, causal transformer encoder, predictor, EMA teacher, L1 with stop-gradient | right |
 | backbones and layers (Pythia-160M L6, GPT-OSS-20B L11, Qwen2.5-14B L23, Qwen3.5-35B-A3B L19) | right |
 | 64 clusters into 12 groups | right (K-means, then average-linkage agglomeration of the centers) |
-| `z_t = f(h_0..h_t)` with temporal context essential | the paper's encoder is one causal attention layer, but its own depth-0 (pointwise) ablation scores as well on closure (unverified value) |
+| `z_t = f(h_0..h_t)` with temporal context essential | the paper's encoder is one causal attention layer; a pointwise encoder's closure is not established by the paper (its depth-0 row is, by a later reading, the predictor's); this project measures one on Pythia (docs/experiments.md section 2) |
 | illustrative `d_h = 4096`, 512 tokens | Pythia-160M has `d_h = 768`; 512-token Pile chunks |
 | EMA `tau` (one value) | 0.996, warmed up linearly from 0.99 over 1000 steps |
 | no mention of LR schedule, clip, decay | AdamW 3e-4, cosine to 10% after warmup, weight decay 0.01, clip 1.0 |
@@ -295,7 +307,8 @@ Pythia-160M is not used for prediction.
    invented one: `z_t = LayerNorm(W h_t + b)` with the paper's
    residual-MLP predictor, exact GELU, L1, EMA with warmup, AdamW
    with clip and cosine schedule. It is pointwise, so causal by
-   construction, and the paper reports it competitive on closure.
+   construction (the paper's "depth 0" ablation turned out, on a later
+   reading, to be the predictor's; see the correction above).
    The leaky integrator of the first plan becomes an optional
    extension, tested only if an experiment needs temporal context.
    For the synthetic systems, where `h_t` is the whole microscopic

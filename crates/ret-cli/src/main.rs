@@ -1,6 +1,7 @@
 //! `ret`: X_eTaL-RET's native tools.
 
 mod capture;
+mod replicate;
 mod train;
 
 use std::path::{Path, PathBuf};
@@ -54,6 +55,89 @@ enum Command {
     /// the loop; defaults are the paper's Pythia-160M run
     /// (configs/Pythia160M/ret_pile.yaml).
     Train(Box<TrainArgs>),
+    /// A trained encoder's macrostates for every trajectory of a trace,
+    /// written as a trace (index lines kept).
+    Encode {
+        /// The hidden-state trace.
+        trace: PathBuf,
+        /// The checkpoint's model file (`model-<sha8>.safetensors`).
+        model: PathBuf,
+        /// The macrostate trace to write.
+        out: PathBuf,
+        /// Attention heads of the encoder.
+        #[arg(long, default_value_t = 4)]
+        heads: usize,
+        /// cpu, metal or best.
+        #[arg(long, default_value = "best")]
+        device: String,
+    },
+    /// Closure as the paper measures it: a fresh predictor per width maps
+    /// a representation's r_t to r_(t+1); validation stops it, test scores
+    /// the kept state. Defaults: the reference's Pythia closure settings.
+    Closure(Box<ClosureArgs>),
+    /// The planted-boundary contrast of every story in a trace with
+    /// boundaries (hidden states, or macrostates from `ret encode`).
+    Boundary {
+        /// The trace.
+        trace: PathBuf,
+        /// Write the JSON here (default: standard output).
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+}
+
+#[derive(clap::Args)]
+struct ClosureArgs {
+    /// Training trace (equal-length sequences).
+    train: PathBuf,
+    /// Validation trace (stops training).
+    val: PathBuf,
+    /// Test trace (scores the kept state; chooses nothing).
+    test: PathBuf,
+    /// The JSON to write.
+    out: PathBuf,
+    /// raw, pca or ret.
+    #[arg(long)]
+    rep: String,
+    /// For ret: the checkpoint's model file.
+    #[arg(long)]
+    model: Option<PathBuf>,
+    /// For ret: attention heads.
+    #[arg(long, default_value_t = 4)]
+    heads: usize,
+    /// For pca: components kept.
+    #[arg(long, default_value_t = 128)]
+    pca_k: usize,
+    /// For pca: training sequences fitted on (the reference: 20 batches of 16).
+    #[arg(long, default_value_t = 320)]
+    pca_fit: usize,
+    /// Predictor widths, comma-separated.
+    #[arg(long, default_value = "64,128,256,512", value_delimiter = ',')]
+    widths: Vec<usize>,
+    /// Adam's learning rate.
+    #[arg(long, default_value_t = 1e-3)]
+    lr: f64,
+    /// Pairs per update.
+    #[arg(long, default_value_t = 512)]
+    batch: usize,
+    /// Sequences per step.
+    #[arg(long, default_value_t = 16)]
+    chunks_per_step: usize,
+    /// At most this many steps.
+    #[arg(long, default_value_t = 4000)]
+    max_steps: usize,
+    /// Steps between validation evaluations.
+    #[arg(long, default_value_t = 200)]
+    eval_every: usize,
+    /// Evaluations without improvement before stopping.
+    #[arg(long, default_value_t = 15)]
+    patience: usize,
+    /// The predictor's initialization seed.
+    #[arg(long, default_value_t = 42)]
+    seed: u64,
+    /// cpu, metal or best.
+    #[arg(long, default_value = "best")]
+    device: String,
 }
 
 #[derive(clap::Args)]
@@ -257,6 +341,46 @@ fn main() -> anyhow::Result<()> {
             checkpoint_every: a.checkpoint_every,
             manifest: a.manifest,
         })?,
+        Command::Encode {
+            trace,
+            model,
+            out,
+            heads,
+            device,
+        } => replicate::encode_trace(&trace, &model, heads, &out, &device)?,
+        Command::Closure(a) => replicate::closure(&replicate::ClosureOptions {
+            rep: match a.rep.as_str() {
+                "raw" => replicate::Rep::Raw,
+                "pca" => replicate::Rep::Pca {
+                    k: a.pca_k,
+                    fit: a.pca_fit,
+                },
+                "ret" => replicate::Rep::Ret {
+                    model: a
+                        .model
+                        .ok_or_else(|| anyhow::anyhow!("--rep ret needs --model"))?,
+                    heads: a.heads,
+                },
+                r => anyhow::bail!("a representation is raw, pca or ret, got {r:?}"),
+            },
+            settings: ret_model::closure::Settings {
+                width: 0,
+                lr: a.lr,
+                batch: a.batch,
+                chunks_per_step: a.chunks_per_step,
+                max_steps: a.max_steps,
+                eval_every: a.eval_every,
+                patience: a.patience,
+                seed: a.seed,
+            },
+            train: a.train,
+            val: a.val,
+            test: a.test,
+            widths: a.widths,
+            device: a.device,
+            out: a.out,
+        })?,
+        Command::Boundary { trace, out } => replicate::boundary(&trace, out.as_deref())?,
     }
     Ok(())
 }

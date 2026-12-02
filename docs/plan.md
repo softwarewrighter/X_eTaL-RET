@@ -74,9 +74,10 @@ of a distance to a chosen macrostate (attractors and repulsors).
   2026-12-01 by Saga 1 step 2, which found it in the paper and the
   reference code). The paper's encoder is one causal transformer
   layer; the same code with zero layers is a pointwise linear
-  encoder, `z_t = LayerNorm(W h_t + b)`, which the paper's own
-  ablation reports competitive on closure (R^2 0.927 against 0.908;
-  a summary value to verify). Tier A implements exactly that, with
+  encoder, `z_t = LayerNorm(W h_t + b)` (the paper's "depth 0" ablation,
+  first read as this encoder, is by a later reading its predictor's:
+  docs/paper-analysis.md, the correction of 2026-12-02; Saga 2 step 9
+  measures a depth-0 encoder on Pythia itself). Tier A implements exactly that, with
   the paper's residual-MLP predictor (two layers, LayerNorm, exact
   GELU), L1 loss, EMA teacher with momentum warmup, AdamW with
   clipping and a cosine schedule (docs/mathematics.md). It is causal

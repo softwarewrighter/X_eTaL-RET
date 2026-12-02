@@ -1,13 +1,12 @@
 <!-- page: Hidden-state explorer -->
-<h1>Hidden-state explorer</h1>
-<p>Six short stories written for this project, each three scenes long (a soccer goal, then a rainstorm, then a library...), run through <strong>Pythia-160M</strong>. Shown: its <strong>layer-6 hidden states</strong>, the layer the paper hooks, 768 numbers per token, captured natively on Metal (checked against the authors' extractor). The paper reports that RET's macrostates hold steady within a scene and jump at its boundaries; this view shows the raw hidden states that RET will summarize.</p>
-<p class="note">Raw hidden states, not RET macrostates: no RET model has been trained on Pythia yet. Hover a token, a heatmap cell or a point.</p>
+<h1>Planted-scene explorer</h1>
+<p>Short stories, each three scenes long, run through <strong>Pythia-160M</strong>: the paper's own six (a picnic, then a spaceship, then aliens...) and six written for this project. Shown side by side: Pythia's <strong>layer-6 hidden states</strong> (768 numbers per token, captured natively on Metal) and the <strong>RET macrostates</strong> (128 numbers per token) of the encoder trained here by the paper's recipe. The paper reports that RET's macrostates hold steady within a scene and change at its boundaries, scoring a <em>boundary contrast</em> of about 0.64 on its stories; this page shows ours.</p>
+<p class="note">Measured, not illustrated: every matrix and score comes from the recorded traces and results. Hover a token, a heatmap cell or a point.</p>
+<div class="controls" id="sets"></div>
 <div class="controls" id="prompts"></div>
 <div class="tokens" id="tokens"></div>
 <p class="muted" id="stat"></p>
-<div class="panels">
-  <div class="panel"><h3>Cosine similarity between positions</h3><canvas id="heat" width="420" height="420"></canvas><p class="muted">Dark: similar hidden states (scaled from the least similar pair to 1). Red lines: scene starts.</p></div>
-  <div class="panel"><h3>2-D PCA trajectory</h3><canvas id="pca" width="420" height="420"></canvas><p class="muted">Each token a point, joined in order, colored by scene; PCA fitted on all six stories, outlier positions left out.</p></div>
-</div>
+<div class="controls" id="reps"></div>
+<div class="panels" id="panels"></div>
 <p class="muted" id="prov"></p>
 <script src="explorer.js"></script>

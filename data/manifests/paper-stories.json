@@ -1,0 +1,12 @@
+{
+  "source": "data/abrupt_change_stories.json of the RET reference code (8eccd28, MIT)",
+  "license": "MIT (the RET reference code)",
+  "part": "all six stories; token 0 is BOS (dropped by the metric); boundaries are each scene's first token after the BOS",
+  "set": "paper-stories",
+  "sequences": 6,
+  "tokens": 514,
+  "tokens_file": "work/data/paper-stories/tokens.jsonl",
+  "tokens_sha256": "731672eb22cfe8262284a15ccbcfcd77b07fddeeee7b2e7a94a20bbc917dbc81",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

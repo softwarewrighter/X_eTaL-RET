@@ -1,0 +1,44 @@
+{
+  "trace": "work/traces/closure-test",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "250",
+    "tokens": "128000",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "26.4",
+    "tokens_per_second": "4853",
+    "dataset_source": "work/data/pile-run/heldout.u16 (data/manifests/pile-run.json)",
+    "dataset_license": "other (the Pile with copyrighted subsets removed; see the dataset card)",
+    "dataset_part": "pile-run held-out chunks 251 to 500, never trained on",
+    "dataset_set": "closure-test",
+    "dataset_sequences": "250",
+    "dataset_tokens": "128000",
+    "dataset_tokens_file": "work/data/closure-test/tokens.jsonl",
+    "dataset_tokens_sha256": "d1be39036945b33fec8c67dd56468ae00dc2d37f5f9df106eaf9cc33929e2c3a",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 196630120,
+      "sha256": "4966dfab4f286381836419db508b82ee69cd6820727788990e48977f27c3e3c2"
+    },
+    "index.jsonl": {
+      "bytes": 603347,
+      "sha256": "9583a69a50a0bb9e190c2f4bf8e95b926bfb0a5c8375d5150e37380a5fdd0d21"
+    },
+    "meta.json": {
+      "bytes": 1185,
+      "sha256": "a72fb6c8ec74d2b1f1dd8c9f12c38d505a6bc5278c00ab0d7c0b0d733f1b4e19"
+    }
+  }
+}

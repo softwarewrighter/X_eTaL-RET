@@ -15,7 +15,7 @@ features=""
 [ "$(uname -s)" = Darwin ] && features="--features metal"
 cargo build --release -p ret-cli $features
 mkdir -p work/bin work/logs
-cp target/release/ret work/bin/ret-train
+cp target/release/ret work/bin/ret-train.new && mv work/bin/ret-train.new work/bin/ret-train  # a new file: a running copy keeps its own
 work/bin/ret-train train work/data/pile-run/train.u16 work/data/pile-run/heldout.u16 \
   "work/runs/$name" --manifest data/manifests/pile-run.json "$@" 2>&1 | tee "work/logs/$name.log"
 mkdir -p "runs/$name"

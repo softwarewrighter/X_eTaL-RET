@@ -1,0 +1,113 @@
+{
+  "producer": "ret boundary 0.1.0",
+  "trace": "work/traces/paper-stories-pythia160m-l6",
+  "metric": "the reference's boundary_contrast: per story, median-centered cosine; mean within-scene minus mean cross-scene similarity (means of per-scene and per-scene-pair means); drop: sim(b-2,b-1) - sim(b-1,b) at each boundary",
+  "mean_contrast": 0.6212922633038277,
+  "mean_within": 0.4297076638750931,
+  "mean_cross": -0.19158459942873463,
+  "mean_drop": -0.28615427376013647,
+  "stories": [
+    {
+      "id": 1,
+      "source": "abrupt_01",
+      "tokens": 82,
+      "bos_dropped": true,
+      "boundaries": [
+        0,
+        29,
+        56
+      ],
+      "within": 0.44731735483063595,
+      "cross": -0.19315528721599803,
+      "contrast": 0.640472642046634,
+      "within_step": 0.11294752129606501,
+      "cross_step": 0.4189503998324527,
+      "drop": -0.3060028785363877
+    },
+    {
+      "id": 2,
+      "source": "abrupt_02",
+      "tokens": 80,
+      "bos_dropped": true,
+      "boundaries": [
+        0,
+        27,
+        52
+      ],
+      "within": 0.5092055354525128,
+      "cross": -0.22446547383612828,
+      "contrast": 0.733671009288641,
+      "within_step": 0.2540801119511396,
+      "cross_step": 0.37637265356484095,
+      "drop": -0.12229254161370136
+    },
+    {
+      "id": 3,
+      "source": "abrupt_03",
+      "tokens": 81,
+      "bos_dropped": true,
+      "boundaries": [
+        0,
+        30,
+        56
+      ],
+      "within": 0.45930288225379606,
+      "cross": -0.20573317126032278,
+      "contrast": 0.6650360535141189,
+      "within_step": 0.03820597128589433,
+      "cross_step": 0.4192985123685645,
+      "drop": -0.3810925410826702
+    },
+    {
+      "id": 4,
+      "source": "abrupt_04",
+      "tokens": 82,
+      "bos_dropped": true,
+      "boundaries": [
+        0,
+        26,
+        56
+      ],
+      "within": 0.3860741904330303,
+      "cross": -0.17158493741130773,
+      "contrast": 0.557659127844338,
+      "within_step": -0.026377057067730213,
+      "cross_step": 0.26020943435688987,
+      "drop": -0.28658649142462006
+    },
+    {
+      "id": 5,
+      "source": "and_variety",
+      "tokens": 99,
+      "bos_dropped": true,
+      "boundaries": [
+        0,
+        35,
+        69
+      ],
+      "within": 0.4123750653039111,
+      "cross": -0.18565521258968418,
+      "contrast": 0.5980302778935953,
+      "within_step": 0.18701371722134807,
+      "cross_step": 0.3567146310190742,
+      "drop": -0.16970091379772606
+    },
+    {
+      "id": 6,
+      "source": "abrupt_05",
+      "tokens": 84,
+      "bos_dropped": true,
+      "boundaries": [
+        0,
+        28,
+        56
+      ],
+      "within": 0.36397095497667253,
+      "cross": -0.16891351425896675,
+      "contrast": 0.5328844692356393,
+      "within_step": -0.05963047349618467,
+      "cross_step": 0.39161980260952867,
+      "drop": -0.45125027610571333
+    }
+  ]
+}

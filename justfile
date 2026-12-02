@@ -127,6 +127,10 @@ capture *SETS:
 train *ARGS:
     scripts/train.sh {{ARGS}}
 
+# The replication's closure and boundary measurements (docs/experiments.md section 2; hours): just replicate [boundary] [REP[@SET]...]
+replicate *PARTS:
+    scripts/replicate.sh {{PARTS}}
+
 # Export the site's data from recorded results and traces (site/data, committed; needs work/traces)
 site-data:
     uv run --project reference/python python3 scripts/site_data.py

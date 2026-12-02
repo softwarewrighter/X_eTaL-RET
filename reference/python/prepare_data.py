@@ -20,10 +20,33 @@ source, license, counts, the tokens file's SHA-256):
   split, one sequence each (at most 512 tokens).
 - planted-scenes: data/prompts/planted_scenes.json, the scenes joined
   by a space, with each scene's first token position.
+- paper-stories: the paper's six planted-scene stories
+  (work/ret-reference/data/abrupt_change_stories.json, MIT), tokenized
+  as its scripts/embedding_analysis/event_boundary_structure.py does:
+  BOS (id 0) first, each scene encoded on its own with a leading space
+  after the first; boundaries are each scene's first token, counted
+  after the BOS (which the metric drops).
 - pile-run (only when named: `prepare_data.py pile-run`): the Pythia
   run's 192,000 training chunks (3,000 steps of 64, each used once) and
   500 held-out chunks, streamed from the same shard, stored as uint16
   token ids (work/data/pile-run/*.u16).
+
+- closure-val, closure-test (only when named: `prepare_data.py closure`):
+  the pile-run held-out chunks (which the Pythia run never trained on),
+  the first 250 for validation and the last 250 for test, as token
+  sequences for capture (from work/data/pile-run/heldout.u16; no
+  download).
+
+- tinystories-closure-*, numinamath-closure-* (only when named:
+  `prepare_data.py docs-closure`): documents for closure as the paper
+  measures Pythia's (its Pile-trained RET scored on TinyStories and
+  NuminaMath documents, one sequence each): TinyStories' training file
+  (the first 16 MiB) and NuminaMath-CoT's first training shard, in file
+  order, 2,000 documents for the closure predictor's training, the next
+  250 for validation and 250 for test; at most 512 tokens for
+  TinyStories and 1,024 for NuminaMath (problem, a blank line, the
+  solution), the reference's max_seq_length. The reference samples its
+  splits at random (seed 42) from larger ones.
 
 With set names as arguments only those sets are made; with none, every
 set but pile-run.
@@ -135,6 +158,52 @@ def planted(tok) -> None:
     write("planted-scenes", rows, {"source": "data/prompts/planted_scenes.json", "license": "MIT (this repository)", "part": "every prompt; boundaries are each scene's first token"})
 
 
+def paper_stories(tok) -> None:
+    src = ROOT / "work" / "ret-reference" / "data" / "abrupt_change_stories.json"
+    rows = []
+    for i, st in enumerate(json.loads(src.read_text())):
+        ids = [tok.bos_token_id]
+        starts = []
+        for k, ev in enumerate(st["events"]):
+            starts.append(len(ids) - 1)
+            ids.extend(tok.encode((" " if k else "") + ev, add_special_tokens=False))
+        rows.append({"id": i + 1, "source": st["id"], "title": st.get("title", ""), "token_ids": ids, "boundaries": starts, "bos": 1})
+    write("paper-stories", rows, {"source": "data/abrupt_change_stories.json of the RET reference code (8eccd28, MIT)", "license": "MIT (the RET reference code)",
+                                  "part": "all six stories; token 0 is BOS (dropped by the metric); boundaries are each scene's first token after the BOS"})
+
+
+def closure_sets() -> None:
+    raw = (WORK / "pile-run" / "heldout.u16").read_bytes()
+    ids = array.array("H")
+    ids.frombytes(raw)
+    if sys.byteorder != "little":
+        ids.byteswap()
+    chunks = [list(ids[i:i + CHUNK]) for i in range(0, len(ids), CHUNK)]
+    if len(chunks) != 500:
+        sys.exit(f"closure: pile-run's held-out file has {len(chunks)} chunks, not 500")
+    base = {"source": "work/data/pile-run/heldout.u16 (data/manifests/pile-run.json)", "license": "other (the Pile with copyrighted subsets removed; see the dataset card)"}
+    for name, lo, hi in [("closure-val", 0, 250), ("closure-test", 250, 500)]:
+        rows = [{"id": i + 1, "source": f"pile-run held-out chunk {lo + i + 1}", "token_ids": c} for i, c in enumerate(chunks[lo:hi])]
+        write(name, rows, dict(base, part=f"pile-run held-out chunks {lo + 1} to {hi}, never trained on"))
+
+
+def docs_closure(tok, train: int = 2000, val: int = 250, test: int = 250) -> None:
+    n = train + val + test
+    url = f"{HF}/roneneldan/TinyStories/resolve/main/TinyStories-train.txt"
+    r = requests.get(url, headers={"Range": f"bytes=0-{16 * 2**20 - 1}"}, timeout=600)
+    r.raise_for_status()
+    stories = [x.strip() for x in r.content.decode("utf-8", "ignore").split("<|endoftext|>") if x.strip()][:-1][:n]
+    texts = {"tinystories": (stories, 512, url, "CDLA-Sharing-1.0", "the training file's first 16 MiB, stories in file order")}
+    url = f"{HF}/AI-MO/NuminaMath-CoT/resolve/main/data/train-00000-of-00005.parquet"
+    table = pq.read_table(io.BytesIO(requests.get(url, timeout=600).content)).slice(0, n).to_pylist()
+    texts["numinamath"] = ([f"{t['problem']}\n\n{t['solution']}" for t in table], 1024, url, "Apache-2.0", "the first training shard's rows in order, problem then solution")
+    for name, (docs, cap, src, lic, part) in texts.items():
+        if len(docs) < n:
+            sys.exit(f"{name}: only {len(docs)} documents")
+        for split, lo, hi in [("train", 0, train), ("val", train, train + val), ("test", train + val, n)]:
+            rows = [{"id": i + 1, "source": f"{name} {lo + i + 1}", "token_ids": tok.encode(d, add_special_tokens=False)[:cap]} for i, d in enumerate(docs[lo:hi])]
+            write(f"{name}-closure-{split}", rows, {"source": src, "license": lic, "part": f"{part}: documents {lo + 1} to {hi}, each at most {cap} tokens"})
+
 
 def pile_run(tok, train_chunks: int, heldout_chunks: int) -> None:
     """The Pythia run's data (gpu-training): the paper's 3,000 steps of 64
@@ -191,14 +260,20 @@ def pile_run(tok, train_chunks: int, heldout_chunks: int) -> None:
 
 if __name__ == "__main__":
     t = tokenizer()
-    sets = sys.argv[1:] or ["planted", "numinamath", "tinystories", "pile"]
+    sets = sys.argv[1:] or ["planted", "paper-stories", "numinamath", "tinystories", "pile"]
     if "planted" in sets:
         planted(t)
+    if "paper-stories" in sets:
+        paper_stories(t)
     if "numinamath" in sets:
         numinamath(t)
     if "tinystories" in sets:
         tinystories(t, 200)
     if "pile" in sets:
         pile(t, train_chunks=2000, heldout_chunks=500, range_mb=64)
+    if "docs-closure" in sets:
+        docs_closure(t)
+    if "closure" in sets:
+        closure_sets()
     if "pile-run" in sets:
         pile_run(t, train_chunks=192_000, heldout_chunks=500)

@@ -1,0 +1,12 @@
+{
+  "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStories-train.txt",
+  "license": "CDLA-Sharing-1.0",
+  "part": "the training file's first 16 MiB, stories in file order: documents 2251 to 2500, each at most 512 tokens",
+  "set": "tinystories-closure-test",
+  "sequences": 250,
+  "tokens": 63249,
+  "tokens_file": "work/data/tinystories-closure-test/tokens.jsonl",
+  "tokens_sha256": "98b19910ebb65dc0cfdadd81e3fcc6ec4ba27e331e47231f575c76931399edf5",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

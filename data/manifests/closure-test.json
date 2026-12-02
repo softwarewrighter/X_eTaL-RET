@@ -1,0 +1,12 @@
+{
+  "source": "work/data/pile-run/heldout.u16 (data/manifests/pile-run.json)",
+  "license": "other (the Pile with copyrighted subsets removed; see the dataset card)",
+  "part": "pile-run held-out chunks 251 to 500, never trained on",
+  "set": "closure-test",
+  "sequences": 250,
+  "tokens": 128000,
+  "tokens_file": "work/data/closure-test/tokens.jsonl",
+  "tokens_sha256": "d1be39036945b33fec8c67dd56468ae00dc2d37f5f9df106eaf9cc33929e2c3a",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

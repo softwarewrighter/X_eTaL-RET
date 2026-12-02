@@ -61,8 +61,21 @@ pub fn effective_rank(z: &Tensor) -> Result<f64> {
 }
 
 /// The eigenvalues of a symmetric matrix by cyclic Jacobi rotations.
-fn eigenvalues(mut a: Vec<Vec<f64>>) -> Vec<f64> {
+fn eigenvalues(a: Vec<Vec<f64>>) -> Vec<f64> {
+    eigen(a, false).0
+}
+
+/// The eigenvalues of symmetric `a`, largest first, and (when `vectors`)
+/// their unit eigenvectors, one per row, by cyclic Jacobi rotations.
+pub fn eigen(mut a: Vec<Vec<f64>>, vectors: bool) -> (Vec<f64>, Vec<Vec<f64>>) {
     let n = a.len();
+    let mut v: Vec<Vec<f64>> = if vectors {
+        (0..n)
+            .map(|i| (0..n).map(|j| f64::from(u8::from(i == j))).collect())
+            .collect()
+    } else {
+        Vec::new()
+    };
     for _ in 0..100 {
         let off: f64 = (0..n)
             .flat_map(|i| (0..n).filter(move |&j| j != i).map(move |j| (i, j)))
@@ -90,8 +103,24 @@ fn eigenvalues(mut a: Vec<Vec<f64>>) -> Vec<f64> {
                     a[p][r] = c * x - s * y;
                     a[q][r] = s * x + c * y;
                 }
+                // Columns of V rotate as A's columns: v's rows p and q here.
+                if vectors {
+                    for r in 0..n {
+                        let (x, y) = (v[p][r], v[q][r]);
+                        v[p][r] = c * x - s * y;
+                        v[q][r] = s * x + c * y;
+                    }
+                }
             }
         }
     }
-    (0..n).map(|i| a[i][i]).collect()
+    let mut order: Vec<usize> = (0..n).collect();
+    order.sort_by(|&i, &j| a[j][j].total_cmp(&a[i][i]));
+    let values = order.iter().map(|&i| a[i][i]).collect();
+    let vecs = if vectors {
+        order.iter().map(|&i| v[i].clone()).collect()
+    } else {
+        Vec::new()
+    };
+    (values, vecs)
 }

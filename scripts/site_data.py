@@ -10,7 +10,11 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
 - training.json: the Pythia run's record (runs/pythia160m-l6, from
   `just train`): every held-out evaluation, every fifth step of the
   log, a summary.
-- planted.json: for each planted-scene prompt (our own text), the tokens
+- planted.json: the planted-scene stories (the paper's six and this
+  project's six) in each representation (raw hidden states, RET at
+  depth 1 and 0 when traced): tokens, scene starts, the paper's
+  median-centered cosine matrix, a 2-D PCA, the recorded boundary
+  contrast (runs/replicate). OLD:
   as text, the scene starts, the cosine similarity of Pythia-160M's
   layer-6 hidden states between every two positions, a 2-D PCA
   projection (fitted on every planted token together), and this
@@ -47,56 +51,83 @@ def experiments() -> dict:
     return out
 
 
-def planted() -> dict:
-    d = ROOT / "work" / "traces" / "planted-scenes"
+def trace_rows(d: Path) -> tuple[dict, list[dict], list[np.ndarray]]:
+    """A native trace's metadata, index lines and per-trajectory rows."""
     meta = json.loads((d / "meta.json").read_text())
     index = [json.loads(line) for line in (d / "index.jsonl").read_text().splitlines() if line.strip()]
-    tok = AutoTokenizer.from_pretrained("EleutherAI/pythia-160m")
-    shards = {}
-    states = []
+    shards, rows = {}, []
     for line in index:
         if line["shard"] not in shards:
             shards[line["shard"]] = load_file(str(d / line["shard"]))
-        states.append(shards[line["shard"]][line["tensor"]].astype(np.float64))
-    # A few positions (the first token, the first full stop) carry hidden
-    # states of very large norm, as GPT-style models do (often called
-    # attention sinks or massive activations); they would dominate the PCA
-    # and the similarity averages, so positions above 5 times the median
-    # norm are set aside there (and named on the page).
-    norms = np.concatenate([np.linalg.norm(h, axis=1) for h in states])
-    limit = 5 * np.median(norms)
-    keep = [np.linalg.norm(h, axis=1) <= limit for h in states]
-    allx = np.concatenate([h[k] for h, k in zip(states, keep)])
-    mean = allx.mean(0)
-    _, _, vt = np.linalg.svd(allx - mean, full_matrices=False)
-    prompts = []
-    for line, h, k in zip(index, states, keep):
-        n = h / np.linalg.norm(h, axis=1, keepdims=True)
-        sim = n @ n.T
-        b = line["boundaries"] + [len(h)]
-        scene = np.zeros(len(h), dtype=int)
-        for j in range(len(b) - 1):
-            scene[b[j]:b[j + 1]] = j
-        same = scene[:, None] == scene[None, :]
-        off = ~np.eye(len(h), dtype=bool)
-        both = k[:, None] & k[None, :]
-        contrast = float(sim[same & off & both].mean() - sim[~same & both].mean())
-        xy = (h - mean) @ vt[:2].T
-        prompts.append({
-            "id": line["source"],
-            "tokens": [tok.decode([t]) for t in line["token_ids"]],
-            "boundaries": line["boundaries"],
-            "similarity": np.round(sim, 3).tolist(),
-            "pca": np.round(xy, 2).tolist(),
-            "outliers": [int(i) for i in np.where(~k)[0]],
-            "within_minus_between": round(contrast, 4),
-        })
+        rows.append(shards[line["shard"]][line["tensor"]].astype(np.float64))
+    return meta, index, rows
+
+
+def unit_rows(h: np.ndarray) -> np.ndarray:
+    """The paper's boundary metric's view of a story: rows centered on
+    their per-feature median, L2-normalized (as its
+    pairwise_cosine_similarity; cosines are their products)."""
+    c = h - np.median(h, axis=0, keepdims=True)
+    return c / np.maximum(np.linalg.norm(c, axis=1, keepdims=True), 1e-8)
+
+
+# The explorer's sets: (trace, the boundary results' prefix, label).
+SETS = [("paper-stories", "", "The paper's stories"), ("planted-scenes", "planted-", "This project's stories")]
+# Representations: (name, trace suffix, boundary result suffix, label).
+REPS = [("raw", "", "raw", "Raw hidden states (768)"), ("ret", "-pythia160m-l6", "pythia160m-l6", "RET macrostates, depth 1 (128)"),
+        ("ret_d0", "-pythia160m-l6-d0", "pythia160m-l6-d0", "RET macrostates, depth 0 (128)")]
+
+
+def planted() -> dict:
+    """Every planted-scene story of both sets in every representation
+    whose trace and recorded boundary result exist: the median-centered
+    cosine similarity (the paper's metric's matrix, BOS dropped), a 2-D
+    PCA of the same normalized rows (fitted per representation on every
+    story of both sets), and the recorded contrast and drop
+    (runs/replicate/boundary-*.json, from `ret boundary`)."""
+    tok = AutoTokenizer.from_pretrained("EleutherAI/pythia-160m")
+    work = ROOT / "work" / "traces"
+    reps, stories = [], []
+    for name, suffix, result, label in REPS:
+        loaded = []
+        for trace, prefix, set_label in SETS:
+            d = work / (trace + suffix)
+            res = ROOT / "runs" / "replicate" / f"boundary-{prefix}{result}.json"
+            if not (d / "meta.json").exists() or not res.exists():
+                break
+            meta, index, rows = trace_rows(d)
+            recorded = {s["id"]: s for s in json.loads(res.read_text())["stories"]}
+            loaded.append((trace, set_label, meta, index, rows, recorded, json.loads(res.read_text())["mean_contrast"]))
+        if len(loaded) != len(SETS):
+            continue
+        units = []
+        for trace, set_label, meta, index, rows, recorded, _ in loaded:
+            for line, h in zip(index, rows):
+                bos = (line.get("token_ids") or [None])[0] == 0
+                units.append((trace, set_label, line, h[1:] if bos else h, bos, recorded[line["id"]]))
+        allu = np.concatenate([unit_rows(u[3]) for u in units])
+        mean = allu.mean(0)
+        _, _, vt = np.linalg.svd(allu - mean, full_matrices=False)
+        reps.append({"name": name, "label": label, "mean_contrast": {sl: mc for _, sl, *_, mc in loaded}})
+        for k, (trace, set_label, line, h, bos, rec) in enumerate(units):
+            u = unit_rows(h)
+            if len(stories) < len(units):  # the first representation names the stories
+                ids = line["token_ids"][1:] if bos else line["token_ids"]
+                stories.append({"set": set_label, "id": line["source"], "tokens": [tok.decode([t]) for t in ids],
+                                "boundaries": line["boundaries"], "bos_dropped": bos, "reps": {}})
+            stories[k]["reps"][name] = {
+                "similarity": np.rint(100 * (u @ u.T)).astype(int).tolist(),
+                "pca": np.round((u - mean) @ vt[:2].T, 3).tolist(),
+                "contrast": round(rec["contrast"], 4), "drop": round(rec["drop"], 4),
+            }
+        if name == "raw":
+            meta0 = loaded[0][2]
     return {
-        "model": meta.get("model"), "revision": meta.get("revision"), "layer": meta.get("layer"),
-        "hook": meta.get("hook"), "precision": meta.get("precision"),
-        "measure": "within-scene minus between-scene mean cosine similarity of the raw hidden states, the outlier positions left out (this project's measure; the paper's boundary contrast is a later step)",
-        "outlier_rule": "a hidden state of norm above 5 times the median norm",
-        "prompts": prompts,
+        "model": meta0.get("model"), "revision": meta0.get("revision"), "layer": meta0.get("layer"),
+        "hook": meta0.get("hook"), "precision": meta0.get("precision"),
+        "measure": "the paper's boundary contrast (App. H; its code's boundary_contrast, reimplemented and checked against it): per story, the cosine similarity of rows centered on their per-feature median; the mean within-scene similarity minus the mean cross-scene similarity",
+        "similarity_scale": "similarity times 100, rounded",
+        "reps": reps, "stories": stories,
     }
 
 
@@ -126,11 +157,72 @@ def training(name: str = "pythia160m-l6", every: int = 5) -> dict:
             "log": thinned, "eval": ev, "summary": summary}
 
 
+# The paper's sweeps (configs/Pythia160M): RET's predictor widths and its
+# baselines'.
+PAPER_WIDTHS = {"ret": [64, 128, 256, 512], "baseline": [256, 512, 1024, 2048]}
+MATCHED = [64, 128, 256, 512]
+CLOSURE_SETS = [("pile", "", "The Pile (held-out chunks)"), ("tinystories", "-tinystories", "TinyStories"),
+                ("numinamath", "-numinamath", "NuminaMath")]
+CLOSURE_REPS = [("ret", "RET, depth 1 (the paper's encoder)", "ret"), ("ret-d0", "RET, depth 0 (linear encoder; this project's ablation)", "ret"),
+                ("hpca", "hPCA (128)", "baseline"), ("raw", "Raw hidden states (768)", "baseline")]
+
+
+def choose(fits: list[dict], widths: list[int]) -> dict | None:
+    """Of the fits at `widths`, the one best on validation: its width, its
+    validation R^2 (best state and last evaluation) and its test R^2."""
+    fs = [f for f in fits if f["width"] in widths]
+    if not fs:
+        return None
+    f = max(fs, key=lambda f: f["best_val_r2"])
+    return {"width": f["width"], "val": round(f["best_val_r2"], 4), "val_last": round(f["last_val_r2"], 4), "test": round(f["test_r2"], 4),
+            "widths": [g["width"] for g in fs]}
+
+
+def replication() -> dict:
+    """The recorded closure and boundary results (runs/replicate/*.json,
+    from `just replicate`) beside the paper's numbers."""
+    d = ROOT / "runs" / "replicate"
+    closure = []
+    for key, suffix, label in CLOSURE_SETS:
+        rows = []
+        for rep, rlabel, kind in CLOSURE_REPS:
+            f = d / f"closure-{rep}{suffix}.json"
+            if not f.exists():
+                continue
+            r = json.loads(f.read_text())
+            rows.append({"rep": rep, "label": rlabel, "paper": choose(r["fits"], PAPER_WIDTHS[kind]), "matched": choose(r["fits"], MATCHED),
+                         "fits": [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in x.items() if k != "evals"} for x in r["fits"]],
+                         "collapse": {k: round(v, 4) for k, v in r["collapse_val"].items()}, "source": f"runs/replicate/{f.name}",
+                         "data": r["shapes"]})
+        if rows:
+            closure.append({"set": key, "label": label, "rows": rows})
+    boundary = []
+    for prefix, set_label in [("", "The paper's six stories"), ("planted-", "This project's six stories")]:
+        for rep, label in [("raw", "Raw hidden states"), ("pythia160m-l6", "RET, depth 1"), ("pythia160m-l6-d0", "RET, depth 0")]:
+            f = d / f"boundary-{prefix}{rep}.json"
+            if f.exists():
+                r = json.loads(f.read_text())
+                boundary.append({"set": set_label, "rep": label, "contrast": round(r["mean_contrast"], 4), "drop": round(r["mean_drop"], 4),
+                                 "stories": [{"id": s["source"], "contrast": round(s["contrast"], 4)} for s in r["stories"]],
+                                 "source": f"runs/replicate/{f.name}"})
+    return {
+        "paper": {
+            "boundary": "RET 0.643 +- 0.026 over the six stories; T-SAE 0.107 +- 0.033 (App. H). Per story (figure captions): abrupt_04 RET 0.66, abrupt_02 0.68, abrupt_03 0.65; raw h on abrupt_03 0.09.",
+            "closure": "Four settings (GPT-OSS-20B and Pythia-160M, each on NuminaMath and TinyStories; App. D): RET 0.908, 0.924, 0.979, 0.925; the matched baselines' best 0.716, 0.574, 0.786, 0.705. The paper does not say which setting is which; 0.908 is GPT-OSS-20B on NuminaMath (App. N), so Pythia's are two of the other three.",
+            "note": "Read from the paper's HTML (v3); the closure values are as summarized in docs/paper-analysis.md, not re-verified against the PDF.",
+        },
+        "closure": closure, "boundary": boundary,
+        "protocol": "docs/experiments.md section 2",
+    }
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "experiments.json").write_text(json.dumps(experiments(), indent=1) + "\n")
     if (ROOT / "runs" / "pythia160m-l6" / "meta.json").exists():
         (OUT / "training.json").write_text(json.dumps(training(), separators=(",", ":")) + "\n")
+    if (ROOT / "runs" / "replicate").exists():
+        (OUT / "replication.json").write_text(json.dumps(replication(), indent=1) + "\n")
     p = planted()
     (OUT / "planted.json").write_text(json.dumps(p, separators=(",", ":")) + "\n")
-    print("site/data: experiments.json, training.json, planted.json (" + ", ".join(f"{q['id']} {q['within_minus_between']}" for q in p["prompts"]) + ")")
+    print("site/data: experiments.json, training.json, planted.json (" + "; ".join(f"{r['name']} {r['mean_contrast']}" for r in p["reps"]) + ")")
