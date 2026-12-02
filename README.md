@@ -113,4 +113,16 @@ that puts every library used here in reach of your own `xetal`.
 
 ## License
 
-MIT; see `LICENSE` and `COPYRIGHT`.
+Copyright (c) 2026 Michael A Wright.
+
+Released under the MIT License: anyone may use, copy, modify, merge,
+publish, distribute, sublicense and sell copies of this software,
+provided the copyright notice and the license's permission notice are
+kept in copies or substantial portions of it; it is provided as is,
+without warranty of any kind.
+
+Third-party material keeps its own terms: the RET paper's reference
+code (MIT, Muhammed Ustaomeroglu), which this repository runs but does
+not include; and the datasets captured from (the uncopyrighted Pile,
+TinyStories under CDLA-Sharing-1.0, NuminaMath-CoT under Apache-2.0),
+which are not redistributed here.

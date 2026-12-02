@@ -69,6 +69,7 @@ Largest difference over largest magnitude, on the fixtures.
 | Against the paper's own code (fixtures/reference) | Number |
 | ------------------------------------------------- | ------ |
 | Tier B's depth-0 model against the reference encoder and predictor at depth 0 (float64): macrostates, loss, gradients | 2.6e-16, 2.3e-16, 9.1e-16: Tier A is the authors' model at depth 0 |
+| Tier B's transformer encoder (the paper's, depth 1) against the reference's at depth 1 (float64): macrostates, loss, gradients | 5.8e-16, 2.4e-16, 1.3e-15; causal (later inputs change no earlier macrostate); Metal f32 1.6e-7 |
 | The paper's "layer 6" hook on Pythia-160M | exactly transformers' `output_hidden_states[7]` (after the seventh block) |
 | Pythia-160M loaded in float16 (the paper's setting) against float32 | hidden states differ by up to 6.1e-4 of their largest magnitude |
 

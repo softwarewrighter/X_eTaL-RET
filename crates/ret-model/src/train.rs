@@ -38,8 +38,15 @@ pub struct Config {
 /// encoder. Gives (the model, the teacher, a log row per step: loss,
 /// learning rate, mean and smallest macrostate variance before the step).
 pub fn train(init: &Params, cfg: &Config, h: &Tensor) -> Result<(Params, Params, Vec<[f64; 4]>)> {
-    let mut p = init.0.clone();
-    let mut teacher = init.encoder().to_vec();
+    let mut p = init.tensors.clone();
+    let mut teacher = init.encoder();
+    let enc: Vec<usize> = init
+        .names
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| n.starts_with("encoder."))
+        .map(|(i, _)| i)
+        .collect();
     let mut opt = AdamW::new(&p)?;
     let mut log = Vec::with_capacity(cfg.steps);
     for k in 0..cfg.steps {
@@ -47,7 +54,7 @@ pub fn train(init: &Params, cfg: &Config, h: &Tensor) -> Result<(Params, Params,
             .iter()
             .map(Var::from_tensor)
             .collect::<candle_core::Result<Vec<_>>>()?;
-        let live: Vec<Tensor> = vars.iter().map(|v| v.as_tensor().clone()).collect();
+        let live = init.with(vars.iter().map(|v| v.as_tensor().clone()).collect());
         let l = loss(&live, &teacher, h)?;
         let grads = l.backward()?;
         let g = vars
@@ -60,12 +67,17 @@ pub fn train(init: &Params, cfg: &Config, h: &Tensor) -> Result<(Params, Params,
             })
             .collect::<Result<Vec<_>>>()?;
         let rate = cfg.lr * schedule(k, cfg.warmup, cfg.steps, cfg.floor);
-        let v = variances(&encode(&p[..4], h)?)?
+        let v = variances(&encode(&init.with(p.clone()), h)?)?
             .to_device(&Device::Cpu)?
             .to_dtype(DType::F64)?
             .to_vec1::<f64>()?;
         p = opt.step(&p, &clip(&g, cfg.clip)?, rate, cfg.wd)?;
-        teacher = ema(momentum(k, cfg.m0, cfg.m, cfg.u), &p[..4], &teacher)?;
+        let student: Vec<Tensor> = enc.iter().map(|&i| p[i].clone()).collect();
+        teacher = teacher.with(ema(
+            momentum(k, cfg.m0, cfg.m, cfg.u),
+            &student,
+            &teacher.tensors,
+        )?);
         let mean = v.iter().sum::<f64>() / v.len() as f64;
         let min = v.iter().cloned().fold(f64::INFINITY, f64::min);
         log.push([
@@ -77,5 +89,5 @@ pub fn train(init: &Params, cfg: &Config, h: &Tensor) -> Result<(Params, Params,
             min,
         ]);
     }
-    Ok((Params(p), Params(teacher), log))
+    Ok((init.with(p), teacher, log))
 }

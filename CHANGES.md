@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 20:55 `feat` the paper's encoder (Saga 2 step 6): ret-model runs the causal transformer encoder at any depth, equal to the reference's depth-1 encoder to 1.3e-15 (macrostates, loss, gradients), causal, Metal f32 1.6e-7; parameters by name; README states copyright and license (the user's request)
 - 20:47 `feat` capture (Saga 2 step 5): Pythia-160M's layer-6 hidden states natively (crates/ret-capture, ret capture), within 1.9e-6 of the paper's extractor in f32 and 4.3e-4 in Metal f16; streaming ragged traces; just prepare-data and just capture (Pile, TinyStories, NuminaMath, planted scenes; about 9,300 tokens/s on Metal; manifests committed)
 - 19:53 `feat` the reference environment (Saga 2 step 4): reference/python (uv) runs the authors' code at 8eccd28; fixtures/reference (Pythia-160M layer-6 hidden states, tiny reference encoders at depth 0 and 1 with gradients); Tier B equals the authors' depth-0 model to 1e-15; the layer-6 hook is output_hidden_states[7]; docs/results.md started (the user's request) and kept by every measuring step (CLAUDE.md)
 - 19:27 `feat` Tier A in Rust (Saga 2 step 3): crates/ret-model matches X_eTaL's Tier A to 1.5e-13 or better in f64 (macrostates, loss, every gradient, 3- and 150-step training) and within 3.5e-7 / 1.5e-4 on Metal f32; Candle's gelu_erf backward found 1e-6 off, GELU composed from erf; fixtures gained init/, grad/, steps3/; just parity

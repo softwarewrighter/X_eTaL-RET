@@ -39,6 +39,20 @@ and its missing GPT-NeoX is a small architecture to write (below).
   operations (LayerNorm written out, rotary embeddings from `rope`'s
   slow form), which autodiff handles.
 
+## The paper's encoder
+
+`crates/ret-model` runs the encoder at any depth: pre-norm causal
+transformer layers at the hidden width (LayerNorm, attention, residual;
+LayerNorm, a 4x MLP with the exact GELU, residual), then the projection
+to the macrostate and its LayerNorm, parameters named as the
+reference's state_dict. Its attention follows the reference's, which
+differs from Pythia's: one unbiased QKV projection split into three
+blocks of the width (not interleaved per head), rotary embeddings over
+each head's whole dimension, inverse frequencies and positions in f32
+(the reference's float buffer) before the model's dtype, an unbiased
+output projection. The softmax subtracts a detached row maximum, which
+changes nothing in exact arithmetic. Depth 0 is Tier A's model.
+
 ## Found while matching Tier A
 
 - **Candle's `gelu_erf` backward is about 1e-6 off.** Its derivative
@@ -126,6 +140,8 @@ when present, `Want::Cpu` for parity runs.
 | Metal against Tier A: macrostates | f32 | 1e-5 | 2.2e-7 (gas), 3.5e-7 (chain) |
 | ... the 150-step loss curve | f32 | 1e-3 | 1.5e-4 (gas), 2.1e-5 (chain) |
 | Tier B against the paper's own code (fixtures/reference/depth0, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 2.6e-16, 2.3e-16, 9.1e-16 |
+| Tier B's transformer encoder (depth 1, 2 heads, rotary) against the paper's (fixtures/reference/depth1, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 5.8e-16, 2.4e-16, 1.3e-15 |
+| ... on Metal: macrostates | f32 | 1e-5 | 1.6e-7 |
 
 `just parity` runs these (`crates/ret-model/tests/parity.rs`) and prints
 the numbers. Tier A's training of both fixtures takes about 27 seconds
