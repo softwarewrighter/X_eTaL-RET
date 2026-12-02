@@ -1,0 +1,1 @@
+Wrote docs/ELI5-paper.md (the paper explained simply, numbers from paper-analysis.md, limits stated) and docs/ELI5-project.md (purpose, tiers, why synthetic systems first, library status, roadmap, success criteria, commands); linked from README; gate green.

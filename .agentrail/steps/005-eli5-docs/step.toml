@@ -1,8 +1,9 @@
 number = 5
 slug = "eli5-docs"
-status = "in-progress"
+status = "completed"
 description = """Saga 1 (toy-ret): eli5-docs (inserted at the user's request, 2026-12-01: "add..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T15:58:22"
-commits = []
+completed_at = "2026-12-01T16:04:11"
+commits = ["ee2fb3a97cf9ba566107d30913d6c7dd1a7b8263"]
