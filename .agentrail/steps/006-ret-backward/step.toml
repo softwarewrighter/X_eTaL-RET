@@ -1,6 +1,6 @@
 number = 6
 slug = "ret-backward"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 5 (toy-ret): ret-backward. Host: either.
 
@@ -8,5 +8,6 @@ Gradients by hand (plan..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T16:48:06"
 task_type = "toy-ret"
-commits = []
+commits = ["1e2dc66293f83f2c3c4342294989e821c53de7ba"]

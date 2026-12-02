@@ -1,0 +1,11 @@
+{
+  "task_type": "toy-ret",
+  "state": {
+    "number": 6,
+    "step": "ret-backward"
+  },
+  "action": "Tests first; Python oracle for optimizer; FD checks; mutation test; collapse control run; just bless/test/gate",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-01T16:48:06"
+}
