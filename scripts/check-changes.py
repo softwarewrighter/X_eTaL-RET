@@ -1,26 +1,35 @@
 #!/usr/bin/env -S uv run --no-project python3
-"""(Adapted from X_eTaL-graphics.) CHANGES.md kept as X_eTaL keeps its own: every entry under a day
-(`## YYYY-MM-DD`, newest first) begins with its commit's time and a
-category -- `- HH:MM \\`category\\` text` -- the times of a day newest
-first. Fails, naming the line, when one does not.
-    scripts/check-changes.py [FILE]      (CHANGES.md if not given)
-    scripts/check-changes.py --self-test
+"""CHANGES.md as every X_eTaL repository keeps it: under each day
+(`## YYYY-MM-DD`, newest first), every entry begins with its commit's
+time in Pacific time and a category, `- HH:MM \\`category\\` what
+changed`, the times of a day newest first; the categories are those
+the file's own `Categories:` paragraph lists (in backticks). Fails,
+naming the line, when one is not. Adapted from X_eTaL-RET's (which
+came from X_eTaL-graphics'); the same file in every repository.
+
+    check-changes.py [FILE]      (the repository's CHANGES.md if not given)
+    check-changes.py --self-test
 """
 import pathlib
 import re
 import sys
 
-CATEGORIES = {"feat", "fix", "refactor", "test", "build", "lib", "demo", "docs", "plan", "release", "chore", "vendor"}
 ENTRY = re.compile(r"^- (\d\d):(\d\d) `([a-z]+)` \S")
+DAY = re.compile(r"^## (\d{4}-\d\d-\d\d)$")
+
+
+def categories(text: str) -> set[str]:
+    """The categories the `Categories:` paragraph lists."""
+    m = re.search(r"^Categories:(.*?)(?:\n\n|\n## )", text, re.S | re.M)
+    return set(re.findall(r"`([a-z]+)`", m.group(1))) if m else set()
 
 
 def problems(text: str) -> list[str]:
-    out = []
-    day = None
-    last_time = None
-    days = []
+    allowed = categories(text)
+    out = [] if allowed else ["no `Categories:` paragraph listing the categories"]
+    day, last_time, days = None, None, []
     for n, line in enumerate(text.splitlines(), 1):
-        m = re.match(r"^## (\d{4}-\d\d-\d\d)$", line)
+        m = DAY.match(line)
         if m:
             day = m.group(1)
             if days and day >= days[-1]:
@@ -40,8 +49,8 @@ def problems(text: str) -> list[str]:
         hh, mm, cat = int(e.group(1)), int(e.group(2)), e.group(3)
         if hh > 23 or mm > 59:
             out.append(f"line {n}: no time {e.group(1)}:{e.group(2)}")
-        if cat not in CATEGORIES:
-            out.append(f"line {n}: no category {cat} ({' '.join(sorted(CATEGORIES))})")
+        if allowed and cat not in allowed:
+            out.append(f"line {n}: no category {cat} ({' '.join(sorted(allowed))})")
         t = hh * 60 + mm
         if last_time is not None and t > last_time:
             out.append(f"line {n}: {e.group(1)}:{e.group(2)} is later than the entry above it")
@@ -50,13 +59,15 @@ def problems(text: str) -> list[str]:
 
 
 def self_test() -> None:
-    good = "# Changes\n\n## Versions\n\n- a version note\n\n## 2026-11-25\n\n- 09:10 `fix` b\n- 09:10 `chore` c\n\n## 2026-11-24\n\n- 23:59 `feat` a\n"
+    top = "# Changes\n\nCategories: `feat` new, `fix` a fix, `chore` bookkeeping.\n\n"
+    good = top + "## Versions\n\n- a version note\n\n## 2026-11-25\n\n- 09:10 `fix` b\n- 09:10 `chore` c\n\n## 2026-11-24\n\n- 23:59 `feat` a\n"
     assert problems(good) == [], problems(good)
     cases = [
-        ("## 2026-11-25\n\n- `fix` untimed\n", "not '- HH:MM"),
-        ("## 2026-11-25\n\n- 09:10 `nope` x\n", "no category nope"),
-        ("## 2026-11-25\n\n- 09:10 `fix` a\n- 10:00 `fix` b\n", "later than the entry above"),
-        ("## 2026-11-24\n\n- 09:10 `fix` a\n\n## 2026-11-25\n\n- 09:10 `fix` b\n", "is not older"),
+        (top + "## 2026-11-25\n\n- `fix` untimed\n", "not '- HH:MM"),
+        (top + "## 2026-11-25\n\n- 09:10 `nope` x\n", "no category nope"),
+        (top + "## 2026-11-25\n\n- 09:10 `fix` a\n- 10:00 `fix` b\n", "later than the entry above"),
+        (top + "## 2026-11-24\n\n- 09:10 `fix` a\n\n## 2026-11-25\n\n- 09:10 `fix` b\n", "is not older"),
+        ("# Changes\n\n## 2026-11-25\n\n- 09:10 `fix` a\n", "no `Categories:` paragraph"),
     ]
     for text, want in cases:
         got = problems(text)
@@ -68,7 +79,8 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
         sys.exit(0)
-    path = pathlib.Path(sys.argv[1] if sys.argv[1:] else pathlib.Path(__file__).resolve().parent.parent / "CHANGES.md")
+    root = pathlib.Path(__file__).resolve().parent.parent
+    path = pathlib.Path(sys.argv[1]) if sys.argv[1:] else root / "CHANGES.md"
     found = problems(path.read_text())
     for p in found:
         print(f"check-changes: {path.name}: {p}")

@@ -154,3 +154,8 @@ gate:
 # Show the agentrail saga state and the current step
 status:
     agentrail status
+
+# CHANGES.md in the common form (the checker checks itself first)
+check-changes:
+    scripts/check-changes.py --self-test
+    scripts/check-changes.py

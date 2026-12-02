@@ -437,8 +437,9 @@ Read before working:
     step talk lives only in `docs/plan.md`.
 11. `CHANGES.md` gets a line for every commit, newest first, grouped
     by day (Pacific), each line beginning with its time and a category
-    (`- 14:05 \`feat\` ...`); the gate checks the form
-    (`scripts/check-changes.py`).
+    (`- 14:05 \`feat\` ...`), the categories those its `Categories:`
+    paragraph lists; the gate checks the form (`scripts/check-changes.py`,
+    the same file in every X_eTaL repository; `just check-changes`).
 12. American spellings only, everywhere (color, center, behavior,
     normalize, labeled); `scripts/check-spelling.py` is in the gate.
 13. Work is committed directly to `main` and pushed (R15); the feat/ ->
