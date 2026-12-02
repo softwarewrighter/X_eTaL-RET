@@ -1,0 +1,1 @@
+Cargo workspace + ret-backend (device selection); capability tests: Candle autodiff of Tier A loss f64 CPU within 4.7e-6 of FD, Metal f32 within 2.3e-5, Metal matmul 4.7 TFLOP/s, no f64 on Metal, no GPT-NeoX in candle-transformers (own forward in step 5). Candle 0.11.1 chosen; docs/gpu-backends.md; rust checks in gate.

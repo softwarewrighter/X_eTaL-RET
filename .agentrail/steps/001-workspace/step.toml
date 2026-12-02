@@ -1,9 +1,10 @@
 number = 1
 slug = "workspace"
-status = "in-progress"
+status = "completed"
 description = "Saga 2 step 1 (native): workspace. Host: super (Mac Studio, M1 Ultra, Metal)...."
 role = "production"
 context_files = []
 created_at = "2026-12-01T18:41:44"
+completed_at = "2026-12-01T19:03:22"
 task_type = "native"
-commits = []
+commits = ["cae921ee643a22b34fdd2499de23abf65abc5a1a"]
