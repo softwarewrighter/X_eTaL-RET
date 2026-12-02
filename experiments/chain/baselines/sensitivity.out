@@ -1,0 +1,8 @@
+trajectories 20 40 8; train 3 4 5 8 9 10 11 12 13 16 17 19; validation 1 7 14 18; test 2 6 15 20
+columns: closure, rollout 3, probe mode energies, probe total energy, effective rank, total variance
+RET K 2                -8255.687 -8836.535 -0.486 -0.008 1.0 1.29
+RET K 4 (main)         0.966 0.748 -0.502 0.059 2.601 2.302
+RET K 8                0.98 0.864 0.006 0.678 4.839 5.6
+RET K 4, no EMA        0.946 0.633 -0.498 0.045 2.581 2.501
+RET K 4, seed 2        0.969 0.778 -0.556 0.038 2.753 2.874
+RET K 4 on products    0.96 0.681 -0.172 0.515 2.916 3.306

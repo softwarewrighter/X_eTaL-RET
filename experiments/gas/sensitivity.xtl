@@ -1,0 +1,60 @@
+#!/usr/bin/env xetal
+# Experiment, sensitivity: the gas experiment's RET (main.xtl) varied one
+# setting at a time -- the macrostate size K (4, 8, 16), no EMA teacher
+# (momentum 0: the teacher is the student's copy each step), another
+# initialization seed -- and RET given the squared states as its
+# input, to see whether its linear encoder is why it misses
+# temperature. Same data, split and scores as main.xtl.
+#
+# Data: 20 trajectories of a gas of 6 particles (D = 24), 30 steps of
+# 0.02, speeds up to 1, each trajectory heated (or cooled) at its own
+# constant rate per step, uniform in (0.98, 1.02), so its temperature
+# changes over time. Split by whole trajectory (seed 1): 12 training,
+# 4 validation, 4 test. Everything below is fitted on training
+# trajectories only and scored on test ones.
+#
+# Representations (K = 8 where reduced): RET, PCA, random projection,
+# causal averaging over 4 steps then PCA, a linear autoencoder; and
+# two references: the raw states (24) and their squares (24), which
+# make kinetic energy linear.
+#
+# Scores per representation: closure (a fresh predictor of width 16,
+# 200 steps, stopped on validation, one-step R^2 on test), the same
+# predictor rolled 3 steps ahead, linear-probe R^2 on test for
+# temperature, momentum (px, py), wall impulse and density (2 by 2),
+# effective rank and total variance on training trajectories.
+# Run with "just experiment gas sensitivity".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+### Data
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, js) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+u:p_er := { f_ -> m_ix '{ i -> f_ i s_elect hs } m_ap r_ange 20 }
+temp := (20 30 1) r_eshape u:p_er 'sy:t_emperature
+mom := u:p_er 'sy:m_omentum
+imp := (20 30 1) r_eshape js
+dens := u:p_er '{ m -> 2 sy:d_ensity m }
+"trajectories " c_at (f_ormat s_hape hs) c_at "; train " c_at (f_ormat tr) c_at "; validation " c_at (f_ormat va) c_at "; test " c_at f_ormat te
+### RET variants
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:p_r := { (r, y) ->
+  (_, s) := ((tr s_elect r, tr s_elect y), (te s_elect r, te s_elect y)) cl:p_robe 0.000001
+  s
+}
+u:r_et := { ((k, seed, m0, m), x) ->
+  ((enc, _), _, _) := (((f_irst -1 t_ake s_hape x, k, 16) rt:i_nit seed), (150, 0.003, 0.01, 15, 0.1, 1.0, m0, m, 100)) rt:t_rain tr s_elect x
+  r := enc rt:m_acrostates x
+  ev := (16, 200, 0.01, 20, 1, 3, 0.000001) cl:e_valuate (r, temp, (tr, va, te))
+  u:r_ound (3 t_ake ev) c_at (u:p_r (r, mom)) c_at 3 d_rop ev
+}
+"columns: closure, rollout 3, probe temperature, probe momentum, effective rank, total variance"
+"RET K 4                " c_at f_ormat u:r_et ((4, 1, 0.99, 0.996), hs)
+"RET K 8 (main)         " c_at f_ormat u:r_et ((8, 1, 0.99, 0.996), hs)
+"RET K 16               " c_at f_ormat u:r_et ((16, 1, 0.99, 0.996), hs)
+"RET K 8, no EMA        " c_at f_ormat u:r_et ((8, 1, 0.0, 0.0), hs)
+"RET K 8, seed 2        " c_at f_ormat u:r_et ((8, 2, 0.99, 0.996), hs)
+"RET K 8 on squares     " c_at f_ormat u:r_et ((8, 1, 0.99, 0.996), hs * hs)

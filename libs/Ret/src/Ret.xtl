@@ -43,17 +43,12 @@ l:l_inear := { (x, w, b) ->
   ((-1 d_rop s) c_at f_irst s_hape w) r_eshape y
 }
 
-## One vector's LayerNorm: centered, divided by its standard deviation
-## (biased variance, eps 1e-5), then scaled by g and shifted by c.
-h:n_orm1 := { (g, c) x ->
-  n := f_loat t_ally x
-  d := x - ('+ r_/ x) / n
-  c + g * d / s_qrt 0.00001 + ('+ r_/ d * d) / n
-}
-
 ## (g, c) l_ayerNorm x: LayerNorm along the last axis of x (any rank 1
 ## or more), with learned scale g and shift c (PyTorch nn.LayerNorm).
-l:l_ayerNorm := { (g, c) x -> 1 '{ v -> (g, c) h:n_orm1 v } r_ank x }
+l:l_ayerNorm := { (g, c) x ->
+  (y, _, _) := (g, c) h:l_nForward h:r_ows x
+  (s_hape x) r_eshape y
+}
 
 ## g_eluExact x: the Gaussian error linear unit x Phi(x) = 0.5 x (1 +
 ## erf(x / sqrt 2)), elementwise (PyTorch nn.GELU's default). Neural's

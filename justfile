@@ -75,6 +75,18 @@ test-lib name:
 bless name:
     XETAL_BLESS=1 scripts/test-libs.sh "$1"
 
+# Run an experiment program and show its output: just experiment gas main
+experiment system name:
+    cd experiments/{{system}} && ../../scripts/xt run {{name}}.xtl
+
+# Check the experiments' recorded outputs with reg-rs (minutes; not in the gate): just test-experiments [gas]
+test-experiments *SYSTEMS:
+    scripts/test-experiments.sh {{SYSTEMS}}
+
+# Record the experiments' outputs (review the diff!)
+bless-experiments *SYSTEMS:
+    XETAL_BLESS=1 scripts/test-experiments.sh {{SYSTEMS}}
+
 # American spellings only: every tracked file we own, British forms flagged
 spelling:
     @scripts/check-spelling.py

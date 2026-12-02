@@ -1,0 +1,10 @@
+trajectories 20 40 8; train 3 4 5 8 9 10 11 12 13 16 17 19; validation 1 7 14 18; test 2 6 15 20
+RET training loss, first and last: 1.1074894523653855 0.021579017873582167
+columns: closure, rollout 3, probe mode energies, probe total energy, probe displacement 1, effective rank, total variance
+RET (K 4)              0.966 0.748 -0.502 0.059 0.565 2.601 2.302
+PCA (4)                0.965 0.804 -0.377 -0.019 0.024 3.764 2.467
+random projection (4)  0.964 0.765 -0.355 -0.069 0.725 2.945 2.97
+average 4, PCA (4)     0.962 0.817 -0.387 -0.021 0.097 3.752 2.352
+linear autoencoder (4) 0.971 0.8 -0.377 -0.019 0.024 3.736 2.324
+raw states (8)         0.962 0.834 -0.341 -0.046 1.0 6.444 3.199
+pairwise products (36) 0.389 0.093 1.0 1.0 -1.998 17.65 8.891

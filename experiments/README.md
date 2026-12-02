@@ -1,0 +1,25 @@
+# Experiments
+
+Each directory is one system; each `.xtl` program in it is one
+experiment, deterministic from its seeds, whose whole output is
+recorded by reg-rs in the directory's `baselines/`. The numbers in
+[docs/experiments.md](../docs/experiments.md) are copied from those
+recorded outputs, and `just test-experiments` checks that the programs
+still produce them.
+
+| Program | What |
+| ------- | ---- |
+| [`gas/main.xtl`](gas/main.xtl) | RET against the baselines on a gas of 6 particles: closure, rollout, probes for temperature, momentum, wall impulse and density |
+| [`gas/sensitivity.xtl`](gas/sensitivity.xtl) | the gas's RET with K 4, 8 and 16, without the EMA teacher, with another seed, and on squared states |
+| [`chain/main.xtl`](chain/main.xtl) | RET against the baselines on a chain of 4 oscillators: closure, rollout, probes for the mode energies, the total energy and a displacement |
+| [`chain/sensitivity.xtl`](chain/sensitivity.xtl) | the chain's RET with K 2, 4 and 8, without the EMA teacher, with another seed, and on pairwise products |
+
+```bash
+just experiment gas main       # run one and show its output (about 2.5 minutes)
+just test-experiments          # check every recorded output (several minutes)
+just bless-experiments gas     # record new outputs (review the diff!; each program runs twice)
+```
+
+They are kept small because X_eTaL's matrix product is slow (ask X1 in
+[docs/xetal-asks.md](../docs/xetal-asks.md)), and they are not part of
+the default gate.

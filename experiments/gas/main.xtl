@@ -1,0 +1,66 @@
+#!/usr/bin/env xetal
+# Experiment: does RET (Tier A, encoder depth 0) rediscover the gas's
+# macrovariables, and is its macrostate more closed than the baselines'?
+#
+# Data: 20 trajectories of a gas of 6 particles (D = 24), 30 steps of
+# 0.02, speeds up to 1, each trajectory heated (or cooled) at its own
+# constant rate per step, uniform in (0.98, 1.02), so its temperature
+# changes over time. Split by whole trajectory (seed 1): 12 training,
+# 4 validation, 4 test. Everything below is fitted on training
+# trajectories only and scored on test ones.
+#
+# Representations (K = 8 where reduced): RET, PCA, random projection,
+# causal averaging over 4 steps then PCA, a linear autoencoder; and
+# two references: the raw states (24) and their squares (24), which
+# make kinetic energy linear.
+#
+# Scores per representation: closure (a fresh predictor of width 16,
+# 200 steps, stopped on validation, one-step R^2 on test), the same
+# predictor rolled 3 steps ahead, linear-probe R^2 on test for
+# temperature, momentum (px, py), wall impulse and density (2 by 2),
+# effective rank and total variance on training trajectories.
+# Run with "just experiment gas main".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+### Data
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, js) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+u:p_er := { f_ -> m_ix '{ i -> f_ i s_elect hs } m_ap r_ange 20 }
+temp := (20 30 1) r_eshape u:p_er 'sy:t_emperature
+mom := u:p_er 'sy:m_omentum
+imp := (20 30 1) r_eshape js
+dens := u:p_er '{ m -> 2 sy:d_ensity m }
+"trajectories " c_at (f_ormat s_hape hs) c_at "; train " c_at (f_ormat tr) c_at "; validation " c_at (f_ormat va) c_at "; test " c_at f_ormat te
+### Representations
+((enc, pred), _, log) := (((24, 8, 16) rt:i_nit 1), (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain tr s_elect hs
+"RET training loss, first and last: " c_at f_ormat 1 150 s_elect 1 s_elect_2 log
+ret := enc rt:m_acrostates hs
+pca := (8 bl:p_ca tr s_elect hs) bl:p_roject hs
+rnd := ((24, 8) bl:r_andomProjection 5) bl:a_pply hs
+sm := 4 bl:s_mooth hs
+avg := (8 bl:p_ca tr s_elect sm) bl:p_roject sm
+((we, be), _) := (8, 300, 0.02, 1) bl:a_utoencoder tr s_elect hs
+ae := rt:l_inear (hs, we, be)
+sq := hs * hs
+### Scores
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:p_r := { (r, y) ->
+  (_, s) := ((tr s_elect r, tr s_elect y), (te s_elect r, te s_elect y)) cl:p_robe 0.000001
+  s
+}
+u:s_cores := { r ->
+  ev := (16, 200, 0.01, 20, 1, 3, 0.000001) cl:e_valuate (r, temp, (tr, va, te))
+  u:r_ound (2 t_ake ev) c_at (3 s_elect ev) c_at (u:p_r (r, mom)) c_at (u:p_r (r, imp)) c_at (u:p_r (r, dens)) c_at 3 d_rop ev
+}
+"columns: closure, rollout 3, probe temperature, probe momentum, probe impulse, probe density, effective rank, total variance"
+"RET (K 8)              " c_at f_ormat u:s_cores ret
+"PCA (8)                " c_at f_ormat u:s_cores pca
+"random projection (8)  " c_at f_ormat u:s_cores rnd
+"average 4, PCA (8)     " c_at f_ormat u:s_cores avg
+"linear autoencoder (8) " c_at f_ormat u:s_cores ae
+"raw states (24)        " c_at f_ormat u:s_cores hs
+"squared states (24)    " c_at f_ormat u:s_cores sq

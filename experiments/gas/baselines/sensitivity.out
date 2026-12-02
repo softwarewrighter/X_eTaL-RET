@@ -1,0 +1,8 @@
+trajectories 20 30 24; train 3 4 5 8 9 10 11 12 13 16 17 19; validation 1 7 14 18; test 2 6 15 20
+columns: closure, rollout 3, probe temperature, probe momentum, effective rank, total variance
+RET K 4                0.894 0.649 -1.22 -0.392 2.443 2.37
+RET K 8 (main)         0.867 0.579 0.049 -0.133 5.527 5.199
+RET K 16               0.668 0.37 -0.862 -0.289 8.504 8.361
+RET K 8, no EMA        0.792 0.38 -2.24 -0.084 4.529 7.104
+RET K 8, seed 2        0.916 0.706 -3.761 -0.854 4.979 3.138
+RET K 8 on squares     0.894 0.628 -3.115 -1.487 4.931 4.562

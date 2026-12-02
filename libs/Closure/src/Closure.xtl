@@ -236,3 +236,24 @@ h:c_losure1 := { (cfg, rtr, rva, rte) ->
 l:r_ollout := { pred (r, h) ->
   '{ k -> ((k '{ z -> pred rt:p_redict z } p_ower (n_eg k) d_rop_2 r) l:r_2 k d_rop_2 r) } e_ach r_ange h
 }
+
+### One representation, every score
+
+## (width, steps, lr, every, seed, h, ridge) e_valuate (r, y, (tr, va, te)):
+## every score of a representation r ([N, T, K]) with targets y ([N, T,
+## m], the known macrovariables), the trajectories split into the
+## numbers tr, va and te: a predictor of this width fitted on tr and
+## stopped on va (f_it); its one-step R^2 on te (the closure score);
+## its R^2 rolled h steps ahead on te; a linear probe from r to y fitted
+## on tr (ridge) and its R^2 on te; the effective rank and the total
+## variance of r on tr. One vector of those five numbers.
+l:e_valuate := { (width, steps, lr, every, seed, h, ridge) (r, y, (tr, va, te)) ->
+  (p, _, _) := (width, steps, lr, every, seed) l:f_it (tr s_elect r, va s_elect r)
+  rt1 := te s_elect r
+  (x, yy) := h:p_airs rt1
+  c := (p rt:p_redict x) l:r_2 yy
+  ro := f_irst -1 t_ake p l:r_ollout (rt1, h)
+  (_, pr) := ((tr s_elect r, tr s_elect y), (rt1, te s_elect y)) l:p_robe ridge
+  rtr := tr s_elect r
+  c c_at ro c_at pr c_at (l:e_ffectiveRank l:c_ovariance rtr) c_at '+ r_/ l:v_ariances rtr
+}

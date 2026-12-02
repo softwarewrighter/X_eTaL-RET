@@ -50,9 +50,11 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 ## Status
 
 The synthetic systems, the Tier A model with hand-derived gradients
-and training, and the measurements (closure, rank, probes, baselines)
-are in place. The first experiment, RET against the baselines on the
-gas and the chain, comes next; there are no RET results yet. Every number this project publishes will
+and training, the measurements and the first experiment are in place.
+Its result ([docs/experiments.md](docs/experiments.md)): on a gas, RET's
+macrostate is far more closed than every baseline's, but it does not
+carry temperature or momentum; on a chain of oscillators, nothing
+separates it from linear baselines. Every number this project publishes will
 come from a recorded run, beside matched baselines (random projection,
 PCA, temporal averaging, autoencoders), with negative results kept.
 
@@ -84,6 +86,7 @@ that puts every library used here in reach of your own `xetal`.
 | ---- | ---- |
 | `libs/<Name>/` | a library: `src/`, `tests/` (reg-rs baselines), `docs/README.md` (its reference), `demos/` |
 | `templates/Library/` | what `just new-lib` copies |
+| `experiments/` | experiment programs and their recorded outputs |
 | `scripts/` | the logic behind the `just` recipes |
 | `docs/plan.md` | the decisions and the roadmap |
 | `docs/*-asks.md` | what this project needs from X_eTaL and its siblings |

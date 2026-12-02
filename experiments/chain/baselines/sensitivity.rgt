@@ -1,0 +1,3 @@
+command = "../../../scripts/xt run ../sensitivity.xtl"
+timeout = 1200
+exit_code = 0

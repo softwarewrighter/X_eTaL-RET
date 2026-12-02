@@ -12,3 +12,4 @@ l:p_robe : ((Float, Float), (Float, Float)) -> Float -> (Float, Float)
 l:f_it : (Int, Int, Float, Int, Int) -> (Float, Float) -> ((Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), Float, Int)
 l:c_losure : (Int, Int, Float, Int, Int) -> (Float, Float, Float) -> (Float, Float)
 l:r_ollout : (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -> (Float, Int) -> Float
+l:e_valuate : (Int, Int, Float, Int, Int, Int, Float) -> (Float, Float, (Int, Int, Int)) -> Float

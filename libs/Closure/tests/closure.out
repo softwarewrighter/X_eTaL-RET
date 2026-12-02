@@ -6,3 +6,9 @@ ok: rollout: 3 horizons
 ok: one step is the closure score
 ok: three steps ahead still above 0.9
 7 checks, all passed
+ok: five scores
+ok: closure as c_losure's
+ok: rollout 3 as r_ollout's
+ok: a probe of the points for themselves: 1
+ok: effective rank about 2
+5 checks, all passed

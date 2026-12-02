@@ -1,6 +1,6 @@
 number = 8
 slug = "gas-experiment"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 1 step 7 (toy-ret): gas-experiment. Host: either.
 

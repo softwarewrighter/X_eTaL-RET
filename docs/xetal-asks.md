@@ -13,4 +13,4 @@ named on the page of the library that uses it.
 
 | # | Status | Kind | Ask | Libraries | Workaround |
 | - | ------ | ---- | --- | --------- | ---------- |
-| - | | | (none yet) | | |
+| X1 | open (found 2026-12-01, at bcdd353) | speed | A faster matrix product. `'+ '* i_nner` runs at about 100 ns per multiply-add (X_eTaL's own `bench/inner.xtl`: a 64 by 512 by 64 product in about 0.2 s; measured here the same), so one RET training step on 12 gas trajectories (360 rows, D 24, K 8, a predictor of width 16) takes about 0.3 s, and an experiment with several models takes minutes. A kernel for the `'+ '* i_nner` pattern on Float matrices (a blocked loop over contiguous rows, as the reduce kernels already are) would make Tier A's experiments interactive. Repro: `(64 512 r_eshape 1.0) '+ '* i_nner 512 64 r_eshape 1.0`, timed | Ret, Closure, Baselines (every training loop) | experiments kept small (6 particles, 4 masses, 20 trajectories, 150 training steps) and run outside the default gate (`just test-experiments`) |

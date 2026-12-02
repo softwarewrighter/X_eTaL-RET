@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 17:51 `feat` the first experiment (Saga 1 step 8): experiments/gas and experiments/chain (main and sensitivity), docs/experiments.md; on the gas RET is the most closed (0.79-0.92 vs at most 0.71) but carries no temperature or momentum, even on squared inputs; on the chain nothing separates it; cl:e_valuate; LayerNorm vectorized; speed ask X1; just experiment, test-experiments, bless-experiments
 - 17:16 `lib` Closure and Baselines (Saga 1 step 7): the paper's closure protocol (validation-chosen, test-scored), rollout, effective rank, collapse flag, splits by trajectory, a pivoting solver, probes; random projection, PCA, causal averaging, a linear autoencoder; Ret's predictor-only MSE gradient; on known answers closure is 0.998 for the rotator's true points and -0.025 for noise
 - 16:47 `lib` Ret's gradients and training, Optim, Systems' rotator (Saga 1 step 6): every backward derived by hand and checked by finite differences (a mutation of LayerNorm's backward is caught); AdamW, clipping and schedules against a Python oracle; rt:t_rain; on the rotator the held-out loss falls 0.884 -> 0.032 with no collapse, and without the EMA too (0.027): the EMA is not what prevents collapse at this size
 - 16:03 `docs` docs/ELI5-paper.md and docs/ELI5-project.md (Saga 1 step 5, the user's request): the paper and this project explained simply, linked from the README

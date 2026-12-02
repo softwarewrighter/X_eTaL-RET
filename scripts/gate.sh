@@ -25,7 +25,7 @@ echo "libraries: ok ($(cut -c1-7 "$root/LIBRARIES_COMMIT"))"
 "$root/scripts/check-changes.py" --self-test
 "$root/scripts/check-changes.py"
 md=(README.md CHANGES.md)   # not CLAUDE.md: its agentrail briefing is generated, not ASCII
-for f in docs/*.md libs/*/README.md libs/*/docs/*.md; do [ -e "$f" ] && md+=("$f"); done
+for f in docs/*.md experiments/README.md libs/*/README.md libs/*/docs/*.md; do [ -e "$f" ] && md+=("$f"); done
 for f in "${md[@]}"; do sw-markdown-checker -f "$f" >/dev/null || { sw-markdown-checker -f "$f"; exit 1; }; done
 echo "markdown: ok (${#md[@]} files, ASCII only)"
 echo "gate: ok"
