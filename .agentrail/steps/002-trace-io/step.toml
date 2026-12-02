@@ -1,6 +1,6 @@
 number = 2
 slug = "trace-io"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 2 step 2 (native): trace-io. Host: super.
 
@@ -8,5 +8,6 @@ crates/ret-trace implementing..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T18:41:44"
+completed_at = "2026-12-01T19:16:38"
 task_type = "native"
-commits = []
+commits = ["2e9ed73d6308d5bb00b253e1cd055a4e0e03b955"]

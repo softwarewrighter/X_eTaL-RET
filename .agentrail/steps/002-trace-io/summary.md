@@ -1,0 +1,1 @@
+ret-trace (text form exact both ways with X_eTaL, metadata, native safetensors shards + index.jsonl, mmap reading, 4 dtypes) and ret CLI (trace info/to-native/to-text); 19 tests incl. xetal interop over every fixture file, mutation-checked; docs updated; gate green.
