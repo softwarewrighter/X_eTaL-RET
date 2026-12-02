@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 12:54 `docs` README: a link to the Deep Learning blog series (https://blog.softwarewrighter.com/series/#deep-learning), research papers reproduced and analyzed in X_eTaL (the user).
 - 12:21 `feat` raw states' closure on the Pile and RET's on NuminaMath (Saga 2 step 9, in progress): the Pile raw 0.264 (test 0.206) against hPCA 0.286 and RET 0.941; NuminaMath RET 0.916 (test 0.916); on the Replication page
 - 11:13 `feat` baselines' closure (Saga 2 step 9, in progress): TinyStories hPCA 0.600 (test 0.691), raw 0.583 (test 0.673) against RET's 0.934 (0.942), a gap of 0.33 as the paper's 0.19-0.35; the Pile hPCA 0.286 (test 0.252) against RET's 0.941; on the Replication page; docs/experiments.md section 2 moved after section 1's discussion
 - 10:38 `feat` the depth-0 encoder run (Saga 2 step 9, in progress; this project's ablation): 3,000 steps in 3 h 22 min, held-out loss 0.413 against depth 1's 0.163, effective rank 111, no collapse; its boundary contrast 0.154 on the paper's stories (depth 1 0.621, raw 0.082), 0.195 on this project's; record in runs/pythia160m-l6-d0; the explorer's depth toggle is live

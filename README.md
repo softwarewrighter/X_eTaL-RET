@@ -4,6 +4,9 @@
 -- a hidden-state explorer of Pythia-160M on stories with planted scene
 changes, charts of every experiment, and all results so far.
 
+**Blog series: [Deep Learning](https://blog.softwarewrighter.com/series/#deep-learning)** -- research papers
+reproduced and analyzed in X_eTaL.
+
 Representational Effective Theory (RET) for
 [X_eTaL](https://github.com/softwarewrighter/X_eTaL), the eXperimental
 Extensible Typed Array Language: learning a small macrostate that
