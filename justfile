@@ -91,6 +91,18 @@ bless-experiments *SYSTEMS:
 fixtures:
     scripts/xt run fixtures/make.xtl
 
+# Build the native tools (crates/), with Metal on a Mac: just build [--release]
+build *ARGS:
+    cargo build {{ARGS}} $( [ "$(uname -s)" = Darwin ] && echo --features ret-backend/metal )
+
+# Test the native tools (fmt, clippy -D warnings, tests; CPU and, on a Mac, Metal)
+test-rust:
+    scripts/rust-check.sh
+
+# The backend's measurements (gradients against finite differences, Metal against CPU, matmul speed)
+capabilities:
+    cargo test --release -p ret-backend --features metal --test capabilities -- --nocapture --test-threads 1
+
 # American spellings only: every tracked file we own, British forms flagged
 spelling:
     @scripts/check-spelling.py

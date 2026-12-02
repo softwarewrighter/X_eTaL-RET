@@ -1,0 +1,16 @@
+[package]
+name = "ret-backend"
+description = "Device selection and the tensor backend's capabilities for X_eTaL-RET's native tools"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
+
+[features]
+default = []
+metal = ["candle-core/metal"]
+
+[dependencies]
+candle-core.workspace = true
+anyhow.workspace = true
+

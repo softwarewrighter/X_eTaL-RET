@@ -305,7 +305,7 @@ saga.
 
 | Step | Slug | Host | What |
 | ---- | ---- | ---- | ---- |
-| 1 | workspace | super | a Cargo workspace (`crates/ret-*`); the backend chosen on evidence: Candle first if it can run GPT-NeoX (Pythia) with access to a decoder block's output and has autodiff on Metal, else Burn, else a GPT-NeoX forward of our own on Candle tensors; CPU build and tests; the choice in docs/gpu-backends.md |
+| 1 | workspace | super | (done) the workspace (`crates/ret-backend`), `just build`, `test-rust`, `capabilities`, Rust checks in the gate; Candle 0.11.1 chosen on evidence (Metal 4.7 TFLOP/s f32; autodiff within 4.7e-6 of finite differences in f64 on CPU, Metal f32 within 2.3e-5; no f64 on Metal; no GPT-NeoX in candle-transformers, so our own forward in step 5), docs/gpu-backends.md |
 | 2 | trace-io | super | `ret-trace`: the text form (reading fixtures/), the native form (safetensors shards, index.jsonl, meta.json), memory-mapped reading, round trips; the Rust side agrees with Trace value for value |
 | 3 | tier-a-parity | super | Tier A's encoder, predictor, loss, gradients and AdamW in Rust (CPU, f64); loading fixtures/*/model gives fixtures/*/macrostates and Tier A's loss and gradients to 1e-9 (R6) |
 | 4 | reference-env | super | `reference/python` (uv): the authors' code (8eccd28) on Pythia-160M, CPU or MPS; fixtures from it: one Pile chunk's layer-6 hidden states, a tiny encoder's weights, loss and gradients (R7) |

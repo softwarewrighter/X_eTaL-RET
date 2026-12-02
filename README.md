@@ -59,9 +59,22 @@ separates it from linear baselines. Every number this project publishes will
 come from a recorded run, beside matched baselines (random projection,
 PCA, temporal averaging, autoencoders), with negative results kept.
 
+## The native tools
+
+Tier B lives in a Cargo workspace (`crates/`) on
+[Candle](https://github.com/huggingface/candle), on the CPU and, on
+Apple silicon, the Metal GPU; [docs/gpu-backends.md](docs/gpu-backends.md)
+records why and what was measured.
+
+```sh
+just build                 # the native tools (with Metal on a Mac)
+just test-rust             # fmt, clippy -D warnings, tests on CPU and Metal
+just capabilities          # the backend's measurements: gradients, Metal against CPU, matmul speed
+```
+
 ## Build and test
 
-Requires Rust (to build the pinned X_eTaL),
+Requires Rust (to build the pinned X_eTaL and the native tools),
 [uv](https://docs.astral.sh/uv/) (the scripts' Python),
 [reg-rs](https://github.com/softwarewrighter/reg-rs) (baselines),
 `sw-markdown-checker` and [just](https://just.systems).
@@ -89,6 +102,7 @@ that puts every library used here in reach of your own `xetal`.
 | `templates/Library/` | what `just new-lib` copies |
 | `experiments/` | experiment programs and their recorded outputs |
 | `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`) |
+| `crates/` | the native tools (Rust, Candle): Tier B |
 | `scripts/` | the logic behind the `just` recipes |
 | `docs/plan.md` | the decisions and the roadmap |
 | `docs/*-asks.md` | what this project needs from X_eTaL and its siblings |
