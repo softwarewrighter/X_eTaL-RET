@@ -110,7 +110,47 @@ The paper reports that RET's macrostates make the boundaries sharp
 (its boundary contrast: RET about 0.64 against 0.11 for T-SAE); whether
 ours do is the replication step's question.
 
-## 6. Speed
+## 6. Training RET on Pythia-160M (Metal)
+
+Source: runs/pythia160m-l6/ (meta.json, log.jsonl, eval.jsonl), written
+by `ret train` on `super` (Metal); charted on the live site's Training
+page; details in [gpu-backends.md](gpu-backends.md), "Training: the
+Pythia run". The paper's configuration, 3,000 steps of 64 x 512 Pile
+tokens; evaluated on 500 held-out chunks every 200 steps.
+
+| Step | Held-out loss | Mean variance | Smallest variance | Effective rank (of 128) | Loss / sqrt(mean variance) |
+| ---- | ------------- | ------------- | ----------------- | ----------------------- | -------------------------- |
+| 0 | 0.946 | 0.625 | 0.415 | 113.0 | 1.197 |
+| 200 | 0.163 | 0.080 | 0.015 | 72.1 | 0.577 |
+| 400 | 0.119 | 0.210 | 0.026 | 46.9 | 0.259 |
+| 1,000 | 0.151 | 0.596 | 0.209 | 39.6 | 0.196 |
+| 1,200 | 0.145 | 0.609 | 0.223 | 41.6 | 0.185 |
+| 2,000 | 0.152 | 0.633 | 0.271 | 50.7 | 0.191 |
+| 3,000 | 0.163 | 0.639 | 0.244 | 58.4 | 0.204 |
+
+What the run shows:
+
+- **No collapse.** The variances dip early (the smallest to 0.015 at
+  step 200) and then recover; at the end every dimension has a variance
+  of at least 0.24. The effective rank falls from 113 to 40 by step
+  1,000 (partial dimensional collapse: the spread concentrates in fewer
+  directions) and then climbs back to 58 as the learning rate decays.
+  The paper's configuration has no variance penalty.
+- **The held-out loss is lowest at step 400 (0.119) and ends at 0.163.**
+  The L1 loss is in the macrostates' own units, and their spread grows
+  eightfold after step 200 (mean variance 0.08 to 0.64), so the raw loss
+  is not comparable across steps. Divided by the spread's standard
+  deviation (this project's measure, the last column) it falls from 1.20
+  to about 0.19 by step 1,000 and stays between 0.185 and 0.204 after:
+  most of the learning happens in the first 1,000 steps. Training and
+  held-out loss agree throughout (0.154 and 0.163 at the end).
+- 20 of 3,000 steps were clipped (gradient norm above 1.0; the largest
+  1.80); the last step's norm was 0.35.
+
+Whether these macrostates describe the computation (closure against
+PCA, the planted boundaries) is the replication step's question.
+
+## 7. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -118,9 +158,11 @@ ours do is the replication step's question.
 | One Tier A training step, rotator size (160 rows, 478 parameters) | about 26 ms |
 | One experiment program (several models trained and scored) | about 2.5 minutes |
 | Training both fixtures, 150 steps each | X_eTaL about 27 s; Tier B a fraction of a second on the CPU |
+| The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
 
 ## Not yet measured
 
 The paper's own results on Pythia-160M (closure against PCA, the
-planted-boundary contrast) are Saga 2's goal; the hidden states are
-captured, but no RET result about a language model exists yet.
+planted-boundary contrast) are Saga 2's goal; a RET model is trained
+(section 6), but its macrostates have not yet been scored. The CUDA run
+(docs/cuda-lane.md) has not been run.

@@ -1,0 +1,7 @@
+<!-- page: The Pythia run -->
+<h1>Training RET on Pythia-160M</h1>
+<p>The paper's run, on this project's own native code on a Mac Studio's GPU (Metal): Pythia-160M's hidden states after its seventh block (the paper's "layer 6") on 512-token chunks of the uncopyrighted Pile, 3,000 steps of 64 chunks, each chunk used once; RET with the paper's encoder (one causal attention layer, 4 heads, d<sub>z</sub> 128) and settings. Every number is from the recorded run (<span id="source"></span>).</p>
+<p class="muted">The loss is RET's: the mean absolute difference between the predicted next macrostate and the teacher's. A low loss alone proves nothing (a collapsed encoder predicts itself perfectly), so the collapse watch is shown beside it: the effective rank of the held-out macrostates (1: one direction used; 128: all alike) and their mean variance per dimension.</p>
+<div id="charts"></div>
+<div id="summary"></div>
+<script src="training.js"></script>

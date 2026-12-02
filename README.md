@@ -75,9 +75,19 @@ just build                 # the native tools (with Metal on a Mac)
 just test-rust             # fmt, clippy -D warnings, tests on CPU and Metal
 just capabilities          # the backend's measurements: gradients, Metal against CPU, matmul speed
 just parity                # Tier B against Tier A on the fixtures: f64 to 1e-9, Metal f32 measured
+just prepare-data pile-run # the Pythia run's 192,500 Pile chunks (downloads from the Hugging Face hub)
+just train                 # the paper's Pythia-160M RET run on the GPU, Pythia's states extracted in the loop (hours)
 cargo run --release -p ret-cli -- trace info fixtures/gas      # describe a trace
 cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native   # convert it
 ```
+
+`ret train` writes a run directory: `meta.json` (settings, model, data,
+device, time and memory), `log.jsonl` (a line per step), `eval.jsonl`
+(the held-out loss and the collapse watch every 200 steps) and
+checkpoints named as traces name models (`model-<sha8>.safetensors`,
+`teacher-<sha8>.safetensors`). The run's record is kept in `runs/`;
+[docs/cuda-lane.md](docs/cuda-lane.md) is the plan for the same run on
+CUDA.
 
 ## Build and test
 

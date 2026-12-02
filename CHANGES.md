@@ -18,6 +18,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-02
+
+- 03:05 `feat` the Pythia run on Metal (Saga 2 step 8): 3,000 steps of the paper's configuration in 4 h 23 min on super (6,225 tokens/s, 3.50 s Pythia and 1.71 s RET per step, 1.4 GiB); held-out loss 0.946 to 0.163, no collapse (effective rank 113 to 40 and back to 58); the record in runs/pythia160m-l6, a Training page on the live site, docs/gpu-backends.md and docs/results.md section 6; docs/cuda-lane.md hands the CUDA run to the RTX 3090 lane; step 9's prompt adds RET macrostates to the explorer and a replication page
+
 ## 2026-12-01
 
 - 23:05 `fix` the site footer names the development machine that published it (the user: the Actions runner's name is no use): BUILD_HOST, written by the gate on the machine the work is committed from; the timestamp is the commit's time in UTC

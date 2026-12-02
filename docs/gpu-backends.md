@@ -112,16 +112,58 @@ Throughput to block 6, batches of 8 x 512 tokens (`throughput`, an
 ignored test): Metal f32 about 9,600 tokens/s, Metal f16 about 9,100,
 CPU f32 about 2,700. At that rate the paper's 98.3 M training tokens
 take about 3 hours to extract; cached, they would be 140.6 GiB. So
-training (step 7) extracts hidden states inside its loop from a token
+training (`ret train`) extracts hidden states inside its loop from a token
 stream, as the reference code does, and only evaluation sets are
 cached as traces (`just capture`).
+
+## Training: the Pythia run
+
+`ret train` (`just train NAME`) runs the paper's Pythia-160M
+configuration: 3,000 steps of 64 chunks of 512 tokens from the Pile
+(work/data/pile-run, from `just prepare-data pile-run`; each chunk used
+once, in file order), AdamW at 3e-4 with weight decay 0.01, 300 warmup
+steps and a cosine to 10%, clipping at 1.0, the teacher's EMA from 0.99
+to 0.996 over 1,000 updates, d_z 128, a one-layer causal encoder with 4
+heads, the predictor 256 x 2, seed 42. Pythia runs in f16 to block 6
+inside the loop; RET trains in f32. Every 200 steps it evaluates 500
+held-out chunks (their states cached on the GPU in f16): the held-out
+loss and the collapse watch (each dimension's variance over all
+positions, and the effective rank of the centered macrostates, exp of
+the entropy of the normalized singular values). Checkpoints are written
+every 1,000 steps as `checkpoints/step-NNNNN/{model,teacher}-<sha8>.safetensors`.
+The run's record (meta.json, log.jsonl, eval.jsonl) is committed in
+runs/pythia160m-l6/; the checkpoints stay in work/.
+
+Measured on `super`, Metal (2026-12-01/02):
+
+| Measurement | Metal (super) | CUDA (RTX 3090) |
+| ----------- | ------------- | --------------- |
+| Wall time, 3,000 steps | 15,792 s (4 h 23 min) | not yet run |
+| Throughput (tokens trained per second) | 6,225 | |
+| Seconds per step: Pythia forward / RET step | 3.50 / 1.71 | |
+| Peak allocated GPU memory | 1,402 MiB (of a 53,084 MiB recommended working set) | |
+| Held-out loss, step 0 / 400 / 3,000 | 0.946 / 0.119 (the lowest) / 0.163 | |
+| Effective rank of 128, step 0 / 1,000 / 3,000 | 113.0 / 39.6 (the lowest) / 58.4 | |
+| Smallest dimension variance, lowest / final | 0.0145 (step 200) / 0.244 | |
+
+The Pythia forward is two thirds of each step. Memory is small because
+only one batch of hidden states exists at a time.
+
+The CUDA column is for the lane in [cuda-lane.md](cuda-lane.md): the
+same data (checked by SHA-256), settings and seed on an RTX 3090,
+compared evaluation by evaluation. Expected agreement: the
+initialization and data are identical, so the curves start equal and
+drift only through f32 summation order; the parity tolerances below
+(macrostates 1e-5, a 150-step loss curve 1e-3) apply to the parity
+tests, while for the 3,000-step run the comparison records the largest
+held-out-loss difference rather than gating on one.
 
 ## Devices
 
 | Host | Hardware | Backends | Role (plan R13) |
 | ---- | -------- | -------- | --------------- |
 | `super` | Mac Studio, Apple M1 Ultra (Mac13,2), 64 GB unified memory, a 48-core GPU, Metal 4; macOS (Darwin 27.2), rustc 1.100.0 | CPU (f64, f32), Metal (f32, f16, bf16) | everything but CUDA: parity, capture, Metal training |
-| the RTX 3090 machine | NVIDIA RTX 3090, 24 GB | CPU, CUDA | CUDA training, as a lane on its own branch (Saga 2 step 7) |
+| the RTX 3090 machine | NVIDIA RTX 3090, 24 GB | CPU, CUDA | CUDA training, as a lane on its own branch ([cuda-lane.md](cuda-lane.md)) |
 
 Build with Metal on a Mac (`just build` adds `--features
 ret-backend/metal`); `ret_backend::device(Want::Best)` picks the GPU

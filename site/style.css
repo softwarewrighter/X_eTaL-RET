@@ -36,3 +36,7 @@ canvas { display: block; }
 .bar .fill { position: absolute; top: 0; height: 16px; border-radius: 3px; }
 .bar .zero { position: absolute; top: -2px; width: 1px; height: 20px; background: var(--fg); left: 50%; }
 .muted { color: var(--muted); font-size: 14px; }
+.chart { margin: 18px 0; }
+.plot { width: 100%; max-width: 720px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.plot .grid { stroke: #eceae4; }
+.plot .tick { fill: var(--muted); font-size: 11px; }

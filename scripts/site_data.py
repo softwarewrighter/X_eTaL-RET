@@ -7,6 +7,9 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
 
 - experiments.json: every row of the four recorded experiment outputs,
   by column.
+- training.json: the Pythia run's record (runs/pythia160m-l6, from
+  `just train`): every held-out evaluation, every fifth step of the
+  log, a summary.
 - planted.json: for each planted-scene prompt (our own text), the tokens
   as text, the scene starts, the cosine similarity of Pythia-160M's
   layer-6 hidden states between every two positions, a 2-D PCA
@@ -97,9 +100,37 @@ def planted() -> dict:
     }
 
 
+def training(name: str = "pythia160m-l6", every: int = 5) -> dict:
+    """The Pythia run's record (runs/<name>, committed by scripts/train.sh):
+    every evaluation, every `every`th step of the log, and a summary."""
+    d = ROOT / "runs" / name
+    meta = json.loads((d / "meta.json").read_text())
+    log = [json.loads(l) for l in (d / "log.jsonl").read_text().splitlines() if l.strip()]
+    ev = [json.loads(l) for l in (d / "eval.jsonl").read_text().splitlines() if l.strip()]
+    keep = ["step", "loss", "lr", "grad_norm"]
+    thinned = [{k: r[k] for k in keep} for r in log if r["step"] % every == 0 or r["step"] == 1]
+    last = ev[-1]
+    tokens = meta["steps"] * meta["batch"] * meta["seq"]
+    summary = [
+        ("Model and hook", f"{meta['model']} at revision {meta['revision'][:8]}, {meta['hook']}"),
+        ("Encoder; predictor", f"{meta['encoder']}; {meta['predictor']}"),
+        ("Steps, batch, tokens", f"{meta['steps']} steps of {meta['batch']} chunks of {meta['seq']} tokens: {tokens:,} tokens, each chunk once"),
+        ("Device and precision", f"{meta['device']} (Mac Studio, M1 Ultra); {meta['precision']}"),
+        ("Held-out loss, start and end", f"{ev[0]['heldout_loss']:.4f} to {last['heldout_loss']:.4f}"),
+        ("Effective rank, start and end", f"{ev[0]['effective_rank']:.1f} to {last['effective_rank']:.1f} (of 128)"),
+        ("Time", f"{meta['seconds'] / 3600:.2f} hours: {meta['seconds_per_step_lm']:.2f} s per step for Pythia, {meta['seconds_per_step_ret']:.2f} s for RET"),
+        ("Throughput", f"{meta['tokens_per_second']:,.0f} tokens/s, Pythia's forward included"),
+        ("GPU memory (Metal, allocated)", f"{meta['peak_allocated_mib']:,.0f} MiB at most"),
+    ]
+    return {"source": f"runs/{name} (meta.json, log.jsonl, eval.jsonl), written by `ret train`", "log_every": every,
+            "log": thinned, "eval": ev, "summary": summary}
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "experiments.json").write_text(json.dumps(experiments(), indent=1) + "\n")
+    if (ROOT / "runs" / "pythia160m-l6" / "meta.json").exists():
+        (OUT / "training.json").write_text(json.dumps(training(), separators=(",", ":")) + "\n")
     p = planted()
     (OUT / "planted.json").write_text(json.dumps(p, separators=(",", ":")) + "\n")
-    print("site/data: experiments.json, planted.json (" + ", ".join(f"{q['id']} {q['within_minus_between']}" for q in p["prompts"]) + ")")
+    print("site/data: experiments.json, training.json, planted.json (" + ", ".join(f"{q['id']} {q['within_minus_between']}" for q in p["prompts"]) + ")")

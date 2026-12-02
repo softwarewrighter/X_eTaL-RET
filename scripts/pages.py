@@ -29,7 +29,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/softwarewrighter/X_eTaL-RET"
 DOCS = ["results", "experiments", "ELI5-paper", "ELI5-project", "paper-analysis", "gpu-backends", "trace-format", "mathematics"]
-NAV = [("index.html", "Home"), ("explorer.html", "Explorer"), ("experiments.html", "Charts"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
+NAV = [("index.html", "Home"), ("explorer.html", "Explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
 
 
 def commit() -> str:
