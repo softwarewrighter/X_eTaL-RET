@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 18:40 `plan` Saga 1 retro (Saga 1 step 10): what was delivered and found, what X_eTaL did well and what cost the most, the deferred list, Saga 2 reviewed with hosts (super: M1 Ultra, Metal; CUDA as a lane); offers R2, R3 to X_eTaL-tensors; the docs say plainly that the gas is the paper's analogy and this project's test bed, not an LLM (the user's question)
 - 18:37 `lib` the trace format (Saga 1 step 9): docs/trace-format.md (text and native forms, state_dict names, storage arithmetic), Trace (tr:) with exact round trips, fixtures/gas and fixtures/chain (`just fixtures`) checked by tests; Saga 2 put next and step 10 trimmed (the user's choice)
 - 17:51 `feat` the first experiment (Saga 1 step 8): experiments/gas and experiments/chain (main and sensitivity), docs/experiments.md; on the gas RET is the most closed (0.79-0.92 vs at most 0.71) but carries no temperature or momentum, even on squared inputs; on the chain nothing separates it; cl:e_valuate; LayerNorm vectorized; speed ask X1; just experiment, test-experiments, bless-experiments
 - 17:16 `lib` Closure and Baselines (Saga 1 step 7): the paper's closure protocol (validation-chosen, test-scored), rollout, effective rank, collapse flag, splits by trajectory, a pivoting solver, probes; random projection, PCA, causal averaging, a linear autoencoder; Ret's predictor-only MSE gradient; on known answers closure is 0.998 for the rotator's true points and -0.025 for noise

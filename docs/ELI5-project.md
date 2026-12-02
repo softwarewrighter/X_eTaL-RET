@@ -43,8 +43,14 @@ of the lesson.
 
 ## Why start with a box of gas
 
-Before trusting a method to find "temperature" inside a language model,
-check that it finds temperature in something that actually has one.
+In the paper, a gas is only an analogy for what an LLM's hidden states
+are: many microscopic numbers that a few summary variables might
+describe. This project goes one step further and simulates small
+physical systems for real -- not because LLMs are gases, but as a test
+bed with known answers. Before trusting a method to find "temperature"
+inside a language model, check that it finds temperature in something
+that actually has one. Results on these systems test the method; they
+say nothing directly about language models.
 The project's first systems are simulated physics with known answers:
 
 - **A gas of particles in a box.** Its microstate is every particle's

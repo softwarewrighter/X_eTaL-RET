@@ -12,6 +12,11 @@ All RET results here are **Tier A: the paper's encoder at depth 0**,
 
 ## 1. Synthetic systems: does RET rediscover known macrovariables?
 
+These are simulated physical systems, used as a test bed whose right
+answers are known (temperature, mode energies). In the paper a gas is
+only an analogy for an LLM's hidden states; nothing here is an LLM,
+and these results test the method, not language models.
+
 ### Setup
 
 Two systems from the Systems library, each 20 trajectories split by

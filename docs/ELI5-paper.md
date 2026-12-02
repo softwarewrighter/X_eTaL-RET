@@ -27,6 +27,11 @@ temperature rises; at 100 degrees it boils. A handful of numbers --
 temperature, pressure, density -- describes the pot well, and those
 numbers follow their own simple rules.
 
+(The gas is only an analogy. The paper never simulates a gas; every
+experiment in it is on real language models. The molecules stand for
+a model's hidden-state numbers, and temperature for the small summary
+RET learns.)
+
 Physicists call such a description an **effective theory**: it ignores
 the tiny details (the *microstate*, every molecule) and keeps a few
 summary variables (the *macrostate*) that still tell you what happens

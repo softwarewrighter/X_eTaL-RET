@@ -192,7 +192,7 @@ of a distance to a chosen macrostate (attractors and repulsors).
 | Probes | `pb:` | difference-of-means and logistic probes on macrostates, balanced accuracy (the paper's metric) and AUROC, early-warning curves by relative position | 5 |
 | Steer | `st:` | the paper's steering: `J = z_tilde . d` ascended in `h_t` through the encoder, `K` steps of size `(s/K) |h_t|` along the normalized gradient, attractor and repulsor directions | 6 |
 
-## Saga 1 -- toy-ret: an effective theory you can check  [ACTIVE]
+## Saga 1 -- toy-ret: an effective theory you can check  [DONE 2026-12-01]
 
 Tier A end to end on synthetic systems (the research's phases 0, 1
 and the X_eTaL half of 3 and 4): the repository, the paper read
@@ -211,7 +211,64 @@ temperature and pressure? -- with its result, positive or negative.
 | 7 | closure-baselines | (done) Closure and Baselines: the paper's closure protocol, rollout error, collapse checks, trajectory splits, linear probes; raw states, random projection, PCA (the paper's hPCA), temporal averaging, linear autoencoder |
 | 8 | gas-experiment | (done) experiments/gas and experiments/chain, docs/experiments.md: on the gas RET's macrostate is by far the most closed (0.867 against 0.36-0.71) but carries no temperature or momentum, even on squared-state input; on the chain nothing separates RET from linear baselines; quadratic reference features carry the energies exactly; the EMA teacher helps closure; K 2 is degenerate under LayerNorm. Speed ask X1 filed; experiments run outside the gate (`just test-experiments`) |
 | 9 | trace-format | (done) docs/trace-format.md (text and native forms, metadata, the reference code's state_dict names, storage arithmetic: the paper's Pythia run would be 140.6 GiB cached); Trace (tr:), exact round trips; fixtures/gas and fixtures/chain with RET models, checked by tests (Saga 2's parity data) |
-| 10 | toy-retro | (trimmed, the user's choice of Saga 2 first) the Saga 1 retro, Saga 2's steps reviewed against docs/paper-analysis.md and initialized; the numbered demos and the static Pages site deferred until after Saga 2 |
+| 10 | toy-retro | (done) the retro below, the deferred list, Saga 2 reviewed and initialized |
+
+### Retro
+
+*Delivered.* Tier A end to end in X_eTaL: seven libraries (Systems,
+Ret, Optim, Closure, Baselines, Trace, plus the experiment programs),
+about 50 recorded baselines; the paper read from its source and code
+(docs/paper-analysis.md, docs/mathematics.md); every gradient derived
+by hand and checked by finite differences, with a mutation test; the
+forward pass checked against an independent Python implementation;
+the first experiment, recorded and reproducible (docs/experiments.md);
+the trace format and fixtures that Saga 2 tests against; the ELI5
+pages (inserted at the user's request).
+
+*The result.* On the gas, RET's macrostate is far more closed than any
+baseline (0.79 to 0.92 against at most 0.71) but carries no
+temperature or momentum, even when given squared states; on the chain,
+nothing separates it from linear baselines. Closure and "about the
+physics" came apart: the objective keeps what is predictable from
+itself.
+
+*What X_eTaL did well.* Arrays of any rank and tuples were enough for
+everything (no feature was asked for); the type checker caught every
+Int and Float mix-up at once; library shape checks caught a real bug
+in another library (the autoencoder's bias offset, stopped by Ret's
+bias check); deterministic runs made every number reproducible bit for
+bit; f_ormat and n_umbers round-trip floats exactly.
+
+*What cost the most.* Right-to-left evaluation without precedence was
+the most frequent source of bugs (about a dozen: `a - b - c`,
+`2 * x + y`, `f (args) - y`), every one found by a test or the type
+checker, none shipped. Next: strands only of literals (`n 4 r_eshape`
+is an error: `(n c_at 4)`), a guard used as a value (`x := c ? a`
+returns from the function), `:=` inside an expression. Speed: the
+matrix product runs at about 100 ns per multiply-add (ask X1), which
+kept the experiments small and outside the gate.
+
+*Asks.* X_eTaL X1 (a faster `'+ '* i_nner`); X_eTaL-tensors R1 (the
+exact GELU), R2 and R3 (offers: Optim, and the eigen, effective-rank
+and solve functions in Closure).
+
+*What moved.* R4: the invented leaky-integrator encoder was replaced by
+the paper's own depth-0 configuration, found in its code. Step 5
+(ELI5) was inserted. Experiments run with `just test-experiments`, not
+the gate. Saga 2 was put before the proposed experiments, and the
+numbered demos and static site were deferred (the user, 2026-12-01).
+
+*What to watch.* Closure is not meaning: report probes and rank beside
+it. K must be at least 3 under LayerNorm. Probes on few trajectories
+overfit; choose their ridge on validation data. The rotator is too easy
+to rank representations.
+
+### Deferred from Saga 1
+
+- The numbered educational demos and the static GitHub Pages site
+  (originally step 10), until after Saga 2.
+- The experiments proposed after step 8 (a gas with collisions, an MLP
+  encoder, validated probes), to be planned after Saga 2.
 
 ### Proposed after the first experiment (2026-12-01; the user: "native-GPU saga first then plan the others": Saga 2 next, these planned after it)
 
@@ -232,23 +289,31 @@ physics. Candidate steps, to be planned after Saga 2 (the user's decision,
 3. Probes with a ridge chosen on validation trajectories, more
    trajectories, a second split seed (affordable once ask X1 lands).
 
-## Saga 2 -- native: Tier B and Pythia-160M  [NEXT]
+## Saga 2 -- native: Tier B and Pythia-160M  [ACTIVE]
 
 The research's first real milestone, minus the browser: Pythia-160M
 activations captured, RET trained natively on Metal and CUDA, parity
-with Tier A, and the authors' reference configuration reproduced.
+with Tier A, and the paper's Pythia numbers reproduced (closure
+against hPCA, and the planted-boundary contrast). Reviewed against
+docs/paper-analysis.md and docs/trace-format.md at the end of Saga 1.
 
-| Step | Slug | What |
-| ---- | ---- | ---- |
-| 1 | workspace | a Cargo workspace (`crates/ret-*`), the backend choice recorded (Candle first, per the research, if its Pythia/GPT-NeoX model exposes per-layer hidden states and autograd; otherwise Burn), CPU build and tests |
-| 2 | trace-io | `ret-trace`: safetensors shards + JSONL index, memory-mapped reading, the text form, round trips with Tier A |
-| 3 | tier-a-parity | Tier A's encoder, predictor, loss and gradients in Rust; parity with Tier A on shared fixtures (R6) |
-| 4 | reference-env | `reference/python` (uv): the authors' code on Pythia-160M; fixtures and target numbers (R7) |
-| 5 | capture | `ret-capture`: Pythia-160M (float16) with a hook on the output of decoder block 6, cached to traces: 512-token chunks of the uncopyrighted Pile (as `configs/Pythia160M/ret_pile.yaml`), and the evaluation sets (NuminaMath, TinyStories, the planted-scene prompts); the `ActivationHook` observe path (Host: the RTX 3090 or the Mac Studio) |
-| 6 | transformer-encoder | the paper's encoder (one pre-norm causal layer with RoPE at d_h, 4 heads, FF 4 d_h, projection to 128, LayerNorm) in Tier B; parity with the reference environment on one fixture |
-| 7 | gpu-training | the paper's Pythia run (batch 64, 3000 steps, AdamW 3e-4, warmup 300, cosine to 10%) on Metal and CUDA; `docs/gpu-backends.md` with measured differences and throughput; tolerances fixed |
-| 8 | replicate | Pythia-160M closure R^2 against hPCA by the paper's protocol, and planted-boundary contrast (RET about 0.64), reproduced or the gap explained; depth 0 against depth 1 |
-| 9 | native-retro | retro; traces published as downloadable files; Saga 3 confirmed |
+Hosts (R13): `super` is the Mac Studio (Apple M1 Ultra, 64 GB, a
+48-core GPU, Metal; no NVIDIA), where this repository lives. CUDA runs
+on the RTX 3090 machine as a parallel lane on its own branch (the
+briefing's lane prefix, e.g. `rtx3090`), never mixed into `main`'s
+saga.
+
+| Step | Slug | Host | What |
+| ---- | ---- | ---- | ---- |
+| 1 | workspace | super | a Cargo workspace (`crates/ret-*`); the backend chosen on evidence: Candle first if it can run GPT-NeoX (Pythia) with access to a decoder block's output and has autodiff on Metal, else Burn, else a GPT-NeoX forward of our own on Candle tensors; CPU build and tests; the choice in docs/gpu-backends.md |
+| 2 | trace-io | super | `ret-trace`: the text form (reading fixtures/), the native form (safetensors shards, index.jsonl, meta.json), memory-mapped reading, round trips; the Rust side agrees with Trace value for value |
+| 3 | tier-a-parity | super | Tier A's encoder, predictor, loss, gradients and AdamW in Rust (CPU, f64); loading fixtures/*/model gives fixtures/*/macrostates and Tier A's loss and gradients to 1e-9 (R6) |
+| 4 | reference-env | super | `reference/python` (uv): the authors' code (8eccd28) on Pythia-160M, CPU or MPS; fixtures from it: one Pile chunk's layer-6 hidden states, a tiny encoder's weights, loss and gradients (R7) |
+| 5 | capture | super | `ret-capture`: Pythia-160M (float16, then float32 for parity) with the hook on block 6's output; layer-6 traces of a subset of the uncopyrighted Pile (caching all the paper's 98 M tokens would be 140.6 GiB: a few GiB, or extraction in the loop) and of the evaluation sets (NuminaMath, TinyStories, the planted-scene prompts); agreement with the reference environment's hidden states |
+| 6 | transformer-encoder | super | the paper's encoder (one pre-norm causal layer with RoPE at d_h 768, 4 heads, FF 4 d_h, projection to 128, LayerNorm), CPU parity with the reference environment's fixture |
+| 7 | gpu-training | super (Metal); the rtx3090 lane (CUDA) | the paper's Pythia run (batch 64, 3000 steps, AdamW 3e-4, warmup 300, cosine to 10%) on Metal; the same on CUDA in its lane; docs/gpu-backends.md with measured differences and throughput; tolerances fixed |
+| 8 | replicate | super | closure R^2 of RET against hPCA by the paper's protocol on Pythia-160M, the planted-boundary contrast (paper: RET about 0.64), depth 0 against depth 1; reproduced or the gap explained |
+| 9 | native-retro | super | retro; traces published as downloadable files; then the deferred Saga 1 work and the proposed experiments planned with the user |
 
 ## Saga 3 -- the trajectory explorer (WASM)
 
