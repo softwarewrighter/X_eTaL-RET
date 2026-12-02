@@ -1,0 +1,5 @@
+Saga 1 (toy-ret): eli5-docs (inserted at the user's request, 2026-12-01: "add a ./docs/ELI5-paper.md and ./docs/ELI5-project.md to explain the paper and what this repo is for"). Host: either.
+
+- docs/ELI5-paper.md: the paper (arXiv 2605.09294) explained simply: effective theories (a gas and its temperature), microstates and macrostates in an LLM, how RET learns them (encoder, predictor, teacher, the loss in words), closure, what the paper shows (phases of reasoning, early warning of sycophancy, steering) with its real numbers from docs/paper-analysis.md, and its limits. Analogies first, then one level deeper; no claim beyond docs/paper-analysis.md; unverified values marked.
+- docs/ELI5-project.md: what X_eTaL-RET is for and how it works: why X_eTaL, Tier A and Tier B, why synthetic systems first, what each saga delivers, what exists now (Systems, Ret), how to try it (just commands), and what counts as success (including negative results).
+- Link both from README. ASCII-only, American spellings, user-facing (what and how; no step numbers in the ELI5 docs). Gate, CHANGES, commit with .agentrail, complete, push.

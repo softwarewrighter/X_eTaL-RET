@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Ret: an error, as it should be. Run with "just run Ret panic-linear-bias".
+"rt:" u_se< "Ret"
+rt:l_inear (1.0 2.0 3.0, 2 3 r_eshape 1.0, 0.0 0.0 0.0)

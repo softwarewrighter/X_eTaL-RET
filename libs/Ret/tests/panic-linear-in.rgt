@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-linear-in.xtl"
+exit_code = 1

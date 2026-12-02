@@ -1,0 +1,23 @@
+#!/usr/bin/env xetal
+# Ret: the RET pipeline's shapes, run on a batch of gas trajectories at
+# Tier A's size, then the same arithmetic at Pythia-160M's (the paper's
+# smallest backbone), computed rather than run.
+# Run with "just demo Ret pipeline".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+### Tier A on the gas: 8 trajectories of 16 particles, 50 steps
+(hs, _) := sy:g_asBatch (16, 50, 0.01, 1.0, 50 r_eshape 1.0, r_ange 8)
+(enc, pred) := (64, 8, 32) rt:i_nit 1
+zs := enc rt:m_acrostates hs
+"hidden states (the microstate)   " c_at f_ormat s_hape hs
+"macrostates                      " c_at f_ormat s_hape zs
+"predicted next macrostates       " c_at f_ormat s_hape pred rt:p_redict -1 d_rop_2 zs
+"the teacher's targets            " c_at f_ormat s_hape 1 d_rop_2 enc rt:m_acrostates hs
+"parameters (encoder, predictor)  " c_at f_ormat rt:p_arameters (enc, pred)
+"loss at initialization           " c_at f_ormat (enc, pred, enc) rt:l_oss hs
+### Pythia-160M (layer 6): d_h 768, d_z 128, predictor 256, 512 tokens, 2 bytes a value (FP16)
+(d, k, h, t) := (768, 128, 256, 512)
+"one trajectory of hidden states  " c_at (f_ormat t c_at d) c_at ": " c_at (f_ormat (f_loat t * d * 2) / 1048576.0) c_at " MiB"
+"its macrostates                  " c_at (f_ormat t c_at k) c_at ": " c_at (f_ormat (f_loat t * k * 2) / 1048576.0) c_at " MiB"
+"reduction                        " c_at (f_ormat (f_loat d) / f_loat k) c_at " times fewer values"
+"depth-0 model parameters         " c_at f_ormat (k * d) + (3 * k) + (h * k) + (3 * h) + (h * h) + (3 * h) + (k * h) + k

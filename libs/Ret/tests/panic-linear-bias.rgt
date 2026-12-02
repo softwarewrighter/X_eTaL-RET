@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-linear-bias.xtl"
+exit_code = 1

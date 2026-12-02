@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run model.xtl"
+exit_code = 0

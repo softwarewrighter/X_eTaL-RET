@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# Ret: the model -- initialization, shapes, causality, the EMA teacher,
+# a loss of zero by construction. Run with "just run Ret model".
+"rt:" u_se< "Ret"
+"ch:" u_se< "Check"
+"sy:" u_se< "Systems"
+(enc, pred) := (5, 3, 8) rt:i_nit 7
+(we, be, ge, ce) := enc
+### Initialization (PyTorch's defaults): weights and biases in +-1/sqrt(in), LayerNorm 1 and 0
+ch:r_eport ("encoder weights 3 by 5" ch:t_est 3 5 ch:i_s s_hape we) ch:a_nd ("within 1/sqrt 5" ch:t_est ch:t_rue (s_qrt 0.2) > a_bs r_avel we) ch:a_nd ("LayerNorm scale 1, shift 0" ch:t_est (3 r_eshape 1.0) ch:i_s ge) ch:a_nd ("deterministic" ch:t_est (rt:p_arameters (enc, pred)) ch:i_s rt:p_arameters (5, 3, 8) rt:i_nit 7) ch:a_nd ("parameters: 3*5+3+3+3 + 8*3+8+8+8 + 8*8+8+8+8 + 3*8+3" ch:t_est 187 ch:i_s rt:p_arameters (enc, pred))
+### Shapes: [T, D] -> [T, K]; [N, T, D] -> [N, T, K]
+h := 4 6 5 r_eshape 120 sy:u_niform 3
+ch:r_eport ("a trajectory" ch:t_est 6 3 ch:i_s s_hape enc rt:m_acrostates 1 s_elect h) ch:a_nd ("a batch" ch:t_est 4 6 3 ch:i_s s_hape enc rt:m_acrostates h) ch:a_nd ("predictions keep the shape" ch:t_est 4 6 3 ch:i_s s_hape pred rt:p_redict enc rt:m_acrostates h) ch:a_nd ("the loss is a number" ch:t_est ch:t_rue 0.0 < (enc, pred, enc) rt:l_oss h)
+### Causality: changing the future leaves earlier macrostates alone
+h1 := 1 s_elect h
+h2 := h1 a_mend (5 6, 2 5 r_eshape 9.0)
+ch:r_eport ("z_1 to z_4 unchanged" ch:t_est (4 t_ake enc rt:m_acrostates h1) ch:i_s 4 t_ake enc rt:m_acrostates h2) ch:a_nd ("z_5 changed" ch:t_est 0 ch:i_s (5 s_elect enc rt:m_acrostates h1) m_atch 5 s_elect enc rt:m_acrostates h2)
+### The EMA teacher: m 1 keeps it, m 0 copies the student, m 0.5 averages
+(other, _) := (5, 3, 8) rt:i_nit 99
+(wo, _, _, _) := other
+(w1, _, _, _) := 1.0 rt:e_ma (enc, other)
+(w0, _, _, _) := 0.0 rt:e_ma (enc, other)
+(wh, _, _, _) := 0.5 rt:e_ma (enc, other)
+ch:r_eport ("m 1: the teacher" ch:t_est wo ch:i_s w1) ch:a_nd ("m 0: the student" ch:t_est we ch:i_s w0) ch:a_nd ("m 0.5: the mean" ch:t_est (0.5 * we + wo) ch:n_ear wh)
+### A loss of zero: constant hidden states, teacher = student, a predictor whose last layer outputs that constant macrostate
+hc := 6 5 r_eshape 0.1 0.2 0.3 0.4 0.5
+zc := 1 s_elect enc rt:m_acrostates hc
+(p1, q1, g1, c1, p2, q2, g2, c2, p3, q3) := pred
+fixed := (p1, q1, g1, c1, p2, q2, g2, c2, 0.0 * p3, zc)
+ch:r_eport ("zero loss" ch:t_est 0.0 ch:n_ear (enc, fixed, enc) rt:l_oss hc) ch:a_nd ("not zero for another teacher" ch:t_est ch:t_rue 0.0 < (enc, fixed, other) rt:l_oss hc)

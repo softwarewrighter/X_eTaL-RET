@@ -1,10 +1,10 @@
-number = 5
-slug = "ret-backward"
+number = 10
+slug = "toy-retro"
 status = "pending"
 description = """
-Saga 1 step 5 (toy-ret): ret-backward. Host: either.
+Saga 1 step 9 (toy-ret): toy-retro. Host: either.
 
-Gradients by hand (plan..."""
+- Numbered educational dem..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"

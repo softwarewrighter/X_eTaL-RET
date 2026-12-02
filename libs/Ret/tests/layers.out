@@ -1,0 +1,13 @@
+ok: a vector
+ok: a matrix: each row
+ok: rank 3
+3 checks, all passed
+ok: by hand (the reference's values)
+ok: scale and shift
+ok: mean 0 per row
+ok: a shift of the input changes nothing
+4 checks, all passed
+ok: gelu 1 -1 0.5
+ok: gelu 0 is 0
+ok: large x is x
+3 checks, all passed

@@ -1,10 +1,10 @@
 number = 9
-slug = "toy-retro"
+slug = "trace-format"
 status = "pending"
 description = """
-Saga 1 step 9 (toy-ret): toy-retro. Host: either.
+Saga 1 step 8 (toy-ret): trace-format. Host: either.
 
-- Numbered educational dem..."""
+The trace contract shar..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"

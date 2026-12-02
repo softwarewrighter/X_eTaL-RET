@@ -1,0 +1,153 @@
+## Ret: the RET model (Tier A): the depth-0 encoder, the residual-MLP predictor, the EMA teacher and the L1 loss
+## Import it with an alias of your choice: "rt:" u_se< "Ret".
+## Put libs/Ret/src on XETAL_PATH ("just path"); the reference is libs/Ret/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Representational Effective Theory (arXiv 2605.09294) learns a small
+## macrostate z_t from hidden states h_t and a predictor of its next
+## value. This is the forward pass of the paper's configuration with
+## encoder depth 0 (docs/mathematics.md section 2):
+##   encoder    z_t = LayerNorm(W_e h_t + b_e)
+##   predictor  Linear, LayerNorm, GELU; one residual block
+##              (r + GELU(LayerNorm(Linear r))); Linear
+##   loss       mean |predict(z_t) - zbar_(t+1)| over t = 1 .. T-1,
+##              zbar from the teacher, an exponential moving average
+##              of the encoder that is never differentiated.
+## Weights are stored as PyTorch stores them, W of shape [out, in], so
+## a layer is x . W^T + b and models can be compared with the
+## reference code. Hidden states are [T, D] (one trajectory) or
+## [N, T, D] (a batch); macrostates [T, K] or [N, T, K].
+
+"nn:" u_se< "Neural"
+"sy:" u_se< "Systems"
+
+### Messages
+
+## The text of a shape for a message: its lengths, or "(scalar)".
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+### Layers
+
+## l_inear (x, w, b): x . w^T + b along x's last axis, for x of any
+## rank: w is [out, in] (PyTorch's layout), b has out values. Computed
+## by Neural's d_ense on x's rows, the weights transposed.
+l:l_inear := { (x, w, b) ->
+  s := s_hape x
+  i := f_irst -1 t_ake s
+  (2 != t_ally s_hape w) | i != f_irst -1 t_ake s_hape w ? "shape-mismatch" []S_IGNAL "weights of shape " c_at (h:s_hown s_hape w) c_at " for inputs of shape " c_at (h:s_hown s) c_at ": weights are [out, in], so they need shape [out, " c_at (f_ormat i) c_at "]"
+  n_ot (s_hape b) m_atch 1 t_ake s_hape w ? "shape-mismatch" []S_IGNAL "a bias of shape " c_at (h:s_hown s_hape b) c_at " for weights of shape " c_at (h:s_hown s_hape w) c_at ": one bias per output, shape " c_at f_ormat 1 t_ake s_hape w
+  rows := (('* r_/ -1 d_rop s) c_at i) r_eshape f_loat x
+  y := nn:d_ense (rows, o_\ w, b)
+  ((-1 d_rop s) c_at f_irst s_hape w) r_eshape y
+}
+
+## One vector's LayerNorm: centered, divided by its standard deviation
+## (biased variance, eps 1e-5), then scaled by g and shifted by c.
+h:n_orm1 := { (g, c) x ->
+  n := f_loat t_ally x
+  d := x - ('+ r_/ x) / n
+  c + g * d / s_qrt 0.00001 + ('+ r_/ d * d) / n
+}
+
+## (g, c) l_ayerNorm x: LayerNorm along the last axis of x (any rank 1
+## or more), with learned scale g and shift c (PyTorch nn.LayerNorm).
+l:l_ayerNorm := { (g, c) x -> 1 '{ v -> (g, c) h:n_orm1 v } r_ank x }
+
+## g_eluExact x: the Gaussian error linear unit x Phi(x) = 0.5 x (1 +
+## erf(x / sqrt 2)), elementwise (PyTorch nn.GELU's default). Neural's
+## g_elu is the tanh approximation, 1.5e-4 away at -1
+## (docs/tensors-asks.md R1).
+l:g_eluExact := { x -> 0.5 * x * 1.0 + e_rf x / s_qrt 2.0 }
+
+### Parameters
+
+## Uniform values in (-a, a) taken from u: (rest of u, values).
+h:d_raw := { (n, a) u -> (n d_rop u, a * (2.0 * n t_ake u) - 1.0) }
+
+## A dense layer's weights [o, i] and bias [o], PyTorch's default
+## initialization (both uniform in +-1/sqrt i), from the values u:
+## (rest of u, w, b).
+h:d_enseInit := { (o, i) u ->
+  a := 1.0 / s_qrt f_loat i
+  (u1, w) := (o * i, a) h:d_raw u
+  (u2, b) := (o, a) h:d_raw u1
+  (u2, (o c_at i) r_eshape w, b)
+}
+
+## (d, k, h) i_nit seed: a fresh model (encoder, predictor) for hidden
+## states of d features, macrostates of k and a predictor of width h,
+## initialized as PyTorch does (dense layers uniform in +-1/sqrt in,
+## LayerNorm scale 1 and shift 0) from one stream of Systems'
+## generator started at seed. Encoder: (W_e, b_e, g_e, c_e).
+## Predictor: (W_1, b_1, g_1, c_1, W_2, b_2, g_2, c_2, W_3, b_3).
+l:i_nit := { (d, k, h) seed ->
+  (d < 1) | (k < 1) | h < 1 ? "domain" []S_IGNAL "sizes must be at least 1, got " c_at f_ormat d c_at k c_at h
+  u0 := ((k * d) + k + (h * k) + h + (h * h) + h + (k * h) + k) sy:u_niform seed
+  (u1, we, be) := (k, d) h:d_enseInit u0
+  (u2, w1, b1) := (h, k) h:d_enseInit u1
+  (u3, w2, b2) := (h, h) h:d_enseInit u2
+  (_, w3, b3) := (k, h) h:d_enseInit u3
+  g := k r_eshape 1.0
+  o := h r_eshape 1.0
+  ((we, be, g, 0.0 * g), (w1, b1, o, 0.0 * o, w2, b2, o, 0.0 * o, w3, b3))
+}
+
+## p_arameters (encoder, predictor): the number of values in the model.
+l:p_arameters := { ((we, be, ge, ce), (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3)) ->
+  e := (t_ally r_avel we) + (t_ally be) + (t_ally ge) + t_ally ce
+  q := (t_ally r_avel w1) + (t_ally b1) + (t_ally g1) + (t_ally c1) + (t_ally r_avel w2) + (t_ally b2) + (t_ally g2) + t_ally c2
+  e + q + (t_ally r_avel w3) + t_ally b3
+}
+
+### The model
+
+## encoder m_acrostates hs: the macrostate of every hidden state,
+## LayerNorm(W_e h + b_e) along the last axis: [T, D] gives [T, K] and
+## [N, T, D] gives [N, T, K]. Each z_t depends on h_t alone (encoder
+## depth 0), so the encoder is causal by construction.
+l:m_acrostates := { (we, be, ge, ce) hs ->
+  (ge, ce) l:l_ayerNorm l:l_inear (hs, we, be)
+}
+
+## predictor p_redict zs: the predicted next macrostate of each
+## macrostate (along the last axis, any rank): Linear, LayerNorm,
+## GELU, then a residual block r + GELU(LayerNorm(Linear r)), then
+## Linear back to K.
+l:p_redict := { (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3) zs ->
+  r := l:g_eluExact (g1, c1) l:l_ayerNorm l:l_inear (zs, w1, b1)
+  s := r + l:g_eluExact (g2, c2) l:l_ayerNorm l:l_inear (r, w2, b2)
+  l:l_inear (s, w3, b3)
+}
+
+## m e_ma (student, teacher): the teacher's next weights, m teacher +
+## (1 - m) student for each of the encoder's four arrays (m 1 keeps
+## the teacher, 0 copies the student; the paper uses 0.996).
+l:e_ma := { m ((we, be, ge, ce), (te, tb, tg, tc)) ->
+  (m h:a_vg (we, te), m h:a_vg (be, tb), m h:a_vg (ge, tg), m h:a_vg (ce, tc))
+}
+
+## One array's moving average: m t + (1 - m) s.
+h:a_vg := { m (s, t) -> (m * t) + (1.0 - m) * s }
+
+## A trajectory [T, D] as a batch of one [1, T, D]; a batch unchanged.
+h:b_atched := { hs ->
+  r := t_ally s_hape hs
+  (r < 2) | r > 3 ? "rank" []S_IGNAL "hidden states are [T, D] or [N, T, D], got shape " c_at h:s_hown s_hape hs
+  2 = r ? (1 c_at s_hape hs) r_eshape hs
+  hs
+}
+
+## (encoder, predictor, teacher) l_oss hs: RET's prediction loss, the
+## mean absolute difference between the predictor's output from the
+## student's z_t and the teacher's z_(t+1), over every trajectory,
+## t = 1 .. T-1 and macrostate dimension (the reference code's
+## F.l1_loss). The teacher is held constant: a stop-gradient by
+## construction, since nothing here differentiates it.
+l:l_oss := { (enc, pred, teacher) hs ->
+  b := h:b_atched hs
+  2 > f_irst 1 d_rop s_hape b ? "domain" []S_IGNAL "the loss needs at least 2 time steps, got shape " c_at h:s_hown s_hape hs
+  p := pred l:p_redict -1 d_rop_2 enc l:m_acrostates b
+  y := 1 d_rop_2 teacher l:m_acrostates b
+  d := r_avel a_bs p - y
+  ('+ r_/ d) / f_loat t_ally d
+}

@@ -38,12 +38,14 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 
 | Library | Alias | What |
 | ------- | ----- | ---- |
+| [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model's forward pass (Tier A): the paper's encoder at depth 0, the residual-MLP predictor, the EMA teacher, the L1 loss |
 | [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density) and a chain of oscillators (total and normal-mode energies), deterministic from a seed |
 
 ## Status
 
-The synthetic systems are in place; the Tier A model (encoder,
-predictor, training) comes next. There are no RET results yet. Every number this project publishes will
+The synthetic systems and the Tier A model's forward pass are in
+place; its gradients and training come next. There are no RET results
+yet. Every number this project publishes will
 come from a recorded run, beside matched baselines (random projection,
 PCA, temporal averaging, autoencoders), with negative results kept.
 

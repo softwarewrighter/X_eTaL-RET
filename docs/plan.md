@@ -205,12 +205,13 @@ temperature and pressure? -- with its result, positive or negative.
 | 1 | scaffold | the repository's process from X_eTaL-tensors: CLAUDE.md policy (agentrail briefing via `agentrail instructions apply`), AGENTS.md symlink, justfile and scripts (pins, `xt`, gate, spelling, CHANGES and markdown checks), XETAL_COMMIT, LIBRARIES_COMMIT, TENSORS_COMMIT, the library template, the four asks docs, README, CHANGES.md, .gitignore |
 | 2 | paper-analysis | (done) the paper (v3) and the reference code (8eccd28) read; `docs/paper-analysis.md` and `docs/mathematics.md` (the gradients checked numerically); R4 revised to the paper's depth-0 encoder; closure, prediction and steering protocols corrected below |
 | 3 | systems | (done) Systems: a pure Park-Miller generator; the particle gas (no particle collisions, a heat input per step) with temperature, momentum, wall pressure (checked against P = N T) and density; the oscillator chain (leapfrog) with exact normal modes checked against its forces and energies conserved within 0.1%; batches; two demos |
-| 4 | ret-forward | Ret: dense, LayerNorm, exact GELU, the depth-0 encoder, the residual-MLP predictor, EMA teacher, L1 loss, PyTorch-style initialization; shapes validated; the causality test |
-| 5 | ret-backward | Ret and Optim: backward for every layer, the finite-difference checker, SGD, AdamW, clipping, warmup and cosine, EMA with momentum warmup, a training loop with a loss curve |
-| 6 | closure-baselines | Closure and Baselines: the paper's closure protocol, rollout error, collapse checks, trajectory splits, linear probes; raw states, random projection, PCA (the paper's hPCA), temporal averaging, linear autoencoder |
-| 7 | gas-experiment | train RET on both systems; probe the macrostate for the analytic macrovariables; compare with the baselines; `docs/experiments.md` with every number from a recorded run |
-| 8 | trace-format | `docs/trace-format.md` (R12): the safetensors + JSONL layout and its X_eTaL text form; Tier A reads and writes the text form; synthetic runs exported as traces |
-| 9 | toy-retro | the numbered demos, a static Pages site from the sources and recorded baselines (as X_eTaL-tensors' T14), a retro, Saga 2's steps confirmed with the user |
+| 4 | ret-forward | (done) Ret: dense, LayerNorm, exact GELU, the depth-0 encoder, the residual-MLP predictor, EMA teacher, L1 loss, PyTorch-style initialization; shapes validated; the causality test | the forward pass equals an independent plain-Python reference |
+| 5 | eli5-docs | (inserted, the user's request) docs/ELI5-paper.md and docs/ELI5-project.md: the paper and this project explained simply |
+| 6 | ret-backward | Ret and Optim: backward for every layer, the finite-difference checker, SGD, AdamW, clipping, warmup and cosine, EMA with momentum warmup, a training loop with a loss curve |
+| 7 | closure-baselines | Closure and Baselines: the paper's closure protocol, rollout error, collapse checks, trajectory splits, linear probes; raw states, random projection, PCA (the paper's hPCA), temporal averaging, linear autoencoder |
+| 8 | gas-experiment | train RET on both systems; probe the macrostate for the analytic macrovariables; compare with the baselines; `docs/experiments.md` with every number from a recorded run |
+| 9 | trace-format | `docs/trace-format.md` (R12): the safetensors + JSONL layout and its X_eTaL text form; Tier A reads and writes the text form; synthetic runs exported as traces |
+| 10 | toy-retro | the numbered demos, a static Pages site from the sources and recorded baselines (as X_eTaL-tensors' T14), a retro, Saga 2's steps confirmed with the user |
 
 ## Saga 2 -- native: Tier B and Pythia-160M  [NEXT]
 

@@ -1,10 +1,10 @@
-number = 7
-slug = "gas-experiment"
+number = 6
+slug = "ret-backward"
 status = "pending"
 description = """
-Saga 1 step 7 (toy-ret): gas-experiment. Host: either.
+Saga 1 step 5 (toy-ret): ret-backward. Host: either.
 
-The first experiment ..."""
+Gradients by hand (plan..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"

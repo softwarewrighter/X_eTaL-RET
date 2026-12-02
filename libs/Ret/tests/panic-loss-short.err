@@ -1,0 +1,9 @@
+error[domain]: the loss needs at least 2 time steps, got shape 1 4
+   --> ../src/Ret.xtl:148:33
+    |
+148 |   2 > f_irst 1 d_rop s_hape b ? "domain" []S_IGNAL "the loss needs at least 2 time steps, got shape " c_at h:s_hown s_hape hs
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-loss-short.xtl:5:1
+    |
+  5 | (enc, pred, enc) rt:l_oss 1 4 r_eshape 1.0
+    | ------------------------------------------ called from the program here

@@ -1,0 +1,9 @@
+error[shape-mismatch]: weights of shape 2 3 for inputs of shape 2: weights are [out, in], so they need shape [out, 2]
+  --> ../src/Ret.xtl:37:60
+   |
+37 |   (2 != t_ally s_hape w) | i != f_irst -1 t_ake s_hape w ? "shape-mismatch" []S_IGNAL "weights of shape " c_at (h:s_hown s_hape w) c_at " for inputs of shape " c_at (h:s_hown s) c_at ": weights are [out, in], so they need shape [out, " c_at (f_ormat i) c_at "]"
+   |                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-linear-in.xtl:4:1
+   |
+ 4 | rt:l_inear (1.0 2.0, 2 3 r_eshape 1.0, 0.0 0.0)
+   | ----------------------------------------------- called from the program here

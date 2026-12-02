@@ -1,0 +1,21 @@
+ok: encoder weights 3 by 5
+ok: within 1/sqrt 5
+ok: LayerNorm scale 1, shift 0
+ok: deterministic
+ok: parameters: 3*5+3+3+3 + 8*3+8+8+8 + 8*8+8+8+8 + 3*8+3
+5 checks, all passed
+ok: a trajectory
+ok: a batch
+ok: predictions keep the shape
+ok: the loss is a number
+4 checks, all passed
+ok: z_1 to z_4 unchanged
+ok: z_5 changed
+2 checks, all passed
+ok: m 1: the teacher
+ok: m 0: the student
+ok: m 0.5: the mean
+3 checks, all passed
+ok: zero loss
+ok: not zero for another teacher
+2 checks, all passed

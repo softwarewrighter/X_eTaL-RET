@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Ret: an error, as it should be. Run with "just run Ret panic-loss-short".
+"rt:" u_se< "Ret"
+(enc, pred) := (4, 2, 3) rt:i_nit 1
+(enc, pred, enc) rt:l_oss 1 4 r_eshape 1.0

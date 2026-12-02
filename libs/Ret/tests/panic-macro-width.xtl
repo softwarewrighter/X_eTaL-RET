@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Ret: an error, as it should be. Run with "just run Ret panic-macro-width".
+"rt:" u_se< "Ret"
+(enc, _) := (4, 2, 3) rt:i_nit 1
+enc rt:m_acrostates 3 5 r_eshape 1.0

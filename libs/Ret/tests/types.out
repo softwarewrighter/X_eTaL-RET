@@ -1,0 +1,9 @@
+l:l_inear : Num a => (a, Float, Float) -> Float
+l:l_ayerNorm : (Float, Float) -> Float -> Float
+l:g_eluExact : Float -> Float
+l:i_nit : (Int, Int, Int) -> Int -> ((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float))
+l:p_arameters : ((a, b, c, d), (e, f, g, h, i, j, k, l, m, n)) -> Int
+l:m_acrostates : Num a => (Float, Float, Float, Float) -> a -> Float
+l:p_redict : Num a => (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -> a -> Float
+l:e_ma : Float -> ((Float, Float, Float, Float), (Float, Float, Float, Float)) -> (Float, Float, Float, Float)
+l:l_oss : Num a => ((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float)) -> a -> Float

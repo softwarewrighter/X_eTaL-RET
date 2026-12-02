@@ -1,0 +1,12 @@
+#!/usr/bin/env xetal
+# Ret: the layers -- linear (PyTorch's [out, in] weights), LayerNorm,
+# the exact GELU. Run with "just run Ret layers".
+"rt:" u_se< "Ret"
+"ch:" u_se< "Check"
+w := 2 3 r_eshape 1.0 0.0 -1.0 0.5 0.5 0.5
+### Linear: x . W^T + b, along the last axis, any rank
+ch:r_eport ("a vector" ch:t_est 8.0 0.5 ch:n_ear rt:l_inear (1.0 2.0 -3.0, w, 4.0 0.5)) ch:a_nd ("a matrix: each row" ch:t_est (2 2 r_eshape 8.0 0.5 4.0 0.5) ch:n_ear rt:l_inear (2 3 r_eshape 1.0 2.0 -3.0 0.0 0.0 0.0, w, 4.0 0.5)) ch:a_nd ("rank 3" ch:t_est 2 2 2 ch:i_s s_hape rt:l_inear (2 2 3 r_eshape 1.0, w, 4.0 0.5))
+### LayerNorm along the last axis (biased variance, eps 1e-5)
+ch:r_eport ("by hand (the reference's values)" ch:t_est -1.0690415314502975 -0.2672603828625745 1.3363019143128716 ch:n_ear (1.0 1.0 1.0, 0.0 0.0 0.0) rt:l_ayerNorm 1.0 2.0 4.0) ch:a_nd ("scale and shift" ch:t_est (3.0 + 2.0 * -1.0690415314502975 -0.2672603828625745 1.3363019143128716) ch:n_ear (2.0 2.0 2.0, 3.0 3.0 3.0) rt:l_ayerNorm 1.0 2.0 4.0) ch:a_nd ("mean 0 per row" ch:t_est (2 r_eshape 0.0) ch:n_ear '+ r_/_2 (1.0 1.0 1.0, 0.0 0.0 0.0) rt:l_ayerNorm 2 3 r_eshape 1.0 2.0 4.0 -5.0 0.0 7.5) ch:a_nd ("a shift of the input changes nothing" ch:t_est ((1.0 1.0 1.0, 0.0 0.0 0.0) rt:l_ayerNorm 1.0 2.0 4.0) ch:n_ear (1.0 1.0 1.0, 0.0 0.0 0.0) rt:l_ayerNorm 101.0 102.0 104.0)
+### GELU, exact: x Phi(x) (the reference's values)
+ch:r_eport ("gelu 1 -1 0.5" ch:t_est 0.8413447460685429 -0.15865525393145707 0.3457312306370065 ch:n_ear rt:g_eluExact 1.0 -1.0 0.5) ch:a_nd ("gelu 0 is 0" ch:t_est 0.0 ch:n_ear rt:g_eluExact 0.0) ch:a_nd ("large x is x" ch:t_est 10.0 ch:n_ear rt:g_eluExact 10.0)

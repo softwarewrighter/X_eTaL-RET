@@ -1,0 +1,10 @@
+hidden states (the microstate)   8 50 64
+macrostates                      8 50 8
+predicted next macrostates       8 49 8
+the teacher's targets            8 49 8
+parameters (encoder, predictor)  2272
+loss at initialization           0.8591428941120813
+one trajectory of hidden states  512 768: 0.75 MiB
+its macrostates                  512 128: 0.125 MiB
+reduction                        6.0 times fewer values
+depth-0 model parameters         231424
