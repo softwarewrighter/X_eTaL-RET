@@ -272,6 +272,39 @@
    "source": "runs/replicate/boundary-pythia160m-l6.json"
   },
   {
+   "set": "The paper's six stories",
+   "rep": "RET, depth 0",
+   "contrast": 0.1538,
+   "drop": -0.1259,
+   "stories": [
+    {
+     "id": "abrupt_01",
+     "contrast": 0.1439
+    },
+    {
+     "id": "abrupt_02",
+     "contrast": 0.2256
+    },
+    {
+     "id": "abrupt_03",
+     "contrast": 0.1577
+    },
+    {
+     "id": "abrupt_04",
+     "contrast": 0.1304
+    },
+    {
+     "id": "and_variety",
+     "contrast": 0.1044
+    },
+    {
+     "id": "abrupt_05",
+     "contrast": 0.1609
+    }
+   ],
+   "source": "runs/replicate/boundary-pythia160m-l6-d0.json"
+  },
+  {
    "set": "This project's six stories",
    "rep": "Raw hidden states",
    "contrast": 0.0917,
@@ -336,6 +369,39 @@
     }
    ],
    "source": "runs/replicate/boundary-planted-pythia160m-l6.json"
+  },
+  {
+   "set": "This project's six stories",
+   "rep": "RET, depth 0",
+   "contrast": 0.1945,
+   "drop": -0.0651,
+   "stories": [
+    {
+     "id": "soccer-rain-library",
+     "contrast": 0.2114
+    },
+    {
+     "id": "kitchen-desert-orchestra",
+     "contrast": 0.25
+    },
+    {
+     "id": "surgery-farm-chess",
+     "contrast": 0.1419
+    },
+    {
+     "id": "volcano-classroom-ocean",
+     "contrast": 0.2067
+    },
+    {
+     "id": "market-space-garden",
+     "contrast": 0.1378
+    },
+    {
+     "id": "trial-snow-factory",
+     "contrast": 0.2194
+    }
+   ],
+   "source": "runs/replicate/boundary-planted-pythia160m-l6-d0.json"
   }
  ],
  "protocol": "docs/experiments.md section 2"

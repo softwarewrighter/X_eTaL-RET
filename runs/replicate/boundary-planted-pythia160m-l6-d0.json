@@ -1,0 +1,113 @@
+{
+  "producer": "ret boundary 0.1.0",
+  "trace": "work/traces/planted-scenes-pythia160m-l6-d0",
+  "metric": "the reference's boundary_contrast: per story, median-centered cosine; mean within-scene minus mean cross-scene similarity (means of per-scene and per-scene-pair means); drop: sim(b-2,b-1) - sim(b-1,b) at each boundary",
+  "mean_contrast": 0.19453215980905858,
+  "mean_within": 0.12759411212652969,
+  "mean_cross": -0.06693804768252894,
+  "mean_drop": -0.06507858090628789,
+  "stories": [
+    {
+      "id": 1,
+      "source": "soccer-rain-library",
+      "tokens": 108,
+      "bos_dropped": false,
+      "boundaries": [
+        0,
+        35,
+        69
+      ],
+      "within": 0.13868195539622966,
+      "cross": -0.07270036703779414,
+      "contrast": 0.2113823224340238,
+      "within_step": 0.03303127697649609,
+      "cross_step": 0.15122687145506092,
+      "drop": -0.11819559447856481
+    },
+    {
+      "id": 2,
+      "source": "kitchen-desert-orchestra",
+      "tokens": 107,
+      "bos_dropped": false,
+      "boundaries": [
+        0,
+        36,
+        73
+      ],
+      "within": 0.16601012233594478,
+      "cross": -0.08399305725681579,
+      "contrast": 0.2500031795927606,
+      "within_step": 0.17098754720094583,
+      "cross_step": 0.2914501058238148,
+      "drop": -0.12046255862286902
+    },
+    {
+      "id": 3,
+      "source": "surgery-farm-chess",
+      "tokens": 102,
+      "bos_dropped": false,
+      "boundaries": [
+        0,
+        32,
+        67
+      ],
+      "within": 0.091874168016205,
+      "cross": -0.05003971391668433,
+      "contrast": 0.14191388193288934,
+      "within_step": -0.010488326997764641,
+      "cross_step": -0.007619461480553216,
+      "drop": -0.0028688655172114247
+    },
+    {
+      "id": 4,
+      "source": "volcano-classroom-ocean",
+      "tokens": 98,
+      "bos_dropped": false,
+      "boundaries": [
+        0,
+        31,
+        62
+      ],
+      "within": 0.13504928158521326,
+      "cross": -0.07161366311840552,
+      "contrast": 0.2066629447036188,
+      "within_step": 0.06748668206851549,
+      "cross_step": 0.0011317225306848866,
+      "drop": 0.0663549595378306
+    },
+    {
+      "id": 5,
+      "source": "market-space-garden",
+      "tokens": 111,
+      "bos_dropped": false,
+      "boundaries": [
+        0,
+        38,
+        73
+      ],
+      "within": 0.08992848125476488,
+      "cross": -0.04791651906583458,
+      "contrast": 0.13784500032059946,
+      "within_step": 0.22219613889343987,
+      "cross_step": 0.2745968771167042,
+      "drop": -0.05240073822326431
+    },
+    {
+      "id": 6,
+      "source": "trial-snow-factory",
+      "tokens": 104,
+      "bos_dropped": false,
+      "boundaries": [
+        0,
+        32,
+        67
+      ],
+      "within": 0.14402066417082032,
+      "cross": -0.07536496569963931,
+      "contrast": 0.21938562987045962,
+      "within_step": 0.15998260375241696,
+      "cross_step": 0.3228812918860654,
+      "drop": -0.1628986881336484
+    }
+  ]
+}
