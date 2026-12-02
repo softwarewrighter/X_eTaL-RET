@@ -70,6 +70,7 @@ records why and what was measured.
 just build                 # the native tools (with Metal on a Mac)
 just test-rust             # fmt, clippy -D warnings, tests on CPU and Metal
 just capabilities          # the backend's measurements: gradients, Metal against CPU, matmul speed
+just parity                # Tier B against Tier A on the fixtures: f64 to 1e-9, Metal f32 measured
 cargo run --release -p ret-cli -- trace info fixtures/gas      # describe a trace
 cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native   # convert it
 ```

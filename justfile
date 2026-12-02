@@ -93,11 +93,15 @@ fixtures:
 
 # Build the native tools (crates/), with Metal on a Mac: just build [--release]
 build *ARGS:
-    cargo build {{ARGS}} $( [ "$(uname -s)" = Darwin ] && echo --features ret-backend/metal )
+    cargo build {{ARGS}} $( [ "$(uname -s)" = Darwin ] && echo --features ret-backend/metal,ret-model/metal )
 
 # Test the native tools (fmt, clippy -D warnings, tests; CPU and, on a Mac, Metal)
 test-rust:
     scripts/rust-check.sh
+
+# Tier B against Tier A on the fixtures (f64 CPU to 1e-9; Metal f32 measured), with the numbers
+parity:
+    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity -- --nocapture --test-threads 1
 
 # The backend's measurements (gradients against finite differences, Metal against CPU, matmul speed)
 capabilities:

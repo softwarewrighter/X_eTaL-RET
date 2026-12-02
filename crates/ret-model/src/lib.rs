@@ -1,0 +1,17 @@
+//! Tier A's RET model in Rust (docs/mathematics.md), on Candle.
+//!
+//! The same model as X_eTaL's Ret library: the encoder at depth 0,
+//! `z_t = LayerNorm(W_e h_t + b_e)`; the residual-MLP predictor with the
+//! exact GELU; the mean absolute error against the EMA teacher's next
+//! macrostate, the teacher held constant; AdamW with global-norm
+//! clipping, a warmup and cosine schedule, and the teacher's momentum
+//! warmup. Gradients come from Candle's autodiff. In f64 on the CPU it
+//! agrees with Tier A to 1e-9 (tests/parity.rs); on a GPU it runs in f32.
+
+pub mod forward;
+pub mod optim;
+pub mod params;
+pub mod train;
+
+pub use params::{NAMES, Params};
+pub use train::{Config, train};

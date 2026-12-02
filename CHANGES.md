@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 19:27 `feat` Tier A in Rust (Saga 2 step 3): crates/ret-model matches X_eTaL's Tier A to 1.5e-13 or better in f64 (macrostates, loss, every gradient, 3- and 150-step training) and within 3.5e-7 / 1.5e-4 on Metal f32; Candle's gelu_erf backward found 1e-6 off, GELU composed from erf; fixtures gained init/, grad/, steps3/; just parity
 - 19:14 `feat` trace files in Rust (Saga 2 step 2): crates/ret-trace (text form exact both ways with X_eTaL's Trace, metadata, native safetensors shards, memory-mapped reading) and the ret command (trace info, to-native, to-text)
 - 19:01 `build` the native workspace (Saga 2 step 1): Cargo workspace, crates/ret-backend (device selection), capability tests, Candle 0.11.1 chosen on evidence (docs/gpu-backends.md), Rust checks in the gate, just build / test-rust / capabilities
 - 18:40 `plan` Saga 1 retro (Saga 1 step 10): what was delivered and found, what X_eTaL did well and what cost the most, the deferred list, Saga 2 reviewed with hosts (super: M1 Ultra, Metal; CUDA as a lane); offers R2, R3 to X_eTaL-tensors; the docs say plainly that the gas is the paper's analogy and this project's test bed, not an LLM (the user's question)

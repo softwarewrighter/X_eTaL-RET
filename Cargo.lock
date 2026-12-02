@@ -1266,6 +1266,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ret-model"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "candle-core",
+ "ret-trace",
+]
+
+[[package]]
 name = "ret-trace"
 version = "0.1.0"
 dependencies = [

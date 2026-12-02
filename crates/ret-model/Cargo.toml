@@ -1,0 +1,16 @@
+[package]
+name = "ret-model"
+description = "Tier A's RET model in Rust: the depth-0 encoder, the residual-MLP predictor, the loss, AdamW and training, on CPU and GPU"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
+
+[features]
+default = []
+metal = ["candle-core/metal"]
+
+[dependencies]
+candle-core.workspace = true
+anyhow.workspace = true
+ret-trace = { path = "../ret-trace" }

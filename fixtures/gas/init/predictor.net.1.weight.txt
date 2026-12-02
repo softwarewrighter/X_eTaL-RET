@@ -1,0 +1,5 @@
+ret-trace-array 1
+name predictor.net.1.weight
+shape 16
+data
+1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0

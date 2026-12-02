@@ -6,7 +6,13 @@
 # (docs/trace-format.md). Run from the repository's root with
 # "just fixtures"; deterministic, so running it again changes nothing.
 # A model's arrays are named as the RET reference code's state_dict
-# names them (an encoder of depth 0, a two-layer predictor).
+# names them (an encoder of depth 0, a two-layer predictor). For the
+# native trainer's parity tests (Saga 2 step 3), each system also gets
+# init/ (the model before training), grad/ (Tier A's loss and gradient
+# of every parameter for the trained model and teacher on the training
+# trajectories, under the parameters' names) and steps3/ with
+# steps3_teacher/ (the model and teacher after a 3-step run of the same
+# configuration, so that the learning rate is not 0 on every step).
 "tr:" u_se< "Trace"
 "rt:" u_se< "Ret"
 "sy:" u_se< "Systems"
@@ -19,6 +25,14 @@ u:t_eacher := { (we, be, ge, ce) ->
   (e_nclose we) c_at (e_nclose be) c_at (e_nclose ge) c_at e_nclose ce
 }
 tnames := 4 t_ake names
+u:p_arity := { (dir, model, (enc, pred), teacher, x) ->
+  n1 := (dir c_at "/init") tr:w_riteAll (names, u:b_oxes model)
+  (loss, ge, gp, _) := (enc, pred, teacher) rt:g_rad x
+  n2 := (dir c_at "/grad") tr:w_riteAll (((e_nclose "loss") c_at names), (e_nclose loss) c_at u:b_oxes (ge, gp))
+  ((e3, p3), t3, _) := (model, (3, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain x
+  n3 := (dir c_at "/steps3") tr:w_riteAll (names, u:b_oxes (e3, p3))
+  n1 + n2 + n3 + (dir c_at "/steps3_teacher") tr:w_riteAll (tnames, u:t_eacher t3)
+}
 ### The gas
 rates := 0.98 + 0.04 * 20 sy:u_niform 500
 heats := o_\ (30 c_at 20) r_eshape rates
@@ -34,6 +48,7 @@ gas1 := d tr:w_riteAll ("hidden" "macrostates" "temperature" "momentum" "wall_im
 gas2 := (d c_at "/model") tr:w_riteAll (names, u:b_oxes (enc, pred))
 gas3 := (d c_at "/teacher") tr:w_riteAll (tnames, u:t_eacher teacher)
 "gas: " c_at (f_ormat gas1 + gas2 + gas3) c_at " characters"
+"gas parity: " c_at f_ormat u:p_arity (d, model, (enc, pred), teacher, tr s_elect hs)
 "gas meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET fixtures/make.xtl" "system systems/gas" "trajectories 20" "steps 30" "hidden_dim 24" "particles 6" "dt 0.02" "speed 1.0" "heat_rates seed 500, uniform 0.98 to 1.02" "seeds 1001 to 1020" "split cl:s_plit (20, 0.2, 0.2) seed 1" "encoder depth 0" "z_dim 8" "predictor_hidden 16" "predictor_layers 2" "train steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100" "init rt:i_nit (24, 8, 16) seed 1" "precision float64") []N_PUT d c_at "/meta.txt"
 ### The chain
 amps := 0.3 + 1.2 * 20 sy:u_niform 600
@@ -45,4 +60,5 @@ chain1 := c tr:w_riteAll ("hidden" "macrostates" "mode_energies" "split_train" "
 chain2 := (c c_at "/model") tr:w_riteAll (names, u:b_oxes (ec, pc))
 chain3 := (c c_at "/teacher") tr:w_riteAll (tnames, u:t_eacher tc)
 "chain: " c_at (f_ormat chain1 + chain2 + chain3) c_at " characters"
+"chain parity: " c_at f_ormat u:p_arity (c, ((8, 4, 16) rt:i_nit 1), (ec, pc), tc, tr s_elect hc)
 "chain meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET fixtures/make.xtl" "system systems/chain" "trajectories 20" "steps 40" "hidden_dim 8" "masses 4" "dt 0.1" "amplitudes seed 600, uniform 0.3 to 1.5" "seeds 2001 to 2020" "split cl:s_plit (20, 0.2, 0.2) seed 1" "encoder depth 0" "z_dim 4" "predictor_hidden 16" "predictor_layers 2" "train steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100" "init rt:i_nit (8, 4, 16) seed 1" "precision float64") []N_PUT c c_at "/meta.txt"

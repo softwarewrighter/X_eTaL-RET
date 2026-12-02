@@ -17,12 +17,18 @@ fn layer_norm(x: &Tensor, g: &Tensor, c: &Tensor) -> candle_core::Result<Tensor>
         .broadcast_add(c)
 }
 
+/// The exact GELU from `erf` (Candle's `gelu_erf` backward uses a
+/// 6-digit constant for 1/sqrt(2 pi): docs/gpu-backends.md).
+fn gelu(x: &Tensor) -> candle_core::Result<Tensor> {
+    ((x / std::f64::consts::SQRT_2)?.erf()? + 1.0)?.mul(x)? * 0.5
+}
+
 fn linear(x: &Tensor, w: &Tensor, b: &Tensor) -> candle_core::Result<Tensor> {
     x.broadcast_matmul(&w.t()?)?.broadcast_add(b)
 }
 
 /// Tier A's loss (docs/mathematics.md section 2): depth-0 encoder,
-/// residual-MLP predictor with exact GELU, mean absolute error against
+/// residual-MLP predictor with exact GELU (from erf), mean absolute error against
 /// the teacher's next macrostate (held constant).
 fn loss(p: &[Tensor], teacher: &[Tensor], h: &Tensor) -> candle_core::Result<Tensor> {
     let enc = |q: &[Tensor]| layer_norm(&linear(h, &q[0], &q[1])?, &q[2], &q[3]);
@@ -31,8 +37,8 @@ fn loss(p: &[Tensor], teacher: &[Tensor], h: &Tensor) -> candle_core::Result<Ten
     let t = z.dim(1)?;
     let zin = z.narrow(1, 0, t - 1)?;
     let y = zb.narrow(1, 1, t - 1)?;
-    let r = layer_norm(&linear(&zin, &p[4], &p[5])?, &p[6], &p[7])?.gelu_erf()?;
-    let s = (&r + layer_norm(&linear(&r, &p[8], &p[9])?, &p[10], &p[11])?.gelu_erf()?)?;
+    let r = gelu(&layer_norm(&linear(&zin, &p[4], &p[5])?, &p[6], &p[7])?)?;
+    let s = (&r + gelu(&layer_norm(&linear(&r, &p[8], &p[9])?, &p[10], &p[11])?)?)?;
     let pr = linear(&s, &p[12], &p[13])?;
     (pr - y)?.abs()?.mean_all()
 }
