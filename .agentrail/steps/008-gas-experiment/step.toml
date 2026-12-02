@@ -1,6 +1,6 @@
 number = 8
 slug = "gas-experiment"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 1 step 7 (toy-ret): gas-experiment. Host: either.
 
@@ -8,5 +8,6 @@ The first experiment ..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T12:48:42"
+completed_at = "2026-12-01T17:59:03"
 task_type = "toy-ret"
-commits = []
+commits = ["d7a395ab1d270af77f4681f7d94f4948975ee69d"]
