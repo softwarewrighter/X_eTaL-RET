@@ -20,6 +20,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 22:44 `build` Cargo.lock for the previous commit (ret-cli now depends on ret-model; ret-model has tempfile for tests)
 - 22:40 `feat` the Pythia run's trainer (Saga 2 step 8, in progress): ret-model's Trainer (a batch per step, the same steps as train), PyTorch-default initialization, the collapse watch (variances, effective rank); `ret train` extracts Pythia-160M's layer-6 states in the loop on Metal; checkpoints in the trace format's naming; prepare_data.py pile-run (192,500 Pile chunks); the site's footer reads build(<host> <short-sha> <timestamp>) (the user's request)
 - 21:01 `feat` the live site (Saga 2 step 7, the user's request): GitHub Pages by Actions on every push; a Pythia-160M hidden-state explorer on the planted scenes, charts of every experiment, the docs; README links it
 - 20:55 `feat` the paper's encoder (Saga 2 step 6): ret-model runs the causal transformer encoder at any depth, equal to the reference's depth-1 encoder to 1.3e-15 (macrostates, loss, gradients), causal, Metal f32 1.6e-7; parameters by name; README states copyright and license (the user's request)
