@@ -1,0 +1,1 @@
+Live site: GitHub Actions Pages workflow (user set Pages to Actions); explorer of Pythia layer-6 hidden states on planted scenes (heatmap, PCA, tokens; massive-activation outliers set aside and named), experiment charts, rendered docs; site data exported and committed; pages check in gate; README link at top. Verified rendering in headless Chrome.
