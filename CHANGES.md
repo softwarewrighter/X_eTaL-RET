@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 14:24 `fix` scripts/check-warnings.sh (just warnings) failed on macOS's bash 3.2 when scripts/check-warnings.skip lists nothing: an empty array expanded under `set -u`; expanded only when set
+
 - 14:24 `feat` phases (Saga 3 step 3): crates/ret-phases, the reference's clustering (training mean, scikit-learn's mini-batch k-means as partial_fit drives it, cosine assignment, average linkage cut into groups, occupancy, transitions, dwells), checked against the reference's own code under scikit-learn and SciPy (reference/python/phases_fixture.py, fixtures/reference/phases; `just phases-fixture`); `ret phases fit` and `assign`; `just phases` fits 64 clusters in 12 groups on TinyStories and NuminaMath macrostates and publishes the fit in site/data/phases; the live explorer colors tokens by cluster or group, assigned in the browser by the same crate, with the story's occupancy, transitions and boundary rates; docs/phases.md, results.md section 8; web-smoke and the page check cover the phases
 
 - 10:21 `chore` complete Saga 3 step 2 (app-shell)
