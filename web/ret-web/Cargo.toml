@@ -1,0 +1,19 @@
+[package]
+name = "ret-web"
+description = "X_eTaL-RET's live explorer: the planted-scene traces replayed in the browser (Yew, WebAssembly), X_eTaL run on their macrostates by its own engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+ret-play.workspace = true
+ret-pack.workspace = true
+yew.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+web-sys.workspace = true
+gloo-timers.workspace = true
+console_error_panic_hook.workspace = true

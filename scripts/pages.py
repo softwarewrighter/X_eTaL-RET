@@ -7,12 +7,15 @@
 files only: site/ (pages, scripts, styles, data exported by
 scripts/site_data.py) and the docs, rendered from markdown. GitHub
 Actions runs it (.github/workflows/pages.yml) and deploys pages/; `just
-pages` runs it here.
+pages` runs it here. Then the live explorer (web/ret-web, Yew and
+WebAssembly) is built into pages/explore/ by scripts/web-build.sh
+(trunk), unless --no-web.
 
   scripts/pages.py            build pages/
   scripts/pages.py --check    build into a temporary directory and check
                               that every local link and asset resolves
                               and the data parses (the gate runs this)
+  scripts/pages.py --no-web   without the live explorer
 """
 import html
 import json
@@ -29,7 +32,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/softwarewrighter/X_eTaL-RET"
 DOCS = ["results", "experiments", "ELI5-paper", "ELI5-project", "paper-analysis", "gpu-backends", "trace-format", "mathematics"]
-NAV = [("index.html", "Home"), ("explorer.html", "Explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("replication.html", "Replication"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
+NAV = [("index.html", "Home"), ("explore/", "Live explorer"), ("explorer.html", "Explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("replication.html", "Replication"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
 
 
 def commit() -> str:
@@ -140,7 +143,10 @@ def check(out: Path) -> list[str]:
         for ref in re.findall(r'(?:href|src)="([^"]+)"', text):
             if re.match(r"^[a-z]+:|^#", ref):
                 continue
-            if not (page.parent / ref.split("#")[0]).resolve().exists():
+            # trunk writes the live explorer's assets under the site's base.
+            base = ref.removeprefix(f"/{REPO.rsplit('/', 1)[1]}/")
+            target = out / base if base != ref else page.parent / ref.split("#")[0]
+            if not target.resolve().exists():
                 problems.append(f"{page.relative_to(out)}: {ref} does not exist")
     for js in out.glob("*.js"):
         for ref in re.findall(r'fetch\("([^"]+)"\)', js.read_text()):
@@ -149,7 +155,21 @@ def check(out: Path) -> list[str]:
                 problems.append(f"{js.name}: fetches {ref}, which does not exist")
             else:
                 json.loads(target.read_text())
+    # The live explorer fetches the traces its source names (SETS).
+    app = (ROOT / "web" / "ret-web" / "src" / "main.rs").read_text()
+    for name in re.findall(r'\("([a-z0-9-]+)", "[^"]+"\),', app):
+        target = out / "data" / "traces" / f"{name}.rtb"
+        if not target.exists():
+            problems.append(f"explore/: fetches data/traces/{name}.rtb, which does not exist")
+        elif not target.read_bytes().startswith(b"ret-trace-browser 1\n"):
+            problems.append(f"data/traces/{name}.rtb: not a browser trace of version 1")
     return problems
+
+
+def web(out: Path) -> None:
+    """The live explorer, into out/explore/ (scripts/web-build.sh)."""
+    if "--no-web" not in sys.argv:
+        subprocess.run([str(ROOT / "scripts" / "web-build.sh"), str(out / "explore")], check=True)
 
 
 if __name__ == "__main__":
@@ -157,6 +177,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "pages"
             build(out)
+            web(out)
             problems = check(out)
             for p in problems:
                 print(f"pages: {p}", file=sys.stderr)
@@ -166,6 +187,7 @@ if __name__ == "__main__":
     else:
         out = ROOT / "pages"
         build(out)
+        web(out)
         problems = check(out)
         for p in problems:
             print(f"pages: {p}", file=sys.stderr)

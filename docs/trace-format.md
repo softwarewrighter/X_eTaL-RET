@@ -8,12 +8,14 @@ expensive part of RET (the paper: 10 to 30 GPU-hours per backbone),
 so it happens once, on the machine that has the model, and training,
 analysis and the browser all read the files (plan R12, R13).
 
-There are two forms of one logical content:
+There are two forms of one logical content, and a browser form of a
+native trace:
 
 | Form | For | Arrays | Metadata |
 | ---- | --- | ------ | -------- |
 | text | X_eTaL (the Trace library), tests, fixtures, the browser's replay of small traces | one `NAME.txt` per array | `meta.txt` |
 | native | the Rust tools: capture, GPU training, large traces | sharded safetensors | `meta.json`, `index.jsonl` |
+| browser | the live explorer: one file the site fetches | one block of values | a JSON header |
 
 The format's version is **1**. Readers reject a different major
 version and ignore fields they do not know; adding an optional field
@@ -160,6 +162,35 @@ trajectory at a time: `stream::ShardWriter` (as `ret capture` does) and
 `stream::Reader` (memory-mapped). Their `index.jsonl` lines may also
 carry `source`, `token_ids` and `boundaries` (where a planted scene
 begins).
+
+## The browser form
+
+The live explorer fetches a trace as one file (`.rtb`), written by
+`ret trace to-browser DIR FILE` from a native trace of one layer stored
+in f16 or f32, and read the same way natively and in WebAssembly by
+`crates/ret-pack`:
+
+```
+ret-trace-browser 1          the magic line
+u32, little-endian           the header's length in bytes
+the header (JSON)            meta (the native meta.json's pairs, in order, less format and dtype),
+                             dtype (f16 or f32), dim, layer (the native tensors' layer name),
+                             trajectories (each index line's id, length, source, token_ids,
+                             boundaries, and tokens: each token's text)
+the values                   each trajectory's [length, dim], row-major, little-endian, in dtype
+```
+
+`--tokenizer FILE` gives each token its text from a tokenizer.json
+(byte-level BPE, as Pythia's); `--tokenizer auto` finds the trace's
+model at its revision in the Hugging Face cache. A token is decoded
+alone, as the tokenizer's own decode does it, so half of a multi-byte
+character shows as U+FFFD. `ret trace from-browser FILE DIR` writes the
+native trace back. The round trip gives back the same `meta.json`,
+`index.jsonl` and shards, byte for byte. The tests check that in f16 and
+f32, check damaged files, and check every token text of the 12
+planted-scene stories against the Hugging Face decode behind the static
+explorer. The explorer's traces are exported by `just site-traces`
+into `site/data/traces/`.
 
 ## Captured traces
 

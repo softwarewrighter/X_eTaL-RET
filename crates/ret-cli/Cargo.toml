@@ -16,6 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 ret-trace = { path = "../ret-trace" }
+ret-pack = { path = "../ret-pack" }
 ret-capture = { path = "../ret-capture" }
 ret-backend = { path = "../ret-backend" }
 ret-model = { path = "../ret-model" }

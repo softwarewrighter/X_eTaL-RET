@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Open the built live explorer (pages/explore/) in headless Chrome with
+# ?run: the traces must load, the first story's tokens show, and the
+# expression it starts with (each selected step's norm, here the first
+# story's first step) print the norm computed here from the same file.
+# Serves pages/ locally under /X_eTaL-RET/, the base it is built for.
+# Needs Google Chrome (CHROME overrides); not in the gate.
+#   scripts/web-smoke.sh
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+chrome="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+[ -x "$chrome" ] || command -v "$chrome" >/dev/null || { echo "web-smoke: no Chrome (set CHROME)" >&2; exit 127; }
+[ -f "$root/pages/explore/index.html" ] || { echo "web-smoke: no pages/explore (just pages first)" >&2; exit 1; }
+tmp="$(mktemp -d)"
+ln -s "$root/pages" "$tmp/X_eTaL-RET"
+port="${PORT:-8766}"
+(cd "$tmp" && exec uv run --no-project python3 -m http.server "$port" --bind 127.0.0.1 >/dev/null 2>&1) &
+server=$!
+trap 'kill $server 2>/dev/null; rm -rf "$tmp"' EXIT
+sleep 1
+# The first step's norm, from the file's own bytes (f32, little-endian).
+want="$(uv run --no-project python3 -c '
+import json, math, struct, sys
+b = open(sys.argv[1], "rb").read()
+nl = b.index(b"\n"); n = struct.unpack("<I", b[nl+1:nl+5])[0]
+h = json.loads(b[nl+5:nl+5+n]); d = h["dim"]; at = nl + 5 + n
+row = struct.unpack("<%df" % d, b[at:at+4*d])
+print("%.6f" % math.sqrt(sum(x * x for x in row)))' "$root/pages/data/traces/paper-stories-pythia160m-l6.rtb")"
+got="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-RET/explore/?run" 2>/dev/null || true)"
+fail=0
+grep -q 'abrupt_01' <<<"$got" || { echo "FAIL: the paper's first story is not listed"; fail=1; }
+grep -q '> packed<' <<<"$got" || { echo "FAIL: its tokens' text is not shown"; fail=1; }
+out="$(grep -o '<pre class="out">[^<]*' <<<"$got" | sed 's/<pre class="out">//' | head -1)"
+[ -n "$out" ] && [ "$(printf '%.6f' "$out")" = "$want" ] || { echo "FAIL: the norm: got '${out:-nothing}', want $want"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser)"
+exit $fail

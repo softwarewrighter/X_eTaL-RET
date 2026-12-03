@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-03
+
+- 10:17 `feat` the live explorer's shell (Saga 3 step 2, app-shell): web/ret-web, a Yew app at explore/ that fetches the planted-scene traces, picks a story, scrubs its tokens with their text and scenes, and runs an X_eTaL expression on the selected RET macrostates through ret-play, the program shown as it ran; the browser form of a trace (crates/ret-pack; `ret trace to-browser` with each token's text from Pythia's tokenizer, `from-browser`; a byte-for-byte round trip, tested), the two macrostate traces in site/data/traces; trunk build in scripts/pages.py (so in the gate and the Pages workflow, which now installs Rust and trunk); `just site-traces`, `web-build`, `web-smoke`; serve-pages serves under the site's base through uv; the root workspace excludes work/ and web/
+
 ## 2026-12-02
 
 - 20:20 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. rust-toolchain.toml said `stable`, which pinned no version; it now names 1.100.1 with the wasm32 target. `scripts/check-warnings.apple` names the root workspace, whose `metal` features build only on macOS: there its clippy runs with every feature, elsewhere with the default ones, as scripts/rust-check.sh does. `just warnings` passes on Linux.

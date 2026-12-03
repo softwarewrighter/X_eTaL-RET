@@ -143,13 +143,25 @@ release-traces *ARGS:
 site-data:
     uv run --project reference/python python3 scripts/site_data.py
 
+# Export the planted-scene traces the live explorer replays (the browser form) into site/data/traces/
+site-traces:
+    scripts/site-traces.sh
+
+# Build the live explorer (web/ret-web) into pages/explore/ with trunk; just pages does this too
+web-build:
+    scripts/web-build.sh
+
+# Open the built live explorer in headless Chrome and check a run's output (needs just pages)
+web-smoke:
+    scripts/web-smoke.sh
+
 # Build the site into pages/ (GitHub Actions does the same on every push to main and deploys it)
 pages:
     scripts/pages.py
 
-# Build the site and serve it at http://localhost:8000
+# Build the site and serve it at http://localhost:8000/X_eTaL-RET/ (the base the live explorer is built for)
 serve-pages: pages
-    cd pages && python3 -m http.server 8000
+    d="$(mktemp -d)" && ln -s "$PWD/pages" "$d/X_eTaL-RET" && cd "$d" && echo "http://localhost:8000/X_eTaL-RET/" && uv run --no-project python3 -m http.server 8000 --bind 127.0.0.1
 
 # American spellings only: every tracked file we own, British forms flagged
 spelling:

@@ -1,5 +1,6 @@
 //! `ret`: X_eTaL-RET's native tools.
 
+mod browser;
 mod capture;
 mod replicate;
 mod train;
@@ -229,6 +230,29 @@ enum TraceCommand {
         /// The directory to write.
         to: PathBuf,
     },
+    /// Write a native trace's browser form: one file the site fetches
+    /// (docs/trace-format.md), each token's text included when a
+    /// tokenizer is given.
+    ToBrowser {
+        /// The native trace directory.
+        from: PathBuf,
+        /// The file to write (`.rtb`).
+        to: PathBuf,
+        /// A tokenizer.json, or `auto`: the trace's model at its
+        /// revision in the Hugging Face cache.
+        #[arg(long)]
+        tokenizer: Option<String>,
+    },
+    /// Write the native trace a browser form holds.
+    FromBrowser {
+        /// The browser form (`.rtb`).
+        from: PathBuf,
+        /// The directory to write.
+        to: PathBuf,
+        /// The largest hidden-state shard, in MiB.
+        #[arg(long, default_value_t = 1024)]
+        shard_mib: usize,
+    },
     /// Describe a trace: its form, metadata, arrays and models.
     Info {
         /// The trace directory.
@@ -282,6 +306,16 @@ fn main() -> anyhow::Result<()> {
         }
         Command::Trace(TraceCommand::ToText { from, to }) => read(&from)?.write_text(&to)?,
         Command::Trace(TraceCommand::Info { dir }) => info(&dir)?,
+        Command::Trace(TraceCommand::ToBrowser {
+            from,
+            to,
+            tokenizer,
+        }) => browser::to_browser(&from, &to, tokenizer.as_deref())?,
+        Command::Trace(TraceCommand::FromBrowser {
+            from,
+            to,
+            shard_mib,
+        }) => browser::from_browser(&from, &to, shard_mib)?,
         Command::Capture {
             tokens,
             out,

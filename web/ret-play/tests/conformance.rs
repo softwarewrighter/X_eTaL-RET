@@ -95,3 +95,37 @@ fn every_library_demo_on_disk_is_embedded() {
     assert_eq!(embedded, on_disk);
     assert_eq!(on_disk.len(), 8, "{on_disk:?}");
 }
+
+#[test]
+fn a_program_binds_the_selected_rows_exactly() {
+    // 3-4-5 and 0-1: norms 5 and 1.
+    let p = ret_play::program("two steps", &[3.0, 4.0, 0.0, 1.0], 2, ret_play::NORM);
+    assert!(
+        p.starts_with("# z: two steps, 2 steps of 2 values\nz := 2 2 r_eshape 3.0 4.0 0.0 1.0\n")
+    );
+    let o = ret_play::run(&p);
+    assert_eq!((o.out.as_str(), o.err.as_str()), ("5.0 1.0\n", ""));
+    // An f32 that no short decimal holds comes through as the f32 it is.
+    let x = 0.1f32;
+    let o = ret_play::run(&ret_play::program("one", &[x, -2.5e-8], 2, "z"));
+    assert_eq!(o.err, "");
+    let printed: Vec<f64> = o
+        .out
+        .split_whitespace()
+        .map(|t| t.parse().unwrap())
+        .collect();
+    assert_eq!(printed, vec![x as f64, -2.5e-8f32 as f64]);
+}
+
+#[test]
+fn a_program_can_use_the_libraries() {
+    let p = ret_play::program(
+        "one step",
+        &[1.0, 2.0, 3.0],
+        3,
+        "\"tn:\" u_se< \"Tensor\"\ntn:r_ankOf z",
+    );
+    let o = ret_play::run(&p);
+    assert_eq!(o.err, "", "{p}");
+    assert_eq!(o.out.trim(), "2");
+}

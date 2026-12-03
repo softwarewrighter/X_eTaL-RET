@@ -6,6 +6,8 @@
 # stderr; the last line (stdout) is the binary's Commit line.
 #   scripts/xetal.sh
 #   XETAL_SOURCE=../X_eTaL scripts/xetal.sh   # clone from a local checkout
+#   XETAL_CLONE_ONLY=1 scripts/xetal.sh       # the clone only, no build (the site's
+#                                             # build needs only its sources)
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 commit="$(tr -d '[:space:]' < "$root/XETAL_COMMIT")"
@@ -24,6 +26,8 @@ if [ -n "$(git -C "$clone" status --porcelain)" ]; then
     echo "xetal: work/xetal has local changes; never edit the clone" >&2
     exit 1
 fi
+
+[ -n "${XETAL_CLONE_ONLY:-}" ] && { echo "xetal: work/xetal at ${commit:0:8} (not built)"; exit 0; }
 
 # Already built at this commit: nothing to do (the build reports the
 # pinned X_eTaL's own manifest warnings on every run otherwise).

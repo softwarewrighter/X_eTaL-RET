@@ -1,7 +1,10 @@
 # Build the site from committed files (site/, the docs) with
 # scripts/pages.py and deploy it to GitHub Pages, on every push to main.
 # Nothing heavy runs here: no traces, no model, no GPU; the site's data
-# are exported locally (just site-data) and committed.
+# are exported locally (just site-data, just site-traces) and committed.
+# The live explorer (web/ret-web) is built here with trunk from the
+# pinned X_eTaL, X_eTaL-tensors and X_eTaL-libraries sources (cloned by
+# scripts/web-build.sh), with the Rust rust-toolchain.toml names.
 name: pages
 
 on:
@@ -24,6 +27,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            web/target
+          key: web-${{ hashFiles('rust-toolchain.toml', 'web/Cargo.lock', 'XETAL_COMMIT') }}
+      - name: Rust (rust-toolchain.toml) and trunk
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          mkdir -p "$HOME/.local/bin"
+          curl -sSfL https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$HOME/.local/bin" trunk
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/trunk" --version
       - run: uv run --script scripts/pages.py
       - uses: actions/upload-pages-artifact@v3
         with:

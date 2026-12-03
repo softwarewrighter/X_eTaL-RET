@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# The clones (work/) and the site's workspace (web/) are workspaces of their own.
+exclude = ["work", "web"]
 
 [workspace.package]
 edition = "2024"

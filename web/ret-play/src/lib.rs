@@ -67,3 +67,23 @@ pub fn check(src: &str) -> Vec<String> {
     install();
     xetal_play::check(src)
 }
+
+/// The expression the explorer starts with: each selected step's
+/// Euclidean norm: its squares summed along axis 2, the values, then
+/// the square root.
+pub const NORM: &str = "s_qrt '+ r_/_2 z * z";
+
+/// A program that binds `z` to `rows` (`n` steps of `dim` values,
+/// row-major; a matrix `[n, dim]`), then evaluates `expr` (one line or
+/// several; what each top-level line gives is printed). Each value is
+/// written as the shortest decimal of its f64 widening, so X_eTaL holds
+/// exactly the stored f32. `what` says in a comment where `z` came from.
+pub fn program(what: &str, rows: &[f32], dim: usize, expr: &str) -> String {
+    let n = rows.len().checked_div(dim).unwrap_or(0);
+    let values: Vec<String> = rows.iter().map(|&x| format!("{:?}", x as f64)).collect();
+    format!(
+        "# z: {what}, {n} steps of {dim} values\nz := {n} {dim} r_eshape {}\n{}\n",
+        values.join(" "),
+        expr.trim_end()
+    )
+}

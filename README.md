@@ -2,7 +2,9 @@
 
 **Live site: [softwarewrighter.github.io/X_eTaL-RET](https://softwarewrighter.github.io/X_eTaL-RET/)**
 -- an explorer of Pythia-160M's hidden states and RET's macrostates on
-stories with planted scene changes, the replication of the paper's
+stories with planted scene changes (and a
+[live one](https://softwarewrighter.github.io/X_eTaL-RET/explore/) that
+computes on the macrostates in X_eTaL, in your browser), the replication of the paper's
 Pythia-160M numbers, charts of every experiment, and all results so far.
 
 **Blog series: [Deep Learning](https://blog.softwarewrighter.com/series/#deep-learning)** -- research papers
@@ -95,6 +97,7 @@ just replicate             # the paper's closure and boundary numbers from the t
 just release-traces        # package the planted-scene traces for download (reproducible)
 cargo run --release -p ret-cli -- trace info fixtures/gas      # describe a trace
 cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native   # convert it
+cargo run --release -p ret-cli -- trace to-browser work/traces/T site/data/traces/T.rtb --tokenizer auto   # one file for the site
 ```
 
 `ret train` writes a run directory: `meta.json` (settings, model, data,
@@ -115,8 +118,23 @@ for `wasm32-unknown-unknown`. A conformance test runs every library
 demo through it and requires the output its baseline recorded, so the
 browser computes what the gate checks.
 
+`web/ret-web` is the live explorer built on it (Yew, WebAssembly, served
+at `explore/`). It fetches the planted-scene traces from
+`site/data/traces/`, in the browser form `ret trace to-browser` writes:
+one file per trace holding its metadata, each story's tokens and their
+text, and the stored values (docs/trace-format.md). Pick a story and
+scrub its tokens, with each scene colored. Choose which steps to take:
+the token, its scene, the story up to it, or all of it. Then run an
+X_eTaL expression on their RET macrostates. The program shows as it
+ran, with `z` bound exactly to the stored values. `?run` in the address
+runs it on opening.
+
 ```sh
-just test-web              # fmt, no warnings, clippy, the conformance test, the wasm32 build
+just test-web              # fmt, no warnings, clippy, the tests, the wasm32 build
+just site-traces           # export the explorer's traces (needs work/traces and Pythia's tokenizer)
+just pages                 # the site into pages/, the live explorer (trunk) into pages/explore/
+just web-smoke             # the built explorer in headless Chrome: a run's output against a native computation
+just serve-pages           # serve it at http://localhost:8000/X_eTaL-RET/
 ```
 
 ## Build and test
@@ -150,7 +168,7 @@ that puts every library used here in reach of your own `xetal`.
 | `experiments/` | experiment programs and their recorded outputs |
 | `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`) |
 | `crates/` | the native tools (Rust, Candle): Tier B |
-| `web/` | the site's Rust crates, a workspace of their own: `ret-play`, X_eTaL's engine (from the pinned clone) with this repository's libraries embedded, for the browser |
+| `web/` | the site's Rust crates, a workspace of their own: `ret-play`, X_eTaL's engine (from the pinned clone) with this repository's libraries embedded, for the browser; `ret-web`, the live explorer |
 | `site/` | the live site's pages, scripts and data (built by `scripts/pages.py`, deployed by GitHub Actions) |
 | `scripts/` | the logic behind the `just` recipes |
 | `docs/plan.md` | the decisions and the roadmap |
