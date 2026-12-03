@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 15:14 `chore` complete Saga 3 step 4 (views)
+
 - 15:12 `feat` views (Saga 3 step 4): the live explorer shows the raw hidden states and RET's macrostates at depth 1 and 0 (all six planted-scene traces now in site/data/traces), each as the paper's similarity matrix with the story's boundary contrast, a path in a 2-D PCA (bases fitted natively, site/data/pca.json, since X_eTaL's bl:p_ca takes 3.4 s on the RET rows) and a heatmap of its values; Play (`?play`) moves the cursor with tokens, phase and every view following; crates/ret-views holds the boundary metric (moved from ret-model, re-exported) and the projection, tested against the recorded contrasts and planted.json; explorer.html now redirects to explore/ (redirect pages in pages.py), explorer.js removed; web-smoke checks contrasts, canvases, Play and the redirect
 
 - 14:24 `chore` complete Saga 3 step 3 (phases)

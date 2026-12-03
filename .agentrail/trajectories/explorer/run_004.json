@@ -1,0 +1,11 @@
+{
+  "task_type": "explorer",
+  "state": {
+    "number": 4,
+    "step": "views"
+  },
+  "action": "Read the JS explorer to match it; timed X_eTaL PCA to choose export; moved the metric into a wasm-safe crate and tested it against recorded numbers; canvases via ImageData; headless Chrome screenshot and ?play smoke; gate",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-03T15:14:44"
+}
