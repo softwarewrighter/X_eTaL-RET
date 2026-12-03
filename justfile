@@ -131,6 +131,10 @@ train *ARGS:
 replicate *PARTS:
     scripts/replicate.sh {{PARTS}}
 
+# Package the planted-scene traces for download (work/release/planted-traces.tar.gz, reproducible); --upload TAG publishes it as a GitHub release asset
+release-traces *ARGS:
+    scripts/release-traces.sh {{ARGS}}
+
 # Export the site's data from recorded results and traces (site/data, committed; needs work/traces)
 site-data:
     uv run --project reference/python python3 scripts/site_data.py

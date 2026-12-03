@@ -266,10 +266,12 @@ to rank representations.
 
 ### Deferred from Saga 1
 
-- The numbered educational demos and the static GitHub Pages site
-  (originally step 10), until after Saga 2.
+- The numbered educational demos (originally step 10), until after
+  Saga 3 (the user, 2026-12-02). The static GitHub Pages site was done
+  in Saga 2 step 7.
 - The experiments proposed after step 8 (a gas with collisions, an MLP
-  encoder, validated probes), to be planned after Saga 2.
+  encoder, validated probes): after Saga 3 (the user chose Saga 3 next,
+  2026-12-02).
 
 ### Proposed after the first experiment (2026-12-01; the user: "native-GPU saga first then plan the others": Saga 2 next, these planned after it)
 
@@ -290,7 +292,7 @@ physics. Candidate steps, to be planned after Saga 2 (the user's decision,
 3. Probes with a ridge chosen on validation trajectories, more
    trajectories, a second split seed (affordable once ask X1 lands).
 
-## Saga 2 -- native: Tier B and Pythia-160M  [ACTIVE]
+## Saga 2 -- native: Tier B and Pythia-160M  [DONE 2026-12-02]
 
 The research's first real milestone, minus the browser: Pythia-160M
 activations captured, RET trained natively on Metal and CUDA, parity
@@ -315,9 +317,71 @@ saga.
 | 7 | pages | super | (inserted, the user's request, done) the live site, deployed by GitHub Actions on every push to main (the user set Pages to Actions): explorer of Pythia-160M's layer-6 hidden states on the planted scenes (tokens, similarity, PCA; first-token and first-full-stop outliers set aside and named), charts of every recorded experiment, the docs rendered; data exported by scripts/site_data.py and committed; `just pages`, `site-data`, `serve-pages`; checked in the gate |
 | 8 | gpu-training | super (Metal); the rtx3090 lane (CUDA) | (done on Metal; CUDA handed to the lane, docs/cuda-lane.md) `ret train` and `just train`: the paper's Pythia run, 3,000 steps in 15,792 s (6,225 tokens/s, 1.4 GiB) on super; held-out loss 0.946 to 0.163 (lowest 0.119 at step 400; the macrostates' spread grows eightfold, so loss per standard deviation, 1.20 to 0.20, is the comparable measure); no collapse (effective rank 113, 40 at step 1,000, 58 at the end; smallest variance 0.24); record in runs/pythia160m-l6, the site's Training page; was: the paper's Pythia run (batch 64, 3000 steps, AdamW 3e-4, warmup 300, cosine to 10%) on Metal; the same on CUDA in its lane; docs/gpu-backends.md with measured differences and throughput; tolerances fixed |
 | 9 | replicate | super | (done) reproduced: boundary contrast RET 0.621 against the paper's 0.643 (raw states 0.082; this project's stories 0.705); closure by the reference's protocol 0.941 / 0.934 / 0.916 on the Pile / TinyStories / NuminaMath (test 0.942 / 0.942 / 0.916), inside the paper's 0.908-0.979, ahead of hPCA and raw (0.26-0.60) by 0.33-0.41 on the paper's sets; depth 0 (this project's encoder ablation; the paper's depth-0 row is its predictor's) loses most of both (closure 0.57-0.64, contrast 0.154); not reproduced: the sharpness drop is negative; TinyStories' file-order splits differ by 0.04-0.09; T-SAE not trained; `ret closure`, `ret boundary`, `ret encode`, `just replicate`; runs/replicate, runs/pythia160m-l6-d0; docs/experiments.md section 2, docs/results.md section 7; the live site's explorer (raw, RET depth 1 and 0) and Replication page; was: closure R^2 of RET against hPCA by the paper's protocol on Pythia-160M, the planted-boundary contrast (paper: RET about 0.64), depth 0 against depth 1; reproduced or the gap explained; the live site shows RET's macrostates on the planted scenes beside the raw states, and the replication's numbers beside the paper's |
-| 10 | native-retro | super | retro; traces published as downloadable files; then the deferred Saga 1 work and the proposed experiments planned with the user |
+| 10 | native-retro | super | (done) the retro below; the planted-scene traces published as a GitHub release (planted-traces-1: the paper's six stories and this project's six, raw layer-6 states and RET's macrostates at depth 1 and 0, 2.7 MB, reproducible, `just release-traces`; the user chose a release and these traces only, 2026-12-02); Saga 3 next (the user, 2026-12-02), reviewed and initialized; was: retro; traces published as downloadable files; then the deferred Saga 1 work and the proposed experiments planned with the user |
 
-## Saga 3 -- the trajectory explorer (WASM)
+### Retro
+
+*Delivered.* Tier B, a native lab in Rust on Candle: five crates
+(ret-backend, ret-trace, ret-model, ret-capture, ret-cli) with tests on
+the CPU and Metal in the gate; Tier A reproduced in Candle to 1.5e-13
+in f64; the authors' code run in an isolated uv environment to make
+fixtures, and Tier B equal to it (the depth-0 and depth-1 encoders to
+about 1e-15, gradients included); a GPT-NeoX forward of our own
+capturing Pythia-160M's layer 6 within 1.9e-6 of the paper's extractor
+(f32); the paper's Pythia run on Metal (3,000 steps, 4 h 23 min) and a
+depth-0 ablation run; the closure, PCA and boundary measurements, the
+last equal to the reference's own functions to 1e-12; the live site
+(inserted at the user's request) with the explorer, the Training and
+Replication pages, deployed by GitHub Actions; the planted-scene traces
+as a release.
+
+*The result.* The paper's two Pythia-160M numbers are reproduced: the
+boundary contrast 0.621 against its 0.643 (within a standard error),
+and closure 0.916 to 0.941 on three datasets, inside its 0.908 to
+0.979, far ahead of PCA and the raw states (0.26 to 0.60). The
+encoder's one attention layer carries both: at depth 0 closure falls
+to 0.57 to 0.64 and the contrast to 0.154. Unlike Saga 1's gas, the
+language model's macrostate is closed *and* carries structure people
+can name (the scenes).
+
+*What worked.* Tier A as the oracle: a hand-derived f64 model caught a
+real defect (Candle's `gelu_erf` backward constant) that no tolerance
+on f32 would have. Fixtures from the authors' own code, extracted by
+`ast` where their scripts import plotting libraries, settled every
+protocol question by test rather than by reading. Pushing intermediate
+results to the live site as each fit landed kept the user informed
+during the long runs.
+
+*What cost the most.* GPU time on one machine: the two training runs
+(4.4 h and 3.4 h) and 60 closure fits (3 to 58 minutes each) shared one
+Metal GPU for about a day. Metal's gaps: no f64 (every f64 value
+computed on the CPU), conversions of contiguous f32 to f64 missing,
+and an f16 overflow in attention scores (scores kept in f32). Two
+errors of this saga's own: the paper's "depth 0" row read as the
+encoder's (it is the predictor's; the ablation stays, as this
+project's), and running scripts edited in place (now: a new file, then
+`mv`). A push raced another session's; a rebase resolved it.
+
+*Asks.* None new in the X_eTaL repositories (X1, R1-R3 stay open). The
+Candle `gelu_erf` defect is recorded in docs/gpu-backends.md, not
+reported (the user's call). The CUDA run waits for the rtx3090 lane
+(docs/cuda-lane.md).
+
+*What moved.* Step 7 (the live site) was inserted, which also did Saga
+1's deferred static site. The closure's document sets (TinyStories,
+NuminaMath) were added in step 9, after the paper's code showed its
+Pythia closure is measured there, and before any of their numbers. The
+depth-0 comparison became this project's own ablation. T-SAE was not
+trained.
+
+*What to watch.* The reference's sharpness drop came out negative
+(RET -0.286): read the contrast, which compares whole scenes. Split
+documents at random, not in file order (TinyStories' file-order splits
+differ by 0.04 to 0.09). RET's closure predictors were still improving
+at 4,000 steps: the cap, not the predictor, bounds the number. Report
+the collapse watch beside every closure number.
+
+## Saga 3 -- the trajectory explorer (WASM)  [NEXT: the user, 2026-12-02]
 
 The public demo the research prioritizes: recorded traces replayed in
 the browser on X_eTaL's own engine (R16). Phases: k-means to 64
@@ -327,6 +391,25 @@ occupancy, the transition matrix, predicted versus actual
 trajectories, synchronized animation, and two responses to one
 question compared (iterative sum, closed form, pairing, a mistake and
 a backtrack). Import and export of trace files.
+
+Built as X_eTaL-tensors' live site is (its T15): the browser runs
+X_eTaL's engine from the pinned clone, never a reimplementation, and
+what it computes is checked against the gate. Phases and other fits on
+large traces are computed natively (Tier B) and only their results
+published (R16); only published traces are replayed (the release's, and
+new ones of text this project writes or may redistribute; never Pile
+text). Hosts: super.
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | engine | `crates/ret-play`: X_eTaL's live-demo engine (`xetal-play`) by path from `work/xetal` at `XETAL_COMMIT`, this repository's libraries and the pinned tensor libraries embedded; every library demo through it equals its recorded baseline (conformance test in the gate) |
+| 2 | app-shell | `crates/ret-web`, a Yew app at the site's explore/ page: load a published trace (the planted-traces release, in a compact browser form exported by `ret`), pick a story, scrub its tokens; built and deployed by the Pages workflow; the existing JavaScript explorer kept until this one does all it does |
+| 3 | phases | `ret phases`: the reference's clustering (mean-centered, normalized macrostates; mini-batch k-means to 64; average linkage of the centers to 12 groups), checked against the reference's code (scikit-learn under uv) on a fixture; fitted natively on RET's TinyStories and NuminaMath macrostates; the centers published; in the browser: tokens colored by phase, occupancy, the transition matrix; group names, if any, written by hand from prototypical spans and labeled as this project's |
+| 4 | views | the macrostate heatmap, a 2-D projection (PCA of the published macrostates), synchronized animation of tokens, trajectory and phase |
+| 5 | rollout | predicted against actual: the trained predictor (step 3,000 of runs/pythia160m-l6; it must then be published, which the user declined for the models at Saga 2's end, so ask first) run in the browser by Ret's predictor in X_eTaL, equal to Tier B on the same inputs (a test); one- and multi-step rollouts beside the actual trajectory, with their R^2 |
+| 6 | two-responses | two responses to one question (iterative sum against closed form; pairing; a mistake and a backtrack), written here and labeled as written, run through Pythia-160M teacher-forced (it does not produce them), captured, encoded, released; compared side by side in phases and trajectories |
+| 7 | trace-io | import and export of trace files in the browser (the text form of docs/trace-format.md, and the release's native form converted by `ret`); a user's own trace replayed |
+| 8 | explorer-retro | the site led by the explorer; a retro; the next saga (the deferred experiments and demos, or Saga 4) planned with the user |
 
 ## Saga 4 -- closure and geometry
 

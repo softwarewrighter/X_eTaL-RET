@@ -70,7 +70,10 @@ Metal reproduces the paper's numbers: the planted-boundary contrast
 0.621 against the paper's 0.643 (raw hidden states 0.082), and closure
 0.92 to 0.94 on the Pile, TinyStories and NuminaMath against 0.26 to
 0.60 for PCA and the raw states. With its attention layer removed, the
-encoder loses most of both. Every number this project publishes
+encoder loses most of both. The traces behind the boundary result (the
+twelve planted-scene stories: Pythia-160M's layer-6 states and RET's
+macrostates) are downloadable from the
+[planted-traces-1 release](https://github.com/softwarewrighter/X_eTaL-RET/releases/tag/planted-traces-1). Every number this project publishes
 comes from a recorded run, beside matched baselines (random projection,
 PCA, temporal averaging, autoencoders), with negative results kept.
 
@@ -89,6 +92,7 @@ just parity                # Tier B against Tier A on the fixtures: f64 to 1e-9,
 just prepare-data pile-run # the Pythia run's 192,500 Pile chunks (downloads from the Hugging Face hub)
 just train                 # the paper's Pythia-160M RET run on the GPU, Pythia's states extracted in the loop (hours)
 just replicate             # the paper's closure and boundary numbers from the trained runs (hours)
+just release-traces        # package the planted-scene traces for download (reproducible)
 cargo run --release -p ret-cli -- trace info fixtures/gas      # describe a trace
 cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native   # convert it
 ```

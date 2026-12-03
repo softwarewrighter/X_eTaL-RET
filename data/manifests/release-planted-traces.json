@@ -1,0 +1,14 @@
+{
+  "file": "planted-traces.tar.gz",
+  "release": "https://github.com/softwarewrighter/X_eTaL-RET/releases/tag/planted-traces-1",
+  "tag": "planted-traces-1",
+  "producer": "scripts/release-traces.sh (just release-traces)",
+  "bytes": 2725548,
+  "sha256": "dcb071a0bea8165270c0aca64882711d80cad0e85ccad7488b49a58a0dd54c2b",
+  "traces": [
+    "paper-stories", "paper-stories-pythia160m-l6", "paper-stories-pythia160m-l6-d0",
+    "planted-scenes", "planted-scenes-pythia160m-l6", "planted-scenes-pythia160m-l6-d0"
+  ],
+  "licenses": "the paper's stories MIT (the RET reference code); this project's prompts, traces and macrostates MIT (this repository); Pythia-160M Apache-2.0",
+  "reproducible": "the same traces give the same bytes (fixed times, sorted entries, gzip -n)"
+}
