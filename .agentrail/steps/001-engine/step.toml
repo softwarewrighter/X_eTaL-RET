@@ -1,6 +1,6 @@
 number = 1
 slug = "engine"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 3 step 1 (explorer): engine. Host: super.
 
@@ -8,5 +8,6 @@ crates/ret-play, as X_eTaL-te..."""
 role = "production"
 context_files = []
 created_at = "2026-12-02T18:37:11"
+completed_at = "2026-12-02T18:54:16"
 task_type = "explorer"
-commits = []
+commits = ["acd008c5a2b11bcf0e2d7867f4bfe59171e6df82"]
