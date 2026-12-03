@@ -1,0 +1,11 @@
+{
+  "task_type": "explorer",
+  "state": {
+    "number": 2,
+    "step": "app-shell"
+  },
+  "action": "Followed X_eTaL-tensors' tensors-web; TDD on the format, CLI round trip and select logic; checked against the real traces and HF token text; mutation-checked the page check; headless Chrome smoke and screenshot; gate",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-03T10:21:05"
+}

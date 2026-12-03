@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 10:21 `chore` complete Saga 3 step 2 (app-shell)
+
 - 10:17 `feat` the live explorer's shell (Saga 3 step 2, app-shell): web/ret-web, a Yew app at explore/ that fetches the planted-scene traces, picks a story, scrubs its tokens with their text and scenes, and runs an X_eTaL expression on the selected RET macrostates through ret-play, the program shown as it ran; the browser form of a trace (crates/ret-pack; `ret trace to-browser` with each token's text from Pythia's tokenizer, `from-browser`; a byte-for-byte round trip, tested), the two macrostate traces in site/data/traces; trunk build in scripts/pages.py (so in the gate and the Pages workflow, which now installs Rust and trunk); `just site-traces`, `web-build`, `web-smoke`; serve-pages serves under the site's base through uv; the root workspace excludes work/ and web/
 
 ## 2026-12-02

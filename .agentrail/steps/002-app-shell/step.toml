@@ -1,6 +1,6 @@
 number = 2
 slug = "app-shell"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 3 step 2 (explorer): app-shell. Host: super.
 
@@ -8,5 +8,6 @@ crates/ret-web, a Yew app ..."""
 role = "production"
 context_files = []
 created_at = "2026-12-02T18:37:11"
+completed_at = "2026-12-03T10:21:05"
 task_type = "explorer"
-commits = []
+commits = ["349bcacb5929926d9ac89532be5c4993feb99c1d"]
