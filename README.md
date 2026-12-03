@@ -123,7 +123,18 @@ browser computes what the gate checks.
 at `explore/`). It fetches the planted-scene traces from
 `site/data/traces/`, in the browser form `ret trace to-browser` writes:
 one file per trace holding its metadata, each story's tokens and their
-text, and the stored values (docs/trace-format.md). Pick a story and
+text, and the stored values (docs/trace-format.md). There are three
+representations: Pythia-160M's raw layer-6 hidden states, and RET's
+macrostates at depth 1 and at depth 0. Each is shown beside the raw
+states as the paper's similarity matrix with the story's boundary
+contrast, the story's path in a 2-D PCA, and a heatmap of its values.
+Play moves the cursor through the story, and the tokens, phases,
+matrices, path and heatmap follow it (`?play` starts it on opening).
+The numbers come from `crates/ret-views`, the same code the native
+tools use, and its tests check them against the recorded results. The
+PCA bases are fitted natively (`site/data/pca.json`): X_eTaL's own
+`bl:p_ca` takes 3.4 s on the RET rows, too slow to run in the page.
+The JavaScript explorer it replaced redirects here. Pick a story and
 scrub its tokens, with each scene colored. Choose which steps to take:
 the token, its scene, the story up to it, or all of it. Then run an
 X_eTaL expression on their RET macrostates. The program shows as it
@@ -137,9 +148,9 @@ transitions, and how often the phase changes where a scene starts.
 
 ```sh
 just test-web              # fmt, no warnings, clippy, the tests, the wasm32 build
-just site-traces           # export the explorer's traces (needs work/traces and Pythia's tokenizer)
+just site-traces           # export the explorer's traces, raw and RET at depth 1 and 0 (needs work/traces and Pythia's tokenizer)
 just pages                 # the site into pages/, the live explorer (trunk) into pages/explore/
-just web-smoke             # the built explorer in headless Chrome: a run's output against a native computation
+just web-smoke             # the built explorer in headless Chrome: a run, a phase, the contrasts and Play against native numbers
 just serve-pages           # serve it at http://localhost:8000/X_eTaL-RET/
 ```
 

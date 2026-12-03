@@ -244,6 +244,7 @@ against the reference's 16).
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |
 | `ret phases fit`, 64 clusters on 1,344,677 macrostates of 128 (CPU, one thread) | 15 s |
+| X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
 
 ## Not yet measured
 

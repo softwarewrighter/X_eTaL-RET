@@ -14,7 +14,11 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
   project's six) in each representation (raw hidden states, RET at
   depth 1 and 0 when traced): tokens, scene starts, the paper's
   median-centered cosine matrix, a 2-D PCA, the recorded boundary
-  contrast (runs/replicate).
+  contrast (runs/replicate). The live explorer computes these itself
+  from the published traces; crates/ret-views' tests check it against
+  this file.
+- pca.json: the 2-D PCA bases (mean and two components, per
+  representation) the live explorer projects each story onto.
 - replication.json: the closure fits (runs/replicate/closure-*.json),
   the representation each width sweep chose by validation, and the
   boundary contrasts, beside the paper's numbers.
@@ -76,6 +80,10 @@ REPS = [("raw", "", "raw", "Raw hidden states (768)"), ("ret", "-pythia160m-l6",
         ("ret_d0", "-pythia160m-l6-d0", "pythia160m-l6-d0", "RET macrostates, depth 0 (128)")]
 
 
+# The PCA bases planted() fits, per representation, for site/data/pca.json.
+BASES: dict = {}
+
+
 def planted() -> dict:
     """Every planted-scene story of both sets in every representation
     whose trace and recorded boundary result exist: the median-centered
@@ -107,6 +115,7 @@ def planted() -> dict:
         mean = allu.mean(0)
         _, _, vt = np.linalg.svd(allu - mean, full_matrices=False)
         reps.append({"name": name, "label": label, "mean_contrast": {sl: mc for _, sl, *_, mc in loaded}})
+        BASES[name] = {"label": label, "mean": mean.tolist(), "components": vt[:2].tolist()}
         for k, (trace, set_label, line, h, bos, rec) in enumerate(units):
             u = unit_rows(h)
             if len(stories) < len(units):  # the first representation names the stories
@@ -223,4 +232,10 @@ if __name__ == "__main__":
         (OUT / "replication.json").write_text(json.dumps(replication(), indent=1) + "\n")
     p = planted()
     (OUT / "planted.json").write_text(json.dumps(p, separators=(",", ":")) + "\n")
+    # The live explorer projects each story's unit rows (median-centered,
+    # normalized, BOS dropped) onto these: X_eTaL's own PCA (bl:p_ca) takes
+    # 3.4 s natively on the RET rows and far longer on the raw ones.
+    (OUT / "pca.json").write_text(json.dumps({
+        "what": "2-D PCA of every planted-scene story's rows, median-centered per story and L2-normalized, the BOS dropped; fitted per representation on all twelve stories (numpy SVD, scripts/site_data.py)",
+        "bases": BASES}, separators=(",", ":")) + "\n")
     print("site/data: experiments.json, training.json, planted.json (" + "; ".join(f"{r['name']} {r['mean_contrast']}" for r in p["reps"]) + ")")

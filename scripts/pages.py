@@ -32,7 +32,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/softwarewrighter/X_eTaL-RET"
 DOCS = ["results", "experiments", "ELI5-paper", "ELI5-project", "paper-analysis", "gpu-backends", "trace-format", "mathematics", "phases"]
-NAV = [("index.html", "Home"), ("explore/", "Live explorer"), ("explorer.html", "Explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("replication.html", "Replication"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
+NAV = [("index.html", "Home"), ("explore/", "Live explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("replication.html", "Replication"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
 
 
 def commit() -> str:
@@ -125,6 +125,15 @@ def build(out: Path) -> None:
             shutil.copy2(f, dest)
     for f in site.glob("*.html"):
         text = f.read_text()
+        r = re.match(r"<!-- redirect: (\S+) -->\n", text)
+        if r:
+            # A page that has moved: a redirect, with a link for readers
+            # whose browsers do not follow it.
+            url = html.escape(r.group(1))
+            (out / f.name).write_text(f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Moved</title>\n'
+                                      f'<meta http-equiv="refresh" content="0; url={url}">\n<link rel="canonical" href="{url}">\n</head>\n'
+                                      f'<body>\n<p>This page has moved to <a href="{url}">{url}</a>.</p>\n</body>\n</html>\n')
+            continue
         m = re.match(r"<!-- page: (.*?) -->\n", text)
         (out / f.name).write_text(layout(m.group(1) if m else f.stem, text[m.end() if m else 0:], 0))
     for name in DOCS:
@@ -155,14 +164,29 @@ def check(out: Path) -> list[str]:
                 problems.append(f"{js.name}: fetches {ref}, which does not exist")
             else:
                 json.loads(target.read_text())
-    # The live explorer fetches the traces its source names (SETS).
+    # The live explorer fetches each set's trace in each representation
+    # its source names (SETS: trace, label; REPS: suffix, label, name).
     app = (ROOT / "web" / "ret-web" / "src" / "main.rs").read_text()
-    for name in re.findall(r'\("([a-z0-9-]+)", "[^"]+"\),', app):
+    sets = re.findall(r'^    \("([a-z0-9-]+)", "[^"]+"\),$', app, re.M)
+    suffixes = re.findall(r'^    \("([a-z0-9-]*)", "[^"]+", "[a-z0-9_]+"\),$', app, re.M)
+    if not sets or not suffixes:
+        problems.append("explore/: cannot read SETS and REPS from web/ret-web/src/main.rs")
+    for name in [s + x for s in sets for x in suffixes]:
         target = out / "data" / "traces" / f"{name}.rtb"
         if not target.exists():
             problems.append(f"explore/: fetches data/traces/{name}.rtb, which does not exist")
         elif not target.read_bytes().startswith(b"ret-trace-browser 1\n"):
             problems.append(f"data/traces/{name}.rtb: not a browser trace of version 1")
+    # And the PCA bases it projects onto, one per representation.
+    if '"../data/pca.json"' in app:
+        target = out / "data" / "pca.json"
+        if not target.exists():
+            problems.append("explore/: fetches data/pca.json, which does not exist")
+        else:
+            names = re.findall(r'^    \("[a-z0-9-]*", "[^"]+", "([a-z0-9_]+)"\),$', app, re.M)
+            missing = [n for n in names if n not in json.loads(target.read_text()).get("bases", {})]
+            if missing:
+                problems.append(f"data/pca.json: no basis for {', '.join(missing)}")
     # And the phases its source names (PHASES), a fit of `ret phases fit`.
     for name in re.findall(r'const PHASES: &str = "([a-z0-9-]+)";', app):
         target = out / "data" / "phases" / f"{name}.json"

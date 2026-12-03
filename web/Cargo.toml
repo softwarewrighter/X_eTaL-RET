@@ -24,10 +24,12 @@ xetal-grid = { path = "../work/xetal/components/view/crates/xetal-grid" }
 ret-play = { path = "ret-play" }
 ret-pack = { path = "../crates/ret-pack" }
 ret-phases = { path = "../crates/ret-phases" }
+ret-views = { path = "../crates/ret-views" }
+serde_json = "1.0.154"
 yew = { version = "0.21", features = ["csr"] }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
-web-sys = { version = "0.3", features = ["Window", "Response", "HtmlTextAreaElement", "HtmlInputElement"] }
+web-sys = { version = "0.3", features = ["Window", "Response", "HtmlTextAreaElement", "HtmlInputElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "ImageData", "DomRect", "Element"] }
 gloo-timers = "0.3"
 console_error_panic_hook = "0.1"

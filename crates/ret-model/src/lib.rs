@@ -12,7 +12,7 @@
 //! layer, equal to the reference's), and [`Trainer`] trains on one batch
 //! at a time with the collapse watch ([`watch`]), as the Pythia run does.
 
-pub mod boundary;
+pub use ret_views::boundary;
 pub mod closure;
 pub mod forward;
 pub mod optim;

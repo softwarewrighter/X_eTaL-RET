@@ -83,6 +83,20 @@ pub fn group_color(g: usize) -> &'static str {
     G[g % G.len()]
 }
 
+/// A strong color for cluster `c`: its hue, dark enough for a point.
+pub fn cluster_ink(c: usize) -> String {
+    format!("hsl({:.0}, 70%, 42%)", (c as f64 * 137.508) % 360.0)
+}
+
+/// A strong color for group `g` (the same hues as `group_color`).
+pub fn group_ink(g: usize) -> &'static str {
+    const G: [&str; 12] = [
+        "#1c7ed6", "#e8590c", "#0ca678", "#e03131", "#7048e8", "#f08c00", "#2f9e44", "#d6336c",
+        "#495057", "#1098ad", "#c99a00", "#37b24d",
+    ];
+    G[g % G.len()]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -107,5 +121,7 @@ mod tests {
         assert_ne!(cluster_color(0), cluster_color(1));
         assert_ne!(group_color(0), group_color(1));
         assert_eq!(group_color(12), group_color(0));
+        assert_ne!(cluster_ink(3), cluster_color(3));
+        assert_eq!(group_ink(13), group_ink(1));
     }
 }

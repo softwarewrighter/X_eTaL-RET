@@ -5,7 +5,10 @@
 # story's first step) print the norm computed here from the same file;
 # and the first step's phase, assigned in the browser, must be the one
 # `ret phases assign` gives (work/phases/assign-paper-stories.json, from
-# just phases).
+# just phases); the first story's boundary contrast, computed in the
+# browser, must be the recorded one in the raw states and in RET's
+# (runs/replicate/boundary-*.json, from ret boundary); the views'
+# canvases must be there; and the old explorer page must redirect here.
 # Serves pages/ locally under /X_eTaL-RET/, the base it is built for.
 # Needs Google Chrome (CHROME overrides); not in the gate.
 #   scripts/web-smoke.sh
@@ -42,5 +45,19 @@ s = json.load(open(sys.argv[1]))["stories"][0]
 print("cluster %d (group %d)" % (s["clusters"][0], s["groups"][0]))' "$root/work/phases/assign-paper-stories.json")"
 grep -q "$phase" <<<"$got" || { echo "FAIL: the first step's phase is not '$phase'"; fail=1; }
 grep -q 'Where a scene starts' <<<"$got" || { echo "FAIL: no phase summary"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase)"
+for rep in raw pythia160m-l6; do
+  c="$(uv run --no-project python3 -c '
+import json, sys
+print("%.3f" % json.load(open(sys.argv[1]))["stories"][0]["contrast"])' "$root/runs/replicate/boundary-$rep.json")"
+  grep -q "<strong>$c</strong>" <<<"$got" || { echo "FAIL: the $rep contrast $c is not shown"; fail=1; }
+done
+[ "$(grep -o '<canvas' <<<"$got" | wc -l | tr -d ' ')" -ge 5 ] || { echo "FAIL: fewer than 5 canvases"; fail=1; }
+# ?play: Play steps the cursor through the first story to its last token
+# (83 steps), every view following, and stops there.
+played="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome2" \
+  --virtual-time-budget=40000 --dump-dom "http://localhost:$port/X_eTaL-RET/explore/?play" 2>/dev/null || true)"
+grep -q 'Step 82 of 83' <<<"$played" || { echo "FAIL: Play did not reach the story's last step"; fail=1; }
+grep -q '>Play</button>' <<<"$played" || { echo "FAIL: Play did not stop at the end"; fail=1; }
+grep -q 'http-equiv="refresh" content="0; url=explore/"' "$root/pages/explorer.html" || { echo "FAIL: explorer.html does not redirect"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, Play to the last step)"
 exit $fail

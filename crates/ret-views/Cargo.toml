@@ -1,0 +1,13 @@
+[package]
+name = "ret-views"
+description = "What the explorer draws, computed the same way natively and in WebAssembly: the planted-boundary metric, PCA projection, heatmap colors"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+ret-pack = { path = "../ret-pack" }
+serde_json = "1.0.154"

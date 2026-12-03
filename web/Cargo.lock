@@ -940,6 +940,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "ret-views"
+version = "0.1.0"
+
+[[package]]
 name = "ret-web"
 version = "0.1.0"
 dependencies = [
@@ -949,6 +953,8 @@ dependencies = [
  "ret-pack",
  "ret-phases",
  "ret-play",
+ "ret-views",
+ "serde_json",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

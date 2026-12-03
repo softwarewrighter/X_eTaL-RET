@@ -39,21 +39,26 @@ fn median(mut v: Vec<f64>) -> f64 {
     }
 }
 
-/// The median-centered cosine similarity of every pair of rows (the
-/// reference's `pairwise_cosine_similarity`; norms floored at 1e-8).
-pub fn similarity(rows: &[Vec<f64>]) -> Vec<Vec<f64>> {
+/// A story's rows as the metric sees them: centered on their own
+/// per-feature median and L2-normalized (norms floored at 1e-8).
+pub fn unit_rows(rows: &[Vec<f64>]) -> Vec<Vec<f64>> {
     let d = rows.first().map_or(0, Vec::len);
     let med: Vec<f64> = (0..d)
         .map(|j| median(rows.iter().map(|r| r[j]).collect()))
         .collect();
-    let unit: Vec<Vec<f64>> = rows
-        .iter()
+    rows.iter()
         .map(|r| {
             let c: Vec<f64> = r.iter().zip(&med).map(|(x, m)| x - m).collect();
             let n = c.iter().map(|x| x * x).sum::<f64>().sqrt().max(1e-8);
             c.iter().map(|x| x / n).collect()
         })
-        .collect();
+        .collect()
+}
+
+/// The median-centered cosine similarity of every pair of rows (the
+/// reference's `pairwise_cosine_similarity`).
+pub fn similarity(rows: &[Vec<f64>]) -> Vec<Vec<f64>> {
+    let unit = unit_rows(rows);
     unit.iter()
         .map(|a| {
             unit.iter()

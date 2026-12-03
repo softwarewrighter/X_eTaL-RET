@@ -1291,6 +1291,7 @@ dependencies = [
  "anyhow",
  "candle-core",
  "ret-trace",
+ "ret-views",
  "tempfile",
 ]
 
@@ -1323,6 +1324,14 @@ dependencies = [
  "sha2",
  "tempfile",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ret-views"
+version = "0.1.0"
+dependencies = [
+ "ret-pack",
+ "serde_json",
 ]
 
 [[package]]

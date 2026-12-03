@@ -1,6 +1,12 @@
 //! X_eTaL-RET's live explorer (docs/plan.md, Saga 3): the planted-scene
 //! traces (site/data/traces, the browser form `ret trace to-browser`
-//! writes) loaded in the browser. Pick a set and a story, scrub its
+//! writes) loaded in the browser, in three representations: Pythia's
+//! raw hidden states and RET's macrostates at depth 1 and 0. Each is
+//! viewed as the paper's similarity matrix, a path in a 2-D PCA (the
+//! published basis, site/data/pca.json, projected here), a heatmap of
+//! its values and its boundary contrast (views.rs, numbers from
+//! crates/ret-views); Play moves the cursor through the story with every
+//! view and the phase following it. Pick a set and a story, scrub its
 //! tokens with the text shown and each scene colored, choose which
 //! steps to take (the token, its scene, the story up to it, or all of
 //! it), and run an X_eTaL expression on their RET macrostates with
@@ -10,31 +16,55 @@
 //! TinyStories and NuminaMath macrostates, site/data/phases) is assigned
 //! here by the same code as natively (ret-phases), and the story's
 //! occupancy and transitions shown.
-//! `?run` in the address runs the expression as soon as the traces load.
+//! `?run` in the address runs the expression as soon as the traces load;
+//! `?play` starts Play.
 
 mod phase_view;
 mod select;
+mod views;
+
+use std::collections::HashMap;
+use std::rc::Rc;
 
 use gloo_timers::callback::Timeout;
-use phase_view::{Level, cluster_color, group_color, summarize};
+use phase_view::{Level, cluster_color, cluster_ink, group_color, group_ink, summarize};
 use ret_pack::Pack;
 use ret_phases::{Phase, Phases};
 use ret_play::{NORM, Output, program, run};
+use ret_views::Basis;
 use select::{Span, range, scene_of};
+use views::{
+    Canvas, Loaded, PLANE, SCENE, bounds, draw_path, draw_similarity, draw_values, nearest,
+};
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{HtmlInputElement, HtmlTextAreaElement};
 use yew::prelude::*;
 
-/// The traces: file, label.
+/// The story sets: trace, label.
 const SETS: [(&str, &str); 2] = [
-    ("paper-stories-pythia160m-l6", "The paper's stories"),
-    ("planted-scenes-pythia160m-l6", "This project's stories"),
+    ("paper-stories", "The paper's stories"),
+    ("planted-scenes", "This project's stories"),
 ];
+/// The representations: trace suffix, label, name in pca.json. A set's
+/// trace in one is site/data/traces/<trace><suffix>.rtb.
+const REPS: [(&str, &str, &str); 3] = [
+    ("", "Raw hidden states (768)", "raw"),
+    ("-pythia160m-l6", "RET macrostates, depth 1 (128)", "ret"),
+    (
+        "-pythia160m-l6-d0",
+        "RET macrostates, depth 0 (128)",
+        "ret_d0",
+    ),
+];
+/// The representation the phases were fitted on.
+const PHASED: usize = 1;
+
+fn file(s: usize, r: usize) -> String {
+    format!("{}{}", SETS[s].0, REPS[r].0)
+}
 /// The phases (`ret phases fit`), under site/data/phases/.
 const PHASES: &str = "pythia160m-l6";
-/// Scene colors (the static explorer's).
-const SCENE: [&str; 4] = ["#2f81f7", "#d1242f", "#1a7f37", "#bf8700"];
 
 fn main() {
     console_error_panic_hook::set_once();
@@ -60,6 +90,47 @@ async fn fetch(name: &str) -> Result<Pack, String> {
     Pack::decode(&js_sys::Uint8Array::new(&buf).to_vec()).map_err(|e| format!("{url}: {e}"))
 }
 
+/// Fetch a text file of the site's data.
+async fn fetch_text(url: &str) -> Result<String, String> {
+    let w = web_sys::window().ok_or("no window")?;
+    let js = |e: wasm_bindgen::JsValue| format!("{url}: {e:?}");
+    let r: web_sys::Response = JsFuture::from(w.fetch_with_str(url))
+        .await
+        .map_err(js)?
+        .dyn_into()
+        .map_err(js)?;
+    if !r.ok() {
+        return Err(format!("{url}: HTTP {}", r.status()));
+    }
+    let text = JsFuture::from(r.text().map_err(js)?).await.map_err(js)?;
+    Ok(text.as_string().unwrap_or_default())
+}
+
+/// Fetch the PCA bases (scripts/site_data.py), by representation.
+async fn fetch_bases() -> Result<HashMap<String, Basis>, String> {
+    let url = "../data/pca.json";
+    let v: serde_json::Value =
+        serde_json::from_str(&fetch_text(url).await?).map_err(|e| format!("{url}: {e}"))?;
+    let f = |v: &serde_json::Value| -> Vec<f64> {
+        v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|x| x.as_f64())
+            .collect()
+    };
+    let mut out = HashMap::new();
+    for (name, b) in v["bases"].as_object().ok_or(format!("{url}: no bases"))? {
+        out.insert(
+            name.clone(),
+            Basis {
+                mean: f(&b["mean"]),
+                components: [f(&b["components"][0]), f(&b["components"][1])],
+            },
+        );
+    }
+    Ok(out)
+}
+
 /// Fetch the published phases.
 async fn fetch_phases() -> Result<Phases, String> {
     let w = web_sys::window().ok_or("no window")?;
@@ -77,6 +148,16 @@ async fn fetch_phases() -> Result<Phases, String> {
     Phases::from_json(&text.as_string().unwrap_or_default()).map_err(|e| format!("{url}: {e}"))
 }
 
+/// Whether the address's query has the bare key `k` (`?run`, `?play`).
+fn query(k: &str) -> bool {
+    web_sys::window()
+        .and_then(|w| w.location().search().ok())
+        .unwrap_or_default()
+        .trim_start_matches('?')
+        .split('&')
+        .any(|x| x == k)
+}
+
 #[derive(Clone, PartialEq)]
 enum Ran {
     Not,
@@ -87,7 +168,11 @@ enum Ran {
 
 #[function_component(App)]
 fn app() -> Html {
-    let packs = use_state(|| vec![None::<Result<Pack, String>>; SETS.len()]);
+    let packs = use_state(|| vec![None::<Result<Rc<Loaded>, String>>; SETS.len() * REPS.len()]);
+    let pca_err = use_state(|| None::<String>);
+    let rep = use_state(|| PHASED);
+    // `?play` in the address starts Play on opening.
+    let playing = use_state(|| query("play"));
     let set = use_state(|| 0usize);
     let story = use_state(|| 0usize);
     let cursor = use_state(|| 0usize);
@@ -96,54 +181,84 @@ fn app() -> Html {
     let ran = use_state(|| Ran::Not);
     let phases = use_state(|| None::<Result<Phases, String>>);
     let level = use_state(|| Level::Cluster);
-    let autorun = use_state(|| {
-        let search = web_sys::window()
-            .and_then(|w| w.location().search().ok())
-            .unwrap_or_default();
-        search
-            .trim_start_matches('?')
-            .split('&')
-            .any(|k| k == "run")
-    });
+    let autorun = use_state(|| query("run"));
     {
-        let (packs, phases) = (packs.clone(), phases.clone());
+        let (packs, phases, pca_err) = (packs.clone(), phases.clone(), pca_err.clone());
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
+                let bases = fetch_bases().await;
                 let mut all = Vec::new();
-                for (name, _) in SETS {
-                    all.push(Some(fetch(name).await));
+                for s in 0..SETS.len() {
+                    for (r, (_, _, name)) in REPS.iter().enumerate() {
+                        let basis = bases.as_ref().ok().and_then(|b| b.get(*name));
+                        all.push(Some(
+                            fetch(&file(s, r))
+                                .await
+                                .map(|p| Rc::new(Loaded::new(p, basis))),
+                        ));
+                    }
                 }
                 packs.set(all);
+                pca_err.set(bases.err());
                 phases.set(Some(fetch_phases().await));
             });
+        });
+    }
+    // Play: the cursor steps through the story until its end.
+    let limit = packs[*set * REPS.len() + *rep]
+        .as_ref()
+        .and_then(|r| r.as_ref().ok())
+        .map_or(0, |l| {
+            l.pack.entries[(*story).min(l.pack.entries.len() - 1)].length
+        });
+    {
+        let (cursor, playing) = (cursor.clone(), playing.clone());
+        use_effect_with((*playing, *cursor, limit), move |&(on, c, lim)| {
+            let t = on.then(|| {
+                Timeout::new(180, move || {
+                    if c + 1 < lim {
+                        cursor.set(c + 1);
+                    } else {
+                        playing.set(false);
+                    }
+                })
+            });
+            move || drop(t)
         });
     }
     let header = html! {
         <header>
             <a class="brand" href="../index.html">{ "X_eTaL-RET" }</a>
             <nav>
-                <a href="../explorer.html">{ "Static explorer" }</a>
+                <a href="../docs/phases.html">{ "Phases" }</a>
                 <a href="../docs/experiments.html">{ "Experiments" }</a>
                 <a href="../docs/results.html">{ "Results" }</a>
                 <a href="https://github.com/softwarewrighter/X_eTaL-RET">{ "Source" }</a>
             </nav>
         </header>
     };
-    let p = match &packs[*set] {
+    let loaded = |s: usize, r: usize| -> Option<Rc<Loaded>> {
+        packs[s * REPS.len() + r]
+            .as_ref()
+            .and_then(|x| x.as_ref().ok())
+            .cloned()
+    };
+    let cur = match &packs[*set * REPS.len() + *rep] {
         None => {
             return html! { <>{ header }<main><p class="hint">{ "Loading the traces..." }</p></main></> };
         }
         Some(Err(e)) => return html! { <>{ header }<main><p class="err">{ e }</p></main></> },
-        Some(Ok(p)) => p.clone(),
+        Some(Ok(l)) => l.clone(),
     };
+    let p = &cur.pack;
     let i = (*story).min(p.entries.len() - 1);
     let e = &p.entries[i];
     let t = (*cursor).min(e.length - 1);
-    let (from, to) = range(&p, i, t, *span);
+    let (from, to) = range(p, i, t, *span);
     let starts = p.scene_starts(i);
     // Each step's phase, assigned here as `ret phases assign` does.
     let ph: Option<Vec<Phase>> = match &*phases {
-        Some(Ok(f)) if f.dim == p.dim => Some(f.assign(&p.values[i])),
+        Some(Ok(f)) if *rep == PHASED && f.dim == p.dim => Some(f.assign(&p.values[i])),
         _ => None,
     };
     let state = |x: &Phase| match *level {
@@ -182,6 +297,29 @@ fn app() -> Html {
     let move_to = |k: usize| {
         let cursor = cursor.clone();
         Callback::from(move |_| cursor.set(k))
+    };
+    // Pointing at a token moves the cursor, unless Play is moving it.
+    let hover = |k: usize| {
+        let (cursor, on) = (cursor.clone(), *playing);
+        Callback::from(move |_: MouseEvent| {
+            if !on {
+                cursor.set(k)
+            }
+        })
+    };
+    let pick_rep = |r: usize| {
+        let rep = rep.clone();
+        Callback::from(move |_| rep.set(r))
+    };
+    let play = {
+        let (playing, cursor, on) = (playing.clone(), cursor.clone(), *playing);
+        let at_end = t + 1 >= e.length;
+        Callback::from(move |_| {
+            if !on && at_end {
+                cursor.set(0);
+            }
+            playing.set(!on);
+        })
     };
     let scrub = {
         let cursor = cursor.clone();
@@ -255,7 +393,7 @@ fn app() -> Html {
         .iter()
         .enumerate()
         .map(|(k, text)| {
-            let color = if starts.first().is_some_and(|&s| k < s) { "#8c959f" } else { SCENE[scene_of(&p, i, k) % SCENE.len()] };
+            let color = if starts.first().is_some_and(|&s| k < s) { "#8c959f" } else { SCENE[scene_of(p, i, k) % SCENE.len()] };
             let mut c = classes!();
             if k == t {
                 c.push("hot");
@@ -270,7 +408,7 @@ fn app() -> Html {
             };
             let style = format!("border-bottom: 3px solid {color}{bg}");
             let boundary = starts.contains(&k).then(|| html! { <span class="bound" title="a scene begins">{ "|" }</span> });
-            html! { <>{ for boundary }<span class={c} style={style} onclick={move_to(k)} title={format!("step {k}")}>{ text }</span></> }
+            html! { <>{ for boundary }<span class={c} style={style} onclick={move_to(k)} onmouseenter={hover(k)} title={format!("step {k}")}>{ text }</span></> }
         })
         .collect();
     let token_info = format!(
@@ -284,7 +422,7 @@ fn app() -> Html {
         if starts.first().is_some_and(|&s| t < s) {
             ", before the first scene (BOS)".to_string()
         } else {
-            format!(", scene {}", scene_of(&p, i, t) + 1)
+            format!(", scene {}", scene_of(p, i, t) + 1)
         },
         ph.as_ref()
             .map(|ph| format!(
@@ -304,6 +442,9 @@ fn app() -> Html {
     let phase_section = match (&*phases, &ph) {
         (None, _) => html! { <p class="hint">{ "Loading the phases..." }</p> },
         (Some(Err(err)), _) => html! { <p class="err">{ err }</p> },
+        (Some(Ok(_)), None) if *rep != PHASED => {
+            html! { <p class="hint">{ format!("The phases were fitted on the {}; choose it above to see them.", REPS[PHASED].1) }</p> }
+        }
         (Some(Ok(f)), None) => {
             html! { <p class="err">{ format!("The phases are of {} values a step, the trace {}.", f.dim, p.dim) }</p> }
         }
@@ -376,6 +517,82 @@ fn app() -> Html {
             }
         }
     };
+    // The views: the raw states beside the chosen representation (as the
+    // JavaScript explorer this one replaced showed them), each as its similarity matrix, its
+    // PCA path and its contrast; then the chosen one's values.
+    let off = p.offset(i);
+    let hot = t.checked_sub(off);
+    let reps_shown: Vec<usize> = if *rep == 0 { vec![0] } else { vec![0, *rep] };
+    let panels: Html = reps_shown
+        .iter()
+        .map(|&r| {
+            let Some(l) = loaded(*set, r) else {
+                return html! { <div class="panel"><p class="err">{ format!("{}: not loaded", REPS[r].1) }</p></div> };
+            };
+            let sim = Rc::new(l.similarity(i));
+            let n = sim.len();
+            let starts_rel = e.boundaries.clone().unwrap_or_default();
+            let (size, draw) = draw_similarity(sim, starts_rel, hot);
+            let pick_sim = {
+                let cursor = cursor.clone();
+                Callback::from(move |(_, fy): (f64, f64)| cursor.set(off + ((fy * n as f64) as usize).min(n.saturating_sub(1))))
+            };
+            let pts = Rc::new(l.points[i].clone());
+            let plane = if pts.is_empty() {
+                html! { <p class="err">{ format!("No PCA basis: {}", (*pca_err).clone().unwrap_or_default()) }</p> }
+            } else {
+                let b = bounds((0..SETS.len()).filter_map(|s| loaded(s, r)).collect::<Vec<_>>().iter().flat_map(|l| l.points.iter().flatten().copied().collect::<Vec<_>>()).collect::<Vec<_>>().iter());
+                let colors: Vec<String> = (0..pts.len())
+                    .map(|k| match (&ph, *level) {
+                        (Some(ph), Level::Cluster) if r == PHASED => cluster_ink(ph[k + off].cluster),
+                        (Some(ph), Level::Group) if r == PHASED => group_ink(ph[k + off].group).to_string(),
+                        _ => SCENE[scene_of(p, i, k + off) % SCENE.len()].to_string(),
+                    })
+                    .collect();
+                let pick_pt = {
+                    let (cursor, pts) = (cursor.clone(), pts.clone());
+                    Callback::from(move |f: (f64, f64)| {
+                        if let Some(k) = nearest(b, &pts, f) {
+                            cursor.set(k + off)
+                        }
+                    })
+                };
+                let by = if r == PHASED && ph.is_some() && *level != Level::Off { "its phase" } else { "scene" };
+                html! {
+                    <>
+                    <Canvas width={PLANE as u32} height={PLANE as u32} draw={draw_path(b, pts, Rc::new(colors), hot)} onpick={pick_pt} label={format!("{}: the story's path in a 2-D PCA", REPS[r].1)}/>
+                    <p class="muted">{ format!("2-D PCA of the same centered, normalized rows (the basis fitted on all twelve stories, natively), joined in order, colored by {by}.") }</p>
+                    </>
+                }
+            };
+            html! {
+                <div class="panel">
+                    <h3>{ REPS[r].1 }</h3>
+                    <p class="muted">{ "Boundary contrast " }<strong>{ format!("{:.3}", l.contrast[i]) }</strong>{ format!(" for this story (mean over the set: {:.3}).", l.mean_contrast()) }</p>
+                    <Canvas width={size} height={size} draw={draw} onpick={pick_sim} class={classes!("square")} label={format!("{}: cosine similarity between positions", REPS[r].1)}/>
+                    <p class="muted">{ "Cosine similarity between positions, centered on the story's median (red similar, blue opposite). Black lines: scene starts. Orange: the cursor." }</p>
+                    { plane }
+                </div>
+            }
+        })
+        .collect();
+    let heat = {
+        let values = Rc::new(p.values[i].clone());
+        let (w, h, draw) = draw_values(values, p.dim, t);
+        let steps = e.length;
+        let pick = {
+            let cursor = cursor.clone();
+            Callback::from(move |(_, fy): (f64, f64)| {
+                cursor.set(((fy * steps as f64) as usize).min(steps - 1))
+            })
+        };
+        html! { <Canvas width={w} height={h} draw={draw} onpick={pick} class={classes!("wide")} label={format!("{}: every step's values", REPS[*rep].1)}/> }
+    };
+    let reps: Html = REPS
+        .iter()
+        .enumerate()
+        .map(|(r, (_, label, _))| html! { <button class={classes!((r == *rep).then_some("on"))} onclick={pick_rep(r)}>{ *label }</button> })
+        .collect();
     let spans: Html = Span::ALL
         .iter()
         .map(|&s| html! { <button class={classes!((s == *span).then_some("on"))} onclick={pick_span(s)}>{ s.label() }</button> })
@@ -396,11 +613,12 @@ fn app() -> Html {
             </>
         },
     };
+    // A raw trace names its model as `model`; a macrostate trace as
+    // `source_model` (and the same for the other source fields).
     let meta = |k: &str| {
-        p.meta
-            .iter()
-            .find(|(m, _)| m == k)
-            .map(|(_, v)| v.clone())
+        let get = |k: &str| p.meta.iter().find(|(m, _)| m == k).map(|(_, v)| v.clone());
+        get(k)
+            .or_else(|| k.strip_prefix("source_").and_then(get))
             .unwrap_or_default()
     };
     html! {
@@ -408,19 +626,27 @@ fn app() -> Html {
         { header }
         <main>
             <h1>{ "Live explorer" }</h1>
-            <p>{ "Twelve short stories of three abruptly changing scenes, run through Pythia-160M; each token's RET macrostate (the paper's encoder, trained here; 128 values) is replayed below. Scrub the tokens, choose the steps, and compute on their macrostates in X_eTaL, run by its own engine in your browser." }</p>
+            <p>{ "Twelve short stories of three abruptly changing scenes, run through Pythia-160M: its layer-6 hidden states (768 values a token) and the RET macrostates (128) of the paper's encoder trained here, and of this project's depth-0 ablation, replayed below. Scrub or play the tokens: the phases, the similarity matrices, the paths and the values follow the cursor. Then compute on the values in X_eTaL, run by its own engine in your browser. Every number is measured from the published traces, not illustrated." }</p>
             <div class="controls">{ sets }</div>
             <div class="controls">{ stories }</div>
+            <div class="controls"><span class="muted">{ "Representation:" }</span>{ reps }</div>
             <div class="controls"><span class="muted">{ "Color by phase:" }</span>{ levels }</div>
             <div class="tokens">{ strip }</div>
             <p class="scrub">
+                <button class="on" onclick={play}>{ if *playing { "Pause" } else { "Play" } }</button>
                 <input type="range" min="0" max={(e.length - 1).to_string()} value={t.to_string()} oninput={scrub} aria-label="the cursor's step"/>
                 <span>{ token_info }</span>
             </p>
             <h2>{ "Phases" }</h2>
             <p class="muted">{ "Phases as the paper's code finds them: each macrostate less a training mean and normalized, assigned by cosine to one of 64 k-means clusters, which average linkage gathers into 12 groups; fitted on 4,000 TinyStories and NuminaMath documents (ret phases fit). Numbers, not names: no group is named here. " }<a href="../docs/phases.html">{ "How, and how it was checked" }</a></p>
             { phase_section }
-            <h2>{ "Compute on the macrostates" }</h2>
+            <h2>{ "Views" }</h2>
+            <p class="muted">{ format!("{} tokens; the metric drops the start-of-text token. Point at a matrix row or a point to move the cursor.", e.length) }</p>
+            <div class="panels">{ panels }</div>
+            <h3>{ format!("The values: {} steps by {} dimensions", e.length, p.dim) }</h3>
+            { heat }
+            <p class="muted">{ "Each step's stored values, divided by the story's 99th-percentile magnitude (red positive, blue negative); the cursor's step outlined." }</p>
+            <h2>{ "Compute on the values" }</h2>
             <div class="controls">{ spans }<span class="muted">{ format!("z: steps {from}..{} ({} by {})", to - 1, to - from, p.dim) }</span></div>
             <textarea value={(*expr).clone()} oninput={edit} rows="3" spellcheck="false" autocomplete="off" aria-label="an X_eTaL expression on z"/>
             <p class="controls">
@@ -432,8 +658,9 @@ fn app() -> Html {
             <h2>{ "The trace" }</h2>
             <table>
                 <tr><th>{ "Model" }</th><td>{ format!("{} at {}, layer {}", meta("source_model"), meta("source_revision").get(..8).unwrap_or(""), meta("source_layer")) }</td></tr>
-                <tr><th>{ "Macrostates" }</th><td>{ meta("what") }</td></tr>
+                <tr><th>{ "Values" }</th><td>{ if meta("what").is_empty() { format!("the hidden states: {}; {}", meta("hook"), meta("precision")) } else { meta("what") } }</td></tr>
                 <tr><th>{ "Stories" }</th><td>{ meta("source_dataset_source") }{ ", " }{ meta("source_dataset_license") }</td></tr>
+                <tr><th>{ "PCA" }</th><td><a href="../data/pca.json">{ "pca.json" }</a>{ ": the bases, fitted natively (numpy, scripts/site_data.py) and projected here. X_eTaL's own PCA (bl:p_ca) takes 3.4 s natively on the RET rows of all twelve stories and far longer on the raw ones, so it is not run in the page." }</td></tr>
                 <tr><th>{ "Phases" }</th><td>{
                     match &*phases {
                         Some(Ok(f)) => {
@@ -443,7 +670,7 @@ fn app() -> Html {
                         _ => html! {},
                     }
                 }</td></tr>
-                <tr><th>{ "File" }</th><td><a href={format!("../data/traces/{}.rtb", SETS[*set].0)}>{ format!("{}.rtb", SETS[*set].0) }</a>{ format!(": {} stories, {} values a step, {:?} (docs/trace-format.md, the browser form)", p.entries.len(), p.dim, p.dtype) }</td></tr>
+                <tr><th>{ "File" }</th><td><a href={format!("../data/traces/{}.rtb", file(*set, *rep))}>{ format!("{}.rtb", file(*set, *rep)) }</a>{ format!(": {} stories, {} values a step, {:?} (docs/trace-format.md, the browser form)", p.entries.len(), p.dim, p.dtype) }</td></tr>
             </table>
         </main>
         </>
