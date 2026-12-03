@@ -28,3 +28,11 @@ textarea { width: 100%; background: #fff; border: 1px solid var(--line); border-
 .muted, .hint { color: var(--muted); font-size: 14px; }
 .err { color: #b91c1c; }
 a { color: var(--accent); }
+.phases { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
+.phases table { width: auto; }
+.phases .num { text-align: right; font-variant-numeric: tabular-nums; }
+.occ td:last-child { min-width: 12rem; }
+.bar { display: inline-block; height: 0.7rem; background: #2f81f7; margin-right: 0.4rem; vertical-align: middle; }
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.4rem; vertical-align: middle; border: 1px solid #8c959f; }
+.trans th, .trans td { padding: 0.15rem 0.35rem; font-size: 0.8rem; }
+.trans caption { font-size: 0.85rem; text-align: left; color: #57606a; }

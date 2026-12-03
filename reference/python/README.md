@@ -22,6 +22,15 @@ that Tier B is checked against: a second oracle beside Tier A.
 | `depth0/` | the reference `CausalTransformerEncoder` with 0 layers (d_h 8, z 4) and `Predictor` (16 by 2), float64, seed 0; a perturbed copy as the teacher; the macrostates, the reference `l1_prediction_loss`, every gradient |
 | `depth1/` | the same with 1 transformer layer (2 heads, RoPE), seed 1: the paper's encoder in small, for Saga 2 step 6 |
 
+`phases_fixture.py` (`just phases-fixture`) runs the reference's
+clustering into phases (evaluation/clustering/core.py: the
+preprocessor, scikit-learn's MiniBatchKMeans by `partial_fit`,
+`predict_with_scores`, the transition, usage and dwell statistics,
+`compute_hybrid_hierarchy`) on seeded macrostates, and writes
+`fixtures/reference/phases/fixture.json` (docs/phases.md). It adds
+scikit-learn, SciPy and matplotlib (the reference's clustering package
+imports its plotting) to this environment.
+
 `prepare_data.py` (`just prepare-data`) tokenizes text for capture,
 as the reference code does: the uncopyrighted Pile (a 64 MiB range of
 its first shard: 2,000 training and 500 held-out 512-token chunks, in

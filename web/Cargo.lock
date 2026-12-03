@@ -922,6 +922,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ret-phases"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ret-play"
 version = "0.1.0"
 dependencies = [
@@ -939,6 +947,7 @@ dependencies = [
  "gloo-timers 0.3.0",
  "js-sys",
  "ret-pack",
+ "ret-phases",
  "ret-play",
  "wasm-bindgen",
  "wasm-bindgen-futures",

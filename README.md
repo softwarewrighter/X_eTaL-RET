@@ -98,6 +98,7 @@ just release-traces        # package the planted-scene traces for download (repr
 cargo run --release -p ret-cli -- trace info fixtures/gas      # describe a trace
 cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native   # convert it
 cargo run --release -p ret-cli -- trace to-browser work/traces/T site/data/traces/T.rtb --tokenizer auto   # one file for the site
+just phases                # phases as the paper's code finds them: 64 clusters in 12 groups, fitted and assigned (docs/phases.md)
 ```
 
 `ret train` writes a run directory: `meta.json` (settings, model, data,
@@ -127,7 +128,12 @@ scrub its tokens, with each scene colored. Choose which steps to take:
 the token, its scene, the story up to it, or all of it. Then run an
 X_eTaL expression on their RET macrostates. The program shows as it
 ran, with `z` bound exactly to the stored values. `?run` in the address
-runs it on opening.
+runs it on opening. Each token is colored by its phase, a cluster or
+its group (`ret phases`, [docs/phases.md](docs/phases.md): fitted on
+TinyStories and NuminaMath macrostates, published in
+`site/data/phases/`). The page assigns phases in the browser with the
+same code as `ret phases assign`, and shows the story's occupancy, its
+transitions, and how often the phase changes where a scene starts.
 
 ```sh
 just test-web              # fmt, no warnings, clippy, the tests, the wasm32 build
@@ -166,7 +172,7 @@ that puts every library used here in reach of your own `xetal`.
 | `libs/<Name>/` | a library: `src/`, `tests/` (reg-rs baselines), `docs/README.md` (its reference), `demos/` |
 | `templates/Library/` | what `just new-lib` copies |
 | `experiments/` | experiment programs and their recorded outputs |
-| `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`) |
+| `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`); `fixtures/reference/`, the paper's own code's outputs, to check against |
 | `crates/` | the native tools (Rust, Candle): Tier B |
 | `web/` | the site's Rust crates, a workspace of their own: `ret-play`, X_eTaL's engine (from the pinned clone) with this repository's libraries embedded, for the browser; `ret-web`, the live explorer |
 | `site/` | the live site's pages, scripts and data (built by `scripts/pages.py`, deployed by GitHub Actions) |

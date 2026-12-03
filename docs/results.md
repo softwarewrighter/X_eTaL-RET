@@ -9,9 +9,10 @@ measures something.
 Sections 1 to 3 are **Tier A or its Rust twin with the paper's
 encoder at depth 0**, `z_t = LayerNorm(W h_t + b)`, on simulated
 systems: a test bed with known answers, so they test the method, not
-language models. Sections 4 to 7 are Pythia-160M: its captured hidden
+language models. Sections 4 to 8 are Pythia-160M: its captured hidden
 states, a RET run with the paper's encoder (one causal transformer
-layer) and the replication of the paper's numbers.
+layer), the replication of the paper's numbers and the phases of its
+macrostates.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -189,7 +190,49 @@ stories.
   baselines 0.07 to 0.09 higher, a linear check 0.04 higher); RET's
   validation and test agree to 0.01 everywhere.
 
-## 8. Speed
+## 8. Phases of Pythia-160M's RET macrostates
+
+Source: `just phases` (scripts/phases.sh): `ret phases fit` on the
+TinyStories and NuminaMath training documents' macrostates (2,000 of
+each, 1,344,677 tokens; the depth-1 checkpoint of section 6, step
+3000), 64 clusters in 12 groups, seed 42, 4 documents a batch;
+`ret phases assign` on the test documents and the planted-scene
+stories (work/phases/assign-*.json); the fit is
+site/data/phases/pythia160m-l6.json. The method and its check against
+the reference's code (scikit-learn, SciPy) are in
+[phases.md](phases.md); that check is
+`crates/ret-phases/tests/reference.rs` (centers from a shared start
+equal to 2e-6 at every batch; assignment, statistics, tree and groups
+equal; own-seed fits recovering a planted partition 13 of 20 times
+against the reference's 16).
+
+| Set | Tokens | Mean dwell, clusters | Mean dwell, groups | Clusters used | Groups used | The largest group's share |
+| --- | ------ | -------------------- | ------------------ | ------------- | ----------- | ------------------------- |
+| TinyStories, test (250 documents) | 63,249 | 3.92 | 104.03 | 39 | 2 | 94.7% |
+| NuminaMath, test (250 documents) | 116,033 | 4.10 | 6.59 | 62 | 12 | 31.9% |
+| The paper's stories (6) | 514 | 3.54 | 18.36 | 15 | 2 | 90.1% |
+| This project's stories (6) | 630 | 4.17 | 17.03 | 15 | 2 | 87.6% |
+
+| Changes of phase, planted stories | At a scene start (12 each) | At other steps |
+| --------------------------------- | -------------------------- | -------------- |
+| Group, the paper's stories | 50% (6) | 3.3% |
+| Group, this project's stories | 41.7% (5) | 4.2% |
+| Cluster, the paper's stories | 50% (6) | 25.9% |
+| Cluster, this project's stories | 50% (6) | 22.7% |
+
+- **The groups split mostly by domain**: their sizes are 36, 6, 4, 4,
+  4, 2, 2, 2, 1, 1, 1 and 1 clusters; one group holds nearly all
+  narrative text, and NuminaMath uses all twelve. The fit made 36
+  reassignments of rarely used centers.
+- **A group changes about 10 to 15 times as often where a planted
+  scene starts** as elsewhere; a cluster about twice as often.
+- Mean cluster dwell, 3.5 to 4.2 tokens, is below the paper's 7.3 for
+  RET (GPT-OSS-20B on NuminaMath, one sample; a different model and
+  data).
+- Not measured: re-fit stability (the paper's NMI 0.637, ARI 0.614),
+  other cluster counts, group names (none written).
+
+## 9. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -200,6 +243,7 @@ stories.
 | The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |
+| `ret phases fit`, 64 clusters on 1,344,677 macrostates of 128 (CPU, one thread) | 15 s |
 
 ## Not yet measured
 

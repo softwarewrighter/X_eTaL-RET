@@ -31,7 +31,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/softwarewrighter/X_eTaL-RET"
-DOCS = ["results", "experiments", "ELI5-paper", "ELI5-project", "paper-analysis", "gpu-backends", "trace-format", "mathematics"]
+DOCS = ["results", "experiments", "ELI5-paper", "ELI5-project", "paper-analysis", "gpu-backends", "trace-format", "mathematics", "phases"]
 NAV = [("index.html", "Home"), ("explore/", "Live explorer"), ("explorer.html", "Explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("replication.html", "Replication"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
 
 
@@ -163,6 +163,16 @@ def check(out: Path) -> list[str]:
             problems.append(f"explore/: fetches data/traces/{name}.rtb, which does not exist")
         elif not target.read_bytes().startswith(b"ret-trace-browser 1\n"):
             problems.append(f"data/traces/{name}.rtb: not a browser trace of version 1")
+    # And the phases its source names (PHASES), a fit of `ret phases fit`.
+    for name in re.findall(r'const PHASES: &str = "([a-z0-9-]+)";', app):
+        target = out / "data" / "phases" / f"{name}.json"
+        if not target.exists():
+            problems.append(f"explore/: fetches data/phases/{name}.json, which does not exist")
+        else:
+            f = json.loads(target.read_text())
+            k = len(f.get("centers", []))
+            if not k or len(f.get("groups", [])) != k or len(f.get("tree", [])) != k - 1:
+                problems.append(f"data/phases/{name}.json: not a fit of ret phases fit")
     return problems
 
 

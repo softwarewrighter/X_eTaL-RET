@@ -2,6 +2,7 @@
 
 mod browser;
 mod capture;
+mod phases;
 mod replicate;
 mod train;
 
@@ -76,10 +77,55 @@ enum Command {
     /// a representation's r_t to r_(t+1); validation stops it, test scores
     /// the kept state. Defaults: the reference's Pythia closure settings.
     Closure(Box<ClosureArgs>),
+    /// Phases of macrostates as the RET paper's code finds them: fit
+    /// clusters and groups, assign them to a trace's steps.
+    #[command(subcommand)]
+    Phases(PhasesCommand),
     /// The planted-boundary contrast of every story in a trace with
     /// boundaries (hidden states, or macrostates from `ret encode`).
     Boundary {
         /// The trace.
+        trace: PathBuf,
+        /// Write the JSON here (default: standard output).
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+}
+
+#[derive(Subcommand)]
+enum PhasesCommand {
+    /// Fit on macrostate traces (from `ret encode`): the training mean,
+    /// mini-batch k-means in one streaming pass over all their documents
+    /// shuffled, and the groups of its centers. Defaults: the reference's.
+    Fit {
+        /// The macrostate traces to fit on.
+        #[arg(required = true)]
+        traces: Vec<PathBuf>,
+        /// The phases JSON to write.
+        #[arg(long)]
+        out: PathBuf,
+        /// Clusters.
+        #[arg(long, default_value_t = 64)]
+        k: usize,
+        /// Groups the clusters' tree is cut into.
+        #[arg(long, default_value_t = 12)]
+        groups: usize,
+        /// Seeds the shuffle, k-means++ and reassignment.
+        #[arg(long, default_value_t = 42)]
+        seed: u64,
+        /// Documents a mini-batch (the reference's dataloader batch).
+        #[arg(long, default_value_t = 4)]
+        batch_docs: usize,
+        /// Documents the mean is taken over.
+        #[arg(long, default_value_t = 10000)]
+        mean_docs: usize,
+    },
+    /// Each step's cluster and group in every trajectory of a macrostate
+    /// trace, with occupancy, transitions and dwell times.
+    Assign {
+        /// The phases JSON (from `ret phases fit`).
+        phases: PathBuf,
+        /// The macrostate trace.
         trace: PathBuf,
         /// Write the JSON here (default: standard output).
         #[arg(long)]
@@ -415,6 +461,26 @@ fn main() -> anyhow::Result<()> {
             out: a.out,
         })?,
         Command::Boundary { trace, out } => replicate::boundary(&trace, out.as_deref())?,
+        Command::Phases(PhasesCommand::Fit {
+            traces,
+            out,
+            k,
+            groups,
+            seed,
+            batch_docs,
+            mean_docs,
+        }) => phases::fit(phases::FitArgs {
+            traces: &traces,
+            out: &out,
+            k,
+            groups,
+            seed,
+            batch_docs,
+            mean_docs,
+        })?,
+        Command::Phases(PhasesCommand::Assign { phases, trace, out }) => {
+            phases::assign(&phases, &trace, out.as_deref())?
+        }
     }
     Ok(())
 }

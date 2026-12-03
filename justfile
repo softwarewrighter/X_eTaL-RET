@@ -147,6 +147,14 @@ site-data:
 site-traces:
     scripts/site-traces.sh
 
+# Phases (docs/phases.md): fit 64 clusters in 12 groups on TinyStories and NuminaMath macrostates, assign, publish the fit to site/data/phases/
+phases:
+    scripts/phases.sh
+
+# Make fixtures/reference/phases/ from the paper's own clustering code (uv; scikit-learn, SciPy)
+phases-fixture: reference
+    cd reference/python && uv run python phases_fixture.py
+
 # Build the live explorer (web/ret-web) into pages/explore/ with trunk; just pages does this too
 web-build:
     scripts/web-build.sh

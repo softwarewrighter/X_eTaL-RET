@@ -10,6 +10,7 @@ repository.workspace = true
 [dependencies]
 ret-play.workspace = true
 ret-pack.workspace = true
+ret-phases.workspace = true
 yew.workspace = true
 wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true

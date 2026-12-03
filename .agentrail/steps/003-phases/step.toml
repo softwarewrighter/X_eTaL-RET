@@ -1,6 +1,6 @@
 number = 3
 slug = "phases"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 3 step 3 (explorer): phases. Host: super.
 

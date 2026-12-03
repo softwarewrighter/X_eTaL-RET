@@ -2,7 +2,10 @@
 # Open the built live explorer (pages/explore/) in headless Chrome with
 # ?run: the traces must load, the first story's tokens show, and the
 # expression it starts with (each selected step's norm, here the first
-# story's first step) print the norm computed here from the same file.
+# story's first step) print the norm computed here from the same file;
+# and the first step's phase, assigned in the browser, must be the one
+# `ret phases assign` gives (work/phases/assign-paper-stories.json, from
+# just phases).
 # Serves pages/ locally under /X_eTaL-RET/, the base it is built for.
 # Needs Google Chrome (CHROME overrides); not in the gate.
 #   scripts/web-smoke.sh
@@ -33,5 +36,11 @@ grep -q 'abrupt_01' <<<"$got" || { echo "FAIL: the paper's first story is not li
 grep -q '> packed<' <<<"$got" || { echo "FAIL: its tokens' text is not shown"; fail=1; }
 out="$(grep -o '<pre class="out">[^<]*' <<<"$got" | sed 's/<pre class="out">//' | head -1)"
 [ -n "$out" ] && [ "$(printf '%.6f' "$out")" = "$want" ] || { echo "FAIL: the norm: got '${out:-nothing}', want $want"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser)"
+phase="$(uv run --no-project python3 -c '
+import json, sys
+s = json.load(open(sys.argv[1]))["stories"][0]
+print("cluster %d (group %d)" % (s["clusters"][0], s["groups"][0]))' "$root/work/phases/assign-paper-stories.json")"
+grep -q "$phase" <<<"$got" || { echo "FAIL: the first step's phase is not '$phase'"; fail=1; }
+grep -q 'Where a scene starts' <<<"$got" || { echo "FAIL: no phase summary"; fail=1; }
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase)"
 exit $fail
