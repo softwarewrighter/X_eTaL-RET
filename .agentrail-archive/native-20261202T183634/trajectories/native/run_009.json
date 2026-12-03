@@ -1,0 +1,11 @@
+{
+  "task_type": "native",
+  "state": {
+    "number": 10,
+    "step": "native-retro"
+  },
+  "action": "Wrote the retro; packaged and verified traces (checksums, reading snippet, reproducible bytes); asked the user where/what to publish and which saga next; tagged and released via gh; rebased over another session's CLAUDE.md commit",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-02T18:36:34"
+}

@@ -1,0 +1,3 @@
+Saga 3 step 8 (explorer): explorer-retro. Host: super.
+
+The site led by the explorer (home page and README); a retro in docs/plan.md (delivered, what worked, what cost, asks, what moved, what to watch); then plan the next saga with the user: Saga 1's deferred work (numbered demos; the experiments: a gas with collisions, an MLP encoder, validated probes) or Saga 4 (closure and geometry). Complete with --done, archive the saga, push.

@@ -381,7 +381,7 @@ differ by 0.04 to 0.09). RET's closure predictors were still improving
 at 4,000 steps: the cap, not the predictor, bounds the number. Report
 the collapse watch beside every closure number.
 
-## Saga 3 -- the trajectory explorer (WASM)  [NEXT: the user, 2026-12-02]
+## Saga 3 -- the trajectory explorer (WASM)  [ACTIVE: the user chose it, 2026-12-02]
 
 The public demo the research prioritizes: recorded traces replayed in
 the browser on X_eTaL's own engine (R16). Phases: k-means to 64

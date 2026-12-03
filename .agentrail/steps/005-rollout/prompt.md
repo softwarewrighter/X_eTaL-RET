@@ -1,0 +1,3 @@
+Saga 3 step 5 (explorer): rollout. Host: super.
+
+Predicted against actual. FIRST ask the user whether the trained predictor's weights (step 3,000 of runs/pythia160m-l6) may be published on the site: they declined publishing the models at Saga 2's end (2026-12-02). If yes: Ret's predictor in X_eTaL runs the trained weights in the browser, equal to Tier B on the same inputs (a test with a recorded tolerance); one- and multi-step rollouts drawn beside the actual trajectory, with their R^2. If no: rollouts computed natively and published as results only, labeled so. CHANGES, results.md, plan row. Commit with .agentrail, complete, push.

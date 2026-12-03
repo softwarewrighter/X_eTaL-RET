@@ -1,33 +1,37 @@
-# native
+# explorer
 
-Saga 2 of X_eTaL-RET (docs/plan.md): Tier B, the native lab. RET in
-Rust on Metal (this machine, `super`: Mac Studio, M1 Ultra, 64 GB) and
-CUDA (an rtx3090 lane on its own branch), checked against Tier A on the
-committed fixtures, then Pythia-160M's layer-6 hidden states captured
-and the paper's Pythia numbers reproduced (closure against hPCA; the
-planted-boundary contrast).
+Saga 3 of X_eTaL-RET (docs/plan.md): the trajectory explorer. Recorded
+traces replayed in the browser on X_eTaL's own engine (R16): phases
+(k-means to 64 clusters, 12 groups), tokens colored by phase, the
+macrostate heatmap, a 2-D projection, occupancy, the transition matrix,
+predicted against actual trajectories, synchronized animation, two
+responses to one question compared, and trace import and export. The
+user chose this saga after Saga 2 (2026-12-02).
 
-Decided (docs/plan.md R1-R16, docs/paper-analysis.md,
-docs/trace-format.md): Tier A is the oracle (R6: CPU f64 parity to
-1e-9; GPU tolerances measured and recorded); the authors' code
-(8eccd28, MIT) runs only in an isolated uv environment that produces
-fixtures (R7); traces in the documented format; quantized runs labeled
-(R14); scientific hygiene (R10). The user put this saga before the
-experiments proposed after Saga 1 (2026-12-01).
+Decided (docs/plan.md R1-R16; X_eTaL-tensors' T15 as the pattern): the
+browser runs X_eTaL's engine from the pinned clone (work/xetal at
+XETAL_COMMIT), never a reimplementation, and a conformance test keeps
+what it computes equal to the gate's baselines. Fits on large traces
+(the phases) are computed natively by Tier B and only their results
+published. Only published traces are replayed (the planted-traces
+release and new text this project writes or may redistribute; never
+Pile text). Publishing the trained RET models needs the user's yes
+(declined at Saga 2's end). Scientific hygiene (R10): measured, never
+illustrated, unless labeled.
 
-Rules: TDD, cargo fmt and clippy -D warnings, tests for every crate,
-docs ASCII-only and American spellings, CHANGES line per commit,
-commit .agentrail with the work, push to main. Each step's Host: line
-says where it runs.
+Rules: TDD, cargo build with no warnings and clippy -D warnings before
+every commit (CLAUDE.md), tests for every crate, docs ASCII-only and
+American spellings, a CHANGES line per commit, results with sources in
+docs/results.md, commit .agentrail with the work, push to main. Host:
+super for every step.
 
 ## Steps
 
-1. workspace -- Cargo workspace, backend chosen on evidence, docs/gpu-backends.md.
-2. trace-io -- ret-trace: text and native forms, agreeing with Trace.
-3. tier-a-parity -- Tier A in Rust, 1e-9 against the fixtures.
-4. reference-env -- the authors' code under uv; fixtures from it.
-5. capture -- Pythia-160M layer-6 traces.
-6. transformer-encoder -- the paper's encoder, parity with the reference.
-7. gpu-training -- the paper's Pythia run on Metal (and CUDA in its lane).
-8. replicate -- the paper's Pythia closure and boundary numbers.
-9. native-retro -- retro; traces published; Saga 1's deferred work planned with the user.
+1. engine -- crates/ret-play: X_eTaL's engine with this repository's libraries; conformance.
+2. app-shell -- crates/ret-web: the Yew explorer page; a published trace loaded and scrubbed.
+3. phases -- `ret phases` (the reference's clustering, checked against it); phases in the browser.
+4. views -- heatmap, 2-D projection, synchronized animation.
+5. rollout -- predicted against actual in the browser by Ret's predictor (asks before publishing the predictor).
+6. two-responses -- two written responses to one question, captured, released, compared.
+7. trace-io -- trace import and export in the browser.
+8. explorer-retro -- retro; the next saga planned with the user.

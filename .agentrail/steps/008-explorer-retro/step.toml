@@ -1,0 +1,12 @@
+number = 8
+slug = "explorer-retro"
+status = "pending"
+description = """
+Saga 3 step 8 (explorer): explorer-retro. Host: super.
+
+The site led by the e..."""
+role = "production"
+context_files = []
+created_at = "2026-12-02T18:37:11"
+task_type = "explorer"
+commits = []

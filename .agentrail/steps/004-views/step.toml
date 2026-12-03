@@ -1,0 +1,12 @@
+number = 4
+slug = "views"
+status = "pending"
+description = """
+Saga 3 step 4 (explorer): views. Host: super.
+
+In the Yew explorer: the macro..."""
+role = "production"
+context_files = []
+created_at = "2026-12-02T18:37:11"
+task_type = "explorer"
+commits = []

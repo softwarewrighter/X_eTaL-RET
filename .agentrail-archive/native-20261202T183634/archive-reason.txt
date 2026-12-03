@@ -1,0 +1,1 @@
+Saga 2 (native) complete: the paper's Pythia-160M numbers reproduced; retro in docs/plan.md

@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 18:37 `chore` complete Saga 2 (native) and archive it; Saga 3 (explorer, the browser trajectory explorer) initialized with eight steps
 - 18:34 `docs` Saga 2's retro (step 10, native-retro): docs/plan.md's retro (delivered, the result, what worked and cost, asks, what moved, what to watch), Saga 2 done; the planted-scene traces packaged reproducibly for the planted-traces-1 GitHub release (`just release-traces`, scripts/release-traces.sh, 2.7 MB: the paper's six stories and this project's six, raw layer-6 states and RET macrostates at depth 1 and 0, with a README, licenses and SHA256SUMS; data/manifests/release-planted-traces.json), linked from the README and the explorer; Saga 3 (the browser explorer, the user's choice) planned in eight steps; the deferred Saga 1 work moved after it
 - 18:12 `docs` CLAUDE.md: no compiler or clippy warnings before any commit or push (the user): fast checks before a commit and slow ones nightly, a test failure may be fixed forward, but `cargo build --all-targets` with no warnings and `cargo clippy --all-targets --all-features -- -D warnings` in every Rust workspace a change touches are never deferred; a warning is fixed, never silenced, and a new Rust release's warnings are fixed first.
 - 13:58 `chore` complete Saga 2 step 9 (replicate)

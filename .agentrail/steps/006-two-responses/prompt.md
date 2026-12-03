@@ -1,0 +1,3 @@
+Saga 3 step 6 (explorer): two-responses. Host: super.
+
+Two responses to one question compared (the research's demo): an iterative sum against the closed form; pairing; a mistake and a backtrack. The texts are written here and labeled as written; Pythia-160M reads them teacher-forced (it does not generate them; say so on the page). Prepared (prepare_data.py, MIT), captured, encoded at depth 1 and 0, added to a new trace release (the user approves the release first), and compared side by side in the explorer: phases, trajectories, where they diverge. CHANGES, plan row. Commit with .agentrail, complete, push.

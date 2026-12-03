@@ -1,0 +1,3 @@
+Saga 3 step 4 (explorer): views. Host: super.
+
+In the Yew explorer: the macrostate heatmap (tokens by dimensions), a 2-D projection (PCA of the published macrostates, computed by X_eTaL through ret-play or exported, whichever the engine affords at interactive speed; say which), and synchronized animation of tokens, trajectory and phase; the boundary contrast per story as the JavaScript explorer shows it. When this explorer shows everything the JavaScript one does, it replaces it (redirect the old page). CHANGES, plan row. Commit with .agentrail, complete, push.

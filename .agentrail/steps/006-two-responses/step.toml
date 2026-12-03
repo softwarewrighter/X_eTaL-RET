@@ -1,0 +1,12 @@
+number = 6
+slug = "two-responses"
+status = "pending"
+description = """
+Saga 3 step 6 (explorer): two-responses. Host: super.
+
+Two responses to one q..."""
+role = "production"
+context_files = []
+created_at = "2026-12-02T18:37:11"
+task_type = "explorer"
+commits = []

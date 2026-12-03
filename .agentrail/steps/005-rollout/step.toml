@@ -1,0 +1,12 @@
+number = 5
+slug = "rollout"
+status = "pending"
+description = """
+Saga 3 step 5 (explorer): rollout. Host: super.
+
+Predicted against actual. FI..."""
+role = "production"
+context_files = []
+created_at = "2026-12-02T18:37:11"
+task_type = "explorer"
+commits = []
