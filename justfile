@@ -167,3 +167,11 @@ status:
 check-changes:
     scripts/check-changes.py --self-test
     scripts/check-changes.py
+
+# The never-deferred checks: no build warning and clippy -D warnings, every Cargo workspace or those under the directories named (docs/toolchain.md)
+warnings *dirs:
+    scripts/check-warnings.sh {{dirs}}
+
+# After rustup update: move rust-toolchain.toml to the new stable (or VERSION) and run the warning check
+toolchain-bump *version:
+    scripts/toolchain-bump.sh {{version}}

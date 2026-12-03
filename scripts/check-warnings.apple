@@ -1,0 +1,3 @@
+# Workspaces whose features build only on Apple platforms: scripts/check-warnings.sh
+# runs their clippy with every feature on macOS and the default features elsewhere.
+.  # the metal features of ret-backend, ret-model, ret-capture, ret-cli (candle on Metal)
