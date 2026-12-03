@@ -1,0 +1,14 @@
+[package]
+name = "ret-play"
+description = "The engine of X_eTaL-RET's live site: X_eTaL's own engine at the pinned commit, with this repository's libraries and the pinned tensor and general libraries they use embedded"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+xetal-play.workspace = true
+xetal-macro.workspace = true
+xetal-store.workspace = true
+xetal-grid.workspace = true

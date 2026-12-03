@@ -1,0 +1,23 @@
+# The site's Rust crates (docs/plan.md, Saga 3): a Cargo workspace of its
+# own, apart from the native lab's (crates/), so the lab never needs the
+# X_eTaL clone and the site never builds Candle. X_eTaL's crates come by
+# path from the pinned clone work/xetal (XETAL_COMMIT; `just xetal` makes
+# it; never edited), so the browser runs the language at the same commit
+# the tests run (as X_eTaL-tensors' T15).
+
+[workspace]
+resolver = "3"
+members = ["ret-play"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-RET"
+
+[workspace.dependencies]
+xetal-play = { path = "../work/xetal/components/web/crates/xetal-play" }
+xetal-macro = { path = "../work/xetal/components/macro/crates/xetal-macro" }
+xetal-store = { path = "../work/xetal/components/base/crates/xetal-store" }
+xetal-grid = { path = "../work/xetal/components/view/crates/xetal-grid" }

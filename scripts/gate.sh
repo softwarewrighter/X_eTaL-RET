@@ -7,8 +7,9 @@
 # (scripts/test-libs.sh, reg-rs); every example on a library page found
 # in its baselines (scripts/check-examples.py); American spellings and
 # the CHANGES.md form (each checker with its self-test first); then
-# ASCII-only markdown for the docs we own. Later sagas add the numbered
-# demos, the experiments' baselines and the site.
+# ASCII-only markdown for the docs we own; the native lab's Rust
+# (scripts/rust-check.sh) and the site's (scripts/web-check.sh, X_eTaL's
+# engine with every library demo equal to its baseline).
 #   scripts/gate.sh
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,6 +26,7 @@ echo "libraries: ok ($(cut -c1-7 "$root/LIBRARIES_COMMIT"))"
 hostname -s > "$root/BUILD_HOST"
 "$root/scripts/pages.py" --check
 "$root/scripts/rust-check.sh"
+"$root/scripts/web-check.sh"
 "$root/scripts/check-spelling.py" --self-test
 "$root/scripts/check-spelling.py"
 "$root/scripts/check-changes.py" --self-test

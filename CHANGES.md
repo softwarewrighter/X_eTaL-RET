@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 18:52 `feat` the site's engine (Saga 3 step 1, engine): web/ret-play, X_eTaL's own engine from the pinned clone with this repository's libraries and the pinned tensor and general libraries embedded, in a Cargo workspace of its own (web/); all eight library demos print their recorded baselines through it (mutation-checked); builds for wasm32-unknown-unknown; `just test-web` (scripts/web-check.sh: fmt, no warnings, clippy, tests, wasm32) in the gate
 - 18:47 `plan` Saga 3 revised (the user): no further trace releases (planted-traces-1 kept as is); rollouts computed in the CLI and shown as documents and images, the predictor not run in the browser nor its weights published; steps 2, 5, 6 and 7 reworded
 - 18:37 `chore` complete Saga 2 (native) and archive it; Saga 3 (explorer, the browser trajectory explorer) initialized with eight steps
 - 18:34 `docs` Saga 2's retro (step 10, native-retro): docs/plan.md's retro (delivered, the result, what worked and cost, asks, what moved, what to watch), Saga 2 done; the planted-scene traces packaged reproducibly for the planted-traces-1 GitHub release (`just release-traces`, scripts/release-traces.sh, 2.7 MB: the paper's six stories and this project's six, raw layer-6 states and RET macrostates at depth 1 and 0, with a README, licenses and SHA256SUMS; data/manifests/release-planted-traces.json), linked from the README and the explorer; Saga 3 (the browser explorer, the user's choice) planned in eight steps; the deferred Saga 1 work moved after it

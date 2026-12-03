@@ -99,6 +99,10 @@ build *ARGS:
 test-rust:
     scripts/rust-check.sh
 
+# Test the site's Rust crates (web/: X_eTaL's engine with this repository's libraries; fmt, no warnings, clippy, conformance, wasm32)
+test-web:
+    scripts/web-check.sh
+
 # Tier B against Tier A on the fixtures (f64 CPU to 1e-9; Metal f32 measured), with the numbers
 parity:
     cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity -- --nocapture --test-threads 1

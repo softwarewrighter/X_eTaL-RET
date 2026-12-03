@@ -105,6 +105,20 @@ checkpoints named as traces name models (`model-<sha8>.safetensors`,
 [docs/cuda-lane.md](docs/cuda-lane.md) is the plan for the same run on
 CUDA.
 
+## The site's engine
+
+The live site's interactive pages run X_eTaL itself in the browser:
+`web/ret-play` is X_eTaL's own engine (`xetal-play`, from the pinned
+clone at `XETAL_COMMIT`) with this repository's libraries and the
+pinned tensor and general libraries embedded, built for the host and
+for `wasm32-unknown-unknown`. A conformance test runs every library
+demo through it and requires the output its baseline recorded, so the
+browser computes what the gate checks.
+
+```sh
+just test-web              # fmt, no warnings, clippy, the conformance test, the wasm32 build
+```
+
 ## Build and test
 
 Requires Rust (to build the pinned X_eTaL and the native tools),
@@ -136,6 +150,7 @@ that puts every library used here in reach of your own `xetal`.
 | `experiments/` | experiment programs and their recorded outputs |
 | `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`) |
 | `crates/` | the native tools (Rust, Candle): Tier B |
+| `web/` | the site's Rust crates, a workspace of their own: `ret-play`, X_eTaL's engine (from the pinned clone) with this repository's libraries embedded, for the browser |
 | `site/` | the live site's pages, scripts and data (built by `scripts/pages.py`, deployed by GitHub Actions) |
 | `scripts/` | the logic behind the `just` recipes |
 | `docs/plan.md` | the decisions and the roadmap |
