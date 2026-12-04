@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 12:42 `chore` complete Saga 3 step 6 (two-responses)
+
 - 12:42 `feat` two-responses (Saga 3 step 6): four responses to one question (sequential, closed form, pairing, a mistake and a backtrack), written here and labeled as written (data/prompts/two_responses.json), prepared (`prepare_data.py two-responses`, segments as scenes), captured and encoded at depth 1 and 0 in work/ (`just two-responses`); `ret compare` (crates/ret-views compare, tested; the CLI end to end) records every pair in runs/two-responses: shared tokens with identical states, the boundary metric with the two as its scenes, best matches, phase share distances; the explorer's third set with a compare view (cross-similarity, both paths, phase strips; web-smoke checks it against the record), its traces in site/data/traces; rollout images only for the planted sets; results.md section 10, experiments.md section 4 (at depth 1 every pair apart, 4 to 27 times the raw states)
 
 ## 2026-12-03
