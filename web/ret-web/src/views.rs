@@ -272,9 +272,23 @@ pub fn nearest(b: [f64; 4], pts: &[[f64; 2]], f: (f64, f64)) -> Option<usize> {
         .map(|(k, _)| k)
 }
 
+/// The rollout image of story `id` of set `set` (scripts/rollout_images.py,
+/// drawn from runs/rollout/).
+pub fn rollout_image(set: &str, id: usize) -> String {
+    format!("../images/rollout/{set}-{id}.svg")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rollout_images_by_set_and_story() {
+        assert_eq!(
+            rollout_image("planted-scenes", 3),
+            "../images/rollout/planted-scenes-3.svg"
+        );
+    }
 
     #[test]
     fn the_plane() {

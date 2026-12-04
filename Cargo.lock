@@ -1279,6 +1279,7 @@ dependencies = [
  "ret-pack",
  "ret-phases",
  "ret-trace",
+ "ret-views",
  "serde",
  "serde_json",
  "tempfile",

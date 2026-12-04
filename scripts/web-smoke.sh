@@ -58,6 +58,8 @@ played="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir=
   --virtual-time-budget=40000 --dump-dom "http://localhost:$port/X_eTaL-RET/explore/?play" 2>/dev/null || true)"
 grep -q 'Step 82 of 83' <<<"$played" || { echo "FAIL: Play did not reach the story's last step"; fail=1; }
 grep -q '>Play</button>' <<<"$played" || { echo "FAIL: Play did not stop at the end"; fail=1; }
+grep -q 'src="../images/rollout/paper-stories-1.svg"' <<<"$got" || { echo "FAIL: the first story's rollout image is not shown"; fail=1; }
+[ -s "$root/pages/images/rollout/paper-stories-1.svg" ] || { echo "FAIL: images/rollout/paper-stories-1.svg is not in the site"; fail=1; }
 grep -q 'http-equiv="refresh" content="0; url=explore/"' "$root/pages/explorer.html" || { echo "FAIL: explorer.html does not redirect"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, Play to the last step)"
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step)"
 exit $fail

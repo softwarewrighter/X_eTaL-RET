@@ -18,6 +18,7 @@ pub mod forward;
 pub mod optim;
 pub mod params;
 pub mod pca;
+pub mod rollout;
 pub mod train;
 pub mod trainer;
 pub mod watch;

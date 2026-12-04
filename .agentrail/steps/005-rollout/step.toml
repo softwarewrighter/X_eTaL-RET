@@ -1,6 +1,6 @@
 number = 5
 slug = "rollout"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 3 step 5 (explorer): rollout. Host: super.
 

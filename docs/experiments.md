@@ -414,3 +414,101 @@ distribution shift; closure holds regardless.
 - **T-SAE was not trained.** The paper's 0.107 is quoted, not
   reproduced; the raw states (0.082) stand in as the unlearned
   baseline. One RET run per depth, one seed.
+
+## 3. Pythia-160M: predicted against actual
+
+What the trained predictor itself does on text it was not trained on:
+the two checkpoints of section 2 (step 3,000 of runs/pythia160m-l6,
+the paper's encoder, and of runs/pythia160m-l6-d0, this project's
+depth-0 ablation) rolled out on the twelve planted-scene stories. This
+is not the paper's closure (section 2), which fits a fresh predictor
+per representation; here the predictor is the one RET trained with
+the encoder, scored as it is.
+
+### Setup (fixed before the first number was computed)
+
+- `ret rollout` (crates/ret-cli/src/rollout.rs; the rollout and its
+  scores in crates/ret-model/src/rollout.rs, tested against the
+  predictor applied by hand): each story's hidden states (the paper's
+  six and this project's six, work/traces from `just capture`) encoded
+  by the checkpoint's student encoder, the BOS step dropped, on the
+  CPU in f32.
+- From every step `t`, the predictor applied `k` times without
+  re-observing, `T^k(z_t)`, against the actual `z_(t+k)`, for `k` from
+  1 to 16: 1,126 pairs at `k = 1`, 946 at `k = 16`.
+- R^2 pooled over every story and dimension (`1 - SS_res / SS_tot`,
+  the targets' own mean), as the closure numbers are scored. Beside
+  it, the matched baseline **no change** (`z_t` as the prediction of
+  `z_(t+k)`), and the same rollouts against the EMA teacher's
+  macrostates, which the predictor was trained to match.
+- One-step error of each step: its squared error divided by the mean
+  squared distance of all targets to their mean, so that its mean over
+  every step is `1 - R^2`; split by whether the predicted step starts
+  a scene.
+- Recorded in runs/rollout/<run>.json (`just rollout`, about 2 s a
+  run); the images in site/images/rollout/ are drawn from those files
+  alone (scripts/rollout_images.py, `just rollout-images`) and shown
+  in the live explorer under "Predicted against actual".
+
+### Results
+
+R^2 over the twelve stories by horizon (the paper's six and this
+project's six separately in runs/rollout/):
+
+| Checkpoint | Prediction | k = 1 | k = 2 | k = 4 | k = 8 | k = 16 |
+| ---------- | ---------- | ----- | ----- | ----- | ----- | ------ |
+| Depth 1 | the predictor | 0.686 | 0.449 | -0.126 | -1.828 | -5.043 |
+| Depth 1 | no change | 0.730 | 0.636 | 0.506 | 0.282 | -0.160 |
+| Depth 1 | the predictor, against the teacher | 0.747 | 0.578 | 0.086 | -1.526 | -4.739 |
+| Depth 0 | the predictor | 0.284 | 0.093 | -0.082 | -0.280 | -0.557 |
+| Depth 0 | no change | -0.051 | -0.372 | -0.508 | -0.670 | -0.830 |
+| Depth 0 | the predictor, against the teacher | 0.287 | 0.096 | -0.081 | -0.283 | -0.562 |
+
+Mean one-step error (1 is as far off as the mean), 24 steps that start
+a scene against the other 1,102:
+
+| Checkpoint | Prediction | At a scene start | Elsewhere |
+| ---------- | ---------- | ---------------- | --------- |
+| Depth 1 | the predictor | 1.397 | 0.291 |
+| Depth 1 | no change | 2.565 | 0.220 |
+| Depth 0 | the predictor | 1.174 | 0.706 |
+| Depth 0 | no change | 2.139 | 1.027 |
+
+![R^2 per horizon](../site/images/rollout/horizons.svg)
+
+### What the results say
+
+- **At depth 1, no change beats the trained predictor at every
+  horizon.** The macrostates move slowly (no change explains 0.730 of
+  the next step's variance), and the predictor's one-step 0.686 is
+  below it; against the teacher's targets it reaches 0.747, just above.
+  The fresh closure predictor of section 2 scores 0.934 to 0.941 on
+  held-out text of the training corpora, so the trained predictor,
+  fitted by L1 to the teacher, is not the best one-step map of these
+  macrostates.
+- **Rolled out, the depth-1 predictor drifts fast**: below zero from
+  four steps and -5.0 at sixteen. It does not settle onto the story's
+  path; in the images the rollouts leave it within a few steps.
+- **Depth 0 is the reverse**: its macrostates change sharply from step
+  to step (no change -0.051) and its predictor beats no change at
+  every horizon, but explains little (0.284) and is below zero from
+  three steps.
+- **The largest one-step error of every story, at both depths, is at
+  its first full stop** (token id 15 in all twelve, in
+  `largest_one_step_errors`), not at a scene start: in ten stories
+  that full stop ends the first scene, so it falls one step before the
+  second scene starts, and the scene start that follows has the second
+  largest error at depth 1 in ten. The higher error at scene starts in
+  the table is partly this neighbor's; the two other stories' first
+  full stops fall inside their first scene, and still carry the
+  largest error.
+
+### Caveats
+
+- Twelve short stories (1,126 one-step pairs), one checkpoint per
+  depth, one seed. The stories are this project's and the paper's
+  examples, not a test split of either training corpus.
+- The predictor was trained for L1 against the teacher; R^2 is a
+  squared measure, which weighs the full-stop steps heavily.
+- Nothing here runs in the browser and no weights are published: only
+  scores, errors and 2-D points (runs/rollout) and the images.

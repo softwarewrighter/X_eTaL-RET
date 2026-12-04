@@ -105,4 +105,16 @@ mod tests {
         assert!((s[0][1] - dot).abs() < 1e-15);
         assert!((s[2][2] - 1.0).abs() < 1e-12);
     }
+
+    #[test]
+    fn rows_placed_about_another_sets_medians() {
+        let rows = vec![vec![1.0, 2.0], vec![3.0, 0.0], vec![0.0, 5.0]];
+        assert_eq!(boundary::medians(&rows), [1.0, 2.0]);
+        let other = [vec![4.0, 6.0]];
+        assert_eq!(boundary::unit_rows_about(&other, &[1.0, 2.0]), [[0.6, 0.8]]);
+        assert_eq!(
+            boundary::unit_rows_about(&rows, &[1.0, 2.0]),
+            unit_rows(&rows)
+        );
+    }
 }

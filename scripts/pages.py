@@ -140,6 +140,8 @@ def build(out: Path) -> None:
         src = (ROOT / "docs" / f"{name}.md").read_text()
         body = markdown.markdown(src, extensions=["tables", "fenced_code", "toc"])
         body = re.sub(r'href="([^"]+)"', doc_link, body)
+        # Images under site/ are served from the site's root.
+        body = body.replace('src="../site/', 'src="../')
         title = next((l[2:] for l in src.splitlines() if l.startswith("# ")), name)
         (out / "docs" / f"{name}.html").write_text(layout(title, body, 1))
     (out / ".nojekyll").write_text("")
@@ -197,6 +199,17 @@ def check(out: Path) -> list[str]:
             k = len(f.get("centers", []))
             if not k or len(f.get("groups", [])) != k or len(f.get("tree", [])) != k - 1:
                 problems.append(f"data/phases/{name}.json: not a fit of ret phases fit")
+    # And the rollout images it shows, one per story of every set, drawn
+    # from the recorded rollouts (runs/rollout/, scripts/rollout_images.py).
+    if "../images/rollout/" in (ROOT / "web" / "ret-web" / "src" / "views.rs").read_text():
+        rec = json.loads((ROOT / "runs" / "rollout" / "pythia160m-l6.json").read_text())
+        names = ["horizons"] + [f"{s['set']}-{s['id']}" for s in rec["stories"]]
+        for name in names:
+            if not (out / "images" / "rollout" / f"{name}.svg").exists():
+                problems.append(f"explore/: shows images/rollout/{name}.svg, which does not exist")
+        for s in sets:
+            if not any(r["set"] == s for r in rec["stories"]):
+                problems.append(f"runs/rollout: no rollouts of the set {s}")
     return problems
 
 

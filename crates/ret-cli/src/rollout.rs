@@ -1,0 +1,262 @@
+//! `ret rollout`: a trained checkpoint's predictor rolled out on stories'
+//! macrostates, against what actually followed. The checkpoint's student
+//! encoder gives each story's macrostates (the trajectory the explorer
+//! shows); from each step the predictor runs 1 to `horizons` steps
+//! without re-observing, scored per horizon by R^2 pooled over the
+//! stories, beside no change (`z_t` as the prediction) and against the
+//! EMA teacher's macrostates (what the predictor was trained to match).
+//! Each story's one-step errors, scene starts against elsewhere, and its
+//! rollouts from its first step and each scene start in the explorer's
+//! PCA plane, for the images (scripts/rollout_images.py).
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result, bail};
+use candle_core::{DType, Device, Tensor};
+use ret_model::Params;
+use ret_model::boundary::{medians, unit_rows, unit_rows_about};
+use ret_model::forward::encode;
+use ret_model::rollout::{Horizons, rollout, row_errors, score, spread};
+use ret_trace::native;
+use ret_trace::stream::Reader;
+use ret_views::Basis;
+use serde_json::{Value, json};
+
+use crate::replicate::load;
+
+/// Pythia's BOS token: its step is dropped, as the boundary metric drops it.
+const BOS: u32 = 0;
+
+pub struct Args<'a> {
+    pub traces: &'a [PathBuf],
+    pub model: &'a Path,
+    pub teacher: Option<&'a Path>,
+    pub heads: usize,
+    pub horizons: usize,
+    pub path_horizon: usize,
+    pub basis: &'a Path,
+    pub basis_key: &'a str,
+    pub device: &'a str,
+    pub out: Option<&'a Path>,
+}
+
+/// A checkpoint file's parameters, checked to be the `dir` it should be.
+fn params(path: &Path, dir: &str, heads: usize, dev: &Device) -> Result<Params> {
+    let m = native::read_model(path).with_context(|| path.display().to_string())?;
+    if m.dir != dir {
+        bail!("{}: a {:?} file, not a {dir:?} file", path.display(), m.dir);
+    }
+    Params::from_model(&m, heads, dev, DType::F32)
+}
+
+/// The teacher file beside a model file (`model-X` -> `teacher-X`).
+pub fn teacher_of(model: &Path) -> Result<PathBuf> {
+    let name = model
+        .file_name()
+        .and_then(|n| n.to_str())
+        .and_then(|n| n.strip_prefix("model-"))
+        .with_context(|| format!("{}: not a model-*.safetensors", model.display()))?;
+    Ok(model.with_file_name(format!("teacher-{name}")))
+}
+
+/// A 2-D basis from the explorer's pca.json.
+pub fn read_basis(path: &Path, key: &str) -> Result<Basis> {
+    let v: Value = serde_json::from_str(
+        &std::fs::read_to_string(path).with_context(|| path.display().to_string())?,
+    )?;
+    let b = &v["bases"][key];
+    let f = |x: &Value| -> Result<Vec<f64>> {
+        x.as_array()
+            .with_context(|| format!("{}: bases.{key} incomplete", path.display()))?
+            .iter()
+            .map(|y| y.as_f64().context("not a number"))
+            .collect()
+    };
+    Ok(Basis {
+        mean: f(&b["mean"])?,
+        components: [f(&b["components"][0])?, f(&b["components"][1])?],
+    })
+}
+
+fn horizons(h: &Horizons, teacher: &Horizons) -> Value {
+    json!({"pairs": h.pairs, "r2": h.r2, "persistence_r2": h.persistence, "r2_teacher_targets": teacher.r2})
+}
+
+fn rows(z: &Tensor) -> Result<Vec<Vec<f64>>> {
+    Ok(z.to_dtype(DType::F64)?.to_device(&Device::Cpu)?.to_vec2()?)
+}
+
+fn round(v: &[f64]) -> Vec<f64> {
+    v.iter().map(|x| (x * 1e6).round() / 1e6).collect()
+}
+
+/// A story as the rollout sees it.
+struct Story {
+    set: String,
+    id: usize,
+    source: Option<String>,
+    starts: Vec<usize>,
+    tokens: Option<Vec<u32>>,
+    z: Tensor,
+    teacher: Tensor,
+}
+
+/// Mean of `e` at targets that start a scene and elsewhere, with counts.
+fn split(stories: &[(&Story, Vec<f64>)]) -> Value {
+    let (mut a, mut b) = ((0.0, 0usize), (0.0, 0usize));
+    for (s, e) in stories {
+        for (i, x) in e.iter().enumerate() {
+            let k = if s.starts.contains(&(i + 1)) {
+                &mut a
+            } else {
+                &mut b
+            };
+            k.0 += x;
+            k.1 += 1;
+        }
+    }
+    json!({"at_scene_starts": a.0 / a.1.max(1) as f64, "starts": a.1,
+           "elsewhere": b.0 / b.1.max(1) as f64, "others": b.1})
+}
+
+pub fn run(a: Args) -> Result<()> {
+    let dev = crate::capture::device(a.device)?;
+    let teacher_path = match a.teacher {
+        Some(t) => t.to_path_buf(),
+        None => teacher_of(a.model)?,
+    };
+    let m = params(a.model, "model", a.heads, &dev)?;
+    let enc = m.encoder();
+    let tm = params(&teacher_path, "teacher", a.heads, &dev)?;
+    let basis = read_basis(a.basis, a.basis_key)?;
+    let mut stories = Vec::new();
+    for tr in a.traces {
+        let set = Reader::open(tr)?
+            .meta()
+            .get("dataset_set")
+            .map(str::to_string)
+            .unwrap_or_else(|| tr.display().to_string());
+        let (hs, index) = load(tr, &dev, DType::F32)?;
+        for (h, line) in hs.iter().zip(&index) {
+            let bos = line.token_ids.as_ref().and_then(|t| t.first()) == Some(&BOS);
+            let o = usize::from(bos);
+            let cut = |z: Tensor| -> Result<Tensor> {
+                let z = z.squeeze(0)?;
+                Ok(z.narrow(0, o, z.dim(0)? - o)?)
+            };
+            let x = h.unsqueeze(0)?;
+            stories.push(Story {
+                set: set.clone(),
+                id: line.id,
+                source: line.source.clone(),
+                starts: line.boundaries.clone().unwrap_or_else(|| vec![0]),
+                tokens: line.token_ids.as_ref().map(|t| t[o..].to_vec()),
+                z: cut(encode(&enc, &x)?)?,
+                teacher: cut(encode(&tm, &x)?)?,
+            });
+        }
+    }
+    if stories.is_empty() {
+        bail!("no stories in {:?}", a.traces);
+    }
+    let zs: Vec<Tensor> = stories.iter().map(|s| s.z.clone()).collect();
+    let ts: Vec<Tensor> = stories.iter().map(|s| s.teacher.clone()).collect();
+    let scored = |idx: &[usize]| -> Result<Value> {
+        let z: Vec<Tensor> = idx.iter().map(|&i| zs[i].clone()).collect();
+        let t: Vec<Tensor> = idx.iter().map(|&i| ts[i].clone()).collect();
+        Ok(horizons(
+            &score(&m, &z, &z, a.horizons)?,
+            &score(&m, &z, &t, a.horizons)?,
+        ))
+    };
+    let all: Vec<usize> = (0..stories.len()).collect();
+    let mut sets: Vec<String> = stories.iter().map(|s| s.set.clone()).collect();
+    sets.dedup();
+    let mut by_set = Vec::new();
+    for set in &sets {
+        let idx: Vec<usize> = all
+            .iter()
+            .copied()
+            .filter(|&i| &stories[i].set == set)
+            .collect();
+        by_set.push(json!({"set": set, "stories": idx.len(), "horizons": scored(&idx)?}));
+    }
+    // One-step errors, normalized so that their mean over every target
+    // is 1 - R^2 at horizon 1.
+    let targets: Vec<Tensor> = zs
+        .iter()
+        .map(|z| Ok(z.narrow(0, 1, z.dim(0)? - 1)?))
+        .collect::<Result<_>>()?;
+    let scale = spread(&targets)?;
+    let (mut one, mut still, mut out_stories) = (vec![], vec![], vec![]);
+    for (s, y) in stories.iter().zip(&targets) {
+        let n = y.dim(0)?;
+        let r = rollout(&m, &s.z, a.path_horizon.max(1))?;
+        let e = row_errors(&r[0], y, scale)?;
+        let p = row_errors(&s.z.narrow(0, 0, n)?, y, scale)?;
+        let actual = rows(&s.z)?;
+        let med = medians(&actual);
+        let place = |r: &[Vec<f64>]| basis.project(&unit_rows_about(r, &med));
+        let mut froms: Vec<usize> = std::iter::once(0).chain(s.starts.iter().copied()).collect();
+        froms.sort();
+        froms.dedup();
+        let mut branches = Vec::new();
+        for &f in froms.iter().filter(|&&f| f < actual.len()) {
+            let mut pts = vec![actual[f].clone()];
+            for rk in &r {
+                if f < rk.dim(0)? {
+                    pts.push(rows(&rk.narrow(0, f, 1)?)?.remove(0));
+                }
+            }
+            let xy: Vec<[f64; 2]> = place(&pts)
+                .into_iter()
+                .map(|q| [round(&q)[0], round(&q)[1]])
+                .collect();
+            branches.push(json!({"from": f, "points": xy}));
+        }
+        let path: Vec<[f64; 2]> = basis
+            .project(&unit_rows(&actual))
+            .into_iter()
+            .map(|q| [round(&q)[0], round(&q)[1]])
+            .collect();
+        let mut top: Vec<usize> = (0..e.len()).collect();
+        top.sort_by(|&i, &j| e[j].total_cmp(&e[i]));
+        let largest: Vec<Value> = top
+            .iter()
+            .take(3)
+            .map(|&i| json!({"step": i + 1, "token_id": s.tokens.as_ref().map(|t| t[i + 1]), "error": round(&[e[i]])[0]}))
+            .collect();
+        out_stories.push(json!({
+            "set": s.set, "id": s.id, "source": s.source, "steps": actual.len(),
+            "token_ids": s.tokens, "scene_starts": s.starts, "largest_one_step_errors": largest,
+            "one_step_error": round(&e), "persistence_error": round(&p),
+            "path": path, "rollouts": branches,
+        }));
+        one.push((s, e));
+        still.push((s, p));
+    }
+    let res = json!({
+        "producer": format!("ret rollout {}", env!("CARGO_PKG_VERSION")),
+        "model": a.model.display().to_string(),
+        "teacher": teacher_path.display().to_string(),
+        "traces": a.traces.iter().map(|t| t.display().to_string()).collect::<Vec<_>>(),
+        "what": "the checkpoint's predictor applied k times from each step's macrostate (its student encoder's, the BOS dropped) without re-observing, against the macrostate k steps later; R^2 pooled over every story and dimension (1 perfect, 0 the mean); persistence_r2: no change, z_t as the prediction; r2_teacher_targets: against the EMA teacher's macrostates, which the predictor was trained to match",
+        "error": "one-step squared error per target step divided by the mean squared distance of every target to their mean: its mean over all targets is 1 - R^2 at horizon 1; index i is the prediction of step i + 1",
+        "plane": format!("{} basis {:?}; predicted steps centered on the story's actual medians, L2-normalized, as the explorer places the actual steps", a.basis.display(), a.basis_key),
+        "horizons": scored(&all)?,
+        "sets": by_set,
+        "one_step_by_position": {"predictor": split(&one), "persistence": split(&still)},
+        "stories": out_stories,
+    });
+    let text = serde_json::to_string_pretty(&res)? + "\n";
+    match a.out {
+        Some(p) => {
+            if let Some(d) = p.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(p, text)?
+        }
+        None => print!("{text}"),
+    }
+    Ok(())
+}

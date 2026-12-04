@@ -4,6 +4,7 @@ mod browser;
 mod capture;
 mod phases;
 mod replicate;
+mod rollout;
 mod train;
 
 use std::path::{Path, PathBuf};
@@ -81,6 +82,11 @@ enum Command {
     /// clusters and groups, assign them to a trace's steps.
     #[command(subcommand)]
     Phases(PhasesCommand),
+    /// A trained predictor rolled out on stories' macrostates (its own
+    /// student encoder's) against what actually followed: R^2 per horizon,
+    /// no change and the teacher's targets beside it, each story's one-step
+    /// errors and its rollouts in the explorer's PCA plane.
+    Rollout(Box<RolloutArgs>),
     /// The planted-boundary contrast of every story in a trace with
     /// boundaries (hidden states, or macrostates from `ret encode`).
     Boundary {
@@ -90,6 +96,41 @@ enum Command {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+}
+
+#[derive(clap::Args)]
+struct RolloutArgs {
+    /// Hidden-state traces of the stories (with boundaries).
+    #[arg(required = true)]
+    traces: Vec<PathBuf>,
+    /// The checkpoint's model file (`model-<sha8>.safetensors`).
+    #[arg(long)]
+    model: PathBuf,
+    /// Its teacher file (default: `teacher-<sha8>.safetensors` beside it).
+    #[arg(long)]
+    teacher: Option<PathBuf>,
+    /// Attention heads of the encoder.
+    #[arg(long, default_value_t = 4)]
+    heads: usize,
+    /// The longest horizon scored.
+    #[arg(long, default_value_t = 16)]
+    horizons: usize,
+    /// Steps of each drawn rollout (from a story's first step and each
+    /// scene start).
+    #[arg(long, default_value_t = 8)]
+    path_horizon: usize,
+    /// The explorer's PCA bases.
+    #[arg(long, default_value = "site/data/pca.json")]
+    basis: PathBuf,
+    /// Which basis: ret (depth 1) or ret_d0.
+    #[arg(long, default_value = "ret")]
+    basis_key: String,
+    /// cpu, metal or best.
+    #[arg(long, default_value = "cpu")]
+    device: String,
+    /// Write the JSON here (default: standard output).
+    #[arg(long)]
+    out: Option<PathBuf>,
 }
 
 #[derive(Subcommand)]
@@ -459,6 +500,18 @@ fn main() -> anyhow::Result<()> {
             widths: a.widths,
             device: a.device,
             out: a.out,
+        })?,
+        Command::Rollout(a) => rollout::run(rollout::Args {
+            traces: &a.traces,
+            model: &a.model,
+            teacher: a.teacher.as_deref(),
+            heads: a.heads,
+            horizons: a.horizons,
+            path_horizon: a.path_horizon,
+            basis: &a.basis,
+            basis_key: &a.basis_key,
+            device: &a.device,
+            out: a.out.as_deref(),
         })?,
         Command::Boundary { trace, out } => replicate::boundary(&trace, out.as_deref())?,
         Command::Phases(PhasesCommand::Fit {

@@ -9,10 +9,10 @@ measures something.
 Sections 1 to 3 are **Tier A or its Rust twin with the paper's
 encoder at depth 0**, `z_t = LayerNorm(W h_t + b)`, on simulated
 systems: a test bed with known answers, so they test the method, not
-language models. Sections 4 to 8 are Pythia-160M: its captured hidden
+language models. Sections 4 to 9 are Pythia-160M: its captured hidden
 states, a RET run with the paper's encoder (one causal transformer
-layer), the replication of the paper's numbers and the phases of its
-macrostates.
+layer), the replication of the paper's numbers, the phases of its
+macrostates and its trained predictor rolled out.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -232,7 +232,37 @@ against the reference's 16).
 - Not measured: re-fit stability (the paper's NMI 0.637, ARI 0.614),
   other cluster counts, group names (none written).
 
-## 9. Speed
+## 9. The trained predictors rolled out on the planted stories
+
+Source: runs/rollout/pythia160m-l6.json and pythia160m-l6-d0.json
+(`just rollout`: `ret rollout` with the step-3,000 checkpoints of
+section 6 on the twelve planted-scene stories, the BOS dropped; the
+rollout tested in crates/ret-model/tests/rollout.rs and
+crates/ret-cli/tests/rollout.rs); setup and discussion in
+[experiments.md](experiments.md) section 3; the images
+(site/images/rollout/, drawn from those files by
+scripts/rollout_images.py) in the live explorer. R^2 pooled over the
+stories and dimensions; no change predicts `z_(t+k) = z_t`.
+
+| Checkpoint | Prediction | k = 1 | k = 2 | k = 4 | k = 8 | k = 16 |
+| ---------- | ---------- | ----- | ----- | ----- | ----- | ------ |
+| Depth 1 | the predictor | 0.686 | 0.449 | -0.126 | -1.828 | -5.043 |
+| Depth 1 | no change | 0.730 | 0.636 | 0.506 | 0.282 | -0.160 |
+| Depth 0 | the predictor | 0.284 | 0.093 | -0.082 | -0.280 | -0.557 |
+| Depth 0 | no change | -0.051 | -0.372 | -0.508 | -0.670 | -0.830 |
+
+- **At depth 1 no change beats the trained predictor at every
+  horizon** (0.730 against 0.686 one step ahead; 0.747 against the
+  teacher's macrostates, which it was trained to match); rolled out,
+  it is below zero from four steps.
+- **At depth 0 the predictor beats no change at every horizon**, but
+  explains 0.284 one step ahead and is below zero from three.
+- **Every story's largest one-step error, at both depths, is at its
+  first full stop**, one step before the second scene in ten of the
+  twelve; mean one-step error at a scene start 1.397 against 0.291
+  elsewhere (depth 1; no change 2.565 against 0.220).
+
+## 10. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -244,6 +274,7 @@ against the reference's 16).
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |
 | `ret phases fit`, 64 clusters on 1,344,677 macrostates of 128 (CPU, one thread) | 15 s |
+| `ret rollout`, 12 stories, 16 horizons, one checkpoint (CPU) | about 2 s |
 | X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
 
 ## Not yet measured

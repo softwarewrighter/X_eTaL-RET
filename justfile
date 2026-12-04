@@ -147,6 +147,14 @@ site-data:
 site-traces:
     scripts/site-traces.sh
 
+# Rollouts (docs/experiments.md section 3): the trained predictors rolled out on the planted-scene stories into runs/rollout/, drawn into site/images/rollout/
+rollout:
+    scripts/rollout.sh
+
+# Draw site/images/rollout/ from the recorded rollouts (runs/rollout/) alone
+rollout-images:
+    scripts/rollout_images.py
+
 # Phases (docs/phases.md): fit 64 clusters in 12 groups on TinyStories and NuminaMath macrostates, assign, publish the fit to site/data/phases/
 phases:
     scripts/phases.sh

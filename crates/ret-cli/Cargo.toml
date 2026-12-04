@@ -21,6 +21,7 @@ ret-phases = { path = "../ret-phases" }
 ret-capture = { path = "../ret-capture" }
 ret-backend = { path = "../ret-backend" }
 ret-model = { path = "../ret-model" }
+ret-views = { path = "../ret-views" }
 candle-core.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.154"

@@ -646,6 +646,16 @@ fn app() -> Html {
             <h3>{ format!("The values: {} steps by {} dimensions", e.length, p.dim) }</h3>
             { heat }
             <p class="muted">{ "Each step's stored values, divided by the story's 99th-percentile magnitude (red positive, blue negative); the cursor's step outlined." }</p>
+            <h2>{ "Predicted against actual" }</h2>
+            <p class="muted">{ "The trained predictors (step 3,000, depth 1 and depth 0) rolled out from each step's macrostate without re-observing, against what followed. Computed natively (ret rollout) and drawn from the recorded results; the predictor does not run in this page and its weights are not published. " }<a href="../docs/experiments.html#3-pythia-160m-predicted-against-actual">{ "The numbers and what they say" }</a></p>
+            <figure>
+                <img src={views::rollout_image(SETS[*set].0, e.id)} alt={format!("Story {}: its path in the PCA plane for each predictor with rollouts from its first step and each scene start, and each step's one-step error", e.id)} loading="lazy"/>
+                <figcaption class="muted">{ "Top: the story's path (points colored by scene) and 8-step rollouts (black, dashed) from its first step and each scene start (circled). Bottom: each step's one-step error, 1 being as far off as the mean; dashed, no change (the step before as the prediction)." }</figcaption>
+            </figure>
+            <figure>
+                <img src="../images/rollout/horizons.svg" alt="R^2 per horizon of both predictors and of no change over the twelve stories" loading="lazy"/>
+                <figcaption class="muted">{ "R^2 per horizon over all twelve stories, beside no change." }</figcaption>
+            </figure>
             <h2>{ "Compute on the values" }</h2>
             <div class="controls">{ spans }<span class="muted">{ format!("z: steps {from}..{} ({} by {})", to - 1, to - from, p.dim) }</span></div>
             <textarea value={(*expr).clone()} oninput={edit} rows="3" spellcheck="false" autocomplete="off" aria-label="an X_eTaL expression on z"/>

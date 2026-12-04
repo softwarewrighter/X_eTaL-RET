@@ -41,3 +41,6 @@ canvas { display: block; }
 .plot .grid { stroke: #eceae4; }
 .plot .tick { fill: var(--muted); font-size: 11px; }
 .rbar { display: inline-block; height: 10px; background: #6f42c1; border-radius: 2px; vertical-align: middle; }
+
+figure { margin: 1rem 0; }
+figure img { max-width: 100%; height: auto; display: block; }

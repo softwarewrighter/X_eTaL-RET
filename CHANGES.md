@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 20:55 `feat` rollout (Saga 3 step 5): `ret rollout` rolls the trained predictors (step 3,000, depth 1 and 0) out 1 to 16 steps on the twelve planted-scene stories, R^2 per horizon beside no change and against the teacher's targets, one-step errors by step and rollouts in the explorer's PCA plane (crates/ret-model rollout, tested against the predictor applied by hand; the CLI tested end to end); recorded in runs/rollout (`just rollout`); images drawn from the records alone by scripts/rollout_images.py into site/images/rollout and shown in the explorer under "Predicted against actual" (the page check and web-smoke require them); no change beats the depth-1 predictor at every horizon, and every story's largest one-step error is at its first full stop (results.md section 9, experiments.md section 3); ret-views gains medians and unit_rows_about; rendered docs show site images
+
 - 15:14 `chore` complete Saga 3 step 4 (views)
 
 - 15:12 `feat` views (Saga 3 step 4): the live explorer shows the raw hidden states and RET's macrostates at depth 1 and 0 (all six planted-scene traces now in site/data/traces), each as the paper's similarity matrix with the story's boundary contrast, a path in a 2-D PCA (bases fitted natively, site/data/pca.json, since X_eTaL's bl:p_ca takes 3.4 s on the RET rows) and a heatmap of its values; Play (`?play`) moves the cursor with tokens, phase and every view following; crates/ret-views holds the boundary metric (moved from ret-model, re-exported) and the projection, tested against the recorded contrasts and planted.json; explorer.html now redirects to explore/ (redirect pages in pages.py), explorer.js removed; web-smoke checks contrasts, canvases, Play and the redirect
