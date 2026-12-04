@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 20:56 `chore` complete Saga 3 step 5 (rollout)
+
 - 20:55 `feat` rollout (Saga 3 step 5): `ret rollout` rolls the trained predictors (step 3,000, depth 1 and 0) out 1 to 16 steps on the twelve planted-scene stories, R^2 per horizon beside no change and against the teacher's targets, one-step errors by step and rollouts in the explorer's PCA plane (crates/ret-model rollout, tested against the predictor applied by hand; the CLI tested end to end); recorded in runs/rollout (`just rollout`); images drawn from the records alone by scripts/rollout_images.py into site/images/rollout and shown in the explorer under "Predicted against actual" (the page check and web-smoke require them); no change beats the depth-1 predictor at every horizon, and every story's largest one-step error is at its first full stop (results.md section 9, experiments.md section 3); ret-views gains medians and unit_rows_about; rendered docs show site images
 
 - 15:14 `chore` complete Saga 3 step 4 (views)
