@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 14:38 `chore` complete Saga 3 step 7 (trace-io)
+
 - 14:38 `feat` trace-io (Saga 3 step 7): a trace of your own opened in the explorer and every view replays it, nothing uploaded: the browser form (.rtb) or the text form (one array [N, T, D] or [T, D], and its meta.txt), the latter read by X_eTaL's Trace library in the site's engine (ret-play read_array/write_array/read_meta/write_meta via its in-memory store; tested on the fixtures, round trips and damaged files); shape checks with the reason shown (ret-web io.rs); its PCA fitted in the page (ret_views::Basis::fit, which gives the published numpy bases again, tested); the shown trajectory saved in text form (metadata carrying token ids and scene starts) and the set as .rtb; native traces converted by ret trace to-browser or to-text (docs/trace-format.md, In the explorer); web-smoke ?roundtrip saves the first story and opens it again with the recorded contrast and phase
 
 - 12:42 `chore` complete Saga 3 step 6 (two-responses)

@@ -1,6 +1,6 @@
 number = 7
 slug = "trace-io"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 3 step 7 (explorer): trace-io. Host: super.
 
@@ -8,5 +8,6 @@ Import and export of trace ..."""
 role = "production"
 context_files = []
 created_at = "2026-12-02T18:37:11"
+completed_at = "2026-12-04T14:38:35"
 task_type = "explorer"
-commits = []
+commits = ["0b3ca4397552add79d1b0eca1fc7e259175151e6"]
