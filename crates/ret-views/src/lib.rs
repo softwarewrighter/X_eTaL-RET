@@ -1,10 +1,12 @@
 //! What the live explorer draws, computed by the same code natively and
 //! in WebAssembly (no dependencies): the planted-boundary metric (moved
 //! here from ret-model, which re-exports it), a story's rows projected
-//! onto a published PCA basis, and the heatmaps' colors.
+//! onto a published PCA basis (or one fitted here, `pca`, for a trace
+//! with none), and the heatmaps' colors.
 
 pub mod boundary;
 pub mod compare;
+pub mod pca;
 
 /// A story's steps as rows of f64, `dim` values each, less the first
 /// when `drop_first` (the BOS, which the metric drops).

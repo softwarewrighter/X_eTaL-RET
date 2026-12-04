@@ -192,6 +192,43 @@ planted-scene stories against the Hugging Face decode behind the static
 explorer. The explorer's traces are exported by `just site-traces`
 into `site/data/traces/`.
 
+## In the explorer
+
+The live explorer opens a trace of your own and saves its own, in the
+page. No file is uploaded anywhere.
+
+- **Opening.** Choose one `.rtb` file, or one array in text form
+  (`hidden.txt` or `macrostates.txt`) with its `meta.txt` or without.
+  The page reads the browser form with `crates/ret-pack`. X_eTaL's
+  Trace library reads the text form, run by the site's engine
+  (`web/ret-play`: `read_array`, `read_meta`). The file is put in the
+  engine's in-memory store and `tr:r_ead` checks it there. The values
+  come back as `f_ormat` prints them, so nothing changes on the way. An
+  array of shape `[N, T, D]` gives N trajectories of T steps, and
+  `[T, D]` gives one. The page holds values in f32, as the browser form
+  does. It refuses a file and says why when it is not a trace file, is
+  damaged, is a native trace's file (it names the conversion), has
+  another rank, has a trajectory of fewer than two steps, or has a value
+  that is not finite in f32. Text files over 16 MB are also refused:
+  convert those to `.rtb`.
+- **Converting a native trace.** Use `ret trace to-browser DIR
+  FILE.rtb`, for one layer stored in f16 or f32. Alternatively, `ret
+  trace to-text DIR OUT` writes the text form, which suits small traces.
+- **Saving.** The shown trajectory saves as `hidden.txt` or
+  `macrostates.txt` (`[T, D]`), written by the Trace library
+  (`tr:w_rite`), and as its `meta.txt` (`tr:m_eta`). The metadata keeps
+  the trace's own fields as `from_KEY` and says what was taken from
+  where. It also carries `token_ids` and `boundaries`, which opening the
+  file gives back to the trajectory. The shown set saves in the browser
+  form. The tests check that a saved trajectory opens with the same
+  values, and the smoke test opens one in headless Chrome (`?roundtrip`).
+- **What it shows.** Every view replays the trace. Its PCA plane is
+  fitted in the page on all its trajectories' unit rows
+  (`ret_views::Basis::fit`). Fitted on the stories' rows, that function
+  gives the published bases again (`crates/ret-views/tests/site.rs`).
+  Phases are assigned when the trace has the published phases' width
+  (128). Any two trajectories can be compared.
+
 ## Captured traces
 
 `just prepare-data` (reference/python/prepare_data.py) tokenizes text

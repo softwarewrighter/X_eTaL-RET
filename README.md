@@ -158,6 +158,19 @@ trained predictors rolled out against what followed (`ret rollout`,
 docs/experiments.md section 3). They are computed natively and drawn
 from the recorded results by `scripts/rollout_images.py`. The predictor
 does not run in the page, and its weights are not published.
+Under "Your own trace", a trace of yours opens in the page, and every
+view replays it. Nothing is uploaded: the file is read in the browser.
+It can be the browser form (`.rtb`, from a native trace by `ret trace
+to-browser`) or the text form (one array, `hidden.txt` or
+`macrostates.txt`, of shape `[N, T, D]` or `[T, D]`, with its
+`meta.txt`). The text form is read by X_eTaL's Trace library, run by
+the site's engine (`ret-play`'s `read_array`). The page checks the
+shape and shows the reason when it refuses a file. Its PCA plane is
+fitted in the page (`ret_views::Basis::fit`, which gives the published
+bases again from the same rows). The shown trajectory saves in text
+form, written by the Trace library, with metadata that carries its
+token ids and scene starts. The shown set saves as `.rtb`.
+(`?roundtrip` saves the first story that way and opens it again.)
 
 ```sh
 just test-web              # fmt, no warnings, clippy, the tests, the wasm32 build

@@ -16,9 +16,15 @@
 //! TinyStories and NuminaMath macrostates, site/data/phases) is assigned
 //! here by the same code as natively (ret-phases), and the story's
 //! occupancy and transitions shown.
+//! A trace of your own opens in the page (io.rs: the browser form, or
+//! the text form read by X_eTaL's Trace library in the engine) and every
+//! view replays it; the shown trajectory saves in text form and the set
+//! as `.rtb`. Nothing is uploaded.
 //! `?run` in the address runs the expression as soon as the traces load;
-//! `?play` starts Play.
+//! `?play` starts Play; `?compare` opens the responses to one question;
+//! `?roundtrip` saves the first story in text form and opens it again.
 
+mod io;
 mod pair;
 mod phase_view;
 mod select;
@@ -54,6 +60,8 @@ const SETS: [(&str, &str); 3] = [
 const ROLLED: usize = 2;
 /// The set of responses to one question, compared pair by pair.
 const COMPARED: usize = 2;
+/// A trace of your own, opened in the page (io.rs): the set after SETS.
+const USER: usize = SETS.len();
 /// The representations: trace suffix, label, name in pca.json. A set's
 /// trace in one is site/data/traces/<trace><suffix>.rtb.
 const REPS: [(&str, &str, &str); 3] = [
@@ -166,6 +174,63 @@ fn query(k: &str) -> bool {
         .any(|x| x == k)
 }
 
+/// A trace opened (or not): shown as your own, from its first
+/// trajectory's first step, or the reason it was refused.
+fn opened(
+    res: Result<io::Opened, String>,
+    user: &UseStateHandle<Option<(Rc<Loaded>, String)>>,
+    msg: &UseStateHandle<Option<Result<String, String>>>,
+    set: &UseStateHandle<usize>,
+    story: &UseStateHandle<usize>,
+    cursor: &UseStateHandle<usize>,
+    ran: &UseStateHandle<Ran>,
+) {
+    match res {
+        Ok(o) => {
+            let basis = io::basis(&o.pack);
+            msg.set(Some(Ok(o.what.clone())));
+            user.set(Some((Rc::new(Loaded::new(o.pack, Some(&basis))), o.what)));
+            set.set(USER);
+            story.set(0);
+            cursor.set(0);
+            ran.set(Ran::Not);
+        }
+        Err(e) => msg.set(Some(Err(e))),
+    }
+}
+
+/// Read the files chosen in a file input, in the page.
+async fn read_files(files: web_sys::FileList) -> Result<Vec<(String, Vec<u8>)>, String> {
+    let mut out = Vec::new();
+    for k in 0..files.length() {
+        let Some(f) = files.get(k) else { continue };
+        let buf = JsFuture::from(f.array_buffer())
+            .await
+            .map_err(|e| format!("{}: {e:?}", f.name()))?;
+        out.push((f.name(), js_sys::Uint8Array::new(&buf).to_vec()));
+    }
+    Ok(out)
+}
+
+/// Save bytes as a file the browser downloads: made here, from memory,
+/// sent nowhere.
+fn download(name: &str, bytes: &[u8], mime: &str) -> Result<(), String> {
+    let js = |e: wasm_bindgen::JsValue| format!("{name}: {e:?}");
+    let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes));
+    let opts = web_sys::BlobPropertyBag::new();
+    opts.set_type(mime);
+    let blob = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &opts).map_err(js)?;
+    let url = web_sys::Url::create_object_url_with_blob(&blob).map_err(js)?;
+    let doc = web_sys::window()
+        .and_then(|w| w.document())
+        .ok_or("no document")?;
+    let a: web_sys::HtmlAnchorElement = doc.create_element("a").map_err(js)?.unchecked_into();
+    a.set_href(&url);
+    a.set_download(name);
+    a.click();
+    web_sys::Url::revoke_object_url(&url).map_err(js)
+}
+
 #[derive(Clone, PartialEq)]
 enum Ran {
     Not,
@@ -192,6 +257,14 @@ fn app() -> Html {
     let phases = use_state(|| None::<Result<Phases, String>>);
     let level = use_state(|| Level::Cluster);
     let autorun = use_state(|| query("run"));
+    // A trace of your own: what was opened, and the last open's or
+    // save's message.
+    let user = use_state(|| None::<(Rc<Loaded>, String)>);
+    let io_msg = use_state(|| None::<Result<String, String>>);
+    // `?roundtrip`: the first story saved in text form and opened again
+    // as your own, once the traces are loaded (the smoke test's check of
+    // the page's Trace library round trip).
+    let roundtrip = use_state(|| query("roundtrip"));
     {
         let (packs, phases, pca_err) = (packs.clone(), phases.clone(), pca_err.clone());
         use_effect_with((), move |_| {
@@ -214,13 +287,18 @@ fn app() -> Html {
             });
         });
     }
+    // The trace shown: a set's, in a representation, or your own.
+    let slot = |s: usize, r: usize| -> Option<Result<Rc<Loaded>, String>> {
+        if s == USER {
+            (*user).as_ref().map(|(l, _)| Ok(l.clone()))
+        } else {
+            packs[s * REPS.len() + r].clone()
+        }
+    };
     // Play: the cursor steps through the story until its end.
-    let limit = packs[*set * REPS.len() + *rep]
-        .as_ref()
-        .and_then(|r| r.as_ref().ok())
-        .map_or(0, |l| {
-            l.pack.entries[(*story).min(l.pack.entries.len() - 1)].length
-        });
+    let limit = slot(*set, *rep).and_then(|r| r.ok()).map_or(0, |l| {
+        l.pack.entries[(*story).min(l.pack.entries.len() - 1)].length
+    });
     {
         let (cursor, playing) = (cursor.clone(), playing.clone());
         use_effect_with((*playing, *cursor, limit), move |&(on, c, lim)| {
@@ -247,13 +325,34 @@ fn app() -> Html {
             </nav>
         </header>
     };
-    let loaded = |s: usize, r: usize| -> Option<Rc<Loaded>> {
-        packs[s * REPS.len() + r]
-            .as_ref()
-            .and_then(|x| x.as_ref().ok())
-            .cloned()
+    let loaded = |s: usize, r: usize| -> Option<Rc<Loaded>> { slot(s, r).and_then(|x| x.ok()) };
+    let mine = *set == USER;
+    // The phases apply to the representation they were fitted on, and to
+    // a trace of your own of their width.
+    let phased = |r: usize| if mine { true } else { r == PHASED };
+    let rep_label = |r: usize| -> String {
+        match &*user {
+            Some((l, _)) if mine => format!("Your trace ({} values a step)", l.pack.dim),
+            _ => REPS[r].1.to_string(),
+        }
     };
-    let cur = match &packs[*set * REPS.len() + *rep] {
+    let set_label = if mine {
+        "Your trace".to_string()
+    } else {
+        SETS[*set].1.to_string()
+    };
+    if *roundtrip && let Some(Ok(l)) = &packs[PHASED] {
+        roundtrip.set(false);
+        let name = format!("{}.rtb", file(0, PHASED));
+        let res = io::save_text(&l.pack, 0, "macrostates", &name).and_then(|(text, meta)| {
+            io::open(&[
+                ("macrostates.txt".to_string(), text.into_bytes()),
+                ("meta.txt".to_string(), meta.into_bytes()),
+            ])
+        });
+        opened(res, &user, &io_msg, &set, &story, &cursor, &ran);
+    }
+    let cur = match &slot(*set, *rep) {
         None => {
             return html! { <>{ header }<main><p class="hint">{ "Loading the traces..." }</p></main></> };
         }
@@ -268,7 +367,7 @@ fn app() -> Html {
     let starts = p.scene_starts(i);
     // Each step's phase, assigned here as `ret phases assign` does.
     let ph: Option<Vec<Phase>> = match &*phases {
-        Some(Ok(f)) if *rep == PHASED && f.dim == p.dim => Some(f.assign(&p.values[i])),
+        Some(Ok(f)) if phased(*rep) && f.dim == p.dim => Some(f.assign(&p.values[i])),
         _ => None,
     };
     let state = |x: &Phase| match *level {
@@ -351,7 +450,7 @@ fn app() -> Html {
     };
     let what = format!(
         "{}, {}, steps {}..{} of {}",
-        SETS[*set].1,
+        set_label,
         e.source
             .clone()
             .unwrap_or_else(|| format!("story {}", e.id)),
@@ -387,8 +486,10 @@ fn app() -> Html {
 
     let sets: Html = SETS
         .iter()
+        .map(|(_, label)| label.to_string())
+        .chain((*user).as_ref().map(|_| "Your trace".to_string()))
         .enumerate()
-        .map(|(k, (_, label))| html! { <button class={classes!((k == *set).then_some("on"))} onclick={pick_set(k)}>{ *label }</button> })
+        .map(|(k, label)| html! { <button class={classes!((k == *set).then_some("on"))} onclick={pick_set(k)}>{ label }</button> })
         .collect();
     let stories: Html = p
         .entries
@@ -452,6 +553,9 @@ fn app() -> Html {
     let phase_section = match (&*phases, &ph) {
         (None, _) => html! { <p class="hint">{ "Loading the phases..." }</p> },
         (Some(Err(err)), _) => html! { <p class="err">{ err }</p> },
+        (Some(Ok(f)), None) if mine => {
+            html! { <p class="hint">{ format!("The phases are of {} values a step (RET macrostates of Pythia-160M's layer 6, depth 1); your trace has {}, so none are assigned.", f.dim, p.dim) }</p> }
+        }
         (Some(Ok(_)), None) if *rep != PHASED => {
             html! { <p class="hint">{ format!("The phases were fitted on the {}; choose it above to see them.", REPS[PHASED].1) }</p> }
         }
@@ -532,12 +636,16 @@ fn app() -> Html {
     // PCA path and its contrast; then the chosen one's values.
     let off = p.offset(i);
     let hot = t.checked_sub(off);
-    let reps_shown: Vec<usize> = if *rep == 0 { vec![0] } else { vec![0, *rep] };
+    let reps_shown: Vec<usize> = if *rep == 0 || mine {
+        vec![*rep]
+    } else {
+        vec![0, *rep]
+    };
     let panels: Html = reps_shown
         .iter()
         .map(|&r| {
             let Some(l) = loaded(*set, r) else {
-                return html! { <div class="panel"><p class="err">{ format!("{}: not loaded", REPS[r].1) }</p></div> };
+                return html! { <div class="panel"><p class="err">{ format!("{}: not loaded", rep_label(r)) }</p></div> };
             };
             let sim = Rc::new(l.similarity(i));
             let n = sim.len();
@@ -551,11 +659,11 @@ fn app() -> Html {
             let plane = if pts.is_empty() {
                 html! { <p class="err">{ format!("No PCA basis: {}", (*pca_err).clone().unwrap_or_default()) }</p> }
             } else {
-                let b = bounds((0..SETS.len()).filter_map(|s| loaded(s, r)).collect::<Vec<_>>().iter().flat_map(|l| l.points.iter().flatten().copied().collect::<Vec<_>>()).collect::<Vec<_>>().iter());
+                let b = bounds((if mine { USER..USER + 1 } else { 0..SETS.len() }).filter_map(|s| loaded(s, r)).collect::<Vec<_>>().iter().flat_map(|l| l.points.iter().flatten().copied().collect::<Vec<_>>()).collect::<Vec<_>>().iter());
                 let colors: Vec<String> = (0..pts.len())
                     .map(|k| match (&ph, *level) {
-                        (Some(ph), Level::Cluster) if r == PHASED => cluster_ink(ph[k + off].cluster),
-                        (Some(ph), Level::Group) if r == PHASED => group_ink(ph[k + off].group).to_string(),
+                        (Some(ph), Level::Cluster) if phased(r) => cluster_ink(ph[k + off].cluster),
+                        (Some(ph), Level::Group) if phased(r) => group_ink(ph[k + off].group).to_string(),
                         _ => SCENE[scene_of(p, i, k + off) % SCENE.len()].to_string(),
                     })
                     .collect();
@@ -567,19 +675,19 @@ fn app() -> Html {
                         }
                     })
                 };
-                let by = if r == PHASED && ph.is_some() && *level != Level::Off { "its phase" } else { "scene" };
+                let by = if phased(r) && ph.is_some() && *level != Level::Off { "its phase" } else { "scene" };
                 html! {
                     <>
-                    <Canvas width={PLANE as u32} height={PLANE as u32} draw={draw_path(b, pts, Rc::new(colors), hot)} onpick={pick_pt} label={format!("{}: the story's path in a 2-D PCA", REPS[r].1)}/>
-                    <p class="muted">{ format!("2-D PCA of the same centered, normalized rows (the basis fitted on all twelve stories, natively), joined in order, colored by {by}.") }</p>
+                    <Canvas width={PLANE as u32} height={PLANE as u32} draw={draw_path(b, pts, Rc::new(colors), hot)} onpick={pick_pt} label={format!("{}: the story's path in a 2-D PCA", rep_label(r))}/>
+                    <p class="muted">{ format!("2-D PCA of the same centered, normalized rows ({}), joined in order, colored by {by}.", if mine { "the basis fitted here, in your browser, on every trajectory of your trace" } else { "the basis fitted on all twelve stories, natively" }) }</p>
                     </>
                 }
             };
             html! {
                 <div class="panel">
-                    <h3>{ REPS[r].1 }</h3>
+                    <h3>{ rep_label(r) }</h3>
                     <p class="muted">{ "Boundary contrast " }<strong>{ format!("{:.3}", l.contrast[i]) }</strong>{ format!(" for this story (mean over the set: {:.3}).", l.mean_contrast()) }</p>
-                    <Canvas width={size} height={size} draw={draw} onpick={pick_sim} class={classes!("square")} label={format!("{}: cosine similarity between positions", REPS[r].1)}/>
+                    <Canvas width={size} height={size} draw={draw} onpick={pick_sim} class={classes!("square")} label={format!("{}: cosine similarity between positions", rep_label(r))}/>
                     <p class="muted">{ "Cosine similarity between positions, centered on the story's median (red similar, blue opposite). Black lines: scene starts. Orange: the cursor." }</p>
                     { plane }
                 </div>
@@ -596,9 +704,9 @@ fn app() -> Html {
                 cursor.set(((fy * steps as f64) as usize).min(steps - 1))
             })
         };
-        html! { <Canvas width={w} height={h} draw={draw} onpick={pick} class={classes!("wide")} label={format!("{}: every step's values", REPS[*rep].1)}/> }
+        html! { <Canvas width={w} height={h} draw={draw} onpick={pick} class={classes!("wide")} label={format!("{}: every step's values", rep_label(*rep))}/> }
     };
-    let compare_section = if *set == COMPARED && p.entries.len() > 1 {
+    let compare_section = if (*set == COMPARED || mine) && p.entries.len() > 1 {
         let n = p.entries.len();
         let j = if (*other).min(n - 1) == i {
             (i + 1) % n
@@ -654,7 +762,7 @@ fn app() -> Html {
             }
         };
         let strips = match &*phases {
-            Some(Ok(fp)) if *rep == PHASED && fp.dim == p.dim => {
+            Some(Ok(fp)) if phased(*rep) && fp.dim == p.dim => {
                 let (ga, gb) = (fp.assign(&p.values[i]), fp.assign(&p.values[j]));
                 let ink = |x: &Phase| match *level {
                     Level::Cluster => cluster_ink(x.cluster),
@@ -697,17 +805,26 @@ fn app() -> Html {
                     </>
                 }
             }
+            _ if mine => html! {},
             _ => {
                 html! { <p class="hint">{ format!("Phases: choose the {} above.", REPS[PHASED].1) }</p> }
             }
         };
         html! {
             <>
-            <h2>{ "Two responses compared" }</h2>
+            <h2>{ if mine { "Two trajectories compared" } else { "Two responses compared" } }</h2>
+            if mine {
+            <p class="muted">{ "Your trace's trajectories compared two at a time, as ret compare compares them: the first tokens they share (when their token ids are known), then the boundary metric with the two as its two scenes." }</p>
+            } else {
             <p class="muted">{ "These responses were written for this project, by hand, as examples; Pythia-160M reads each whole (teacher-forced) and did not write them. Their scenes are segments: the question, then the method, the working (with a backtrack in one), the answer. Each response's macrostates here are the same as natively (ret compare, runs/two-responses). " }<a href="../docs/experiments.html#4-pythia-160m-responses-to-one-question">{ "What the comparison found" }</a></p>
+            }
             <div class="controls"><span class="muted">{ format!("{} against:", name(e)) }</span>{ others }</div>
-            <p>{ format!("They share the first {} tokens, and over those their states are identical (largest difference {}): a causal model reading the same text. They part after that.", pr.shared, if pr.difference == 0.0 { "0".to_string() } else { format!("{:.1e}", pr.difference) }) }</p>
-            <p>{ format!("After the shared tokens ({} steps of {}, {} of {}), in the {}: within the two, mean similarity {:.3}; across them, {:.3}; contrast ", pr.cross.len(), name(e), pr.cross.first().map_or(0, Vec::len), name(&f), REPS[*rep].1, pr.within, pr.across) }<strong>{ format!("{:.3}", pr.contrast) }</strong>{ format!(". Each step's best cosine in the other: {:.3} ({} in {}), {:.3} ({} in {}).", pr.best[0], name(e), name(&f), pr.best[1], name(&f), name(e)) }</p>
+            if pr.shared == 0 {
+            <p>{ "They share no first tokens (or their token ids are not known), so the whole of both is compared." }</p>
+            } else {
+            <p>{ format!("They share the first {} tokens, and over those their states are {} (largest difference {}){}. They part after that.", pr.shared, if pr.difference == 0.0 { "identical" } else { "not identical" }, if pr.difference == 0.0 { "0".to_string() } else { format!("{:.1e}", pr.difference) }, if pr.difference == 0.0 { ": a causal model reading the same text" } else { "" }) }</p>
+            }
+            <p>{ format!("After the shared tokens ({} steps of {}, {} of {}), in {}: within the two, mean similarity {:.3}; across them, {:.3}; contrast ", pr.cross.len(), name(e), pr.cross.first().map_or(0, Vec::len), name(&f), if mine { "your trace".to_string() } else { format!("the {}", REPS[*rep].1) }, pr.within, pr.across) }<strong>{ format!("{:.3}", pr.contrast) }</strong>{ format!(". Each step's best cosine in the other: {:.3} ({} in {}), {:.3} ({} in {}).", pr.best[0], name(e), name(&f), pr.best[1], name(&f), name(e)) }</p>
             <div class="panels">
                 <div class="panel">
                     <h3>{ "Cross-similarity after the shared tokens" }</h3>
@@ -729,6 +846,7 @@ fn app() -> Html {
     let reps: Html = REPS
         .iter()
         .enumerate()
+        .filter(|_| !mine)
         .map(|(r, (_, label, _))| html! { <button class={classes!((r == *rep).then_some("on"))} onclick={pick_rep(r)}>{ *label }</button> })
         .collect();
     let spans: Html = Span::ALL
@@ -751,6 +869,82 @@ fn app() -> Html {
             </>
         },
     };
+    // Your own trace: open one; save the shown trajectory in text form
+    // (the Trace library writes it) or the shown set in the browser form.
+    let choose = {
+        let (user, io_msg, set, story, cursor, ran) = (
+            user.clone(),
+            io_msg.clone(),
+            set.clone(),
+            story.clone(),
+            cursor.clone(),
+            ran.clone(),
+        );
+        Callback::from(move |ev: Event| {
+            let input: HtmlInputElement = ev.target_unchecked_into();
+            let Some(files) = input.files() else { return };
+            let (user, io_msg, set, story, cursor, ran) = (
+                user.clone(),
+                io_msg.clone(),
+                set.clone(),
+                story.clone(),
+                cursor.clone(),
+                ran.clone(),
+            );
+            io_msg.set(Some(Ok("Reading...".into())));
+            wasm_bindgen_futures::spawn_local(async move {
+                let res = match read_files(files).await {
+                    Ok(fs) => io::open(&fs),
+                    Err(e) => Err(e),
+                };
+                opened(res, &user, &io_msg, &set, &story, &cursor, &ran);
+            });
+        })
+    };
+    let array_name = if mine {
+        if p.layer == "macrostates" {
+            "macrostates"
+        } else {
+            "hidden"
+        }
+    } else if *rep == 0 {
+        "hidden"
+    } else {
+        "macrostates"
+    };
+    let from_file = match &*user {
+        Some((_, what)) if mine => what.split(':').next().unwrap_or("your trace").to_string(),
+        _ => format!("{}.rtb", file(*set, *rep)),
+    };
+    let save = |kind: u8| {
+        let (l, io_msg, from) = (cur.clone(), io_msg.clone(), from_file.clone());
+        let rtb = if mine {
+            "your-trace.rtb".to_string()
+        } else {
+            from.clone()
+        };
+        Callback::from(move |_| {
+            let p = &l.pack;
+            let res = match kind {
+                0 => io::save_array(p, i, array_name).and_then(|t| {
+                    download(&format!("{array_name}.txt"), t.as_bytes(), "text/plain")
+                }),
+                1 => io::save_meta(p, i, &from)
+                    .and_then(|t| download("meta.txt", t.as_bytes(), "text/plain")),
+                _ => p
+                    .encode()
+                    .and_then(|b| download(&rtb, &b, "application/octet-stream")),
+            };
+            io_msg.set(Some(
+                res.map(|_| "Saved; your browser has the file.".to_string()),
+            ));
+        })
+    };
+    let io_line = match &*io_msg {
+        None => html! {},
+        Some(Ok(m)) => html! { <p class="hint">{ m }</p> },
+        Some(Err(e)) => html! { <p class="err">{ e }</p> },
+    };
     // A raw trace names its model as `model`; a macrostate trace as
     // `source_model` (and the same for the other source fields).
     let meta = |k: &str| {
@@ -767,7 +961,7 @@ fn app() -> Html {
             <p>{ "Twelve short stories of three abruptly changing scenes, and four responses to one question, written here, run through Pythia-160M: its layer-6 hidden states (768 values a token) and the RET macrostates (128) of the paper's encoder trained here, and of this project's depth-0 ablation, replayed below. Scrub or play the tokens: the phases, the similarity matrices, the paths and the values follow the cursor. Then compute on the values in X_eTaL, run by its own engine in your browser. Every number is measured from the published traces, not illustrated." }</p>
             <div class="controls">{ sets }</div>
             <div class="controls">{ stories }</div>
-            <div class="controls"><span class="muted">{ "Representation:" }</span>{ reps }</div>
+            if !mine { <div class="controls"><span class="muted">{ "Representation:" }</span>{ reps }</div> }
             <div class="controls"><span class="muted">{ "Color by phase:" }</span>{ levels }</div>
             <div class="tokens">{ strip }</div>
             <p class="scrub">
@@ -806,7 +1000,29 @@ fn app() -> Html {
                 <span class="muted">{ "The expression starts as each step's norm. Libraries are at hand: \"rt:\" u_se< \"Ret\", \"tn:\" u_se< \"Tensor\"." }</span>
             </p>
             <section class="result">{ result }</section>
+            <h2>{ "Your own trace" }</h2>
+            <p class="muted">{ "Open a trace of your own, hidden states or macrostates, and every view above replays it: the tokens (as step numbers unless it has token ids), the similarity matrix, a 2-D PCA fitted here on its rows, the values, its phases if it has the published phases' 128 values a step, two of its trajectories compared, and X_eTaL on its values. The file is read in this page and goes nowhere: nothing is uploaded. " }<a href="../docs/trace-format.html">{ "The formats" }</a></p>
+            <ul class="muted">
+                <li>{ "The browser form, one .rtb file: from a native trace (meta.json, index.jsonl, safetensors), ret trace to-browser DIR FILE.rtb (one layer, f16 or f32)." }</li>
+                <li>{ "The text form: one array, hidden.txt or macrostates.txt, of shape [N, T, D] (N trajectories of T steps) or [T, D], with its meta.txt if you like (choose both together). X_eTaL's Trace library reads it, here, with the site's engine; from a native trace, ret trace to-text DIR OUT writes it. For small traces: a large one opens faster as .rtb." }</li>
+            </ul>
+            <p class="controls"><input type="file" multiple=true accept=".rtb,.txt" onchange={choose} aria-label="open a trace file"/></p>
+            { io_line }
+            <p class="controls">
+                <span class="muted">{ format!("Save {}:", e.source.clone().unwrap_or_else(|| format!("trajectory {}", e.id))) }</span>
+                <button onclick={save(0)}>{ format!("{array_name}.txt") }</button>
+                <button onclick={save(1)}>{ "meta.txt" }</button>
+                <span class="muted">{ "(the text form, written by the Trace library);" }</span>
+                <button onclick={save(2)}>{ format!("the whole set, {}", if mine { "your-trace.rtb".to_string() } else { from_file.clone() }) }</button>
+            </p>
             <h2>{ "The trace" }</h2>
+            if mine {
+            <table>
+                <tr><th>{ "File" }</th><td>{ (*user).as_ref().map(|(_, w)| w.clone()).unwrap_or_default() }</td></tr>
+                <tr><th>{ "Shape" }</th><td>{ format!("{} {}, {} values a step, held as f32", p.entries.len(), if p.entries.len() == 1 { "trajectory" } else { "trajectories" }, p.dim) }</td></tr>
+                { for p.meta.iter().map(|(k, v)| html! { <tr><th>{ k }</th><td>{ v }</td></tr> }) }
+            </table>
+            } else {
             <table>
                 <tr><th>{ "Model" }</th><td>{ format!("{} at {}, layer {}", meta("source_model"), meta("source_revision").get(..8).unwrap_or(""), meta("source_layer")) }</td></tr>
                 <tr><th>{ "Values" }</th><td>{ if meta("what").is_empty() { format!("the hidden states: {}; {}", meta("hook"), meta("precision")) } else { meta("what") } }</td></tr>
@@ -823,6 +1039,7 @@ fn app() -> Html {
                 }</td></tr>
                 <tr><th>{ "File" }</th><td><a href={format!("../data/traces/{}.rtb", file(*set, *rep))}>{ format!("{}.rtb", file(*set, *rep)) }</a>{ format!(": {} stories, {} values a step, {:?} (docs/trace-format.md, the browser form)", p.entries.len(), p.dim, p.dtype) }</td></tr>
             </table>
+            }
         </main>
         </>
     }

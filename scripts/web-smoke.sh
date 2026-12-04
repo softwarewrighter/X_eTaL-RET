@@ -8,7 +8,9 @@
 # just phases); the first story's boundary contrast, computed in the
 # browser, must be the recorded one in the raw states and in RET's
 # (runs/replicate/boundary-*.json, from ret boundary); the views'
-# canvases must be there; and the old explorer page must redirect here.
+# canvases must be there; a story saved in text form and opened again
+# (?roundtrip) must give the same numbers; and the old explorer page
+# must redirect here.
 # Serves pages/ locally under /X_eTaL-RET/, the base it is built for.
 # Needs Google Chrome (CHROME overrides); not in the gate.
 #   scripts/web-smoke.sh
@@ -72,6 +74,18 @@ grep -q "They share the first $shared tokens" <<<"$cmp" || { echo "FAIL: the sha
 grep -q "<strong>$cc</strong>" <<<"$cmp" || { echo "FAIL: the pair's contrast $cc is not shown"; fail=1; }
 grep -q "<strong>$tv</strong>" <<<"$cmp" || { echo "FAIL: the pair's cluster share distance $tv is not shown"; fail=1; }
 grep -q 'images/rollout' <<<"$cmp" && { echo "FAIL: rollout images shown for the responses"; fail=1; }
+# ?roundtrip: the paper's first story at depth 1 saved in text form by
+# the page's Trace library and opened again as your own trace: every
+# value comes back, so its contrast and first phase are the recorded ones.
+rt="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome4" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-RET/explore/?roundtrip" 2>/dev/null || true)"
+c1="$(uv run --no-project python3 -c '
+import json, sys
+print("%.3f" % json.load(open(sys.argv[1]))["stories"][0]["contrast"])' "$root/runs/replicate/boundary-pythia160m-l6.json")"
+grep -q "the text form, read by X_eTaL's Trace library: macrostates of shape \[83, 128\], with meta.txt" <<<"$rt" || { echo "FAIL: the round trip's trace was not opened"; fail=1; }
+grep -q '<h3>Your trace (128 values a step)</h3>' <<<"$rt" || { echo "FAIL: the opened trace is not shown"; fail=1; }
+grep -q "<strong>$c1</strong>" <<<"$rt" || { echo "FAIL: the opened trace's contrast is not $c1"; fail=1; }
+grep -q "$phase" <<<"$rt" || { echo "FAIL: the opened trace's first phase is not '$phase'"; fail=1; }
 grep -q 'http-equiv="refresh" content="0; url=explore/"' "$root/pages/explorer.html" || { echo "FAIL: explorer.html does not redirect"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step, a pair of responses compared as ret compare recorded it)"
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step, a pair of responses compared as ret compare recorded it, a story saved in text form and opened again unchanged)"
 exit $fail

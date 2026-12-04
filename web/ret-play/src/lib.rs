@@ -4,8 +4,10 @@
 //! X_eTaL-libraries libraries they use embedded, so `"rt:" u_se< "Ret"`
 //! works in the browser as at a terminal with `just path` on XETAL_PATH.
 //! Programs run as the tests run them: seed 1, nested arrays drawn in
-//! ASCII. Everything here also runs natively, so it is tested without a
-//! browser.
+//! ASCII. Trace files in text form are read and written here by the
+//! Trace library (`read_array`, `write_array`, `read_meta`,
+//! `write_meta`), through the engine's in-memory store. Everything here
+//! also runs natively, so it is tested without a browser.
 
 use std::sync::{Arc, OnceLock};
 
@@ -86,4 +88,189 @@ pub fn program(what: &str, rows: &[f32], dim: usize, expr: &str) -> String {
         values.join(" "),
         expr.trim_end()
     )
+}
+
+/// Put `text` in the engine's in-memory store at `path`, where a
+/// program's `[]N_GET path` (and the Trace library's `tr:r_ead`) finds
+/// it. Nothing leaves the page: the store is memory.
+pub fn put(path: &str, text: &str) -> Result<(), String> {
+    install();
+    xetal_store::write(path, text)
+}
+
+/// The text a program wrote to `path` in the store (`[]N_PUT`).
+pub fn get(path: &str) -> Result<String, String> {
+    install();
+    xetal_store::read(path)
+}
+
+/// An array of a trace in text form: its name, shape and values.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Array {
+    pub name: String,
+    pub shape: Vec<usize>,
+    pub values: Vec<f64>,
+}
+
+/// Fresh paths in the store for one read or write, its import file and
+/// its export file, so that calls never see each other's files (tests
+/// make them from parallel threads). The store keeps what it is given,
+/// so both are emptied when the call ends.
+struct Files(String, String);
+
+impl Files {
+    fn new() -> Files {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static N: AtomicUsize = AtomicUsize::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        Files(
+            format!("trace-io/{n}/import.txt"),
+            format!("trace-io/{n}/export.txt"),
+        )
+    }
+}
+
+impl Drop for Files {
+    fn drop(&mut self) {
+        let _ = put(&self.0, "");
+        let _ = put(&self.1, "");
+    }
+}
+
+/// Run `src`; its output, or its error.
+fn ran(src: &str) -> Result<String, String> {
+    let o = run(src);
+    if o.err.is_empty() {
+        Ok(o.out)
+    } else {
+        Err(o.err.trim_end().to_string())
+    }
+}
+
+fn numbers(line: &str) -> Result<Vec<f64>, String> {
+    line.split_whitespace()
+        .map(|x| x.parse().map_err(|_| format!("the engine printed {x:?}")))
+        .collect()
+}
+
+/// A name or key the Trace library takes: one word of letters, digits
+/// and `_ . -` (nothing a string literal would have to escape).
+fn one_word(what: &str, k: &str) -> Result<(), String> {
+    if !k.is_empty()
+        && k.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
+    {
+        Ok(())
+    } else {
+        Err(format!(
+            "{what} is one word (letters, digits, _ . -): {k:?}"
+        ))
+    }
+}
+
+/// An array's text form (docs/trace-format.md) read by X_eTaL's Trace
+/// library (`tr:r_ead`), with its checks: the magic line, the header
+/// and the count of numbers (its message when one fails). The values
+/// come back as `f_ormat` prints them, the shortest decimals that
+/// round-trip, so they are exactly the file's.
+pub fn read_array(text: &str) -> Result<Array, String> {
+    let f = Files::new();
+    put(&f.0, text)?;
+    let out = ran(&format!(
+        "\"tr:\" u_se< \"Trace\"\n(name, a) := tr:r_ead \"{}\"\nname\nf_ormat s_hape a\nf_ormat r_avel a\n",
+        f.0
+    ))?;
+    let mut ls = out.lines();
+    let mut next = || ls.next().ok_or("the engine printed too little");
+    let name = next()?.to_string();
+    let shape = numbers(next()?)?.into_iter().map(|x| x as usize).collect();
+    let values = numbers(next()?)?;
+    Ok(Array {
+        name,
+        shape,
+        values,
+    })
+}
+
+/// An array's text form, written by X_eTaL's Trace library
+/// (`tr:w_rite`): its values bound in a program as the shortest
+/// decimals of their f64 (exact), the file it writes read back from the
+/// store.
+pub fn write_array(a: &Array) -> Result<String, String> {
+    one_word("an array's name", &a.name)?;
+    let n: usize = a.shape.iter().product();
+    if n != a.values.len() || a.shape.is_empty() {
+        return Err(format!(
+            "shape {:?} needs {n} values; there are {}",
+            a.shape,
+            a.values.len()
+        ));
+    }
+    let shape: Vec<String> = a.shape.iter().map(usize::to_string).collect();
+    let values: Vec<String> = a.values.iter().map(|x| format!("{x:?}")).collect();
+    let f = Files::new();
+    ran(&format!(
+        "\"tr:\" u_se< \"Trace\"\nz := {} r_eshape {}\n_ := (\"{}\", z) tr:w_rite \"{}\"\n",
+        shape.join(" "),
+        values.join(" "),
+        a.name,
+        f.1
+    ))?;
+    get(&f.1)
+}
+
+/// Metadata (`meta.txt`) read by the Trace library: each line's key
+/// found here, its value given by `tr:m_etaGet`, which checks the magic
+/// line (`format`, which every trace's metadata has, is asked first, so
+/// a file of no keys is checked too). The pairs in order.
+pub fn read_meta(text: &str) -> Result<Vec<(String, String)>, String> {
+    let keys: Vec<String> = text
+        .lines()
+        .skip(1)
+        .filter(|l| !l.is_empty())
+        .map(|l| l.split(' ').next().unwrap_or_default().to_string())
+        .collect();
+    for k in &keys {
+        one_word("a metadata key", k)?;
+    }
+    let f = Files::new();
+    put(&f.0, text)?;
+    let mut src = format!(
+        "\"tr:\" u_se< \"Trace\"\nm := []N_GET \"{}\"\n\"format\" tr:m_etaGet m\n",
+        f.0
+    );
+    for k in &keys {
+        src += &format!("\"{k}\" tr:m_etaGet m\n");
+    }
+    let out = ran(&src)?;
+    let mut ls = out.lines();
+    if ls.next().is_none() {
+        return Err("the engine printed too little".into());
+    }
+    keys.into_iter()
+        .map(|k| {
+            let v = ls.next().ok_or("the engine printed too little")?;
+            Ok((k, v.to_string()))
+        })
+        .collect()
+}
+
+/// Metadata text written by the Trace library (`tr:m_eta`) from pairs,
+/// each value one line.
+pub fn write_meta(pairs: &[(String, String)]) -> Result<String, String> {
+    let mut lines = String::new();
+    for (k, v) in pairs {
+        one_word("a metadata key", k)?;
+        if v.contains('\n') {
+            return Err(format!("the value of {k} is more than one line"));
+        }
+        lines += &format!("{k} {v}\n");
+    }
+    let f = Files::new();
+    put(&f.0, &lines)?;
+    ran(&format!(
+        "\"tr:\" u_se< \"Trace\"\n\"st:\" u_se< \"Strings\"\n_ := (tr:m_eta st:l_ines []N_GET \"{}\") []N_PUT \"{}\"\n",
+        f.0, f.1
+    ))?;
+    get(&f.1)
 }

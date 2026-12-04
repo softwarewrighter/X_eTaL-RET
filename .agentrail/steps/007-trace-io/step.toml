@@ -1,6 +1,6 @@
 number = 7
 slug = "trace-io"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 3 step 7 (explorer): trace-io. Host: super.
 

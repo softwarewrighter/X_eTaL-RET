@@ -17,6 +17,9 @@ repository's root defines it in two forms; this library is the text
 form, which X_eTaL, the tests, the fixtures and the browser share with
 the native tools. Numbers are written by `f_ormat` and read by
 `n_umbers`, which round-trip 64-bit floats exactly; arrays are Float.
+The live explorer reads and writes trace files with it in the page,
+run by the site's engine (`web/ret-play`; docs/trace-format.md, "In
+the explorer").
 
 ## Functions
 

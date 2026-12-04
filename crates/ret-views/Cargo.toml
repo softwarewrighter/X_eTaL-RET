@@ -1,6 +1,6 @@
 [package]
 name = "ret-views"
-description = "What the explorer draws, computed the same way natively and in WebAssembly: the planted-boundary metric, PCA projection, heatmap colors"
+description = "What the explorer draws, computed the same way natively and in WebAssembly: the planted-boundary metric, PCA projection and fitting, heatmap colors"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

@@ -106,3 +106,47 @@ fn the_published_traces_give_the_recorded_numbers() {
     }
     assert_eq!(n, 36);
 }
+
+/// Fitted here, on the same unit rows of both sets' stories, the PCA
+/// basis is the published one (numpy's SVD): the same mean and the same
+/// two components up to their sign.
+#[test]
+fn the_basis_fitted_here_is_the_published_one() {
+    let r = root();
+    let pca = json(&r.join("site/data/pca.json"));
+    for (name, suffix, _) in REPS {
+        let b = &pca["bases"][name];
+        let mut units = Vec::new();
+        for (trace, _, _) in SETS {
+            let p = Pack::decode(
+                &std::fs::read(r.join(format!("site/data/traces/{trace}{suffix}.rtb"))).unwrap(),
+            )
+            .unwrap();
+            for i in 0..p.entries.len() {
+                units.extend(unit_rows(&rows(&p.values[i], p.dim, p.offset(i) == 1)));
+            }
+        }
+        let fit = Basis::fit(&units);
+        let mean = f64s(&b["mean"]);
+        let worst = fit
+            .mean
+            .iter()
+            .zip(&mean)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
+        assert!(worst < 1e-12, "{name} mean {worst}");
+        for k in 0..2 {
+            let want = f64s(&b["components"][k]);
+            let dot: f64 = fit.components[k]
+                .iter()
+                .zip(&want)
+                .map(|(a, b)| a * b)
+                .sum();
+            assert!(
+                dot.abs() > 1.0 - 1e-9,
+                "{name} component {k}: |cos| {}",
+                dot.abs()
+            );
+        }
+    }
+}
