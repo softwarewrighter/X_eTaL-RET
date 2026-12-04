@@ -1,0 +1,44 @@
+{
+  "trace": "work/traces/two-responses",
+  "meta": {
+    "format": "ret-trace-native 1",
+    "dtype": "f16",
+    "producer": "ret capture 0.1.0",
+    "model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "layer": "6",
+    "hook": "the residual stream after block 6 (transformers' output_hidden_states[7])",
+    "precision": "model f16, stored f16",
+    "device": "metal",
+    "trajectories": "4",
+    "tokens": "367",
+    "hidden_dim": "768",
+    "sampling": "none: the hidden states of given text (teacher forcing)",
+    "seconds": "0.1",
+    "tokens_per_second": "3181",
+    "dataset_source": "data/prompts/two_responses.json",
+    "dataset_license": "MIT (this repository)",
+    "dataset_part": "every response, after the question; boundaries are each segment's first token (the question's at 0); written here, read by the model teacher-forced",
+    "dataset_set": "two-responses",
+    "dataset_sequences": "4",
+    "dataset_tokens": "367",
+    "dataset_tokens_file": "work/data/two-responses/tokens.jsonl",
+    "dataset_tokens_sha256": "9a2e1f42e9c011a97757d7fdcfd6a6773e2ecdaed360b565ad7dd3619d7aefe7",
+    "dataset_tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+    "dataset_producer": "reference/python/prepare_data.py"
+  },
+  "files": {
+    "hidden-00000.safetensors": {
+      "bytes": 564048,
+      "sha256": "05c7e2a38f5230d264e6a5287e003f73b6c91c2286631cad98bd440c2848b118"
+    },
+    "index.jsonl": {
+      "bytes": 2119,
+      "sha256": "158ee35a2ee8b8b64e4bb1a71a8ac960862fac118b1c2f7ff5e5c554c486f26c"
+    },
+    "meta.json": {
+      "bytes": 1190,
+      "sha256": "3e23d693686c5b5c7aa101c4bdca3f6e75c5c550d587514cb46bbd5e1622a35b"
+    }
+  }
+}

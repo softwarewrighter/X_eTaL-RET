@@ -1,0 +1,146 @@
+{
+  "producer": "ret compare 0.1.0",
+  "trace": "work/traces/two-responses-pythia160m-l6-d0",
+  "phases": null,
+  "what": "every pair of trajectories: the first tokens they share and the largest difference of their values there; after that, the boundary metric with the two as its two scenes (rows centered on the median of both, L2-normalized: within is the mean of each one's own mean similarity, across their mean similarity, contrast within minus across), each step's best cosine in the other, and with phases the total variation distance between their shares of groups and of clusters; the BOS dropped",
+  "pairs": [
+    {
+      "a": 1,
+      "b": 2,
+      "a_source": "sequential",
+      "b_source": "closed-form",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 72,
+      "b_steps_after": 48,
+      "within": 0.14290388808984805,
+      "across": -0.12406117840859991,
+      "contrast": 0.266965066498448,
+      "mean_best_match_a_in_b": 0.345106867096143,
+      "mean_best_match_b_in_a": 0.5269700217080991
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "a_source": "sequential",
+      "b_source": "pairing",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 72,
+      "b_steps_after": 70,
+      "within": 0.055053006448014016,
+      "across": -0.04997132734729298,
+      "contrast": 0.105024333795307,
+      "mean_best_match_a_in_b": 0.6297305089429013,
+      "mean_best_match_b_in_a": 0.5987091538174582
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "a_source": "sequential",
+      "b_source": "mistake-backtrack",
+      "shared_tokens": 53,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 37,
+      "b_steps_after": 70,
+      "within": 0.038165662546507086,
+      "across": -0.0036095180240190324,
+      "contrast": 0.04177518057052612,
+      "mean_best_match_a_in_b": 0.9524350361163318,
+      "mean_best_match_b_in_a": 0.7638893028652698
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "a_source": "closed-form",
+      "b_source": "pairing",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 48,
+      "b_steps_after": 70,
+      "within": 0.058243618093057684,
+      "across": -0.05294408099729714,
+      "contrast": 0.11118769909035482,
+      "mean_best_match_a_in_b": 0.5531913280408937,
+      "mean_best_match_b_in_a": 0.448261533061421
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "a_source": "closed-form",
+      "b_source": "mistake-backtrack",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 48,
+      "b_steps_after": 105,
+      "within": 0.12324104900895769,
+      "across": -0.08926966956567403,
+      "contrast": 0.21251071857463172,
+      "mean_best_match_a_in_b": 0.5379072231993233,
+      "mean_best_match_b_in_a": 0.3605956986411425
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "a_source": "pairing",
+      "b_source": "mistake-backtrack",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 70,
+      "b_steps_after": 105,
+      "within": 0.039616842206660716,
+      "across": -0.03568713835348144,
+      "contrast": 0.07530398056014215,
+      "mean_best_match_a_in_b": 0.6271651265755438,
+      "mean_best_match_b_in_a": 0.6092177109870464
+    }
+  ],
+  "sequences": [
+    {
+      "id": 1,
+      "source": "sequential",
+      "steps": 90,
+      "boundaries": [
+        0,
+        18,
+        25,
+        85
+      ]
+    },
+    {
+      "id": 2,
+      "source": "closed-form",
+      "steps": 66,
+      "boundaries": [
+        0,
+        18,
+        40,
+        61
+      ]
+    },
+    {
+      "id": 3,
+      "source": "pairing",
+      "steps": 88,
+      "boundaries": [
+        0,
+        18,
+        27,
+        83
+      ]
+    },
+    {
+      "id": 4,
+      "source": "mistake-backtrack",
+      "steps": 123,
+      "boundaries": [
+        0,
+        18,
+        25,
+        67,
+        88,
+        118
+      ]
+    }
+  ]
+}

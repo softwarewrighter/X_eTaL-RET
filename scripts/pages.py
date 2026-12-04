@@ -207,7 +207,8 @@ def check(out: Path) -> list[str]:
         for name in names:
             if not (out / "images" / "rollout" / f"{name}.svg").exists():
                 problems.append(f"explore/: shows images/rollout/{name}.svg, which does not exist")
-        for s in sets:
+        rolled = re.findall(r"const ROLLED: usize = (\d+);", app)
+        for s in sets[: int(rolled[0]) if rolled else len(sets)]:
             if not any(r["set"] == s for r in rec["stories"]):
                 problems.append(f"runs/rollout: no rollouts of the set {s}")
     return problems

@@ -1,0 +1,12 @@
+{
+  "source": "data/prompts/two_responses.json",
+  "license": "MIT (this repository)",
+  "part": "every response, after the question; boundaries are each segment's first token (the question's at 0); written here, read by the model teacher-forced",
+  "set": "two-responses",
+  "sequences": 4,
+  "tokens": 367,
+  "tokens_file": "work/data/two-responses/tokens.jsonl",
+  "tokens_sha256": "9a2e1f42e9c011a97757d7fdcfd6a6773e2ecdaed360b565ad7dd3619d7aefe7",
+  "tokenizer": "EleutherAI/pythia-160m (add_special_tokens false)",
+  "producer": "reference/python/prepare_data.py"
+}

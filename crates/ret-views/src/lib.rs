@@ -4,6 +4,7 @@
 //! onto a published PCA basis, and the heatmaps' colors.
 
 pub mod boundary;
+pub mod compare;
 
 /// A story's steps as rows of f64, `dim` values each, less the first
 /// when `drop_first` (the BOS, which the metric drops).

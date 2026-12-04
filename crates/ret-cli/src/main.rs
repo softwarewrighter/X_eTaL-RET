@@ -2,6 +2,7 @@
 
 mod browser;
 mod capture;
+mod compare;
 mod phases;
 mod replicate;
 mod rollout;
@@ -87,6 +88,19 @@ enum Command {
     /// no change and the teacher's targets beside it, each story's one-step
     /// errors and its rollouts in the explorer's PCA plane.
     Rollout(Box<RolloutArgs>),
+    /// Every pair of a trace's trajectories compared (responses to one
+    /// question): the tokens they share, then how alike their steps are
+    /// and, given phases, how differently they use them.
+    Compare {
+        /// The trace (hidden states or macrostates).
+        trace: PathBuf,
+        /// Phases (`ret phases fit`) to assign, when they fit its width.
+        #[arg(long)]
+        phases: Option<PathBuf>,
+        /// Write the JSON here (default: standard output).
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// The planted-boundary contrast of every story in a trace with
     /// boundaries (hidden states, or macrostates from `ret encode`).
     Boundary {
@@ -513,6 +527,9 @@ fn main() -> anyhow::Result<()> {
             device: &a.device,
             out: a.out.as_deref(),
         })?,
+        Command::Compare { trace, phases, out } => {
+            compare::run(&trace, phases.as_deref(), out.as_deref())?
+        }
         Command::Boundary { trace, out } => replicate::boundary(&trace, out.as_deref())?,
         Command::Phases(PhasesCommand::Fit {
             traces,

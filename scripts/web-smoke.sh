@@ -60,6 +60,18 @@ grep -q 'Step 82 of 83' <<<"$played" || { echo "FAIL: Play did not reach the sto
 grep -q '>Play</button>' <<<"$played" || { echo "FAIL: Play did not stop at the end"; fail=1; }
 grep -q 'src="../images/rollout/paper-stories-1.svg"' <<<"$got" || { echo "FAIL: the first story's rollout image is not shown"; fail=1; }
 [ -s "$root/pages/images/rollout/paper-stories-1.svg" ] || { echo "FAIL: images/rollout/paper-stories-1.svg is not in the site"; fail=1; }
+# ?compare: the responses to one question, the first against the second
+# at depth 1, as `ret compare` recorded them (runs/two-responses).
+cmp="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome3" \
+  --virtual-time-budget=30000 --dump-dom "http://localhost:$port/X_eTaL-RET/explore/?compare" 2>/dev/null || true)"
+read -r shared cc tv <<<"$(uv run --no-project python3 -c '
+import json, sys
+p = json.load(open(sys.argv[1]))["pairs"][0]
+print(p["shared_tokens"], "%.3f" % p["contrast"], "%.3f" % p["cluster_share_distance"])' "$root/runs/two-responses/compare-pythia160m-l6.json")"
+grep -q "They share the first $shared tokens" <<<"$cmp" || { echo "FAIL: the shared tokens ($shared) are not shown"; fail=1; }
+grep -q "<strong>$cc</strong>" <<<"$cmp" || { echo "FAIL: the pair's contrast $cc is not shown"; fail=1; }
+grep -q "<strong>$tv</strong>" <<<"$cmp" || { echo "FAIL: the pair's cluster share distance $tv is not shown"; fail=1; }
+grep -q 'images/rollout' <<<"$cmp" && { echo "FAIL: rollout images shown for the responses"; fail=1; }
 grep -q 'http-equiv="refresh" content="0; url=explore/"' "$root/pages/explorer.html" || { echo "FAIL: explorer.html does not redirect"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step)"
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step, a pair of responses compared as ret compare recorded it)"
 exit $fail

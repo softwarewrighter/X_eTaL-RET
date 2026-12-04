@@ -11,6 +11,9 @@ use std::rc::Rc;
 use ret_pack::Pack;
 use ret_views::boundary::{contrast, similarity, unit_rows};
 use ret_views::{Basis, diverging, rows, scale};
+
+/// The responses' colors in the compare view: the one shown, the other.
+pub const PAIR: [&str; 2] = ["#6f42c1", "#e8590c"];
 use wasm_bindgen::{Clamped, JsCast};
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, ImageData};
 use yew::prelude::*;
@@ -187,6 +190,84 @@ pub fn draw_values(values: Rc<Vec<f32>>, dim: usize, hot: usize) -> (u32, u32, D
         ctx.set_stroke_style_str("#bf8700");
         ctx.set_line_width(2.0);
         ctx.stroke_rect(0.0, (hot * ky) as f64, w as f64, ky as f64);
+    });
+    (w, h, draw)
+}
+
+/// Two trajectories' cross-similarity (`cross[a][b]`: rows one, columns
+/// the other), segment starts of each drawn (`ra`, `rb`, relative to the
+/// matrix), the cursor's row outlined.
+pub fn draw_cross(
+    cross: Rc<Vec<Vec<f64>>>,
+    ra: Vec<usize>,
+    rb: Vec<usize>,
+    hot: Option<usize>,
+) -> (u32, u32, Draw) {
+    let (n, m) = (cross.len(), cross.first().map_or(0, Vec::len));
+    let k = block(n.max(m), 360);
+    let (w, h) = ((m * k) as u32, (n * k) as u32);
+    let draw: Draw = Rc::new(move |ctx| {
+        let rgb: Vec<[u8; 3]> = cross.iter().flatten().map(|&v| diverging(v)).collect();
+        cells(ctx, &rgb, m, k, k);
+        ctx.set_stroke_style_str("#000");
+        ctx.set_line_width(1.0);
+        for &b in ra.iter().filter(|&&b| b > 0 && b < n) {
+            let y = (b * k) as f64;
+            ctx.begin_path();
+            ctx.move_to(0.0, y);
+            ctx.line_to(w as f64, y);
+            ctx.stroke();
+        }
+        for &b in rb.iter().filter(|&&b| b > 0 && b < m) {
+            let x = (b * k) as f64;
+            ctx.begin_path();
+            ctx.move_to(x, 0.0);
+            ctx.line_to(x, h as f64);
+            ctx.stroke();
+        }
+        if let Some(r) = hot.filter(|&r| r < n) {
+            ctx.set_stroke_style_str("#bf8700");
+            ctx.set_line_width(2.0);
+            ctx.stroke_rect(0.0, (r * k) as f64, w as f64, k as f64);
+        }
+    });
+    (w, h, draw)
+}
+
+/// Two paths in one plane, each in its own color, the first's cursor
+/// point larger.
+pub fn draw_two_paths(
+    b: [f64; 4],
+    pa: Rc<Vec<[f64; 2]>>,
+    pb: Rc<Vec<[f64; 2]>>,
+    colors: [&'static str; 2],
+    hot: Option<usize>,
+) -> Draw {
+    let one = |pts: Rc<Vec<[f64; 2]>>, c: &'static str, hot: Option<usize>| {
+        draw_path(b, pts.clone(), Rc::new(vec![c.to_string(); pts.len()]), hot)
+    };
+    let (da, db) = (one(pa, colors[0], hot), one(pb, colors[1], None));
+    Rc::new(move |ctx| {
+        db(ctx);
+        da(ctx);
+    })
+}
+
+/// A strip of one cell per step colored by `colors`, `hot` outlined.
+pub fn draw_strip(colors: Vec<String>, hot: Option<usize>) -> (u32, u32, Draw) {
+    let n = colors.len();
+    let k = block(n, 760);
+    let (w, h) = ((n * k) as u32, 18u32);
+    let draw: Draw = Rc::new(move |ctx| {
+        for (i, c) in colors.iter().enumerate() {
+            ctx.set_fill_style_str(c);
+            ctx.fill_rect((i * k) as f64, 0.0, k as f64, h as f64);
+        }
+        if let Some(t) = hot.filter(|&t| t < n) {
+            ctx.set_stroke_style_str("#000");
+            ctx.set_line_width(2.0);
+            ctx.stroke_rect((t * k) as f64, 0.0, k as f64, h as f64);
+        }
     });
     (w, h, draw)
 }

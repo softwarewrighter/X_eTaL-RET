@@ -99,6 +99,7 @@ cargo run --release -p ret-cli -- trace info fixtures/gas      # describe a trac
 cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native   # convert it
 cargo run --release -p ret-cli -- trace to-browser work/traces/T site/data/traces/T.rtb --tokenizer auto   # one file for the site
 just phases                # phases as the paper's code finds them: 64 clusters in 12 groups, fitted and assigned (docs/phases.md)
+just two-responses         # four responses to one question (written here) compared pair by pair, recorded in runs/two-responses/ (docs/experiments.md section 4)
 just rollout               # the trained predictors rolled out on the planted stories, recorded in runs/rollout/ and drawn (docs/experiments.md section 3)
 ```
 
@@ -146,6 +147,12 @@ TinyStories and NuminaMath macrostates, published in
 `site/data/phases/`). The page assigns phases in the browser with the
 same code as `ret phases assign`, and shows the story's occupancy, its
 transitions, and how often the phase changes where a scene starts.
+A third set holds four responses to one question, written here by hand
+(adding one at a time, the closed form, pairing, a mistake and a
+backtrack), which Pythia-160M reads but did not write. Its compare view
+sets any two side by side: the tokens they share, the cross-similarity
+of their steps, both paths in the PCA plane and each token's phase,
+with the numbers `ret compare` records (docs/experiments.md section 4).
 Under "Predicted against actual", each story shows images of the
 trained predictors rolled out against what followed (`ret rollout`,
 docs/experiments.md section 3). They are computed natively and drawn

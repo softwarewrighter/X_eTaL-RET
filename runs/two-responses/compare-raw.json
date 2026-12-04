@@ -1,0 +1,146 @@
+{
+  "producer": "ret compare 0.1.0",
+  "trace": "work/traces/two-responses",
+  "phases": null,
+  "what": "every pair of trajectories: the first tokens they share and the largest difference of their values there; after that, the boundary metric with the two as its two scenes (rows centered on the median of both, L2-normalized: within is the mean of each one's own mean similarity, across their mean similarity, contrast within minus across), each step's best cosine in the other, and with phases the total variation distance between their shares of groups and of clusters; the BOS dropped",
+  "pairs": [
+    {
+      "a": 1,
+      "b": 2,
+      "a_source": "sequential",
+      "b_source": "closed-form",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 72,
+      "b_steps_after": 48,
+      "within": 0.09633853725024308,
+      "across": -0.08574349596758746,
+      "contrast": 0.18208203321783054,
+      "mean_best_match_a_in_b": 0.34214164584444684,
+      "mean_best_match_b_in_a": 0.4972151519168535
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "a_source": "sequential",
+      "b_source": "pairing",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 72,
+      "b_steps_after": 70,
+      "within": 0.030847146003624794,
+      "across": -0.02311213752823818,
+      "contrast": 0.053959283531862974,
+      "mean_best_match_a_in_b": 0.5870385076460483,
+      "mean_best_match_b_in_a": 0.5686669729515407
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "a_source": "sequential",
+      "b_source": "mistake-backtrack",
+      "shared_tokens": 53,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 37,
+      "b_steps_after": 70,
+      "within": 0.01921106666099044,
+      "across": 0.005883941207425571,
+      "contrast": 0.013327125453564868,
+      "mean_best_match_a_in_b": 0.9562562874783382,
+      "mean_best_match_b_in_a": 0.7749502860031979
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "a_source": "closed-form",
+      "b_source": "pairing",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 48,
+      "b_steps_after": 70,
+      "within": 0.04057619013301047,
+      "across": -0.03955013335160937,
+      "contrast": 0.08012632348461984,
+      "mean_best_match_a_in_b": 0.5270337190266288,
+      "mean_best_match_b_in_a": 0.4035383790965155
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "a_source": "closed-form",
+      "b_source": "mistake-backtrack",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 48,
+      "b_steps_after": 105,
+      "within": 0.09042900948303872,
+      "across": -0.06432614173508473,
+      "contrast": 0.15475515121812344,
+      "mean_best_match_a_in_b": 0.5096860721533321,
+      "mean_best_match_b_in_a": 0.3335558805751174
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "a_source": "pairing",
+      "b_source": "mistake-backtrack",
+      "shared_tokens": 18,
+      "shared_max_difference": 0.0,
+      "a_steps_after": 70,
+      "b_steps_after": 105,
+      "within": 0.02407620315601692,
+      "across": -0.015487943793397695,
+      "contrast": 0.03956414694941461,
+      "mean_best_match_a_in_b": 0.5932489694016867,
+      "mean_best_match_b_in_a": 0.5610251433519401
+    }
+  ],
+  "sequences": [
+    {
+      "id": 1,
+      "source": "sequential",
+      "steps": 90,
+      "boundaries": [
+        0,
+        18,
+        25,
+        85
+      ]
+    },
+    {
+      "id": 2,
+      "source": "closed-form",
+      "steps": 66,
+      "boundaries": [
+        0,
+        18,
+        40,
+        61
+      ]
+    },
+    {
+      "id": 3,
+      "source": "pairing",
+      "steps": 88,
+      "boundaries": [
+        0,
+        18,
+        27,
+        83
+      ]
+    },
+    {
+      "id": 4,
+      "source": "mistake-backtrack",
+      "steps": 123,
+      "boundaries": [
+        0,
+        18,
+        25,
+        67,
+        88,
+        118
+      ]
+    }
+  ]
+}

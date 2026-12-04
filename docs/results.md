@@ -9,10 +9,11 @@ measures something.
 Sections 1 to 3 are **Tier A or its Rust twin with the paper's
 encoder at depth 0**, `z_t = LayerNorm(W h_t + b)`, on simulated
 systems: a test bed with known answers, so they test the method, not
-language models. Sections 4 to 9 are Pythia-160M: its captured hidden
+language models. Sections 4 to 10 are Pythia-160M: its captured hidden
 states, a RET run with the paper's encoder (one causal transformer
 layer), the replication of the paper's numbers, the phases of its
-macrostates and its trained predictor rolled out.
+macrostates, its trained predictor rolled out, and responses to one
+question compared.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -262,7 +263,34 @@ stories and dimensions; no change predicts `z_(t+k) = z_t`.
   twelve; mean one-step error at a scene start 1.397 against 0.291
   elsewhere (depth 1; no change 2.565 against 0.220).
 
-## 10. Speed
+## 10. Responses to one question, compared
+
+Source: runs/two-responses/compare-*.json (`just two-responses`:
+`ret compare` on the four responses of data/prompts/two_responses.json,
+written here and read teacher-forced by Pythia-160M, in the raw states
+and the step-3,000 macrostates at depth 1 and 0; the measures tested in
+crates/ret-views/src/compare.rs and crates/ret-cli/tests/compare.rs);
+setup and discussion in [experiments.md](experiments.md) section 4;
+the live explorer's third set. Contrast: the boundary metric with the
+two responses, after their shared tokens, as its two scenes.
+
+| Pair | Contrast, raw | RET depth 1 | RET depth 0 | Cluster shares, distance (depth 1) |
+| ---- | ------------- | ----------- | ----------- | ---------------------------------- |
+| sequential, closed-form | 0.182 | 0.765 | 0.267 | 0.764 |
+| sequential, pairing | 0.054 | 0.229 | 0.105 | 0.719 |
+| sequential, mistake-backtrack | 0.013 | 0.351 | 0.042 | 0.627 |
+| closed-form, pairing | 0.080 | 0.513 | 0.111 | 0.539 |
+| closed-form, mistake-backtrack | 0.155 | 0.700 | 0.213 | 0.748 |
+| pairing, mistake-backtrack | 0.040 | 0.205 | 0.075 | 0.633 |
+
+- **Every pair is apart at depth 1, 4 to 27 times as much as in the
+  raw states**; the closed form is the most unlike the others.
+- Over the shared tokens (18, or 53 for the two that add one at a
+  time) the states are identical in every representation.
+- One question and four texts written by one writer: measurements of
+  these texts, no significance claimed.
+
+## 11. Speed
 
 | What | Number |
 | ---- | ------ |

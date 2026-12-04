@@ -19,6 +19,7 @@
 //! `?run` in the address runs the expression as soon as the traces load;
 //! `?play` starts Play.
 
+mod pair;
 mod phase_view;
 mod select;
 mod views;
@@ -32,9 +33,11 @@ use ret_pack::Pack;
 use ret_phases::{Phase, Phases};
 use ret_play::{NORM, Output, program, run};
 use ret_views::Basis;
+use ret_views::compare::{shares, total_variation};
 use select::{Span, range, scene_of};
 use views::{
-    Canvas, Loaded, PLANE, SCENE, bounds, draw_path, draw_similarity, draw_values, nearest,
+    Canvas, Loaded, PAIR, PLANE, SCENE, bounds, draw_cross, draw_path, draw_similarity, draw_strip,
+    draw_two_paths, draw_values, nearest,
 };
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::JsFuture;
@@ -42,10 +45,15 @@ use web_sys::{HtmlInputElement, HtmlTextAreaElement};
 use yew::prelude::*;
 
 /// The story sets: trace, label.
-const SETS: [(&str, &str); 2] = [
+const SETS: [(&str, &str); 3] = [
     ("paper-stories", "The paper's stories"),
     ("planted-scenes", "This project's stories"),
+    ("two-responses", "Responses to one question"),
 ];
+/// The sets with rollout images (the first ROLLED; runs/rollout).
+const ROLLED: usize = 2;
+/// The set of responses to one question, compared pair by pair.
+const COMPARED: usize = 2;
 /// The representations: trace suffix, label, name in pca.json. A set's
 /// trace in one is site/data/traces/<trace><suffix>.rtb.
 const REPS: [(&str, &str, &str); 3] = [
@@ -173,7 +181,9 @@ fn app() -> Html {
     let rep = use_state(|| PHASED);
     // `?play` in the address starts Play on opening.
     let playing = use_state(|| query("play"));
-    let set = use_state(|| 0usize);
+    // `?compare` in the address opens the responses to one question.
+    let set = use_state(|| if query("compare") { COMPARED } else { 0usize });
+    let other = use_state(|| 1usize);
     let story = use_state(|| 0usize);
     let cursor = use_state(|| 0usize);
     let span = use_state(|| Span::Scene);
@@ -588,6 +598,134 @@ fn app() -> Html {
         };
         html! { <Canvas width={w} height={h} draw={draw} onpick={pick} class={classes!("wide")} label={format!("{}: every step's values", REPS[*rep].1)}/> }
     };
+    let compare_section = if *set == COMPARED && p.entries.len() > 1 {
+        let n = p.entries.len();
+        let j = if (*other).min(n - 1) == i {
+            (i + 1) % n
+        } else {
+            (*other).min(n - 1)
+        };
+        let f = p.entries[j].clone();
+        let name = |x: &ret_pack::Entry| {
+            x.source
+                .clone()
+                .unwrap_or_else(|| format!("response {}", x.id))
+        };
+        let toks = |x: usize| -> Vec<u32> {
+            p.entries[x].token_ids.clone().unwrap_or_default()[p.offset(x)..].to_vec()
+        };
+        let rows_of = |x: usize| ret_views::rows(&p.values[x], p.dim, p.offset(x) == 1);
+        let pr = pair::compare(&toks(i), &rows_of(i), &toks(j), &rows_of(j));
+        let at = |starts: Vec<usize>| -> Vec<usize> {
+            starts
+                .into_iter()
+                .filter_map(|b| b.checked_sub(pr.shared))
+                .collect()
+        };
+        let hot_a = hot.and_then(|h| h.checked_sub(pr.shared));
+        let (cw, chh, cdraw) = draw_cross(
+            Rc::new(pr.cross.clone()),
+            at(e.boundaries.clone().unwrap_or_default()),
+            at(f.boundaries.clone().unwrap_or_default()),
+            hot_a,
+        );
+        let pick_cross = {
+            let (cursor, rows, base) = (cursor.clone(), pr.cross.len(), off + pr.shared);
+            Callback::from(move |(_, fy): (f64, f64)| {
+                cursor.set(base + ((fy * rows as f64) as usize).min(rows.saturating_sub(1)))
+            })
+        };
+        let pick_other = |k: usize| {
+            let other = other.clone();
+            Callback::from(move |_| other.set(k))
+        };
+        let others: Html = p.entries.iter().enumerate().filter(|&(k, _)| k != i).map(|(k, x)| {
+            html! { <button class={classes!((k == j).then_some("on"))} onclick={pick_other(k)}>{ name(x) }</button> }
+        }).collect();
+        let plane = {
+            let pa = Rc::new(cur.points[i].clone());
+            let pb = Rc::new(cur.points[j].clone());
+            if pa.is_empty() {
+                html! {}
+            } else {
+                let all: Vec<[f64; 2]> = pa.iter().chain(pb.iter()).copied().collect();
+                let b = bounds(all.iter());
+                html! { <Canvas width={PLANE as u32} height={PLANE as u32} draw={draw_two_paths(b, pa, pb, PAIR, hot)} label={"both responses' paths in the 2-D PCA".to_string()}/> }
+            }
+        };
+        let strips = match &*phases {
+            Some(Ok(fp)) if *rep == PHASED && fp.dim == p.dim => {
+                let (ga, gb) = (fp.assign(&p.values[i]), fp.assign(&p.values[j]));
+                let ink = |x: &Phase| match *level {
+                    Level::Cluster => cluster_ink(x.cluster),
+                    _ => group_ink(x.group).to_string(),
+                };
+                let by = if *level == Level::Cluster {
+                    "cluster"
+                } else {
+                    "group"
+                };
+                let (oa, ob) = (p.offset(i) + pr.shared, p.offset(j) + pr.shared);
+                let lab = |v: &[Phase]| -> Vec<usize> {
+                    v.iter()
+                        .map(|x| {
+                            if *level == Level::Cluster {
+                                x.cluster
+                            } else {
+                                x.group
+                            }
+                        })
+                        .collect()
+                };
+                let kk = if *level == Level::Cluster {
+                    fp.k()
+                } else {
+                    fp.g()
+                };
+                let tv = total_variation(
+                    &shares(&lab(&ga)[oa.min(ga.len())..], kk),
+                    &shares(&lab(&gb)[ob.min(gb.len())..], kk),
+                );
+                let (wa, ha, da) = draw_strip(ga.iter().map(ink).collect(), Some(t));
+                let (wb, hb, db) = draw_strip(gb.iter().map(ink).collect(), None);
+                html! {
+                    <>
+                    <p class="muted">{ format!("Each token's {by}, {} above, {} below; the strips start together and part after token {}.", name(e), name(&f), pr.shared) }</p>
+                    <Canvas width={wa} height={ha} draw={da} class={classes!("wide")} label={format!("{}: each step's {by}", name(e))}/>
+                    <Canvas width={wb} height={hb} draw={db} class={classes!("wide")} label={format!("{}: each step's {by}", name(&f))}/>
+                    <p>{ format!("After the shared tokens, the two share out the {by}s with a total variation distance of ") }<strong>{ format!("{tv:.3}") }</strong>{ " (0 the same shares, 1 none in common)." }</p>
+                    </>
+                }
+            }
+            _ => {
+                html! { <p class="hint">{ format!("Phases: choose the {} above.", REPS[PHASED].1) }</p> }
+            }
+        };
+        html! {
+            <>
+            <h2>{ "Two responses compared" }</h2>
+            <p class="muted">{ "These responses were written for this project, by hand, as examples; Pythia-160M reads each whole (teacher-forced) and did not write them. Their scenes are segments: the question, then the method, the working (with a backtrack in one), the answer. Each response's macrostates here are the same as natively (ret compare, runs/two-responses). " }<a href="../docs/experiments.html#4-pythia-160m-responses-to-one-question">{ "What the comparison found" }</a></p>
+            <div class="controls"><span class="muted">{ format!("{} against:", name(e)) }</span>{ others }</div>
+            <p>{ format!("They share the first {} tokens, and over those their states are identical (largest difference {}): a causal model reading the same text. They part after that.", pr.shared, if pr.difference == 0.0 { "0".to_string() } else { format!("{:.1e}", pr.difference) }) }</p>
+            <p>{ format!("After the shared tokens ({} steps of {}, {} of {}), in the {}: within the two, mean similarity {:.3}; across them, {:.3}; contrast ", pr.cross.len(), name(e), pr.cross.first().map_or(0, Vec::len), name(&f), REPS[*rep].1, pr.within, pr.across) }<strong>{ format!("{:.3}", pr.contrast) }</strong>{ format!(". Each step's best cosine in the other: {:.3} ({} in {}), {:.3} ({} in {}).", pr.best[0], name(e), name(&f), pr.best[1], name(&f), name(e)) }</p>
+            <div class="panels">
+                <div class="panel">
+                    <h3>{ "Cross-similarity after the shared tokens" }</h3>
+                    <Canvas width={cw} height={chh} draw={cdraw} onpick={pick_cross} label={"cosine similarity between the two responses' steps".to_string()}/>
+                    <p class="muted">{ format!("Rows: {}; columns: {}; both centered on the median of all their steps (red similar, blue opposite). Black lines: segment starts. Orange: the cursor.", name(e), name(&f)) }</p>
+                </div>
+                <div class="panel">
+                    <h3>{ "Both paths" }</h3>
+                    { plane }
+                    <p class="muted">{ format!("The 2-D PCA of each response's centered, normalized rows: {} in purple (the cursor's point larger), {} in orange.", name(e), name(&f)) }</p>
+                </div>
+            </div>
+            { strips }
+            </>
+        }
+    } else {
+        html! {}
+    };
     let reps: Html = REPS
         .iter()
         .enumerate()
@@ -626,7 +764,7 @@ fn app() -> Html {
         { header }
         <main>
             <h1>{ "Live explorer" }</h1>
-            <p>{ "Twelve short stories of three abruptly changing scenes, run through Pythia-160M: its layer-6 hidden states (768 values a token) and the RET macrostates (128) of the paper's encoder trained here, and of this project's depth-0 ablation, replayed below. Scrub or play the tokens: the phases, the similarity matrices, the paths and the values follow the cursor. Then compute on the values in X_eTaL, run by its own engine in your browser. Every number is measured from the published traces, not illustrated." }</p>
+            <p>{ "Twelve short stories of three abruptly changing scenes, and four responses to one question, written here, run through Pythia-160M: its layer-6 hidden states (768 values a token) and the RET macrostates (128) of the paper's encoder trained here, and of this project's depth-0 ablation, replayed below. Scrub or play the tokens: the phases, the similarity matrices, the paths and the values follow the cursor. Then compute on the values in X_eTaL, run by its own engine in your browser. Every number is measured from the published traces, not illustrated." }</p>
             <div class="controls">{ sets }</div>
             <div class="controls">{ stories }</div>
             <div class="controls"><span class="muted">{ "Representation:" }</span>{ reps }</div>
@@ -646,6 +784,8 @@ fn app() -> Html {
             <h3>{ format!("The values: {} steps by {} dimensions", e.length, p.dim) }</h3>
             { heat }
             <p class="muted">{ "Each step's stored values, divided by the story's 99th-percentile magnitude (red positive, blue negative); the cursor's step outlined." }</p>
+            { compare_section }
+            if *set < ROLLED {
             <h2>{ "Predicted against actual" }</h2>
             <p class="muted">{ "The trained predictors (step 3,000, depth 1 and depth 0) rolled out from each step's macrostate without re-observing, against what followed. Computed natively (ret rollout) and drawn from the recorded results; the predictor does not run in this page and its weights are not published. " }<a href="../docs/experiments.html#3-pythia-160m-predicted-against-actual">{ "The numbers and what they say" }</a></p>
             <figure>
@@ -656,6 +796,7 @@ fn app() -> Html {
                 <img src="../images/rollout/horizons.svg" alt="R^2 per horizon of both predictors and of no change over the twelve stories" loading="lazy"/>
                 <figcaption class="muted">{ "R^2 per horizon over all twelve stories, beside no change." }</figcaption>
             </figure>
+            }
             <h2>{ "Compute on the values" }</h2>
             <div class="controls">{ spans }<span class="muted">{ format!("z: steps {from}..{} ({} by {})", to - 1, to - from, p.dim) }</span></div>
             <textarea value={(*expr).clone()} oninput={edit} rows="3" spellcheck="false" autocomplete="off" aria-label="an X_eTaL expression on z"/>

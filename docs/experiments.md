@@ -512,3 +512,93 @@ a scene against the other 1,102:
   squared measure, which weighs the full-stop steps heavily.
 - Nothing here runs in the browser and no weights are published: only
   scores, errors and 2-D points (runs/rollout) and the images.
+
+## 4. Pythia-160M: responses to one question
+
+The research's question: two responses to the same question that
+solve it differently; are their internal trajectories measurably
+different? Four responses to "What is the sum of the whole numbers from
+1 to 11?" (data/prompts/two_responses.json): adding one at a time
+(**sequential**), the formula n(n + 1) / 2 (**closed-form**), pairing
+the ends (**pairing**), and adding one at a time with a slip at
+15 + 6 that is noticed and undone (**mistake-backtrack**).
+
+**The texts were written for this project, by hand, and are labeled
+as written.** Pythia-160M did not write them: it reads each, question
+and response, teacher-forced, and its layer-6 hidden states are
+captured as for the planted scenes. Each response is cut into
+segments (the question, the method, the working, a backtrack in one,
+the answer) whose starts are recorded as the planted scenes' are.
+
+### Setup
+
+- `just prepare-data two-responses` (each segment tokenized on its
+  own, as the scenes are; 367 tokens), `just capture two-responses`
+  (Metal, f16), then `just two-responses`: the step-3,000 checkpoints
+  encode them at depth 1 and 0, and `ret compare`
+  (crates/ret-cli/src/compare.rs; the measures in
+  crates/ret-views/src/compare.rs, which the explorer uses too) compares
+  every pair in each representation: raw hidden states, RET at depth 1
+  (with the phases of docs/phases.md, fitted for it) and at depth 0.
+  Recorded in runs/two-responses/compare-*.json.
+- **Shared tokens**: every response begins with the same question (18
+  tokens); sequential and mistake-backtrack share 53, up to the slip.
+  Over a shared prefix the states of a causal model are the same.
+- After the shared tokens: the **boundary metric** (section 2's) with
+  the two responses as its two scenes, every step of both centered on
+  their joint median and L2-normalized: **within**, the mean of each
+  response's own mean similarity; **across**, the mean similarity
+  between them; **contrast**, within minus across. Then each step's
+  **best cosine** in the other response, and with phases, the **total
+  variation distance** between the two responses' shares of the 64
+  clusters (and of the 12 groups): 0 the same shares, 1 none in
+  common.
+- The explorer shows each pair (its third set, "Responses to one
+  question"): the shared tokens, the cross-similarity matrix, both
+  paths in the PCA plane, each token's phase, and the same numbers,
+  computed in the page by the same code (`just web-smoke` checks them
+  against the record).
+
+### Results
+
+| Pair (steps after the shared tokens) | Shared tokens | Contrast, raw | Contrast, RET depth 1 | Contrast, RET depth 0 | Cluster shares, distance (depth 1) | Group shares, distance (depth 1) |
+| ------------------------------------ | ------------- | ------------- | --------------------- | --------------------- | ---------------------------------- | -------------------------------- |
+| sequential, closed-form (72, 48) | 18 | 0.182 | 0.765 | 0.267 | 0.764 | 0.569 |
+| sequential, pairing (72, 70) | 18 | 0.054 | 0.229 | 0.105 | 0.719 | 0.532 |
+| sequential, mistake-backtrack (37, 70) | 53 | 0.013 | 0.351 | 0.042 | 0.627 | 0.627 |
+| closed-form, pairing (48, 70) | 18 | 0.080 | 0.513 | 0.111 | 0.539 | 0.539 |
+| closed-form, mistake-backtrack (48, 105) | 18 | 0.155 | 0.700 | 0.213 | 0.748 | 0.660 |
+| pairing, mistake-backtrack (70, 105) | 18 | 0.040 | 0.205 | 0.075 | 0.633 | 0.519 |
+
+Over every shared prefix the states are identical in all three
+representations (largest difference 0, in the records).
+
+### What the results say
+
+- **At depth 1 every pair is measurably apart, and far more than in
+  the raw states**: contrast 0.205 to 0.765 against 0.013 to 0.182,
+  4 to 27 times as much; depth 0 sits between (0.042 to 0.267).
+  The three pairs most apart are the same three in all three
+  representations, each with the closed form in it.
+- **The closed form is the most unlike the others** (0.765, 0.700 and
+  0.513 at depth 1); the closest are pairing with the two that add one
+  at a time (0.229 and 0.205). Sequential and mistake-backtrack, alike
+  in the raw states after the slip (0.013), are apart at depth 1
+  (0.351).
+- **They use different phases**: the responses share out the 64
+  clusters with distances of 0.54 to 0.76 after the shared tokens;
+  over the whole text every response uses groups 1, 2 and 4, and each
+  adds others (the closed form 9 and 11, the backtrack 5, 7 and 8).
+
+### Caveats
+
+- **One question, four texts by one writer, one checkpoint per depth,
+  no repeats**: these are measurements of these texts, not a test of
+  whether methods of solving separate in general, and no significance
+  is claimed. The responses differ in words and numbers as well as in
+  method, and the metric cannot tell which of those it sees.
+- The contrast is between two responses of different lengths, each
+  treated as one scene; a long response's own similarity depends on
+  how much its parts repeat (the additions repeat).
+- Pythia-160M reads the texts; it does not write them, so these are
+  trajectories of reading a solution, not of producing one.

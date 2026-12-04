@@ -20,6 +20,10 @@ source, license, counts, the tokens file's SHA-256):
   split, one sequence each (at most 512 tokens).
 - planted-scenes: data/prompts/planted_scenes.json, the scenes joined
   by a space, with each scene's first token position.
+- two-responses: data/prompts/two_responses.json, the question then
+  each response's segments (each tokenized on its own, as the planted
+  scenes are), with each segment's first token position (the question
+  starts at 0).
 - paper-stories: the paper's six planted-scene stories
   (work/ret-reference/data/abrupt_change_stories.json, MIT), tokenized
   as its scripts/embedding_analysis/event_boundary_structure.py does:
@@ -158,6 +162,22 @@ def planted(tok) -> None:
     write("planted-scenes", rows, {"source": "data/prompts/planted_scenes.json", "license": "MIT (this repository)", "part": "every prompt; boundaries are each scene's first token"})
 
 
+def two_responses(tok) -> None:
+    d = json.loads((ROOT / "data" / "prompts" / "two_responses.json").read_text())
+    q = tok.encode(d["question"], add_special_tokens=False)
+    rows = []
+    for i, r in enumerate(d["responses"]):
+        ids = list(q)
+        starts = [0]
+        for seg in r["segments"]:
+            starts.append(len(ids))
+            ids.extend(tok.encode(seg["text"], add_special_tokens=False))
+        rows.append({"id": i + 1, "source": r["id"], "token_ids": ids, "boundaries": starts,
+                     "segments": ["question"] + [seg["label"] for seg in r["segments"]]})
+    write("two-responses", rows, {"source": "data/prompts/two_responses.json", "license": "MIT (this repository)",
+                                  "part": "every response, after the question; boundaries are each segment's first token (the question's at 0); written here, read by the model teacher-forced"})
+
+
 def paper_stories(tok) -> None:
     src = ROOT / "work" / "ret-reference" / "data" / "abrupt_change_stories.json"
     rows = []
@@ -260,11 +280,13 @@ def pile_run(tok, train_chunks: int, heldout_chunks: int) -> None:
 
 if __name__ == "__main__":
     t = tokenizer()
-    sets = sys.argv[1:] or ["planted", "paper-stories", "numinamath", "tinystories", "pile"]
+    sets = sys.argv[1:] or ["planted", "paper-stories", "two-responses", "numinamath", "tinystories", "pile"]
     if "planted" in sets:
         planted(t)
     if "paper-stories" in sets:
         paper_stories(t)
+    if "two-responses" in sets:
+        two_responses(t)
     if "numinamath" in sets:
         numinamath(t)
     if "tinystories" in sets:

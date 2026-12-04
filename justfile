@@ -147,6 +147,10 @@ site-data:
 site-traces:
     scripts/site-traces.sh
 
+# Responses to one question compared (docs/experiments.md section 4): encode the captured texts at depth 1 and 0, compare every pair into runs/two-responses/
+two-responses:
+    scripts/two-responses.sh
+
 # Rollouts (docs/experiments.md section 3): the trained predictors rolled out on the planted-scene stories into runs/rollout/, drawn into site/images/rollout/
 rollout:
     scripts/rollout.sh

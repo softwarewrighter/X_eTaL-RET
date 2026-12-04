@@ -1,0 +1,28 @@
+{
+  "about": "Responses to one question, each solving it a different way (the research's demo: sequential addition, a closed form, pairing, a mistake and a backtrack). Written for X_eTaL-RET, by hand, as examples; no model wrote them. Pythia-160M reads each whole, teacher-forced: it does not generate them. Each response is a list of segments; the capture records the token position where each segment starts (the question is the first). Our own text, MIT like this repository.",
+  "question": "Question: What is the sum of the whole numbers from 1 to 11?\nAnswer:",
+  "responses": [
+    {"id": "sequential", "segments": [
+      {"label": "method", "text": " Add them one at a time."},
+      {"label": "working", "text": " 1 + 2 = 3. 3 + 3 = 6. 6 + 4 = 10. 10 + 5 = 15. 15 + 6 = 21. 21 + 7 = 28. 28 + 8 = 36. 36 + 9 = 45. 45 + 10 = 55. 55 + 11 = 66."},
+      {"label": "answer", "text": " The sum is 66."}
+    ]},
+    {"id": "closed-form", "segments": [
+      {"label": "method", "text": " Use the formula for the sum of the first n whole numbers, n(n + 1) / 2."},
+      {"label": "working", "text": " Here n = 11, so the sum is 11 * 12 / 2 = 132 / 2 = 66."},
+      {"label": "answer", "text": " The sum is 66."}
+    ]},
+    {"id": "pairing", "segments": [
+      {"label": "method", "text": " Pair the numbers from the two ends inward."},
+      {"label": "working", "text": " 1 + 11 = 12, 2 + 10 = 12, 3 + 9 = 12, 4 + 8 = 12, and 5 + 7 = 12. That is five pairs of 12, which make 60, and 6 is left in the middle. 60 + 6 = 66."},
+      {"label": "answer", "text": " The sum is 66."}
+    ]},
+    {"id": "mistake-backtrack", "segments": [
+      {"label": "method", "text": " Add them one at a time."},
+      {"label": "working", "text": " 1 + 2 = 3. 3 + 3 = 6. 6 + 4 = 10. 10 + 5 = 15. 15 + 6 = 22. 22 + 7 = 29. 29 + 8 = 37."},
+      {"label": "backtrack", "text": " Wait, that is wrong: 15 + 6 is 21, not 22. Going back to that step:"},
+      {"label": "working", "text": " 21 + 7 = 28. 28 + 8 = 36. 36 + 9 = 45. 45 + 10 = 55. 55 + 11 = 66."},
+      {"label": "answer", "text": " The sum is 66."}
+    ]}
+  ]
+}
