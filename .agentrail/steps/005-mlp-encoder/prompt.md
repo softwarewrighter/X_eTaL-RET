@@ -1,0 +1,3 @@
+Saga 4 step 5 (experiments): mlp-encoder. Host: super.
+
+An MLP encoder option (a hidden layer with GELU before the macrostate) in Tier A (Ret: forward, hand-derived backward, finite-difference checks, a mutation test, the causality test) and in Tier B (equal to Tier A in f64). Then the gas experiments (Saga 1's gas and the collision gas) repeated with it beside the linear depth-0 encoder, settings fixed beforehand: does an encoder that can compute squares carry temperature? Recorded runs, results.md, experiments.md, the site's charts. README and the library's docs page, CHANGES, plan row. Commit with .agentrail, complete, push.

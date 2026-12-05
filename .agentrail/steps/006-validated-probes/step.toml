@@ -1,0 +1,12 @@
+number = 6
+slug = "validated-probes"
+status = "pending"
+description = """
+Saga 4 step 6 (experiments): validated-probes. Host: super.
+
+Probes that cann..."""
+role = "production"
+context_files = []
+created_at = "2026-12-04T19:22:49"
+task_type = "experiments"
+commits = []

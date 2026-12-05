@@ -1,0 +1,12 @@
+number = 4
+slug = "collision-experiment"
+status = "pending"
+description = """
+Saga 4 step 4 (experiments): collision-experiment. Host: super.
+
+Saga 1's gas..."""
+role = "production"
+context_files = []
+created_at = "2026-12-04T19:22:49"
+task_type = "experiments"
+commits = []

@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 19:22 `chore` complete and archive Saga 3 (explorer); initialize Saga 4 (experiments) with its seven steps
+
 - 19:20 `docs` explorer-retro (Saga 3 step 8): the home page and README now lead with the live explorer (a screenshot of its two similarity matrices for the paper's first story, site/images/explorer.png, what it does, and an Open button); Saga 3's retro in docs/plan.md (delivered, results, what worked, what cost, asks, what moved, what to watch); the next sagas as the user chose them: Saga 4, Saga 1's deferred experiments (pins, a gas with collisions, Tier B training of the synthetic systems, the collision experiment, an MLP encoder, validated probes), Saga 5 the numbered demos, Saga 6 closure and geometry (behavior prediction and steering renumbered 7 and 8)
 
 - 14:38 `chore` complete Saga 3 step 7 (trace-io)

@@ -1,0 +1,3 @@
+Saga 4 step 3 (experiments): tier-b-systems. Host: super.
+
+Make the synthetic-system experiments trainable in Tier B, since X_eTaL's matrix product (X1) keeps Tier A small: Tier A writes the systems' trajectories in text form (Trace, docs/trace-format.md); a `ret` command trains RET by Tier A's protocol (the depth-0 encoder, the residual-MLP predictor, EMA teacher, L1, AdamW, clipping, schedule) and the baselines it is compared with, and measures closure, rollout and probes as Closure does. Equal to Tier A in f64 on a small system (training curve, macrostates, closure; the tolerance stated and met), mutation-checked; Metal f32 differences measured. Time both and record it. TDD; tests in the gate. README, docs, CHANGES, plan row. Commit with .agentrail, complete, push.

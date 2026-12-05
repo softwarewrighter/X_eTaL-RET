@@ -1,0 +1,12 @@
+number = 3
+slug = "tier-b-systems"
+status = "pending"
+description = """
+Saga 4 step 3 (experiments): tier-b-systems. Host: super.
+
+Make the synthetic..."""
+role = "production"
+context_files = []
+created_at = "2026-12-04T19:22:49"
+task_type = "experiments"
+commits = []

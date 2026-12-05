@@ -1,0 +1,3 @@
+Saga 4 step 6 (experiments): validated-probes. Host: super.
+
+Probes that cannot overfit: the ridge chosen on validation trajectories (never the test split), more trajectories, a second split seed, across Saga 1's gas, chain and the collision gas, for every representation. Closure gains the same option if it lacks it. Saga 1's probe numbers revisited: any that change are recorded beside the old ones with the reason, not overwritten. results.md, experiments.md, the site's charts. CHANGES, plan row. Commit with .agentrail, complete, push.

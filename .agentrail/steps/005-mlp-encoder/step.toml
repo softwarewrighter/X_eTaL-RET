@@ -1,0 +1,12 @@
+number = 5
+slug = "mlp-encoder"
+status = "pending"
+description = """
+Saga 4 step 5 (experiments): mlp-encoder. Host: super.
+
+An MLP encoder option..."""
+role = "production"
+context_files = []
+created_at = "2026-12-04T19:22:49"
+task_type = "experiments"
+commits = []

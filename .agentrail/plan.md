@@ -1,37 +1,36 @@
-# explorer
+# experiments
 
-Saga 3 of X_eTaL-RET (docs/plan.md): the trajectory explorer. Recorded
-traces replayed in the browser on X_eTaL's own engine (R16): phases
-(k-means to 64 clusters, 12 groups), tokens colored by phase, the
-macrostate heatmap, a 2-D projection, occupancy, the transition matrix,
-predicted against actual trajectories, synchronized animation, two
-responses to one question compared, and trace import and export. The
-user chose this saga after Saga 2 (2026-12-02).
+Saga 4 of X_eTaL-RET (docs/plan.md): does RET find the physics when it
+matters? Saga 1's deferred experiments. Its step 8 found RET's gas
+macrostate the most closed of all representations but carrying no
+temperature or momentum. Here the physics is made to matter: a gas
+whose energy drives the dynamics (particle collisions), an encoder that
+can compute squares (an MLP option), and probes that cannot overfit
+(ridge chosen on validation trajectories). The user chose this saga,
+then the numbered demos (Saga 5), then closure and geometry (Saga 6),
+on 2026-12-04.
 
-Decided (docs/plan.md R1-R16; X_eTaL-tensors' T15 as the pattern): the
-browser runs X_eTaL's engine from the pinned clone (work/xetal at
-XETAL_COMMIT), never a reimplementation, and a conformance test keeps
-what it computes equal to the gate's baselines. Fits on large traces
-(the phases) are computed natively by Tier B and only their results
-published. Only published traces are replayed (the planted-traces
-release and new text this project writes or may redistribute; never
-Pile text). Publishing the trained RET models needs the user's yes
-(declined at Saga 2's end). Scientific hygiene (R10): measured, never
-illustrated, unless labeled.
+Decided (docs/plan.md R1-R16): Tier A (X_eTaL) stays the oracle on
+small systems; X_eTaL's matrix product (ask X1) is about 100 ns per
+multiply-add at the pinned commit, so larger runs train in Tier B
+(ret-model, equal to Tier A to 1e-13 in f64), each checked against Tier
+A at a size both run. Scientific hygiene (R10): every setting fixed
+before its first number, matched baselines, collapse checks, rollouts
+beside no change, negative results kept.
 
 Rules: TDD, cargo build with no warnings and clippy -D warnings before
-every commit (CLAUDE.md), tests for every crate, docs ASCII-only and
+every commit (CLAUDE.md), finite-difference checks for every backward
+function, the causality test for every encoder, docs ASCII-only and
 American spellings, a CHANGES line per commit, results with sources in
 docs/results.md, commit .agentrail with the work, push to main. Host:
 super for every step.
 
 ## Steps
 
-1. engine -- crates/ret-play: X_eTaL's engine with this repository's libraries; conformance.
-2. app-shell -- crates/ret-web: the Yew explorer page; a published trace loaded and scrubbed.
-3. phases -- `ret phases` (the reference's clustering, checked against it); phases in the browser.
-4. views -- heatmap, 2-D projection, synchronized animation.
-5. rollout -- predicted against actual in the browser by Ret's predictor (asks before publishing the predictor).
-6. two-responses -- two written responses to one question, captured, released, compared.
-7. trace-io -- trace import and export in the browser.
-8. explorer-retro -- retro; the next saga planned with the user.
+1. pins -- move the three pins to their mains; every baseline and the site's engine re-run.
+2. collisions -- Systems: the gas with particle-particle collisions; conservation and relaxation measured.
+3. tier-b-systems -- the synthetic systems' training in Tier B, equal to Tier A in f64.
+4. collision-experiment -- Saga 1's experiment on the collision gas: closure, rollout, probes.
+5. mlp-encoder -- an MLP encoder in Tier A and Tier B; the gas experiments repeated with it.
+6. validated-probes -- probes with ridge chosen on validation trajectories, more trajectories, a second split seed.
+7. experiments-retro -- retro; the site's experiment pages; Saga 5 initialized.
