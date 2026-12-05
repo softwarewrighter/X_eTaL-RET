@@ -1,0 +1,11 @@
+{
+  "task_type": "experiments",
+  "state": {
+    "number": 1,
+    "step": "pins"
+  },
+  "action": "Timed X1 repro with old and new builds interleaved; moved pins; just pins, check-pins, gate, test-experiments, pages, web-smoke; compared xetal lint at both pins; reviewed lockfile diff",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-04T19:41:16"
+}
