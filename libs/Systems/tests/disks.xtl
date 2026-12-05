@@ -1,0 +1,41 @@
+#!/usr/bin/env xetal
+# Systems: the gas of colliding disks -- collisions by hand,
+# conservation, a run, heating, the velocity kurtosis. Run with
+# "just run Systems disks".
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+### Head on: two disks of radius 0.06, 0.1 apart and approaching, swap velocities
+s := 2 4 r_eshape 0.4 0.5 1.0 0.0  0.5 0.5 -1.0 0.0
+(s1, c1) := 0.06 sy:d_iskCollide s
+ch:r_eport ("first disk now moves back" ch:t_est 0.4 0.5 -1.0 0.0 ch:n_ear 1 s_elect s1) ch:a_nd ("second disk now moves on" ch:t_est 0.5 0.5 1.0 0.0 ch:n_ear 2 s_elect s1) ch:a_nd ("one collision" ch:t_est 1 ch:i_s c1)
+### Receding, or apart: nothing happens
+r := 2 4 r_eshape 0.4 0.5 -1.0 0.0  0.5 0.5 1.0 0.0
+(r1, c2) := 0.06 sy:d_iskCollide r
+(f1, c3) := 0.04 sy:d_iskCollide s
+ch:r_eport ("receding disks pass" ch:t_est r ch:i_s r1) ch:a_nd ("no collision" ch:t_est 0 ch:i_s c2) ch:a_nd ("disks 0.1 apart, radius 0.04: no contact" ch:t_est s ch:i_s f1) ch:a_nd ("none counted" ch:t_est 0 ch:i_s c3)
+### Glancing at 45 degrees: the normal components exchanged, the tangential kept
+g := 2 4 r_eshape 0.5 0.5 1.0 0.0  0.57 0.57 0.0 0.0
+(g1, _) := 0.05 sy:d_iskCollide g
+ch:r_eport ("first keeps its tangential half" ch:t_est 0.5 -0.5 ch:n_ear 2 d_rop 1 s_elect g1) ch:a_nd ("second takes the normal half" ch:t_est 0.5 0.5 ch:n_ear 2 d_rop 2 s_elect g1)
+### A crowded box: every collision conserves momentum and energy
+k := sy:g_asInit (12, 1.0, 5)
+(k1, ck) := 0.1 sy:d_iskCollide k
+e0 := '+ r_/ r_avel (2 d_rop_2 k) * 2 d_rop_2 k
+e1 := '+ r_/ r_avel (2 d_rop_2 k1) * 2 d_rop_2 k1
+ch:r_eport ("several collisions" ch:t_est ch:t_rue ck > 2) ch:a_nd ("momentum kept" ch:t_est ('+ r_/_1 2 d_rop_2 k) ch:n_ear '+ r_/_1 2 d_rop_2 k1) ch:a_nd ("kinetic energy kept" ch:t_est ch:t_rue 1e-12 > a_bs e0 - e1) ch:a_nd ("positions untouched" ch:t_est (2 t_ake_2 k) ch:i_s 2 t_ake_2 k1)
+### A run: shapes, determinism, collisions, energy constant without heating
+(m, imp, col) := sy:d_iskRun (8, 0.08, 60, 0.02, 1.0, 60 r_eshape 1.0, 3)
+(m2, _, _) := sy:d_iskRun (8, 0.08, 60, 0.02, 1.0, 60 r_eshape 1.0, 3)
+t := sy:t_emperature m
+ch:r_eport ("micro 60 by 32" ch:t_est 60 32 ch:i_s s_hape m) ch:a_nd ("impulse and collisions per step" ch:t_est (2 r_eshape 60) ch:i_s (s_hape imp) c_at s_hape col) ch:a_nd ("same seed, same run" ch:t_est m ch:i_s m2) ch:a_nd ("disks collided" ch:t_est ch:t_rue 5 < '+ r_/ col) ch:a_nd ("temperature constant" ch:t_est ch:t_rue 1e-12 > ('m_ax r_/ t) - 'm_in r_/ t)
+### Heating: collisions keep energy, so temperature still grows by heat^2 per step
+(h, _, _) := sy:d_iskRun (8, 0.08, 30, 0.02, 1.0, 30 r_eshape 1.01, 3)
+th := sy:t_emperature h
+ch:r_eport ("temperature grows by 1.01^2 per step" ch:t_est (29 r_eshape 1.0201) ch:n_ear (1 d_rop th) / -1 d_rop th)
+### A batch: N by T by 4n, impulses and collisions N by T
+(m8, _, _) := sy:d_iskRun (4, 0.08, 10, 0.02, 1.0, 10 r_eshape 1.0, 8)
+(b, bi, bc) := sy:d_iskBatch (4, 0.08, 10, 0.02, 1.0, 1 10 r_eshape 1.0, 7 8 9)
+ch:r_eport ("micro 3 by 10 by 16" ch:t_est 3 10 16 ch:i_s s_hape b) ch:a_nd ("3 by 10 each" ch:t_est 3 10 3 10 ch:i_s (s_hape bi) c_at s_hape bc) ch:a_nd ("the second is the run of seed 8" ch:t_est m8 ch:i_s 2 s_elect b)
+### The velocity kurtosis: components 1 -1 1 -1 have excess -2; the shell's -3 / (n + 1)
+v := 1 8 r_eshape 0.1 0.2 1.0 -1.0  0.3 0.4 1.0 -1.0
+ch:r_eport ("excess kurtosis -2" ch:t_est (1 r_eshape -2.0) ch:n_ear sy:k_urtosis v) ch:a_nd ("one per step" ch:t_est (1 r_eshape 60) ch:i_s s_hape sy:k_urtosis m) ch:a_nd ("eight disks at equilibrium: -1/3" ch:t_est (-1.0 / 3.0) ch:n_ear sy:s_hellKurtosis 8)

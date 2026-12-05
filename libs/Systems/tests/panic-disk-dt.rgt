@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-disk-dt.xtl"
+exit_code = 1

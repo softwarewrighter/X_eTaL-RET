@@ -1,0 +1,9 @@
+error[domain]: a disk's radius must be positive, got 0.0; g_asRun is the gas without collisions
+   --> ../src/Systems.xtl:233:14
+    |
+233 |   r <= 0.0 ? "domain" []S_IGNAL "a disk's radius must be positive, got " c_at (f_ormat r) c_at "; g_asRun is the gas without collisions"
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-disk-radius.xtl:4:1
+    |
+  4 | sy:d_iskRun (4, 0.0, 10, 0.02, 1.0, 10 r_eshape 1.0, 1)
+    | ------------------------------------------------------- called from the program here

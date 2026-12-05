@@ -1,0 +1,24 @@
+#!/usr/bin/env xetal
+# Systems: the same gas with and without collisions. Twenty runs of 8
+# particles, 150 steps of 0.02, from the same starts: the ideal gas
+# (g_asBatch) and disks of radius 0.08 that collide (d_iskBatch). Both
+# keep their energy, so temperature does not move; what changes is the
+# shape of the velocity distribution. Started uniform (excess kurtosis
+# about -1.2), the ideal gas keeps it forever; the colliding disks
+# relax toward the energy shell's -3 / (n + 1) within about one
+# collision each.
+# Run with "just demo Systems gas-collisions".
+"sy:" u_se< "Systems"
+seeds := 100 + r_ange 20
+(g, _) := sy:g_asBatch (8, 150, 0.02, 1.0, 1 150 r_eshape 1.0, seeds)
+(d, _, c) := sy:d_iskBatch (8, 0.08, 150, 0.02, 1.0, 1 150 r_eshape 1.0, seeds)
+"Temperature of the first run at steps 1 and 150, ideal then disks:"
+1 150 s_elect sy:t_emperature 1 s_elect g
+1 150 s_elect sy:t_emperature 1 s_elect d
+"Collisions per disk over the 150 steps (each collision counts for both disks), averaged over the runs:"
+(2.0 * f_loat '+ r_/ r_avel c) / 8.0 * 20.0
+"Mean excess kurtosis of the velocity components at steps 1, 10, 50, 100, 150:"
+u:k_urt := { b -> ('+ r_/_1 m_ix '{ i -> sy:k_urtosis i s_elect b } m_ap r_ange 20) / 20.0 }
+"ideal gas: " c_at f_ormat 1 10 50 100 150 s_elect u:k_urt g
+"disks:     " c_at f_ormat 1 10 50 100 150 s_elect u:k_urt d
+"the energy shell's value for 8: " c_at f_ormat sy:s_hellKurtosis 8

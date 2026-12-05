@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Systems: an error, as it should be. Run with "just run Systems panic-disk-dt".
+"sy:" u_se< "Systems"
+sy:d_iskRun (4, 0.02, 10, 0.05, 1.0, 10 r_eshape 1.0, 1)

@@ -13,7 +13,8 @@ language models. Sections 4 to 10 are Pythia-160M: its captured hidden
 states, a RET run with the paper's encoder (one causal transformer
 layer), the replication of the paper's numbers, the phases of its
 macrostates, its trained predictor rolled out, and responses to one
-question compared.
+question compared. Section 11 measures a simulated system itself (the
+gas of colliding disks), before any representation is learned on it.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -290,7 +291,44 @@ two responses, after their shared tokens, as its two scenes.
 - One question and four texts written by one writer: measurements of
   these texts, no significance claimed.
 
-## 11. Speed
+## 11. The gas of colliding disks (simulated)
+
+Source: `experiments/disks/relax.xtl` (recorded in
+experiments/disks/baselines/relax.out, `just test-experiments disks`),
+on Systems' `d_iskBatch` (tested in libs/Systems/tests/disks.xtl);
+the rule and its reasons in [the Systems page](../libs/Systems/docs/README.md).
+100 runs of disks of radius 0.08, steps of 0.02, no heat input,
+velocity components uniform in (-1, 1) at the start, against the ideal
+gas from the same starts. Statistic: the excess kurtosis of the 2n
+velocity components, averaged over runs; at equilibrium, with energy
+conserved, it is exactly -3 / (n + 1). Settings fixed before running;
+the longer run was added after the first result.
+
+| | 8 disks | 16 disks |
+| - | ------- | -------- |
+| the energy shell's value | -0.333 | -0.176 |
+| mean, steps 151 to 300 | -0.428 +- 0.038 | -0.155 +- 0.030 |
+| mean, steps 501 to 1,500 (added) | -0.330 +- 0.023 | |
+| the ideal gas, every step | -1.200 | -1.194 |
+| relaxation to 1/e of the start's distance | step 21, 0.42 time units | step 14, 0.28 |
+| collisions per disk per unit time | 2.32 | 6.09 |
+| collisions per disk by the relaxation | 0.98 | 1.70 |
+| pressure over N T (ideal gas) | 1.25 (1.00) | 1.64 (1.00) |
+
+- **Collisions relax the velocity distribution within one or two
+  collisions per disk**, to the energy shell's value (8 disks: -0.330
+  +- 0.023 over the long run against -1/3; 16: -0.155 +- 0.030 against
+  -0.176); without them it never moves.
+- The first window for 8 disks came out 2.5 standard errors below the
+  shell's value; the longer run, added after seeing it, agrees with it.
+  Whether the gap was a slow tail of the relaxation or chance is not
+  settled here; equilibrium numbers on this gas should average over
+  long runs (hundreds of steps past the relaxation).
+- Energy is conserved, so temperature is constant in every run: in
+  this gas, temperature is set by the start (or the heat input) and
+  the velocities' shape is what moves.
+
+## 12. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -303,6 +341,7 @@ two responses, after their shared tokens, as its two scenes.
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |
 | `ret phases fit`, 64 clusters on 1,344,677 macrostates of 128 (CPU, one thread) | 15 s |
 | `ret rollout`, 12 stories, 16 horizons, one checkpoint (CPU) | about 2 s |
+| Systems' disk gas: 8 disks, 200 steps, native `xetal` | about 0.2 s; experiments/disks/relax.xtl (500 runs of 300 to 1,500 steps) about 66 s |
 | X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
 
 ## Not yet measured

@@ -1,0 +1,73 @@
+#!/usr/bin/env xetal
+# The gas of colliding disks (Systems' d_iskRun): how fast the velocity
+# distribution relaxes, against the ideal gas from the same starts.
+# Settings, fixed before the first number: 8 disks of radius 0.08 (and
+# 16 as a second size), steps of 0.02, 300 steps (6 time units), no heat
+# input, velocity components uniform in (-1, 1) at the start (excess
+# kurtosis about -1.2), 100 trajectories (seeds 2001-2100).
+# The statistic: the excess kurtosis of the 2n velocity components at
+# each step (sy:k_urtosis), averaged over the trajectories. Energy is
+# conserved, so its equilibrium is the energy shell's, exactly
+# -3 / (n + 1) (sy:s_hellKurtosis): -1/3 for 8 disks, -3/17 for 16.
+# Measured: the mean kurtosis at step 1 and every 25 steps; the late mean (steps 151
+# to 300) and its standard error over trajectories; the relaxation time,
+# the first step at which the mean's distance from the shell value falls
+# below 1/e of the start's (the start: the ideal gas's mean, which never
+# changes); the collision rate per disk; the pressure against N T.
+# Run with "just experiment disks relax".
+"sy:" u_se< "Systems"
+(dt, steps, nt) := (0.02, 300, 100)
+seeds := 2000 + r_ange nt
+flat := steps r_eshape 1.0
+u:m_easure := { (n, r, dt, steps, nt, seeds, flat) ->
+  (ms, js, cs) := sy:d_iskBatch (n, r, steps, dt, 1.0, flat, seeds)
+  (gs, gj) := sy:g_asBatch (n, steps, dt, 1.0, flat, seeds)
+  ks := m_ix '{ i -> sy:k_urtosis i s_elect ms } m_ap r_ange nt
+  kg := m_ix '{ i -> sy:k_urtosis i s_elect gs } m_ap r_ange nt
+  mk := ('+ r_/_1 ks) / f_loat nt
+  mg := ('+ r_/_1 kg) / f_loat nt
+  shell := sy:s_hellKurtosis n
+  d0 := (f_irst mg) - shell
+  tau := f_irst w_here (a_bs mk - shell) <= (a_bs d0) / e_xp 1.0
+  late := ('+ r_/_2 150 d_rop_2 ks) / 150.0
+  lm := ('+ r_/ late) / f_loat nt
+  se := (s_qrt ('+ r_/ (late - lm) * late - lm) / f_loat nt - 1) / s_qrt f_loat nt
+  rate := (2.0 * f_loat '+ r_/ r_avel cs) / (f_loat n * nt * steps) * dt
+  t0 := '+ r_/ r_avel m_ix '{ i -> f_irst sy:t_emperature i s_elect ms } m_ap r_ange nt
+  pr := ('+ r_/ r_avel dt sy:p_ressure js) / f_loat nt * steps
+  pg := ('+ r_/ r_avel dt sy:p_ressure gj) / f_loat nt * steps
+  nT := (f_loat n) * t0 / f_loat nt
+  (mk, mg, shell, lm, se, tau, rate, pr / nT, pg / nT)
+}
+### 8 disks of radius 0.08
+(mk, mg, shell, lm, se, tau, rate, pd, pi) := u:m_easure (8, 0.08, dt, steps, nt, seeds, flat)
+"steps:            " c_at f_ormat 1 25 50 75 100 125 150 175 200 225 250 275 300
+"disks, kurtosis:  " c_at f_ormat 1 25 50 75 100 125 150 175 200 225 250 275 300 s_elect mk
+"ideal, kurtosis:  " c_at f_ormat 1 25 50 75 100 125 150 175 200 225 250 275 300 s_elect mg
+"the shell's value: " c_at f_ormat shell
+"late mean (steps 151-300): " c_at (f_ormat lm) c_at " +- " c_at f_ormat se
+"relaxation (1/e) at step " c_at (f_ormat tau) c_at ", time " c_at f_ormat dt * f_loat tau
+"collisions per disk per unit time: " c_at f_ormat rate
+"collisions per disk by then: " c_at f_ormat rate * dt * f_loat tau
+"pressure / (N T): disks " c_at (f_ormat pd) c_at ", ideal " c_at f_ormat pi
+### 16 disks of radius 0.08
+(mk, mg, shell, lm, se, tau, rate, pd, pi) := u:m_easure (16, 0.08, dt, steps, nt, seeds, flat)
+"steps:            " c_at f_ormat 1 25 50 75 100 125 150 175 200 225 250 275 300
+"disks, kurtosis:  " c_at f_ormat 1 25 50 75 100 125 150 175 200 225 250 275 300 s_elect mk
+"ideal, kurtosis:  " c_at f_ormat 1 25 50 75 100 125 150 175 200 225 250 275 300 s_elect mg
+"the shell's value: " c_at f_ormat shell
+"late mean (steps 151-300): " c_at (f_ormat lm) c_at " +- " c_at f_ormat se
+"relaxation (1/e) at step " c_at (f_ormat tau) c_at ", time " c_at f_ormat dt * f_loat tau
+"collisions per disk per unit time: " c_at f_ormat rate
+"collisions per disk by then: " c_at f_ormat rate * dt * f_loat tau
+"pressure / (N T): disks " c_at (f_ormat pd) c_at ", ideal " c_at f_ormat pi
+### Added after the first result (the late mean of 8 disks 2.5 standard errors below the shell's value): the same 100 starts run 1,500 steps (30 time units), the mean over steps 501 to 1,500
+u:l_ate := { (n, r, dt, steps, skip, nt, seeds) ->
+  (ms, _, _) := sy:d_iskBatch (n, r, steps, dt, 1.0, steps r_eshape 1.0, seeds)
+  ks := m_ix '{ i -> sy:k_urtosis i s_elect ms } m_ap r_ange nt
+  late := ('+ r_/_2 skip d_rop_2 ks) / f_loat steps - skip
+  lm := ('+ r_/ late) / f_loat nt
+  (lm, (s_qrt ('+ r_/ (late - lm) * late - lm) / f_loat nt - 1) / s_qrt f_loat nt)
+}
+(lm8, se8) := u:l_ate (8, 0.08, dt, 1500, 500, nt, seeds)
+"8 disks, late mean (steps 501-1500): " c_at (f_ormat lm8) c_at " +- " c_at f_ormat se8

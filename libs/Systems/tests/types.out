@@ -7,6 +7,12 @@ l:t_emperature : Float -> Float
 l:m_omentum : Float -> Float
 l:p_ressure : Float -> Float -> Float
 l:d_ensity : Int -> Float -> Float
+l:d_iskCollide : Float -> Float -> (Float, Int)
+l:d_iskStep : Float -> (Float, Float, Float) -> (Float, Float, Int)
+l:d_iskRun : (Int, Float, Int, Float, Float, Float, Int) -> (Float, Float, Int)
+l:d_iskBatch : (Int, Float, Int, Float, Float, Float, Int) -> (Float, Float, Int)
+l:k_urtosis : Float -> Float
+l:s_hellKurtosis : Num a => a -> Float
 l:c_hainForce : Float -> Float
 l:m_odes : Int -> (Float, Float)
 l:c_hainInit : (Int, Float, Int) -> (Float, Float)

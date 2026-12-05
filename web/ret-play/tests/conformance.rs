@@ -93,7 +93,7 @@ fn every_library_demo_on_disk_is_embedded() {
     let mut embedded: Vec<String> = ret_play::demos().iter().map(|s| s.to_string()).collect();
     embedded.sort();
     assert_eq!(embedded, on_disk);
-    assert_eq!(on_disk.len(), 8, "{on_disk:?}");
+    assert_eq!(on_disk.len(), 9, "{on_disk:?}");
 }
 
 #[test]

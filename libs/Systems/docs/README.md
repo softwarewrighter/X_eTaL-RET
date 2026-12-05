@@ -1,7 +1,8 @@
 # Systems
 
 Synthetic microscopic systems with known macrovariables: a particle
-gas and a chain of oscillators.
+gas (ideal, or of colliding disks), a chain of oscillators and a
+rotator.
 
 ```
 "sy:" u_se< "Systems"
@@ -39,7 +40,7 @@ published sequence 16807, 282475249, 1622650073, ... (divided by
 
 `n` particles in the unit box, each a row `x y vx vy`, unit mass,
 reflected elastically by the walls. Particles do not collide with each
-other: it is an ideal gas of non-interacting particles, so the speed
+other (the gas of colliding disks below does): it is an ideal gas of non-interacting particles, so the speed
 distribution never relaxes to Maxwell's, but temperature, pressure and
 density are well defined. Temperature is the mean kinetic energy per
 particle (two degrees of freedom, `k = 1`), so the ideal-gas law for
@@ -57,6 +58,64 @@ thermostat would.
 | `sy:m_omentum m` | `Float -> Float` | the total momentum at each step, T by 2 |
 | `dt sy:p_ressure impulses` | `Float -> Float -> Float` | each step's wall impulse over the walls' length (4) and dt; its mean over a long run is `N T` |
 | `g sy:d_ensity m` | `Int -> Float -> Float` | the fraction of particles in each cell of a g by g grid at each step, T by g^2 (cells along x first) |
+
+### The gas of colliding disks
+
+The same gas with particle-particle collisions, so that energy moves
+between particles and the velocity distribution relaxes. Each particle
+is a disk of radius `r` and unit mass. Time is stepped, not
+event-driven: after each move (and the walls), every pair whose
+centers are closer than `2r` and that approaches collides elastically,
+the pairs taken in order (by first index, then second). The two disks
+exchange the components of their velocities along the line between
+their centers and keep the rest.
+
+Why this rule: it is the simplest one that conserves momentum and
+kinetic energy exactly in every collision, whatever the step (equal
+masses make the exchange exact). An event-driven simulation would get
+the geometry exact too, but it needs the time of each next collision,
+a sort of events and a variable step, much more code for the same
+conservation. The price here is geometric: disks may overlap a little
+at contact. A disk must move less than its radius in a step (checked),
+so that two disks cannot pass through each other unseen. With the
+heat input at 1.0, the total energy is constant to rounding (tested);
+momentum is not, since the walls reflect.
+
+At equilibrium the 2n velocity components are uniform on the sphere
+of fixed energy, so the excess kurtosis of the components, a measure
+of the distribution's shape, is exactly `-3 / (n + 1)` (`-6 / (f +
+2)` for `f = 2n` components). It tends to 0, Maxwell-Boltzmann's
+value, as n grows. Components drawn uniform, as `g_asInit` draws them,
+start near -1.2; the ideal gas keeps that value forever, because the
+walls only flip signs. Pressure is no longer `N T`: the disks' own
+area raises it (measured below).
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `r sy:d_iskCollide state` | `Float -> Float -> (Float, Int)` | every touching, approaching pair collides in order: (the new state, the number of collisions); positions unchanged |
+| `heat sy:d_iskStep (dt, r, state)` | `Float -> (Float, Float, Float) -> (Float, Float, Int)` | `g_asStep`, then `d_iskCollide`: (the new state, the wall impulse, the collisions) |
+| `sy:d_iskRun (n, r, steps, dt, speed, heats, seed)` | `(Int, Float, Int, Float, Float, Float, Int) -> (Float, Float, Int)` | a trajectory from `g_asInit (n, speed, seed)`: (microstate as `g_asRun`'s, the wall impulse and the collisions of each step) |
+| `sy:d_iskBatch (n, r, steps, dt, speed, heats, seeds)` | `(Int, Float, Int, Float, Float, Float, Int) -> (Float, Float, Int)` | one run per seed: (N by steps by 4n, N by steps, N by steps) |
+| `sy:k_urtosis m` | `Float -> Float` | the excess kurtosis of the 2n velocity components at each step, about zero: `2n sum v^4 / (sum v^2)^2 - 3` |
+| `sy:s_hellKurtosis n` | `Num a => a -> Float` | its equilibrium value for n disks with energy conserved, `-3 / (n + 1)` |
+
+`temperature`, `m_omentum`, `p_ressure` and `d_ensity` apply to the
+disk gas's microstate unchanged.
+
+Measured (`experiments/disks/relax.xtl`, recorded in its baseline; 100
+runs from the same starts as the ideal gas, steps of 0.02, radius
+0.08):
+
+| | 8 disks | 16 disks |
+| - | ------- | -------- |
+| the shell's kurtosis, `-3 / (n + 1)` | -0.333 | -0.176 |
+| mean kurtosis, steps 151 to 300 | -0.428 +- 0.038 | -0.155 +- 0.030 |
+| mean kurtosis, steps 501 to 1,500 (added after the row above) | -0.330 +- 0.023 | |
+| the ideal gas, every step | -1.200 | -1.194 |
+| relaxation, 1/e of the distance to the shell | step 21 (0.42 time units) | step 14 (0.28) |
+| collisions per disk per unit time | 2.32 | 6.09 |
+| collisions per disk by the relaxation | 0.98 | 1.70 |
+| pressure over `N T` (the ideal gas) | 1.25 (1.00) | 1.64 (1.00) |
 
 ### The chain of oscillators
 
@@ -142,9 +201,18 @@ A gas of 16 particles for 200 steps is a 200 by 64 microstate:
 - The rotator: each step turns the hidden point by the angle (checked
   against the rotation matrix), the radius is kept, without noise the
   microstate is exactly `E z`, the noise stays in its bound.
+- The disk gas: a head-on collision swaps the velocities; receding or
+  separated disks pass; a glancing collision at 45 degrees exchanges
+  only the normal half; on 12 crowded disks every collision together
+  keeps momentum and kinetic energy (to 1e-12) and leaves positions
+  alone; a run's temperature constant without heat, and growing by
+  `1.01^2` a step with it; the kurtosis by hand (components `1 -1 1 -1`
+  give -2) and the shell's -1/3 for 8. Halving the exchange or
+  colliding receding pairs instead fails these checks (tried).
 - Batches equal to the runs of their seeds.
 - Errors: a seed out of range, a step too long for the gas, heats of
-  the wrong length, a chain of no masses.
+  the wrong length, a chain of no masses, a disk of no radius, a step
+  in which a disk moves its radius or more.
 
 ## Demos
 
@@ -153,20 +221,29 @@ A gas of 16 particles for 200 steps is a 200 by 64 microstate:
   heating raises temperature and pressure together, and mean pressure
   follows `N T` (within 4% to 6% over one time unit of 16 particles: a
   small sample's noise).
+- [`demos/gas-collisions.xtl`](../demos/gas-collisions.xtl): twenty
+  runs of 8 particles with and without collisions from the same
+  starts: temperature the same, the ideal gas's velocity kurtosis
+  fixed at its start, the disks' falling toward the shell's -1/3.
 - [`demos/chain-modes.xtl`](../demos/chain-modes.xtl): the
   displacements change all the time; the energy in each mode does not.
 
 ## Speed
 
-At these sizes the interpreter is no obstacle: the four test programs
-(about 1,000 simulated steps in all, up to 16 particles and 6 masses)
-run in about 1.3 seconds together on an Apple M1 Ultra.
+At these sizes the interpreter is no obstacle: the seven test programs
+(up to 16 particles and 6 masses; the disk tests about 100 steps of 8
+disks) run in about 1.7 seconds together on an Apple M1 Ultra, the
+disk tests in 0.2 s. A run of 8 disks for 200 steps takes about 0.2 s;
+`experiments/disks/relax.xtl` (500 runs of 300 to 1,500 steps) takes
+about a minute.
 
 ## Provenance
 
 Written for X_eTaL-RET. The generator is Park and Miller, "Random
 number generators: good ones are hard to find", Communications of the
-ACM 31(10), 1988. The chain's normal modes are the standard result for
+ACM 31(10), 1988. The disk collision is the textbook elastic collision of equal
+masses, and the energy shell's kurtosis follows from the moments of the
+uniform distribution on a sphere. The chain's normal modes are the standard result for
 a uniform chain with fixed ends (any classical mechanics text, e.g.
 Goldstein, Classical Mechanics, chapter 6). The ideal-gas pressure is
 the kinetic theory of a gas in a box.

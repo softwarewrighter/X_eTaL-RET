@@ -1,0 +1,9 @@
+error[domain]: a disk moves 0.048699195747020925 in a step of 0.05; it must move less than its radius 0.02
+   --> ../src/Systems.xtl:221:18
+    |
+221 |   r <= dt * sp ? "domain" []S_IGNAL "a disk moves " c_at (f_ormat dt * sp) c_at " in a step of " c_at (f_ormat dt) c_at "; it must move less than its radius " c_at f_ormat r
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-disk-dt.xtl:4:1
+    |
+  4 | sy:d_iskRun (4, 0.02, 10, 0.05, 1.0, 10 r_eshape 1.0, 1)
+    | -------------------------------------------------------- called from the program here

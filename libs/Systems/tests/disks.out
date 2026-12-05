@@ -1,0 +1,33 @@
+ok: first disk now moves back
+ok: second disk now moves on
+ok: one collision
+3 checks, all passed
+ok: receding disks pass
+ok: no collision
+ok: disks 0.1 apart, radius 0.04: no contact
+ok: none counted
+4 checks, all passed
+ok: first keeps its tangential half
+ok: second takes the normal half
+2 checks, all passed
+ok: several collisions
+ok: momentum kept
+ok: kinetic energy kept
+ok: positions untouched
+4 checks, all passed
+ok: micro 60 by 32
+ok: impulse and collisions per step
+ok: same seed, same run
+ok: disks collided
+ok: temperature constant
+5 checks, all passed
+ok: temperature grows by 1.01^2 per step
+1 check, all passed
+ok: micro 3 by 10 by 16
+ok: 3 by 10 each
+ok: the second is the run of seed 8
+3 checks, all passed
+ok: excess kurtosis -2
+ok: one per step
+ok: eight disks at equilibrium: -1/3
+3 checks, all passed

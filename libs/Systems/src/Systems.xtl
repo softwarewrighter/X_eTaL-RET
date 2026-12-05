@@ -39,7 +39,7 @@ h:n_ext := { (s, acc) ->
 
 ## A particle gas in the unit box: n particles, each a row (x, y, vx,
 ## vy), unit mass, reflected elastically by the walls. Particles do
-## not collide with each other (an ideal gas of non-interacting
+## not collide with each other (the disk gas below does) (an ideal gas of non-interacting
 ## particles: the speed distribution does not relax, but temperature,
 ## pressure and density are well defined). Temperature is the mean
 ## kinetic energy per particle (k = 1, two degrees of freedom), so the
@@ -155,6 +155,127 @@ l:d_ensity := { g m ->
   c := cx + g * cy - 1
   (1 '{ row -> '+ r_/_2 f_loat (r_ange g * g) '= t_able row } r_ank c) / f_loat n
 }
+
+### The gas of colliding disks
+
+## The gas above with particle-particle collisions, so that energy is
+## exchanged between particles and their speeds relax toward the
+## equilibrium distribution (the ideal gas keeps each speed component's
+## size forever). Each particle is a disk of radius r and unit mass.
+## Time is stepped, not event-driven: after each move, every pair closer
+## than 2r and approaching collides elastically, in order (pairs by
+## first index, then second), the two exchanging the components of
+## their velocities along the line between their centers. That is the
+## simplest rule that conserves momentum and kinetic energy exactly in
+## each collision whatever the step; its price is that disks may
+## overlap a little at contact (a disk moves less than r in a step,
+## which is checked), so the geometry is approximate but the
+## conservation is not. The walls are as in the ideal gas (elastic),
+## and the optional heat input multiplies velocities before each step.
+
+## r d_iskCollide s: every pair of disks of radius r in the state s
+## (n by 4: x, y, vx, vy) that touches (centers closer than 2r) and
+## approaches collides, in order: (the new state, the number of
+## collisions). Positions are unchanged.
+l:d_iskCollide := { r s ->
+  r <= 0.0 ? "domain" []S_IGNAL "a disk's radius must be positive, got " c_at f_ormat r
+  n := f_irst s_hape s
+  x := 1 s_elect_2 s
+  y := 2 s_elect_2 s
+  dx := x '- t_able x
+  dy := y '- t_able y
+  near := ((dx * dx) + dy * dy) < 4.0 * r * r
+  ks := w_here r_avel near * (r_ange n) '< t_able r_ange n
+  is := 1 + (ks - 1) d_iv n
+  js := 1 + (ks - 1) m_od n
+  (s1, c, _) := (t_ally ks) '{ (st, c, k) -> h:b_ounce (st, c, k, is, js) } p_ower (s, 0, 0)
+  (s1, c)
+}
+
+## The k-th touching pair (counted from 0) of is and js collides if it
+## approaches: its velocities' components along the line of centers
+## are exchanged (equal masses).
+h:b_ounce := { (st, c, k, is, js) ->
+  i := (k + 1) s_elect is
+  j := (k + 1) s_elect js
+  a := i s_elect st
+  b := j s_elect st
+  d := (2 t_ake a) - 2 t_ake b
+  w := (2 d_rop a) - 2 d_rop b
+  dd := '+ r_/ d * d
+  dw := '+ r_/ d * w
+  hit := (dw < 0.0) * dd > 0.0
+  dv := (f_loat hit) * d * dw / dd m_ax 1e-300
+  e := (f_loat (r_ange f_irst s_hape st) = j) - f_loat (r_ange f_irst s_hape st) = i
+  (st + e '* t_able 0.0 0.0 c_at dv, c + hit, k + 1)
+}
+
+## heat d_iskStep (dt, r, s): one time step of the disk gas: the ideal
+## gas's step (heat, move, walls), then d_iskCollide r. Gives (the new
+## state, the walls' impulse, the number of collisions). A disk may
+## move less than r in a step (dt times its speed), so that two disks
+## cannot pass through each other unseen.
+l:d_iskStep := { heat (dt, r, s) ->
+  v := heat * 2 d_rop_2 s
+  sp := 'm_ax r_/ s_qrt '+ r_/_2 v * v
+  r <= dt * sp ? "domain" []S_IGNAL "a disk moves " c_at (f_ormat dt * sp) c_at " in a step of " c_at (f_ormat dt) c_at "; it must move less than its radius " c_at f_ormat r
+  (s1, j) := heat l:g_asStep (dt, s)
+  (s2, c) := r l:d_iskCollide s1
+  (s2, j, c)
+}
+
+## d_iskRun (n, r, steps, dt, speed, heats, seed): a trajectory of the
+## disk gas from g_asInit (n, speed, seed) (disks may start
+## overlapping; they part), heats giving each step's heat input. Gives
+## (the microstate, steps by 4n as in g_asRun; the wall impulse of each
+## step; the collisions of each step).
+l:d_iskRun := { (n, r, steps, dt, speed, heats, seed) ->
+  r <= 0.0 ? "domain" []S_IGNAL "a disk's radius must be positive, got " c_at (f_ormat r) c_at "; g_asRun is the gas without collisions"
+  n_ot (s_hape heats) m_atch 1 r_eshape steps ? "shape-mismatch" []S_IGNAL "heats of shape " c_at (h:s_hown s_hape heats) c_at " for " c_at (f_ormat steps) c_at " steps; one heat per step"
+  s0 := l:g_asInit (n, speed, seed)
+  (_, ms, js, cs, _) := steps '{ (s, ms, js, cs, k) -> h:d_iskRecord (s, ms, js, cs, k, (k + 1) s_elect heats, dt, r) } p_ower (s0, 0 t_ake 0.0, 0 t_ake 0.0, 0 t_ake 0, 0)
+  ((steps c_at 4 * n) r_eshape ms, js, cs)
+}
+
+## One recorded step of d_iskRun.
+h:d_iskRecord := { (s, ms, js, cs, k, heat, dt, r) ->
+  (s1, j, c) := heat l:d_iskStep (dt, r, s)
+  (s1, ms c_at r_avel s1, js c_at j, cs c_at c, k + 1)
+}
+
+## d_iskBatch (n, r, steps, dt, speed, heats, seeds): one d_iskRun per
+## seed, heats a matrix with a row per trajectory (or one row for all).
+## Gives (the microstates, N by steps by 4n; the impulses, N by steps;
+## the collisions, N by steps).
+l:d_iskBatch := { (n, r, steps, dt, speed, heats, seeds) ->
+  k := t_ally seeds
+  hs := (k c_at steps) r_eshape r_avel heats
+  rs := '{ i -> l:d_iskRun (n, r, steps, dt, speed, i s_elect hs, i s_elect seeds) } m_ap r_ange k
+  (m_ix '{ q -> (m, _, _) := d_isclose q; m } m_ap rs, m_ix '{ q -> (_, j, _) := d_isclose q; j } m_ap rs, m_ix '{ q -> (_, _, c) := d_isclose q; c } m_ap rs)
+}
+
+## k_urtosis m: the excess kurtosis of the velocity components at each
+## step of a gas microstate (T by 4n), taken about zero over the 2n
+## components (vx and vy of every particle): 2n sum v^4 / (sum v^2)^2
+## - 3. Components uniform in (-a, a), as g_asInit draws them, give
+## about -1.2; the ideal gas keeps its start's value forever, since
+## the walls only flip signs; colliding disks relax to s_hellKurtosis.
+l:k_urtosis := { m ->
+  p := h:p_articles m
+  vx := 3 s_elect_3 p
+  vy := 4 s_elect_3 p
+  s2 := '+ r_/_2 (vx * vx) + vy * vy
+  s4 := '+ r_/_2 (vx * vx * vx * vx) + vy * vy * vy * vy
+  f := 2.0 * f_loat f_irst 1 d_rop s_hape p
+  ((f * s4) / s2 * s2) - 3.0
+}
+
+## s_hellKurtosis n: k_urtosis at equilibrium for n disks with no
+## heat input: energy is conserved (the walls do not conserve
+## momentum), so the 2n components are uniform on the sphere of fixed
+## energy, whose excess kurtosis is exactly -6 / (2n + 2) = -3 / (n +
+## 1); it tends to 0, the Maxwell-Boltzmann value, as n grows.
+l:s_hellKurtosis := { n -> -3.0 / f_loat n + 1 }
 
 ### The chain of oscillators
 

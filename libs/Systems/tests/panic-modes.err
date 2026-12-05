@@ -1,7 +1,7 @@
 error[domain]: a chain needs at least 1 mass, got 0
-   --> ../src/Systems.xtl:178:11
+   --> ../src/Systems.xtl:299:11
     |
-178 |   m < 1 ? "domain" []S_IGNAL "a chain needs at least 1 mass, got " c_at f_ormat m
+299 |   m < 1 ? "domain" []S_IGNAL "a chain needs at least 1 mass, got " c_at f_ormat m
     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-modes.xtl:4:1
     |
