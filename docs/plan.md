@@ -115,7 +115,8 @@ of a distance to a chosen macrostate (attractors and repulsors).
   the ones X_eTaL-tensors is known good at: X_eTaL bcdd353,
   X_eTaL-libraries c7e812e, X_eTaL-tensors 711c32f. A pin moves at a
   saga start or when an ask lands, in its own commit with every
-  baseline re-run.
+  baseline re-run. Moved at Saga 4's start (2026-12-04) to their mains:
+  X_eTaL dec771e, X_eTaL-libraries 98e174e, X_eTaL-tensors 61eeeaa.
 - **R9 Asks.** A missing X_eTaL feature or bug goes in
   `docs/xetal-asks.md`; a need from X_eTaL-tensors in
   `docs/tensors-asks.md`; from X_eTaL-libraries in
@@ -500,7 +501,7 @@ kept. Host: super for every step.
 
 | Step | Slug | What |
 | ---- | ---- | ---- |
-| 1 | pins | move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit, every baseline and the site's engine re-run; whatever changed, explained); X1's status recorded |
+| 1 | pins | (done) X_eTaL bcdd353 to dec771e (126 commits), X_eTaL-libraries c7e812e to 98e174e (15), X_eTaL-tensors 711c32f to 61eeeaa (2), each its main; every library baseline, the experiments (just test-experiments, 6.4 min), the Rust workspaces, the site's engine (every demo equal to its baseline, wasm32) and web-smoke pass unchanged, nothing reblessed; the explorer's build grew from 2.0 to 2.2 MB (X_eTaL's new crates in web/Cargo.lock: file encodings, .xtln, globals, unicode-segmentation); `xetal lint` gives the same 14 unused-binding warnings in Ret at both pins; X1 not landed (0.21 s against 0.19 s), R1 still open. Was: move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit, every baseline and the site's engine re-run; whatever changed, explained); X1's status recorded |
 | 2 | collisions | Systems: the gas with particle-particle collisions (elastic, equal masses, the heat input kept as an option), energy and momentum conserved by every collision (tested), the speed distribution relaxing toward Maxwell-Boltzmann (measured, with its rate); demos and baselines |
 | 3 | tier-b-systems | the experiments' training in Tier B: the synthetic systems' traces written in text form by Tier A and trained by `ret` (a command for the Tier A protocol), equal to Tier A in f64 on a small system; timing recorded |
 | 4 | collision-experiment | Saga 1's experiment repeated on the collision gas at a size Tier B allows: RET against the baselines, closure, rollout beside no change, probes for temperature, energy and momentum; results.md and experiments.md, positive or negative |

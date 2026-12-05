@@ -4,7 +4,7 @@ What the RET libraries and tools need from X_eTaL-libraries that it does not hav
 yet, and bugs they uncovered (docs/plan.md R9). This repository does
 not change X_eTaL-libraries: each ask is filed here (and taken to `../X_eTaL-libraries`), the
 library uses the workaround noted below or waits, and the workaround
-is removed when the ask lands in the known-good commit (`LIBRARIES_COMMIT`, now c7e812e).
+is removed when the ask lands in the known-good commit (`LIBRARIES_COMMIT`, now 98e174e).
 
 Each entry: status (open, filed, landed, dropped), kind (feature, bug,
 speed or question), which library or libraries need it, why, a minimal

@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 19:41 `vendor` pins (Saga 4 step 1): X_eTaL bcdd353 to dec771e (126 commits), X_eTaL-libraries c7e812e to 98e174e (15), X_eTaL-tensors 711c32f to 61eeeaa (2), each its main; every baseline, the experiments, the Rust workspaces, the site's engine (conformance, wasm32) and web-smoke pass unchanged, nothing reblessed; web/Cargo.lock gains X_eTaL's new crates (the explorer 2.0 to 2.2 MB); ask X1 re-timed and not landed (0.21 s against 0.19 s), R1 still open; the asks docs and plan R8 updated
+
 - 19:22 `chore` complete and archive Saga 3 (explorer); initialize Saga 4 (experiments) with its seven steps
 
 - 19:20 `docs` explorer-retro (Saga 3 step 8): the home page and README now lead with the live explorer (a screenshot of its two similarity matrices for the paper's first story, site/images/explorer.png, what it does, and an Open button); Saga 3's retro in docs/plan.md (delivered, results, what worked, what cost, asks, what moved, what to watch); the next sagas as the user chose them: Saga 4, Saga 1's deferred experiments (pins, a gas with collisions, Tier B training of the synthetic systems, the collision experiment, an MLP encoder, validated probes), Saga 5 the numbered demos, Saga 6 closure and geometry (behavior prediction and steering renumbered 7 and 8)
