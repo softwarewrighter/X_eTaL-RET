@@ -271,7 +271,8 @@ to rank representations.
   in Saga 2 step 7.
 - The experiments proposed after step 8 (a gas with collisions, an MLP
   encoder, validated probes): after Saga 3 (the user chose Saga 3 next,
-  2026-12-02).
+  2026-12-02). Planned as Saga 4, and the demos as Saga 5 (the user,
+  2026-12-04).
 
 ### Proposed after the first experiment (2026-12-01; the user: "native-GPU saga first then plan the others": Saga 2 next, these planned after it)
 
@@ -381,7 +382,7 @@ differ by 0.04 to 0.09). RET's closure predictors were still improving
 at 4,000 steps: the cap, not the predictor, bounds the number. Report
 the collapse watch beside every closure number.
 
-## Saga 3 -- the trajectory explorer (WASM)  [ACTIVE: the user chose it, 2026-12-02]
+## Saga 3 -- the trajectory explorer (WASM)  [DONE 2026-12-04]
 
 The public demo the research prioritizes: recorded traces replayed in
 the browser on X_eTaL's own engine (R16). Phases: k-means to 64
@@ -412,9 +413,110 @@ as it is (the user, 2026-12-02). Hosts: super.
 | 5 | rollout | (done) `ret rollout` (crates/ret-model/src/rollout.rs, tested against the predictor applied by hand; the CLI end to end on a small checkpoint): the step-3,000 checkpoints (depth 1 and 0) rolled out 1 to 16 steps on the twelve planted-scene stories, R^2 per horizon beside no change and against the teacher's targets, one-step errors by step, rollouts in the explorer's PCA plane; recorded in runs/rollout (`just rollout`), results.md section 9, experiments.md section 3 (no change beats the depth-1 predictor at every horizon; every story's largest one-step error is at its first full stop); images drawn from the records alone by scripts/rollout_images.py into site/images/rollout and shown in the explorer under "Predicted against actual"; the page check requires one per story. No predictor in the browser, no weights published. Was: predicted against actual, computed in the CLI: the trained predictors (depth 1 and 0) rolled out one and several steps on the planted-scene stories, R^2 per horizon, recorded with sources; images rendered from the recorded results by a committed script and shown in the explorer non-interactively (the user, 2026-12-02) |
 | 6 | two-responses | (done) Four responses to "What is the sum of the whole numbers from 1 to 11?" (sequential, closed form, pairing, a mistake and a backtrack), written here by hand and labeled as written (data/prompts/two_responses.json, MIT), prepared (`prepare_data.py two-responses`, segments as scenes), captured (Pythia-160M reads them teacher-forced; it does not write them) and encoded at depth 1 and 0 in work/; `ret compare` (crates/ret-views compare, tested; the CLI end to end) records every pair in runs/two-responses: shared tokens and their identical states, then the boundary metric with the two as its scenes, best matches, cluster and group share distances; results.md section 10, experiments.md section 4 (at depth 1 every pair apart, 4 to 27 times the raw states; the closed form most unlike). No release; the explorer's copies in site/data/traces (just site-traces, 0.9 MB) as for the planted stories; the explorer's third set with a compare view (shared tokens, cross-similarity, both paths, phase strips; web-smoke checks it against the record); rollout images only for the planted sets. Was: two responses to one question (iterative sum against closed form; pairing; a mistake and a backtrack), written here and labeled as written, run through Pythia-160M teacher-forced (it does not produce them), captured and encoded in work/ (no release), their derived numbers on the site; compared side by side in phases and trajectories |
 | 7 | trace-io | (done) A trace of your own opened in the explorer, nothing uploaded: the browser form (ret-pack) or the text form (one array of shape [N, T, D] or [T, D] and its meta.txt), the latter read by X_eTaL's Trace library in the site's engine (ret-play `read_array`/`read_meta`/`write_array`/`write_meta` via its in-memory store, tested against the fixtures and damaged files); the native form converted by the existing `ret trace to-browser` and `to-text` (documented in docs/trace-format.md, "In the explorer"); shape checks with the reason shown (web/ret-web io.rs, tested natively); every view replays it, its PCA fitted in the page (`ret_views::Basis::fit`, which gives the published numpy bases again, tested); the shown trajectory saved in text form (metadata carrying token ids and scene starts) and the set as .rtb; web-smoke's `?roundtrip` saves the first story and opens it again with the recorded contrast and phase. Was: import and export of trace files in the browser (the text form of docs/trace-format.md, and the native form converted by `ret`); a user's own trace replayed, nothing uploaded |
-| 8 | explorer-retro | the site led by the explorer; a retro; the next saga (the deferred experiments and demos, or Saga 4) planned with the user |
+| 8 | explorer-retro | (done) the home page and README led by the explorer (a screenshot of its two similarity matrices, site/images/explorer.png, and what it does); the retro below; the next sagas chosen by the user (2026-12-04): Saga 1's deferred experiments (Saga 4), then the numbered demos (Saga 5), then closure and geometry (Saga 6); Saga 4 initialized. Was: the site led by the explorer; a retro; the next saga (the deferred experiments and demos, or Saga 4) planned with the user |
 
-## Saga 4 -- closure and geometry
+### Retro
+
+*Delivered.* The live explorer, in Rust compiled to WebAssembly, with
+X_eTaL's own engine inside it: `web/ret-play` runs the pinned
+`xetal-play` with every library this project uses embedded, and every
+library demo gives its recorded baseline through it. `web/ret-web`
+(Yew) replays the planted-scene stories and four written responses to
+one question in three representations (raw states, RET at depth 1 and
+0): tokens colored by phase, similarity matrices with each story's
+boundary contrast, PCA paths, values heatmaps, Play, X_eTaL
+expressions on the values, the rollouts as images, a compare view,
+and traces of the reader's own opened and saved. New native tools:
+`ret-pack` and `ret trace to-browser` (a one-file browser form, byte
+for byte round trip), `ret phases` (the reference's clustering, equal
+to its code step by step), `ret-views` (the boundary metric,
+projection, comparison and a PCA fit shared by CLI and page), `ret
+rollout` and `ret compare`. Three new measured results
+(docs/results.md sections 8 to 10).
+
+*The results.* Phases as the paper's code finds them split by domain,
+and a group changes 10 to 15 times as often at a planted scene start
+as elsewhere. Rolled out, the depth-1 predictor loses to "no change"
+at every horizon (0.686 against 0.730 at one step), so the closure
+Saga 2 reproduced is closure of a slowly moving state, not a better
+forecast of it; every story's largest one-step error is at its first
+full stop. At depth 1 any two responses to one question are 4 to 27
+times further apart than in the raw states, the closed form the most
+unlike.
+
+*What worked.* One crate for each computation, used by the CLI, the
+tests and the page (ret-pack, ret-phases, ret-views), so the browser's
+numbers are the recorded ones by construction, and web-smoke checks
+them in headless Chrome against the records. The reference's own
+scikit-learn code as the oracle for the clustering, run under uv, which
+showed what the paper's 65,536 is (an init sample and a reassignment
+clock, not a batch size). Recording token ids beside every claim about
+a token, so a surprising spike (the first full stop) could be checked
+against the text. X_eTaL's Trace library reads the user's trace in the
+page through the engine's in-memory store: no second parser.
+
+*What cost the most.* X_eTaL's speed (ask X1) again: `bl:p_ca` takes
+3.4 s on 1,138 rows, so the PCA bases were first exported, and the
+page's own fit for a user's trace is Rust (`Basis::fit`, checked equal
+to the published numpy bases), not X_eTaL. Headless Chrome's virtual
+time budget: the live site, slower to load than a local server, needs a
+larger one than web-smoke's to show the round trip. Own errors, each caught before a push: phases
+applied to depth 0 (their fit is of depth 1), a smoke check comparing
+the wrong distance, a test's data more correlated than its design
+(the PCA test's, now a cross), store paths shared by parallel tests.
+
+*Asks.* None new. X1 (speed) stays open and is the reason fits run
+natively; R1 to R3 stay open. The pinned X_eTaL is now 126 commits
+behind its main, none of them X1.
+
+*What moved.* The user ruled out further trace releases and the
+predictor in the browser (2026-12-02): rollouts became recorded images,
+the two responses' traces stay in work/ with only their derived numbers
+and the explorer's copies published. Trace import needed no new `ret`
+subcommand (`to-browser` and `to-text` existed). The explorer replaced
+the JavaScript one, which now redirects.
+
+*What to watch.* Closure is not forecasting: report "no change" beside
+every rollout. The explorer's checks run outside the gate (`just
+web-smoke`, Chrome): run them at each step that touches web/. Phases
+are fitted on depth 1 only. The page holds a user's text trace as f32.
+
+## Saga 4 -- experiments: does RET find the physics when it matters?  [ACTIVE: the user chose it, 2026-12-04]
+
+Saga 1's deferred experiments (its step 8 found RET's gas macrostate
+the most closed of all representations but carrying no temperature or
+momentum). Here the physics is made to matter: a gas whose energy
+drives the dynamics, an encoder that can compute squares, and probes
+that cannot overfit. The user chose this saga, then the numbered demos
+(Saga 5), then closure and geometry (Saga 6), on 2026-12-04.
+
+Speed: X_eTaL's matrix product (ask X1) is still about 100 ns per
+multiply-add at the pinned commit, so Tier A stays the oracle on small
+systems and the larger runs train in Tier B (ret-model, which already
+equals Tier A to 1e-13 in f64), each checked against Tier A at a size
+both can run. Scientific hygiene (R10): every setting fixed before its
+first number, matched baselines, collapse checks, negative results
+kept. Host: super for every step.
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | pins | move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit, every baseline and the site's engine re-run; whatever changed, explained); X1's status recorded |
+| 2 | collisions | Systems: the gas with particle-particle collisions (elastic, equal masses, the heat input kept as an option), energy and momentum conserved by every collision (tested), the speed distribution relaxing toward Maxwell-Boltzmann (measured, with its rate); demos and baselines |
+| 3 | tier-b-systems | the experiments' training in Tier B: the synthetic systems' traces written in text form by Tier A and trained by `ret` (a command for the Tier A protocol), equal to Tier A in f64 on a small system; timing recorded |
+| 4 | collision-experiment | Saga 1's experiment repeated on the collision gas at a size Tier B allows: RET against the baselines, closure, rollout beside no change, probes for temperature, energy and momentum; results.md and experiments.md, positive or negative |
+| 5 | mlp-encoder | an MLP encoder option in Tier A (hand-derived gradients, finite-difference checks, the causality test) and in Tier B (equal in f64); the gas experiments repeated with it |
+| 6 | validated-probes | probes with the ridge chosen on validation trajectories, more trajectories, a second split seed, across Saga 1's systems and the collision gas; Saga 1's probe numbers revisited and any that change recorded beside the old |
+| 7 | experiments-retro | retro; the experiment pages on the site updated; Saga 5 (the numbered demos) reviewed and initialized |
+
+## Saga 5 -- the numbered demos
+
+Saga 1's deferred educational demos (the user, 2026-12-01 and
+2026-12-04): a numbered series of X_eTaL programs that teaches RET from
+the first array to a trained macrostate, each a recorded baseline and
+each on the site. Steps planned at the saga's start, after Saga 4's
+results.
+
+## Saga 6 -- closure and geometry
 
 Approximate closure measured properly: multi-step rollout horizons,
 local Jacobians of the predictor, the vector field `v(z) = F(z) - z`,
@@ -422,7 +524,7 @@ fixed points, recurrence and divergence of nearby rollouts; intrinsic
 dimension of the macrostate cloud; whether Tier A needs an attention
 encoder (R4). Links to X_eTaL-manifolds.
 
-## Saga 5 -- behavior prediction
+## Saga 7 -- behavior prediction
 
 The paper's protocol: supervised RET (an auxiliary head on `z_t`,
 `lambda_s = 1`, discarded after training) and difference-of-means
@@ -434,7 +536,7 @@ such, R14). Then X_eTaL-specific outcomes with objective labels (the
 program parses, type-checks, runs, passes its tests) on a coding
 model, an extension of the paper.
 
-## Saga 6 -- steering
+## Saga 8 -- steering
 
 The intervention path (`ActivationHook::intervene` with the gradient
 graph kept through the encoder), attractors and repulsors as the

@@ -120,7 +120,7 @@ The subgradient at 0 is 0, as PyTorch's `sign` and `abs` give.
     da = LN backward of dz with g_e     (encoder LN); dg_e, dc_e
     dW_e = da^T . h, db_e = sum da      (encoder dense; dh is not needed)
 
-For steering (Saga 6) the same chain gives `dh = da . W_e`, the
+For steering (Saga 8) the same chain gives `dh = da . W_e`, the
 gradient with respect to the hidden state.
 
 ## 4. Optimization

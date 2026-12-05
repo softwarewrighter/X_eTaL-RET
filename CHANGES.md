@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 19:20 `docs` explorer-retro (Saga 3 step 8): the home page and README now lead with the live explorer (a screenshot of its two similarity matrices for the paper's first story, site/images/explorer.png, what it does, and an Open button); Saga 3's retro in docs/plan.md (delivered, results, what worked, what cost, asks, what moved, what to watch); the next sagas as the user chose them: Saga 4, Saga 1's deferred experiments (pins, a gas with collisions, Tier B training of the synthetic systems, the collision experiment, an MLP encoder, validated probes), Saga 5 the numbered demos, Saga 6 closure and geometry (behavior prediction and steering renumbered 7 and 8)
+
 - 14:38 `chore` complete Saga 3 step 7 (trace-io)
 
 - 14:38 `feat` trace-io (Saga 3 step 7): a trace of your own opened in the explorer and every view replays it, nothing uploaded: the browser form (.rtb) or the text form (one array [N, T, D] or [T, D], and its meta.txt), the latter read by X_eTaL's Trace library in the site's engine (ret-play read_array/write_array/read_meta/write_meta via its in-memory store; tested on the fixtures, round trips and damaged files); shape checks with the reason shown (ret-web io.rs); its PCA fitted in the page (ret_views::Basis::fit, which gives the published numpy bases again, tested); the shown trajectory saved in text form (metadata carrying token ids and scene starts) and the set as .rtb; native traces converted by ret trace to-browser or to-text (docs/trace-format.md, In the explorer); web-smoke ?roundtrip saves the first story and opens it again with the recorded contrast and phase

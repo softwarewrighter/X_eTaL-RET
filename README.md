@@ -1,11 +1,18 @@
 # X_eTaL-RET
 
-**Live site: [softwarewrighter.github.io/X_eTaL-RET](https://softwarewrighter.github.io/X_eTaL-RET/)**
--- an explorer of Pythia-160M's hidden states and RET's macrostates on
-stories with planted scene changes (and a
-[live one](https://softwarewrighter.github.io/X_eTaL-RET/explore/) that
-computes on the macrostates in X_eTaL, in your browser), the replication of the paper's
-Pythia-160M numbers, charts of every experiment, and all results so far.
+**Start with the [live explorer](https://softwarewrighter.github.io/X_eTaL-RET/explore/).**
+Stories with planted scene changes, read by Pythia-160M, replayed in
+your browser on X_eTaL's own engine compiled to WebAssembly: the
+model's layer-6 hidden states beside RET's macrostates as similarity
+matrices, PCA paths and heatmaps, every token colored by its phase,
+the trained predictors' rollouts, four responses to one question
+compared, and traces of your own opened (never uploaded) and saved.
+
+[![The explorer's similarity matrices for the paper's first story: raw hidden states (boundary contrast 0.079) and RET's macrostates (0.640), one block per scene](site/images/explorer.png)](https://softwarewrighter.github.io/X_eTaL-RET/explore/)
+
+The rest of the [live site](https://softwarewrighter.github.io/X_eTaL-RET/):
+the replication of the paper's Pythia-160M numbers, charts of every
+experiment, and all results so far.
 
 **Blog series: [Deep Learning](https://blog.softwarewrighter.com/series/#deep-learning)** -- research papers
 reproduced and analyzed in X_eTaL.
