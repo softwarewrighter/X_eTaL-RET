@@ -1,0 +1,11 @@
+{
+  "task_type": "experiments",
+  "state": {
+    "number": 2,
+    "step": "collisions"
+  },
+  "action": "TDD in X_eTaL (tests first, mutations); timed runs; measurement program with settings fixed beforehand, a bug in its own relaxation test fixed, a longer run added and labeled after the first result; bless reviewed; gate (caught the conformance demo count); just warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-05T08:19:30"
+}

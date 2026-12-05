@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-05
 
+- 08:19 `chore` complete Saga 4 step 2 (collisions)
+
 - 08:19 `lib` collisions (Saga 4 step 2): Systems' gas of colliding disks (d_iskCollide, d_iskStep, d_iskRun, d_iskBatch, k_urtosis, s_hellKurtosis): time-stepped, every touching and approaching pair exchanging its velocities' normal components, exact in momentum and energy; tests by hand, conservation and heating, mutation-checked; error tests; demo gas-collisions; experiments/disks/relax.xtl recorded (results.md section 11): the velocity kurtosis relaxes to the energy shell's -3 / (n + 1) within 1 to 2 collisions per disk, the ideal gas's never moves; ret-play's conformance now counts 9 demos
 
 ## 2026-12-04

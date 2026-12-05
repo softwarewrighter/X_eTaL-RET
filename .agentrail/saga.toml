@@ -1,6 +1,6 @@
 name = "experiments"
 status = "active"
-current_step = 2
+current_step = 3
 created_at = "2026-12-04T19:22:49"
 plan_file = ".agentrail/plan.md"
 retroactive = false
