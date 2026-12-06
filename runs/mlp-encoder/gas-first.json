@@ -1,0 +1,2642 @@
+{
+  "system": "gas-first",
+  "trace": "fixtures/gas",
+  "what": "The MLP encoder on the first experiment's gas (fixtures/gas, experiments/mlp-encoder/README.md): RET with the depth-0 encoder and with the MLP encoder (hidden width 64) beside the baselines, the collision experiment's protocol and settings. Fixed before the first number.",
+  "trace_meta": [
+    [
+      "producer",
+      "X_eTaL-RET fixtures/make.xtl"
+    ],
+    [
+      "system",
+      "systems/gas"
+    ],
+    [
+      "trajectories",
+      "20"
+    ],
+    [
+      "steps",
+      "30"
+    ],
+    [
+      "hidden_dim",
+      "24"
+    ],
+    [
+      "particles",
+      "6"
+    ],
+    [
+      "dt",
+      "0.02"
+    ],
+    [
+      "speed",
+      "1.0"
+    ],
+    [
+      "heat_rates",
+      "seed 500, uniform 0.98 to 1.02"
+    ],
+    [
+      "seeds",
+      "1001 to 1020"
+    ],
+    [
+      "split",
+      "cl:s_plit (20, 0.2, 0.2) seed 1"
+    ],
+    [
+      "encoder",
+      "depth 0"
+    ],
+    [
+      "z_dim",
+      "8"
+    ],
+    [
+      "predictor_hidden",
+      "16"
+    ],
+    [
+      "predictor_layers",
+      "2"
+    ],
+    [
+      "train",
+      "steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100"
+    ],
+    [
+      "init",
+      "rt:i_nit (24, 8, 16) seed 1"
+    ],
+    [
+      "precision",
+      "float64"
+    ]
+  ],
+  "shape": [
+    20,
+    30,
+    24
+  ],
+  "settings_file": "experiments/mlp-encoder/gas.json",
+  "settings": {
+    "what": "The MLP encoder on the first experiment's gas (fixtures/gas, experiments/mlp-encoder/README.md): RET with the depth-0 encoder and with the MLP encoder (hidden width 64) beside the baselines, the collision experiment's protocol and settings. Fixed before the first number.",
+    "systems": [
+      {
+        "name": "gas-first",
+        "dir": "fixtures/gas",
+        "out": "runs/mlp-encoder/gas-first.json"
+      }
+    ],
+    "targets": [
+      "temperature",
+      "momentum",
+      "wall_impulse"
+    ],
+    "split": {
+      "validation": 0.2,
+      "test": 0.2,
+      "seed": 1
+    },
+    "ks": [
+      4,
+      8,
+      16
+    ],
+    "ret": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "predictor_width": 64,
+      "steps": 600,
+      "lr": 0.003,
+      "wd": 0.01,
+      "warmup": 60,
+      "floor": 0.1,
+      "clip": 1.0,
+      "m0": 0.99,
+      "m": 0.996,
+      "u": 400
+    },
+    "projection_seed": 5,
+    "window": 4,
+    "autoencoder": {
+      "steps": 300,
+      "lr": 0.02,
+      "seed": 1
+    },
+    "reference": "squares",
+    "closure": {
+      "widths": [
+        16,
+        64,
+        256
+      ],
+      "steps": 1000,
+      "lr": 0.003,
+      "every": 25,
+      "seed": 1
+    },
+    "horizons": [
+      1,
+      5,
+      20
+    ],
+    "ridges": [
+      1e-6,
+      0.0001,
+      0.01,
+      1.0,
+      100.0
+    ],
+    "device": "cpu",
+    "encoders": [
+      {
+        "kind": "linear"
+      },
+      {
+        "kind": "mlp",
+        "width": 64
+      }
+    ],
+    "baselines": true
+  },
+  "device": "cpu",
+  "precision": "f64",
+  "split": {
+    "train": [
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      16,
+      17,
+      19
+    ],
+    "validation": [
+      1,
+      7,
+      14,
+      18
+    ],
+    "test": [
+      2,
+      6,
+      15,
+      20
+    ]
+  },
+  "records": [
+    {
+      "name": "RET (K 4, seed 1)",
+      "kind": "RET",
+      "k": 4,
+      "seed": 1,
+      "closure": {
+        "test": 0.8942287302332921,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8111970098100784,
+            "step": 200,
+            "test": 0.8907793175377092
+          },
+          {
+            "width": 64,
+            "validation": 0.8286861297592081,
+            "step": 75,
+            "test": 0.8942287302332921
+          },
+          {
+            "width": 256,
+            "validation": 0.8229327846359189,
+            "step": 75,
+            "test": 0.8948873996695648
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8942287302332921,
+            "no_change": 0.8975726667434734
+          },
+          {
+            "horizon": 5,
+            "model": 0.5267708933516488,
+            "no_change": 0.5333093895333657
+          },
+          {
+            "horizon": 20,
+            "model": -0.5019958724622213,
+            "no_change": -0.640033765363174
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.03663095615494505,
+          "test": -0.11410864242828422
+        },
+        {
+          "target": "momentum",
+          "ridge": 0.01,
+          "validation": 0.13163732810784012,
+          "test": -0.05626606704402293
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": 0.0020022866544119333,
+          "test": -0.0048377242303596635
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.415973927489171,
+        "total_variance": 2.080317315724009,
+        "effective_rank": 2.3794237675280647
+      },
+      "ret": {
+        "first_loss": 0.6187810984610649,
+        "last_loss": 0.052017817373073205,
+        "constant_loss": 0.611672984801511
+      },
+      "seconds": 12.393753417
+    },
+    {
+      "name": "RET (K 4, seed 2)",
+      "kind": "RET",
+      "k": 4,
+      "seed": 2,
+      "closure": {
+        "test": 0.909401007893077,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.903538254523133,
+            "step": 225,
+            "test": 0.9077800836280214
+          },
+          {
+            "width": 64,
+            "validation": 0.9042630273108373,
+            "step": 175,
+            "test": 0.909401007893077
+          },
+          {
+            "width": 256,
+            "validation": 0.9041351550082316,
+            "step": 225,
+            "test": 0.9104255029184691
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.909401007893077,
+            "no_change": 0.9111101436873048
+          },
+          {
+            "horizon": 5,
+            "model": 0.5665214766705626,
+            "no_change": 0.5974194705770816
+          },
+          {
+            "horizon": 20,
+            "model": -1.2518199932527199,
+            "no_change": -1.5871178042835297
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.2504286043608216,
+          "test": -1.3298461545914035
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.0026466099760010797,
+          "test": -0.14374097715075318
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.004789998769633819,
+          "test": -0.003216703783643471
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.14065431755569005,
+        "total_variance": 1.6137390939769884,
+        "effective_rank": 2.556385112205556
+      },
+      "ret": {
+        "first_loss": 0.751943088688062,
+        "last_loss": 0.03966833390143363,
+        "constant_loss": 0.5119727329667781
+      },
+      "seconds": 12.424572208
+    },
+    {
+      "name": "RET (K 4, seed 3)",
+      "kind": "RET",
+      "k": 4,
+      "seed": 3,
+      "closure": {
+        "test": 0.9214038840227166,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.816586743705608,
+            "step": 200,
+            "test": 0.9224571523994733
+          },
+          {
+            "width": 64,
+            "validation": 0.8642914863417075,
+            "step": 50,
+            "test": 0.9214038840227166
+          },
+          {
+            "width": 256,
+            "validation": 0.8621777204035319,
+            "step": 50,
+            "test": 0.9277193219309079
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9214038840227166,
+            "no_change": 0.9303879087556648
+          },
+          {
+            "horizon": 5,
+            "model": 0.648535457461914,
+            "no_change": 0.6577262647630051
+          },
+          {
+            "horizon": 20,
+            "model": 0.09304480896392586,
+            "no_change": -0.29678562734156166
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1.0,
+          "validation": 0.5087918319213672,
+          "test": -0.18332968549454076
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.6596215327431088,
+          "test": -0.5626808325612194
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.008488910974129071,
+          "test": -0.004317543528146839
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.12165035266546982,
+        "total_variance": 1.330743783019165,
+        "effective_rank": 2.607149707491303
+      },
+      "ret": {
+        "first_loss": 0.5374011927113111,
+        "last_loss": 0.036386025205225644,
+        "constant_loss": 0.45334630163340023
+      },
+      "seconds": 12.278749875
+    },
+    {
+      "name": "RET MLP 64 (K 4, seed 1)",
+      "kind": "RET MLP",
+      "k": 4,
+      "seed": 1,
+      "closure": {
+        "test": 0.9032090209700288,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9397835999916985,
+            "step": 650,
+            "test": 0.8996299805734957
+          },
+          {
+            "width": 64,
+            "validation": 0.9392654945098413,
+            "step": 300,
+            "test": 0.9025081365221981
+          },
+          {
+            "width": 256,
+            "validation": 0.9398214788915206,
+            "step": 875,
+            "test": 0.9032090209700288
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9032090209700288,
+            "no_change": 0.9082226938362071
+          },
+          {
+            "horizon": 5,
+            "model": 0.5331326744925131,
+            "no_change": 0.6294335117375083
+          },
+          {
+            "horizon": 20,
+            "model": -1.1314671913385053,
+            "no_change": 0.10556534758965863
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.1536087215937656,
+          "test": -0.2735383487097298
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.044004358517589104,
+          "test": -0.14473604852752708
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.0019396839309706593,
+          "test": -0.005807423035783188
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.24467463021561495,
+        "total_variance": 1.3453052815609334,
+        "effective_rank": 2.4426661989085754
+      },
+      "ret": {
+        "first_loss": 1.0721679600539897,
+        "last_loss": 0.03733641770515598,
+        "constant_loss": 0.4411611320645453
+      },
+      "seconds": 13.252252417
+    },
+    {
+      "name": "RET MLP 64 (K 4, seed 2)",
+      "kind": "RET MLP",
+      "k": 4,
+      "seed": 2,
+      "closure": {
+        "test": 0.9448755190716414,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9097805369897756,
+            "step": 275,
+            "test": 0.9422913577191885
+          },
+          {
+            "width": 64,
+            "validation": 0.9096967638351598,
+            "step": 150,
+            "test": 0.9348597758326416
+          },
+          {
+            "width": 256,
+            "validation": 0.9120211881865656,
+            "step": 75,
+            "test": 0.9448755190716414
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9448755190716414,
+            "no_change": 0.9509067260156054
+          },
+          {
+            "horizon": 5,
+            "model": 0.6612721579989723,
+            "no_change": 0.7667754887743594
+          },
+          {
+            "horizon": 20,
+            "model": -0.5039050271315602,
+            "no_change": -0.12454119059965074
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.27512155017690254,
+          "test": -0.12561430133052132
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": -0.0144160458584075,
+          "test": 0.20641767080784978
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.007748675095530011,
+          "test": -0.0057087072560171315
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.15600309685678893,
+        "total_variance": 1.144304499653895,
+        "effective_rank": 2.5274326562904994
+      },
+      "ret": {
+        "first_loss": 1.1953033915722675,
+        "last_loss": 0.03274469568312624,
+        "constant_loss": 0.3875993521931773
+      },
+      "seconds": 13.241938042
+    },
+    {
+      "name": "RET MLP 64 (K 4, seed 3)",
+      "kind": "RET MLP",
+      "k": 4,
+      "seed": 3,
+      "closure": {
+        "test": 0.8894512717734733,
+        "chosen_width": 16,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8882513109325338,
+            "step": 350,
+            "test": 0.8894512717734733
+          },
+          {
+            "width": 64,
+            "validation": 0.8875048263946366,
+            "step": 75,
+            "test": 0.8883288131762928
+          },
+          {
+            "width": 256,
+            "validation": 0.8820560545794416,
+            "step": 175,
+            "test": 0.8887724942373201
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8894512717734733,
+            "no_change": 0.889865777397227
+          },
+          {
+            "horizon": 5,
+            "model": 0.4256791416361133,
+            "no_change": 0.4381030226867886
+          },
+          {
+            "horizon": 20,
+            "model": -0.3108295325432038,
+            "no_change": -1.345736467390282
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.06351736872046465,
+          "test": -2.292719304936816
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.4263794791719977,
+          "test": -0.7064560268156401
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": 0.003960167689852634,
+          "test": 0.007999725431853011
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3945595043899558,
+        "total_variance": 2.3539343696273005,
+        "effective_rank": 2.5987137760267243
+      },
+      "ret": {
+        "first_loss": 0.8413235499292073,
+        "last_loss": 0.04979360502147189,
+        "constant_loss": 0.6201216676430898
+      },
+      "seconds": 13.188783333
+    },
+    {
+      "name": "PCA (4)",
+      "kind": "PCA",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.8743693644799357,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8556549911136997,
+            "step": 425,
+            "test": 0.859032779474097
+          },
+          {
+            "width": 64,
+            "validation": 0.8017837875513215,
+            "step": 150,
+            "test": 0.833359801126391
+          },
+          {
+            "width": 256,
+            "validation": 0.8755518472187053,
+            "step": 75,
+            "test": 0.8743693644799357
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8743693644799357,
+            "no_change": 0.9169073585318375
+          },
+          {
+            "horizon": 5,
+            "model": -0.043272213981138785,
+            "no_change": 0.5956323085426727
+          },
+          {
+            "horizon": 20,
+            "model": -2.7467180764720567,
+            "no_change": -0.7448112042958375
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.021955640575519686,
+          "test": -0.7855559956837708
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": -0.16985892042998563,
+          "test": -0.4329354172233184
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 1.0,
+          "validation": 0.0018350320058164726,
+          "test": -0.021167999832843787
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.4911673576092604,
+        "total_variance": 2.784032877502924,
+        "effective_rank": 3.883315545567658
+      },
+      "ret": null,
+      "seconds": 10.431354958
+    },
+    {
+      "name": "random projection (4)",
+      "kind": "random projection",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.8736607499752687,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8673363643217944,
+            "step": 350,
+            "test": 0.8576306490364441
+          },
+          {
+            "width": 64,
+            "validation": 0.8602571604774756,
+            "step": 125,
+            "test": 0.8823075124872897
+          },
+          {
+            "width": 256,
+            "validation": 0.8781648938517,
+            "step": 150,
+            "test": 0.8736607499752687
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8736607499752687,
+            "no_change": 0.9232689602947702
+          },
+          {
+            "horizon": 5,
+            "model": 0.3048994963856857,
+            "no_change": 0.6539245606537565
+          },
+          {
+            "horizon": 20,
+            "model": -0.6563462326464231,
+            "no_change": -0.3060234209939776
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.29001108461204894,
+          "test": -0.2076620950060437
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.15260983342483314,
+          "test": -0.7904755666594319
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.008152661042790221,
+          "test": -0.0002887473722443801
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.7526494187367149,
+        "total_variance": 4.065753500721847,
+        "effective_rank": 3.0247718979825247
+      },
+      "ret": null,
+      "seconds": 10.429444333
+    },
+    {
+      "name": "average 4, PCA (4)",
+      "kind": "average",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.9553302273706659,
+        "chosen_width": 16,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9342643689662726,
+            "step": 875,
+            "test": 0.9553302273706659
+          },
+          {
+            "width": 64,
+            "validation": 0.9030304834111164,
+            "step": 800,
+            "test": 0.9091606848520216
+          },
+          {
+            "width": 256,
+            "validation": 0.922429867943021,
+            "step": 525,
+            "test": 0.9290439848055031
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9553302273706659,
+            "no_change": 0.9815000066105255
+          },
+          {
+            "horizon": 5,
+            "model": -0.08483851122250297,
+            "no_change": 0.6971306418238679
+          },
+          {
+            "horizon": 20,
+            "model": -5.606218845129865,
+            "no_change": -0.8188096835062229
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.009191257862797286,
+          "test": -0.809884365693238
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.2305089794772437,
+          "test": -0.31779700313487025
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 1e-6,
+          "validation": 0.00755089873810233,
+          "test": -0.008641340835336075
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.47940640558028585,
+        "total_variance": 2.7337439716566645,
+        "effective_rank": 3.8766972666014223
+      },
+      "ret": null,
+      "seconds": 10.481881042
+    },
+    {
+      "name": "linear autoencoder (4)",
+      "kind": "autoencoder",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.9098431787567491,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8659514526285262,
+            "step": 375,
+            "test": 0.9078636397430706
+          },
+          {
+            "width": 64,
+            "validation": 0.8710157949558321,
+            "step": 150,
+            "test": 0.9098431787567491
+          },
+          {
+            "width": 256,
+            "validation": 0.8650229765685549,
+            "step": 200,
+            "test": 0.9164256916071056
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9098431787567491,
+            "no_change": 0.9214592743376379
+          },
+          {
+            "horizon": 5,
+            "model": 0.2852653891556661,
+            "no_change": 0.6170513443509371
+          },
+          {
+            "horizon": 20,
+            "model": -2.5575968948189773,
+            "no_change": -0.7179922747278253
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1.0,
+          "validation": 0.02567965093233937,
+          "test": -1.2594367499357144
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": -0.0969497061531095,
+          "test": -0.5960964815361249
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 1e-6,
+          "validation": 0.002196879580658062,
+          "test": -0.02025705952304624
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.16478374061651985,
+        "total_variance": 0.8936325202788792,
+        "effective_rank": 3.598617080989775
+      },
+      "ret": null,
+      "seconds": 10.452898125
+    },
+    {
+      "name": "RET (K 8, seed 1)",
+      "kind": "RET",
+      "k": 8,
+      "seed": 1,
+      "closure": {
+        "test": 0.9181637106438557,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8473710428229044,
+            "step": 875,
+            "test": 0.8981655721062517
+          },
+          {
+            "width": 64,
+            "validation": 0.8433592314986685,
+            "step": 75,
+            "test": 0.9027645192711021
+          },
+          {
+            "width": 256,
+            "validation": 0.8675819121221787,
+            "step": 100,
+            "test": 0.9181637106438557
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9181637106438557,
+            "no_change": 0.9281101401720453
+          },
+          {
+            "horizon": 5,
+            "model": 0.5119346031899679,
+            "no_change": 0.5934712245091405
+          },
+          {
+            "horizon": 20,
+            "model": -1.4828507437755154,
+            "no_change": -1.6842613063468619
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.06432574924293477,
+          "test": -0.07909577164747583
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.01797546782670023,
+          "test": -0.16634449219431935
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.009096226352134806,
+          "test": -0.017769463576997824
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.28646623856964676,
+        "total_variance": 3.31416694122959,
+        "effective_rank": 4.8743266904448825
+      },
+      "ret": {
+        "first_loss": 0.9164115174110528,
+        "last_loss": 0.04549555581032248,
+        "constant_loss": 0.5285085130225254
+      },
+      "seconds": 14.772930291
+    },
+    {
+      "name": "RET (K 8, seed 2)",
+      "kind": "RET",
+      "k": 8,
+      "seed": 2,
+      "closure": {
+        "test": 0.929423159851469,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8192243316714859,
+            "step": 300,
+            "test": 0.9082372772030844
+          },
+          {
+            "width": 64,
+            "validation": 0.8800137520735178,
+            "step": 50,
+            "test": 0.9156293528301526
+          },
+          {
+            "width": 256,
+            "validation": 0.888781639004098,
+            "step": 75,
+            "test": 0.929423159851469
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.929423159851469,
+            "no_change": 0.9401762911824139
+          },
+          {
+            "horizon": 5,
+            "model": 0.5664819511040631,
+            "no_change": 0.696868446868659
+          },
+          {
+            "horizon": 20,
+            "model": -0.47936484632097986,
+            "no_change": -0.4672933234615553
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.46559484497190484,
+          "test": -1.1420595859169498
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.10668783454544795,
+          "test": -0.16334416970082466
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.0004999473163038726,
+          "test": 0.005396305955979619
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.2224809571744924,
+        "total_variance": 2.673457498702536,
+        "effective_rank": 5.509978018207983
+      },
+      "ret": {
+        "first_loss": 1.1209676576929006,
+        "last_loss": 0.04482390522388331,
+        "constant_loss": 0.4838714579445805
+      },
+      "seconds": 14.71044875
+    },
+    {
+      "name": "RET (K 8, seed 3)",
+      "kind": "RET",
+      "k": 8,
+      "seed": 3,
+      "closure": {
+        "test": 0.9066501525904506,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.7820109722044228,
+            "step": 350,
+            "test": 0.8671360201140977
+          },
+          {
+            "width": 64,
+            "validation": 0.8755711943986636,
+            "step": 100,
+            "test": 0.8745822857196868
+          },
+          {
+            "width": 256,
+            "validation": 0.9026997845845608,
+            "step": 50,
+            "test": 0.9066501525904506
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9066501525904506,
+            "no_change": 0.9526994559303953
+          },
+          {
+            "horizon": 5,
+            "model": 0.516822453487256,
+            "no_change": 0.7676125379181997
+          },
+          {
+            "horizon": 20,
+            "model": -0.4349105126281987,
+            "no_change": -0.03167516814165561
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.5447220916580625,
+          "test": 0.42210923188219196
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.1311404813831052,
+          "test": -0.4348576538190274
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.03494953378489796,
+          "test": 0.007816479253689779
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.30963036487727774,
+        "total_variance": 4.498395095000816,
+        "effective_rank": 5.271691380069304
+      },
+      "ret": {
+        "first_loss": 0.9189649904539255,
+        "last_loss": 0.053398689100166055,
+        "constant_loss": 0.5992912502264933
+      },
+      "seconds": 14.751000832999999
+    },
+    {
+      "name": "RET MLP 64 (K 8, seed 1)",
+      "kind": "RET MLP",
+      "k": 8,
+      "seed": 1,
+      "closure": {
+        "test": 0.9008223337345529,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8681572700227232,
+            "step": 550,
+            "test": 0.8718895282720418
+          },
+          {
+            "width": 64,
+            "validation": 0.8871243164228166,
+            "step": 175,
+            "test": 0.9008223337345529
+          },
+          {
+            "width": 256,
+            "validation": 0.8809132895565946,
+            "step": 125,
+            "test": 0.9135195360346057
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9008223337345529,
+            "no_change": 0.9235567198754743
+          },
+          {
+            "horizon": 5,
+            "model": 0.38054355070354273,
+            "no_change": 0.6744673000853604
+          },
+          {
+            "horizon": 20,
+            "model": -1.9342569074937725,
+            "no_change": -0.6018978994555626
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.11357214496609269,
+          "test": -1.1133539691963348
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.18692687653933837,
+          "test": -0.008094344429925515
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.0012158390687728726,
+          "test": -0.03050969357570321
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.2240509705202967,
+        "total_variance": 3.032300468623478,
+        "effective_rank": 5.719342410053297
+      },
+      "ret": {
+        "first_loss": 1.019684075978582,
+        "last_loss": 0.03746334707491344,
+        "constant_loss": 0.4578880026009744
+      },
+      "seconds": 15.596584917
+    },
+    {
+      "name": "RET MLP 64 (K 8, seed 2)",
+      "kind": "RET MLP",
+      "k": 8,
+      "seed": 2,
+      "closure": {
+        "test": 0.917908103343607,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.827239474143201,
+            "step": 575,
+            "test": 0.809332088298834
+          },
+          {
+            "width": 64,
+            "validation": 0.8567465408934463,
+            "step": 250,
+            "test": 0.8839142299503381
+          },
+          {
+            "width": 256,
+            "validation": 0.8646517219907216,
+            "step": 100,
+            "test": 0.917908103343607
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.917908103343607,
+            "no_change": 0.9360314368027511
+          },
+          {
+            "horizon": 5,
+            "model": 0.3903183852227292,
+            "no_change": 0.6721463052279173
+          },
+          {
+            "horizon": 20,
+            "model": -0.8938890192096169,
+            "no_change": -0.45065401016648154
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.10798011873553603,
+          "test": -0.71642361494064
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.07588275691053292,
+          "test": -0.09516672024916062
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.0049634414988262154,
+          "test": -0.032048244922958435
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.23806826679388046,
+        "total_variance": 4.191976776405238,
+        "effective_rank": 5.929988145856816
+      },
+      "ret": {
+        "first_loss": 0.9837316703947601,
+        "last_loss": 0.04689175799345667,
+        "constant_loss": 0.566715737630937
+      },
+      "seconds": 15.749715208
+    },
+    {
+      "name": "RET MLP 64 (K 8, seed 3)",
+      "kind": "RET MLP",
+      "k": 8,
+      "seed": 3,
+      "closure": {
+        "test": 0.8943975302370416,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8308137503774764,
+            "step": 500,
+            "test": 0.8606473158381464
+          },
+          {
+            "width": 64,
+            "validation": 0.8552985051824825,
+            "step": 125,
+            "test": 0.8948784992555628
+          },
+          {
+            "width": 256,
+            "validation": 0.8761584267172394,
+            "step": 75,
+            "test": 0.8943975302370416
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8943975302370416,
+            "no_change": 0.9263457286965723
+          },
+          {
+            "horizon": 5,
+            "model": 0.3659975005544338,
+            "no_change": 0.6142689152436769
+          },
+          {
+            "horizon": 20,
+            "model": -2.206163752443013,
+            "no_change": -0.9191064585138993
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.5855512319908056,
+          "test": -1.5386261324690786
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.05025730340473655,
+          "test": -0.23314400966164595
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.020909443333582356,
+          "test": 0.010640813478743016
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.32100093354372994,
+        "total_variance": 3.293374198750281,
+        "effective_rank": 6.0463156167210785
+      },
+      "ret": {
+        "first_loss": 0.9429235236242868,
+        "last_loss": 0.046337188606209084,
+        "constant_loss": 0.4876763557169131
+      },
+      "seconds": 15.695903834
+    },
+    {
+      "name": "PCA (8)",
+      "kind": "PCA",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.8052877941183755,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.44675621060257975,
+            "step": 400,
+            "test": 0.16215774824001838
+          },
+          {
+            "width": 64,
+            "validation": 0.7573987180094709,
+            "step": 125,
+            "test": 0.747597887396417
+          },
+          {
+            "width": 256,
+            "validation": 0.773338532560094,
+            "step": 50,
+            "test": 0.8052877941183755
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8052877941183755,
+            "no_change": 0.9212326234593672
+          },
+          {
+            "horizon": 5,
+            "model": -0.9390631607746283,
+            "no_change": 0.6457472959464612
+          },
+          {
+            "horizon": 20,
+            "model": -4.059536728587198,
+            "no_change": -0.4623216959310088
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.12491757909382084,
+          "test": -0.712091799756049
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.5741890564483916,
+          "test": 0.1849697506445387
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.013132799313033905,
+          "test": -0.014947315646629766
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.25316491819322473,
+        "total_variance": 4.2762314232006196,
+        "effective_rank": 7.429537944934036
+      },
+      "ret": null,
+      "seconds": 12.861272417
+    },
+    {
+      "name": "random projection (8)",
+      "kind": "random projection",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.8232420957574176,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.7974608839775696,
+            "step": 375,
+            "test": 0.5934056360019309
+          },
+          {
+            "width": 64,
+            "validation": 0.8511959390047364,
+            "step": 100,
+            "test": 0.7416880251121356
+          },
+          {
+            "width": 256,
+            "validation": 0.8703783839242268,
+            "step": 100,
+            "test": 0.8232420957574176
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8232420957574176,
+            "no_change": 0.9397608623306922
+          },
+          {
+            "horizon": 5,
+            "model": -0.05933335411141205,
+            "no_change": 0.6613681921241799
+          },
+          {
+            "horizon": 20,
+            "model": -1.9141227320745653,
+            "no_change": -0.739834989043006
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.26483255669804184,
+          "test": -1.0283630864698918
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.09571502878255311,
+          "test": -0.12685231620562898
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.011925071161775325,
+          "test": 0.00020921085976854936
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.37867847011171035,
+        "total_variance": 5.616938645732123,
+        "effective_rank": 5.619756679887724
+      },
+      "ret": null,
+      "seconds": 12.778012041
+    },
+    {
+      "name": "average 4, PCA (8)",
+      "kind": "average",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.8665872069420494,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.7790269310742124,
+            "step": 1000,
+            "test": 0.624579365119982
+          },
+          {
+            "width": 64,
+            "validation": 0.7780694690620898,
+            "step": 775,
+            "test": 0.7470166664597381
+          },
+          {
+            "width": 256,
+            "validation": 0.8549019794711896,
+            "step": 100,
+            "test": 0.8665872069420494
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8665872069420494,
+            "no_change": 0.9833744467207572
+          },
+          {
+            "horizon": 5,
+            "model": -1.4477139166339992,
+            "no_change": 0.7469549882718027
+          },
+          {
+            "horizon": 20,
+            "model": -4.5364487764421435,
+            "no_change": -0.3813771185612107
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.20284349789365042,
+          "test": -0.6849263000285013
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.29122363889693914,
+          "test": 0.008969953167448419
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.014503386252579187,
+          "test": -0.015115478299187357
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.21451128721324403,
+        "total_variance": 4.104613953486136,
+        "effective_rank": 7.33409252795181
+      },
+      "ret": null,
+      "seconds": 12.821755667
+    },
+    {
+      "name": "linear autoencoder (8)",
+      "kind": "autoencoder",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.7842542375040964,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.7609039036342768,
+            "step": 825,
+            "test": 0.7712434706804221
+          },
+          {
+            "width": 64,
+            "validation": 0.8107780313860784,
+            "step": 100,
+            "test": 0.746005756726067
+          },
+          {
+            "width": 256,
+            "validation": 0.8279885305106611,
+            "step": 50,
+            "test": 0.7842542375040964
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.7842542375040964,
+            "no_change": 0.9161433574445862
+          },
+          {
+            "horizon": 5,
+            "model": -0.6938480514596106,
+            "no_change": 0.6182716322601964
+          },
+          {
+            "horizon": 20,
+            "model": -5.644643987583794,
+            "no_change": -0.6026316071866311
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.04567326074286482,
+          "test": -0.20549126721662625
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.5919959593221178,
+          "test": 0.4528869035056792
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.008269884310040831,
+          "test": -0.01188379679548901
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.24588678902733088,
+        "total_variance": 2.7611608411601947,
+        "effective_rank": 6.712710658467417
+      },
+      "ret": null,
+      "seconds": 12.855792042000001
+    },
+    {
+      "name": "RET (K 16, seed 1)",
+      "kind": "RET",
+      "k": 16,
+      "seed": 1,
+      "closure": {
+        "test": 0.8218619783375,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.6954350813686374,
+            "step": 250,
+            "test": 0.5890519472298035
+          },
+          {
+            "width": 64,
+            "validation": 0.7810405392967872,
+            "step": 150,
+            "test": 0.7021966080490399
+          },
+          {
+            "width": 256,
+            "validation": 0.838296707841512,
+            "step": 100,
+            "test": 0.8218619783375
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8218619783375,
+            "no_change": 0.9323100551351311
+          },
+          {
+            "horizon": 5,
+            "model": 0.10090076902806988,
+            "no_change": 0.6529886900793003
+          },
+          {
+            "horizon": 20,
+            "model": -2.0273914970868843,
+            "no_change": -0.8608887945556385
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.16131277803387345,
+          "test": 0.18879840018932081
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.8022930856127406,
+          "test": 0.36462148664159855
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.01918496650066226,
+          "test": -0.017624364066791465
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3597328635154908,
+        "total_variance": 9.778580107233742,
+        "effective_rank": 9.355908673633637
+      },
+      "ret": {
+        "first_loss": 0.8772479006881774,
+        "last_loss": 0.05669991041631948,
+        "constant_loss": 0.6220040233028534
+      },
+      "seconds": 15.258663792
+    },
+    {
+      "name": "RET (K 16, seed 2)",
+      "kind": "RET",
+      "k": 16,
+      "seed": 2,
+      "closure": {
+        "test": 0.8238976084929578,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.6962882829552295,
+            "step": 525,
+            "test": 0.47775875516412447
+          },
+          {
+            "width": 64,
+            "validation": 0.7250074253102117,
+            "step": 100,
+            "test": 0.6782143830221062
+          },
+          {
+            "width": 256,
+            "validation": 0.8205885663928042,
+            "step": 100,
+            "test": 0.8238976084929578
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8238976084929578,
+            "no_change": 0.9418497616204862
+          },
+          {
+            "horizon": 5,
+            "model": -0.013790974620941476,
+            "no_change": 0.7006230896280037
+          },
+          {
+            "horizon": 20,
+            "model": -0.9939083949418495,
+            "no_change": -0.7089616602492745
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1.0,
+          "validation": 0.7958741505322106,
+          "test": -0.6723821612071175
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.3791871885750667,
+          "test": 0.1986353493257902
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.011478348201650723,
+          "test": -0.007236333381067439
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.22649415954194502,
+        "total_variance": 8.966201876870226,
+        "effective_rank": 8.682463356357616
+      },
+      "ret": {
+        "first_loss": 0.9682893856811039,
+        "last_loss": 0.054667080776146904,
+        "constant_loss": 0.59286507888641
+      },
+      "seconds": 15.262888916
+    },
+    {
+      "name": "RET (K 16, seed 3)",
+      "kind": "RET",
+      "k": 16,
+      "seed": 3,
+      "closure": {
+        "test": 0.8551102712550158,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.6914277888661929,
+            "step": 625,
+            "test": 0.6896781133415889
+          },
+          {
+            "width": 64,
+            "validation": 0.7702382084166944,
+            "step": 200,
+            "test": 0.7586743009189438
+          },
+          {
+            "width": 256,
+            "validation": 0.8046897630418361,
+            "step": 75,
+            "test": 0.8551102712550158
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8551102712550158,
+            "no_change": 0.9510458008008106
+          },
+          {
+            "horizon": 5,
+            "model": 0.2602569234579758,
+            "no_change": 0.7491005538075803
+          },
+          {
+            "horizon": 20,
+            "model": -1.3467753189732976,
+            "no_change": -0.28200915723428643
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.14831696555264207,
+          "test": 0.2518161209208185
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.6951706828544882,
+          "test": 0.4040863957569233
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.03223192344560566,
+          "test": 0.005527475233387147
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.22462030232707011,
+        "total_variance": 10.466939627128896,
+        "effective_rank": 8.492040219423519
+      },
+      "ret": {
+        "first_loss": 1.0232176288372241,
+        "last_loss": 0.057695306977321656,
+        "constant_loss": 0.6352566609285807
+      },
+      "seconds": 15.316212
+    },
+    {
+      "name": "RET MLP 64 (K 16, seed 1)",
+      "kind": "RET MLP",
+      "k": 16,
+      "seed": 1,
+      "closure": {
+        "test": 0.8666752128640879,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.6542687186988541,
+            "step": 225,
+            "test": 0.630230015165841
+          },
+          {
+            "width": 64,
+            "validation": 0.7954482546261002,
+            "step": 150,
+            "test": 0.776934536229387
+          },
+          {
+            "width": 256,
+            "validation": 0.8493691294785697,
+            "step": 75,
+            "test": 0.8666752128640879
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8666752128640879,
+            "no_change": 0.9365767724367438
+          },
+          {
+            "horizon": 5,
+            "model": 0.12527330591060326,
+            "no_change": 0.6912269703796116
+          },
+          {
+            "horizon": 20,
+            "model": -1.455756827460049,
+            "no_change": -0.20217614962568842
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.20629586282500267,
+          "test": -0.5274336434188467
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.577845834859529,
+          "test": -0.6323230961344346
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.01844825030737085,
+          "test": 0.001995212945773428
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.2838618872611519,
+        "total_variance": 8.621399189821123,
+        "effective_rank": 10.130326780163951
+      },
+      "ret": {
+        "first_loss": 1.0708574465114196,
+        "last_loss": 0.05082065650668829,
+        "constant_loss": 0.5470111983989563
+      },
+      "seconds": 16.333834166
+    },
+    {
+      "name": "RET MLP 64 (K 16, seed 2)",
+      "kind": "RET MLP",
+      "k": 16,
+      "seed": 2,
+      "closure": {
+        "test": 0.7599532915624347,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.6044807730360217,
+            "step": 250,
+            "test": 0.44282163947254993
+          },
+          {
+            "width": 64,
+            "validation": 0.7401706196583446,
+            "step": 100,
+            "test": 0.6544248374536107
+          },
+          {
+            "width": 256,
+            "validation": 0.8159753616152603,
+            "step": 50,
+            "test": 0.7599532915624347
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.7599532915624347,
+            "no_change": 0.8991495008673109
+          },
+          {
+            "horizon": 5,
+            "model": -0.23305786652227223,
+            "no_change": 0.5135405490493259
+          },
+          {
+            "horizon": 20,
+            "model": -1.9067310040208088,
+            "no_change": -0.7644240541970897
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.19400133960527777,
+          "test": -1.1987275523149923
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.30987801529648495,
+          "test": 0.4426462389523068
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.004205311641269915,
+          "test": -0.03967886618589045
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.420584280659188,
+        "total_variance": 11.911594605167625,
+        "effective_rank": 9.931125176939739
+      },
+      "ret": {
+        "first_loss": 0.7845504502640664,
+        "last_loss": 0.06311879878879528,
+        "constant_loss": 0.6897051545451459
+      },
+      "seconds": 16.174291333
+    },
+    {
+      "name": "RET MLP 64 (K 16, seed 3)",
+      "kind": "RET MLP",
+      "k": 16,
+      "seed": 3,
+      "closure": {
+        "test": 0.8659826167018589,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.5535275749338384,
+            "step": 450,
+            "test": 0.6492731677834315
+          },
+          {
+            "width": 64,
+            "validation": 0.7507068170698401,
+            "step": 100,
+            "test": 0.7781972429262372
+          },
+          {
+            "width": 256,
+            "validation": 0.8210239494369174,
+            "step": 50,
+            "test": 0.8659826167018589
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8659826167018589,
+            "no_change": 0.9391852761306927
+          },
+          {
+            "horizon": 5,
+            "model": 0.26970313434499105,
+            "no_change": 0.6873015366358144
+          },
+          {
+            "horizon": 20,
+            "model": -0.9529289123565765,
+            "no_change": -0.27146266725406853
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 0.01,
+          "validation": 0.22299270165984386,
+          "test": -2.336758148400127
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.23565720115588273,
+          "test": 0.267325411162581
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": 0.005762965865883762,
+          "test": -0.005115551971518251
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3038616967976343,
+        "total_variance": 10.499081371597386,
+        "effective_rank": 8.618660430569829
+      },
+      "ret": {
+        "first_loss": 0.900453347047403,
+        "last_loss": 0.0571703438459238,
+        "constant_loss": 0.6395046311126757
+      },
+      "seconds": 16.206597875
+    },
+    {
+      "name": "PCA (16)",
+      "kind": "PCA",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.749705459840351,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.19369299401440876,
+            "step": 225,
+            "test": 0.034909737843363486
+          },
+          {
+            "width": 64,
+            "validation": 0.4900883041811289,
+            "step": 75,
+            "test": 0.5305039659383157
+          },
+          {
+            "width": 256,
+            "validation": 0.7210742735698816,
+            "step": 50,
+            "test": 0.749705459840351
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.749705459840351,
+            "no_change": 0.9350794757277161
+          },
+          {
+            "horizon": 5,
+            "model": -0.5924732937521087,
+            "no_change": 0.6692589817685175
+          },
+          {
+            "horizon": 20,
+            "model": -1.7545993349435731,
+            "no_change": -0.6495981456513416
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.17852266321836519,
+          "test": -0.18471320035182015
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.9848693467942689,
+          "test": 0.9580198478608416
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.010193174249860881,
+          "test": -0.00653306419359545
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.03694276892225681,
+        "total_variance": 5.0560991912506275,
+        "effective_rank": 11.32395682993612
+      },
+      "ret": null,
+      "seconds": 13.147407084
+    },
+    {
+      "name": "random projection (16)",
+      "kind": "random projection",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.7109026428837577,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.7056809782159131,
+            "step": 250,
+            "test": 0.4068654994790232
+          },
+          {
+            "width": 64,
+            "validation": 0.7737620079669645,
+            "step": 75,
+            "test": 0.7228241482331821
+          },
+          {
+            "width": 256,
+            "validation": 0.7923146613151566,
+            "step": 50,
+            "test": 0.7109026428837577
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.7109026428837577,
+            "no_change": 0.9332179191027901
+          },
+          {
+            "horizon": 5,
+            "model": -0.07006067786278347,
+            "no_change": 0.6542265710500417
+          },
+          {
+            "horizon": 20,
+            "model": -0.6361432021049223,
+            "no_change": -0.3637194361711904
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.08921090693220124,
+          "test": 0.09735918380842157
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.511903337011208,
+          "test": 0.2636092339206296
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.003892639154452926,
+          "test": 0.016413451934378598
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.13922653537141313,
+        "total_variance": 4.756038088444178,
+        "effective_rank": 8.277197545573992
+      },
+      "ret": null,
+      "seconds": 13.164404958
+    },
+    {
+      "name": "average 4, PCA (16)",
+      "kind": "average",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.8303033692073181,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.4363769029707236,
+            "step": 1000,
+            "test": 0.31204700891137904
+          },
+          {
+            "width": 64,
+            "validation": 0.6215472680591427,
+            "step": 225,
+            "test": 0.6080185836000097
+          },
+          {
+            "width": 256,
+            "validation": 0.8087721774297788,
+            "step": 100,
+            "test": 0.8303033692073181
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8303033692073181,
+            "no_change": 0.9846069625822113
+          },
+          {
+            "horizon": 5,
+            "model": -0.5043756831460406,
+            "no_change": 0.7415885066627705
+          },
+          {
+            "horizon": 20,
+            "model": -1.4590317550345415,
+            "no_change": -0.6231566686566303
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.23943092425932355,
+          "test": -0.21223696026619132
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.880563013125961,
+          "test": 0.8223022031371794
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.017988644622131567,
+          "test": -0.005234053866077781
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.03019794459780032,
+        "total_variance": 4.810847398675127,
+        "effective_rank": 11.058242537263737
+      },
+      "ret": null,
+      "seconds": 13.145038625
+    },
+    {
+      "name": "linear autoencoder (16)",
+      "kind": "autoencoder",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.750687216691633,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.3658519331246428,
+            "step": 275,
+            "test": 0.2295452239854966
+          },
+          {
+            "width": 64,
+            "validation": 0.6072049592253116,
+            "step": 75,
+            "test": 0.6376056968897339
+          },
+          {
+            "width": 256,
+            "validation": 0.7696538439773299,
+            "step": 50,
+            "test": 0.750687216691633
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.750687216691633,
+            "no_change": 0.9353607227849164
+          },
+          {
+            "horizon": 5,
+            "model": -0.3593955680583949,
+            "no_change": 0.6738522868081291
+          },
+          {
+            "horizon": 20,
+            "model": -1.8349689967001348,
+            "no_change": -0.599399479063613
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.06980980221277489,
+          "test": -0.2548038343357635
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.9728557594813809,
+          "test": 0.9519257691545023
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.006119281116462094,
+          "test": -0.010404804779432064
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.14197043466859774,
+        "total_variance": 4.4308213777194485,
+        "effective_rank": 10.742416087762813
+      },
+      "ret": null,
+      "seconds": 13.225209792
+    },
+    {
+      "name": "raw states (24)",
+      "kind": "raw",
+      "k": 24,
+      "seed": null,
+      "closure": {
+        "test": 0.6607391726488128,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.347893197389452,
+            "step": 350,
+            "test": 0.24928013575225882
+          },
+          {
+            "width": 64,
+            "validation": 0.5082681971699426,
+            "step": 100,
+            "test": 0.5661449780770498
+          },
+          {
+            "width": 256,
+            "validation": 0.6168610758780674,
+            "step": 75,
+            "test": 0.6607391726488128
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.6607391726488128,
+            "no_change": 0.9372072089716184
+          },
+          {
+            "horizon": 5,
+            "model": -0.6500949939727672,
+            "no_change": 0.6752585136804858
+          },
+          {
+            "horizon": 20,
+            "model": -1.8633948148814645,
+            "no_change": -0.6613694950331057
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.14231415035393047,
+          "test": -0.08946975879236518
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.9999999999999895,
+          "test": 0.9999999999999911
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.009792294887481567,
+          "test": -0.005854583947886294
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.019786107453035395,
+        "total_variance": 5.142907001206795,
+        "effective_rank": 12.213053422219202
+      },
+      "ret": null,
+      "seconds": 13.846705166
+    },
+    {
+      "name": "squared states (24)",
+      "kind": "squared states",
+      "k": 24,
+      "seed": null,
+      "closure": {
+        "test": 0.4464590892548673,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.12286909496464904,
+            "step": 50,
+            "test": -0.4600804088550854
+          },
+          {
+            "width": 64,
+            "validation": 0.5164997087870318,
+            "step": 1000,
+            "test": -0.13899365501169259
+          },
+          {
+            "width": 256,
+            "validation": 0.7024960475684612,
+            "step": 975,
+            "test": 0.4464590892548673
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.4464590892548673,
+            "no_change": 0.9978991013512044
+          },
+          {
+            "horizon": 5,
+            "model": -0.4440601437319329,
+            "no_change": 0.9512389304699045
+          },
+          {
+            "horizon": 20,
+            "model": -2.6729085718514076,
+            "no_change": 0.5005901888318883
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.9999999999971381,
+          "test": 0.99999999994152
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.15511352684544755,
+          "test": -0.3154241863558642
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.006550369914742671,
+          "test": 0.005152328063548373
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.0053639089351444555,
+        "total_variance": 2.8334682954336268,
+        "effective_rank": 9.529727679155798
+      },
+      "ret": null,
+      "seconds": 13.767606958
+    }
+  ],
+  "seconds": 436.022158542
+}

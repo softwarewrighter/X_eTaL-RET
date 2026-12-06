@@ -6,6 +6,9 @@ const TITLES = {
   "chain-sensitivity": "Chain: RET with one setting changed",
   "collisions-disks": "16 colliding disks: RET at K 4, 8, 16 (3 seeds) against the baselines",
   "collisions-gas": "The same gas without collisions (the control)",
+  "mlp-encoder-gas-first": "Gas (6 particles), again: RET with the MLP encoder beside the depth-0 encoder and the baselines",
+  "mlp-encoder-disks": "16 colliding disks: RET with the MLP encoder beside the depth-0 encoder and the baselines",
+  "mlp-encoder-gas": "The same gas without collisions: RET with the MLP encoder (the control)",
 };
 const RANGED = (c) => !/rank|variance/.test(c);
 
@@ -35,7 +38,7 @@ function bars(box, table, col) {
       fill.style.left = "0";
       fill.style.width = 100 * Math.abs(f) + "%";
     }
-    fill.style.background = /^RET/.test(r.name) ? "#6f42c1" : /raw|squared|pairwise/.test(r.name) ? "#9aa4ad" : "#2f81f7";
+    fill.style.background = /^RET MLP/.test(r.name) ? "#d2a8ff" : /^RET/.test(r.name) ? "#6f42c1" : /raw|squared|pairwise/.test(r.name) ? "#9aa4ad" : "#2f81f7";
     track.appendChild(fill);
     const num = document.createElement("span");
     num.textContent = v + (Math.abs(v) > max ? " (clipped)" : "");
@@ -51,7 +54,7 @@ fetch("data/experiments.json").then((r) => r.json()).then((data) => {
     h.textContent = TITLES[key] || key;
     const src = document.createElement("p");
     src.className = "muted";
-    src.textContent = "Source: " + table.source + ". Purple: RET; blue: baselines; gray: references (raw or quadratic features).";
+    src.textContent = "Source: " + table.source + ". Purple: RET (light purple: RET with the MLP encoder); blue: baselines; gray: references (raw or quadratic features).";
     const controls = document.createElement("div");
     controls.className = "controls";
     const box = document.createElement("div");

@@ -7,7 +7,7 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
 
 - experiments.json: every row of the four recorded experiment outputs,
   by column, and a table per system of the collision experiment
-  (runs/collisions).
+  (runs/collisions) and the MLP encoder experiment's (runs/mlp-encoder).
 - training.json: the Pythia run's record (runs/pythia160m-l6, from
   `just train`): every held-out evaluation, every fifth step of the
   log, a summary.
@@ -54,30 +54,62 @@ def experiments() -> dict:
     return out
 
 
+def sweep_table(recs: list, source: str) -> dict:
+    """A table of `ret sweep` records: closure, rollout against no change
+    at each horizon, each probe, the effective rank and the smallest
+    variance."""
+    hs = [h["horizon"] for h in recs[0]["closure"]["rollout"]]
+    cols = ["closure"]
+    for h in hs:
+        cols += [f"rollout {h}", f"no change {h}"]
+    cols += [f"probe {p['target']}" for p in recs[0]["probes"]]
+    cols += ["effective rank", "smallest variance"]
+    rows = []
+    for x in recs:
+        v = [x["closure"]["test"]]
+        for h in x["closure"]["rollout"]:
+            v += [h["model"], h["no_change"]]
+        v += [p["test"] for p in x["probes"]]
+        v += [x["collapse"]["effective_rank"], x["collapse"]["min_variance"]]
+        rows.append({"name": x["name"], "values": [round(a, 4) for a in v]})
+    return {"columns": cols, "rows": rows, "source": source}
+
+
 def collisions() -> dict:
     """The collision experiment's records (runs/collisions/*.json, from
     `ret sweep experiments/collisions/settings.json`), a table per
-    system: closure, rollout against no change at each horizon, each
-    probe, the effective rank and the smallest variance."""
+    system."""
     out = {}
     for f in sorted((ROOT / "runs" / "collisions").glob("*.json")):
         r = json.loads(f.read_text())
+        out[f"collisions-{r['system']}"] = sweep_table(r["records"], f"runs/collisions/{f.name} (ret sweep experiments/collisions/settings.json: Tier B, equal to Tier A's protocol in f64)")
+    return out
+
+
+def mlp_encoder() -> dict:
+    """The MLP encoder experiment's records (runs/mlp-encoder/*.json, from
+    `ret sweep experiments/mlp-encoder/*.json`), a table per system. On
+    the disks and their control the run has the MLP encoder's records
+    only; each is placed after the depth-0 encoder's records of the
+    same K from runs/collisions (the same settings), with the
+    baselines."""
+    out = {}
+    for f in sorted((ROOT / "runs" / "mlp-encoder").glob("*.json")):
+        r = json.loads(f.read_text())
         recs = r["records"]
-        hs = [h["horizon"] for h in recs[0]["closure"]["rollout"]]
-        cols = ["closure"]
-        for h in hs:
-            cols += [f"rollout {h}", f"no change {h}"]
-        cols += [f"probe {p['target']}" for p in recs[0]["probes"]]
-        cols += ["effective rank", "smallest variance"]
-        rows = []
-        for x in recs:
-            v = [x["closure"]["test"]]
-            for h in x["closure"]["rollout"]:
-                v += [h["model"], h["no_change"]]
-            v += [p["test"] for p in x["probes"]]
-            v += [x["collapse"]["effective_rank"], x["collapse"]["min_variance"]]
-            rows.append({"name": x["name"], "values": [round(a, 4) for a in v]})
-        out[f"collisions-{r['system']}"] = {"columns": cols, "rows": rows, "source": f"runs/collisions/{f.name} (ret sweep experiments/collisions/settings.json: Tier B, equal to Tier A's protocol in f64)"}
+        source = f"runs/mlp-encoder/{f.name} ({r['settings_file']})"
+        old = ROOT / "runs" / "collisions" / f.name
+        if not any(x["kind"] == "RET" for x in recs) and old.exists():
+            base = json.loads(old.read_text())["records"]
+            merged = []
+            for x in base:
+                merged.append(x)
+                last_ret = x["kind"] == "RET" and not any(y["kind"] == "RET" and y["k"] == x["k"] and y["seed"] > x["seed"] for y in base)
+                if last_ret:
+                    merged += [y for y in recs if y["k"] == x["k"]]
+            recs = merged
+            source += f" with runs/collisions/{f.name}"
+        out[f"mlp-encoder-{r['system']}"] = sweep_table(recs, source + ": Tier B, equal to Tier A's protocol in f64")
     return out
 
 
@@ -253,7 +285,7 @@ def replication() -> dict:
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "experiments.json").write_text(json.dumps(experiments() | collisions(), indent=1) + "\n")
+    (OUT / "experiments.json").write_text(json.dumps(experiments() | collisions() | mlp_encoder(), indent=1) + "\n")
     if (ROOT / "runs" / "pythia160m-l6" / "meta.json").exists():
         (OUT / "training.json").write_text(json.dumps(training(), separators=(",", ":")) + "\n")
     if (ROOT / "runs" / "replicate").exists():

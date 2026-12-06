@@ -14,7 +14,9 @@ states, a RET run with the paper's encoder (one causal transformer
 layer), the replication of the paper's numbers, the phases of its
 macrostates, its trained predictor rolled out, and responses to one
 question compared. Section 11 measures a simulated system itself (the
-gas of colliding disks), before any representation is learned on it.
+gas of colliding disks), before any representation is learned on it;
+sections 12 and 13 learn them on it, with the depth-0 encoder and with
+an MLP encoder.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -361,7 +363,32 @@ validation, 20 test trajectories. Details and the full tables in
 | RET's last training loss; a constant predictor's | 0.11 to 0.18; 0.44 to 0.76 | 0.03 to 0.05; 0.47 to 0.75 |
 | RET's effective rank at K 4, 8, 16 | 2.8, 6.2, 11.7 | 2.8, 6.1, 11.6 |
 
-## 13. Speed
+## 13. RET with an MLP encoder (simulated)
+
+Source: `runs/mlp-encoder/gas-first.json`, `disks.json` and `gas.json`
+(`just mlp-encoder`: `ret sweep experiments/mlp-encoder/gas.json` and
+`collisions.json`, settings and reading rules committed before the
+run). RET with the encoder
+`z_t = LayerNorm(W_e GELU(LayerNorm(W_0 h_t + b_0)) + b_e)` (hidden
+width 64) beside the depth-0 encoder, by section 12's protocol, on
+section 1's gas (6 particles, D 24) and on section 12's disks and
+their control (16 particles, D 64; the depth-0 and baseline rows are
+section 12's records). Seeds 1 to 3; test R^2. Details and the full
+tables in [experiments.md](experiments.md) section 6.
+
+| Measurement | Section 1's gas | Disks (collisions) | Control (none) |
+| ----------- | --------------- | ------------------ | -------------- |
+| Temperature probe, MLP encoder, K 4, 8, 16 (mean) | -0.897, -1.123, -1.354 | 0.029, 0.070, 0.152 | -0.002, 0.057, 0.073 |
+| Temperature probe, depth-0 encoder, K 4, 8, 16 (mean) | -0.542, -0.266, -0.077 | 0.027, 0.094, 0.265 | -0.004, 0.016, 0.014 |
+| Temperature probe, best seed of either encoder; squared states | 0.422; 1.000 | 0.283; 1.000 | 0.173; 1.000 |
+| Temperature, MLP against depth-0 (three seeds wholly above or below) | not told apart at any K | not told apart at any K | not told apart at any K |
+| Closure, MLP against depth-0 | not told apart | lower at K 16 (0.846 to 0.856; 0.860 to 0.875) | lower at K 16 (0.966 to 0.969; 0.971 to 0.972) |
+| 20-step rollout minus no change, MLP; depth-0 (K 4, 8, 16, means) | -0.194, -1.021, -1.026; 0.288, -0.071, -0.839 | 0.419, 0.399, 0.436; 0.299, 0.320, 0.251 | 0.006, -0.032, -0.252; -0.018, -0.138, -0.356 |
+| Rollout gain, MLP against depth-0 | lower at K 8 | higher at every K | higher at K 8 |
+| MLP encoder's last training loss; a constant predictor's | 0.03 to 0.06; 0.39 to 0.69 | 0.09 to 0.13; 0.39 to 0.59 | 0.03 to 0.04; 0.40 to 0.56 |
+| MLP encoder's effective rank at K 4, 8, 16 | 2.5, 5.9, 9.6 | 2.7, 6.0, 11.4 | 2.7, 6.1, 11.7 |
+
+## 14. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -371,6 +398,7 @@ validation, 20 test trajectories. Details and the full tables in
 | Training both fixtures, 150 steps each | X_eTaL about 27 s; Tier B a fraction of a second on the CPU |
 | The gas experiment (7 representations trained and scored; experiments/gas/main.xtl, `ret systems`) | X_eTaL 158 s; Tier B 0.84 s on the CPU (f64), 7.2 s on Metal (f32: slower than the CPU at this size); M1 Ultra |
 | The collision experiment (`just collisions`: 2 systems of 100 by 120 by 64, 23 representations each, 3 closure widths per representation; CPU, f64) | 3,016 s and 3,023 s, 1 h 41 min in all; about 2 minutes per representation; its data written by X_eTaL in 7.6 s |
+| The MLP encoder experiment (`just mlp-encoder`: 18 RET runs and every baseline on section 1's gas, 9 RET runs on each of the disks and their control; CPU, f64) | 436 s, 1,405 s and 1,405 s by the records, about 155 s per RET run on the 64-dimensional gases; 1 h 18 min from start to end |
 | The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |

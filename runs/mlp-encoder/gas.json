@@ -1,0 +1,958 @@
+{
+  "system": "gas",
+  "trace": "work/systems/gas",
+  "what": "The MLP encoder on the collision experiment's systems (experiments/mlp-encoder/README.md): RET with the MLP encoder (hidden width 64) on the gas of colliding disks and its control without collisions, every other setting the collision experiment's (experiments/collisions/settings.json), whose records supply the depth-0 encoder and the baselines. Fixed before the first number.",
+  "trace_meta": [
+    [
+      "producer",
+      "X_eTaL-RET experiments/collisions/write.xtl"
+    ],
+    [
+      "system",
+      "systems/gas"
+    ],
+    [
+      "trajectories",
+      "100"
+    ],
+    [
+      "steps",
+      "120"
+    ],
+    [
+      "hidden_dim",
+      "64"
+    ],
+    [
+      "particles",
+      "16"
+    ],
+    [
+      "dt",
+      "0.01"
+    ],
+    [
+      "speed",
+      "1.0"
+    ],
+    [
+      "heat_rates",
+      "seed 500, uniform 0.995 to 1.005"
+    ],
+    [
+      "seeds",
+      "3001 to 3100"
+    ],
+    [
+      "precision",
+      "float64"
+    ]
+  ],
+  "shape": [
+    100,
+    120,
+    64
+  ],
+  "settings_file": "experiments/mlp-encoder/collisions.json",
+  "settings": {
+    "what": "The MLP encoder on the collision experiment's systems (experiments/mlp-encoder/README.md): RET with the MLP encoder (hidden width 64) on the gas of colliding disks and its control without collisions, every other setting the collision experiment's (experiments/collisions/settings.json), whose records supply the depth-0 encoder and the baselines. Fixed before the first number.",
+    "systems": [
+      {
+        "name": "disks",
+        "dir": "work/systems/disks",
+        "out": "runs/mlp-encoder/disks.json"
+      },
+      {
+        "name": "gas",
+        "dir": "work/systems/gas",
+        "out": "runs/mlp-encoder/gas.json"
+      }
+    ],
+    "targets": [
+      "temperature",
+      "momentum",
+      "pressure"
+    ],
+    "split": {
+      "validation": 0.2,
+      "test": 0.2,
+      "seed": 1
+    },
+    "ks": [
+      4,
+      8,
+      16
+    ],
+    "ret": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "predictor_width": 64,
+      "steps": 600,
+      "lr": 0.003,
+      "wd": 0.01,
+      "warmup": 60,
+      "floor": 0.1,
+      "clip": 1.0,
+      "m0": 0.99,
+      "m": 0.996,
+      "u": 400
+    },
+    "projection_seed": 5,
+    "window": 4,
+    "autoencoder": {
+      "steps": 300,
+      "lr": 0.02,
+      "seed": 1
+    },
+    "reference": "squares",
+    "closure": {
+      "widths": [
+        16,
+        64,
+        256
+      ],
+      "steps": 1000,
+      "lr": 0.003,
+      "every": 25,
+      "seed": 1
+    },
+    "horizons": [
+      1,
+      5,
+      20
+    ],
+    "ridges": [
+      1e-6,
+      0.0001,
+      0.01,
+      1.0,
+      100.0
+    ],
+    "device": "cpu",
+    "encoders": [
+      {
+        "kind": "mlp",
+        "width": 64
+      }
+    ],
+    "baselines": false
+  },
+  "device": "cpu",
+  "precision": "f64",
+  "split": {
+    "train": [
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      12,
+      13,
+      16,
+      17,
+      22,
+      23,
+      24,
+      25,
+      26,
+      28,
+      30,
+      31,
+      32,
+      35,
+      37,
+      38,
+      39,
+      42,
+      43,
+      44,
+      45,
+      47,
+      48,
+      50,
+      51,
+      52,
+      57,
+      58,
+      59,
+      61,
+      62,
+      63,
+      65,
+      66,
+      69,
+      71,
+      74,
+      75,
+      76,
+      77,
+      79,
+      80,
+      81,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      94,
+      95,
+      96,
+      98
+    ],
+    "validation": [
+      1,
+      2,
+      6,
+      7,
+      14,
+      15,
+      18,
+      20,
+      27,
+      34,
+      46,
+      53,
+      56,
+      60,
+      68,
+      70,
+      78,
+      82,
+      83,
+      91
+    ],
+    "test": [
+      11,
+      19,
+      21,
+      29,
+      33,
+      36,
+      40,
+      41,
+      49,
+      54,
+      55,
+      64,
+      67,
+      72,
+      73,
+      92,
+      93,
+      97,
+      99,
+      100
+    ]
+  },
+  "records": [
+    {
+      "name": "RET MLP 64 (K 4, seed 1)",
+      "kind": "RET MLP",
+      "k": 4,
+      "seed": 1,
+      "closure": {
+        "test": 0.968049314251881,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9596828929848074,
+            "step": 875,
+            "test": 0.9675641843833301
+          },
+          {
+            "width": 64,
+            "validation": 0.9597779509725645,
+            "step": 175,
+            "test": 0.968049314251881
+          },
+          {
+            "width": 256,
+            "validation": 0.959758999946429,
+            "step": 400,
+            "test": 0.9679340680530009
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.968049314251881,
+            "no_change": 0.9682061225630149
+          },
+          {
+            "horizon": 5,
+            "model": 0.8523476928519632,
+            "no_change": 0.8558299510873415
+          },
+          {
+            "horizon": 20,
+            "model": 0.4410503409355,
+            "no_change": 0.43099684829358176
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.033501587081191,
+          "test": 0.009287984934404747
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.04467538677534,
+          "test": -0.024470744931284427
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0017207233009102207,
+          "test": -0.0007134361872811468
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.28719572297682205,
+        "total_variance": 2.0172478384345682,
+        "effective_rank": 2.6868131467109073
+      },
+      "ret": {
+        "first_loss": 1.0977835904155742,
+        "last_loss": 0.03334503789592103,
+        "constant_loss": 0.563472416310513
+      },
+      "seconds": 150.642024916
+    },
+    {
+      "name": "RET MLP 64 (K 4, seed 2)",
+      "kind": "RET MLP",
+      "k": 4,
+      "seed": 2,
+      "closure": {
+        "test": 0.9529571922870431,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9563834603026771,
+            "step": 1000,
+            "test": 0.9528944801130231
+          },
+          {
+            "width": 64,
+            "validation": 0.956414785634885,
+            "step": 325,
+            "test": 0.9529571922870431
+          },
+          {
+            "width": 256,
+            "validation": 0.9564140882125433,
+            "step": 225,
+            "test": 0.9530495727834845
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9529571922870431,
+            "no_change": 0.9526396163754451
+          },
+          {
+            "horizon": 5,
+            "model": 0.7705805194716493,
+            "no_change": 0.7632615491791348
+          },
+          {
+            "horizon": 20,
+            "model": 0.26711638119663095,
+            "no_change": 0.19519780089951988
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.010915238996116794,
+          "test": 0.0013849974683491917
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.06034377552671888,
+          "test": 0.0036168027708696204
+        },
+        {
+          "target": "pressure",
+          "ridge": 1e-6,
+          "validation": -0.001260017151241799,
+          "test": 0.00016325484447188288
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.258549852054264,
+        "total_variance": 1.8082929696126229,
+        "effective_rank": 2.6022805577921333
+      },
+      "ret": {
+        "first_loss": 1.1384668924997217,
+        "last_loss": 0.03310093290057646,
+        "constant_loss": 0.5406210323520516
+      },
+      "seconds": 153.005977666
+    },
+    {
+      "name": "RET MLP 64 (K 4, seed 3)",
+      "kind": "RET MLP",
+      "k": 4,
+      "seed": 3,
+      "closure": {
+        "test": 0.9505714887914275,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9407928175489475,
+            "step": 1000,
+            "test": 0.950286932438947
+          },
+          {
+            "width": 64,
+            "validation": 0.9410425181350295,
+            "step": 250,
+            "test": 0.9505714887914275
+          },
+          {
+            "width": 256,
+            "validation": 0.9408721141691233,
+            "step": 275,
+            "test": 0.9504097834017914
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9505714887914275,
+            "no_change": 0.9507878361720361
+          },
+          {
+            "horizon": 5,
+            "model": 0.7673283002399662,
+            "no_change": 0.7797374898559941
+          },
+          {
+            "horizon": 20,
+            "model": 0.15834450668421352,
+            "no_change": 0.2229540025909682
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.06306788641213057,
+          "test": -0.01791418388760868
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.05088258994208461,
+          "test": 0.025257130575578657
+        },
+        {
+          "target": "pressure",
+          "ridge": 1e-6,
+          "validation": 0.001977427122815123,
+          "test": 0.0001316672598064006
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.21874749353615267,
+        "total_variance": 1.5089801604399664,
+        "effective_rank": 2.735845156205617
+      },
+      "ret": {
+        "first_loss": 0.9177935480036848,
+        "last_loss": 0.029113525661649434,
+        "constant_loss": 0.4607361619007022
+      },
+      "seconds": 150.528957583
+    },
+    {
+      "name": "RET MLP 64 (K 8, seed 1)",
+      "kind": "RET MLP",
+      "k": 8,
+      "seed": 1,
+      "closure": {
+        "test": 0.9706983478027783,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.959165337788879,
+            "step": 1000,
+            "test": 0.9681083682850947
+          },
+          {
+            "width": 64,
+            "validation": 0.9612051459413242,
+            "step": 1000,
+            "test": 0.9703275094719345
+          },
+          {
+            "width": 256,
+            "validation": 0.9619433659414595,
+            "step": 550,
+            "test": 0.9706983478027783
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9706983478027783,
+            "no_change": 0.971584249414116
+          },
+          {
+            "horizon": 5,
+            "model": 0.8490443113022634,
+            "no_change": 0.8612020852934509
+          },
+          {
+            "horizon": 20,
+            "model": 0.3440949048475639,
+            "no_change": 0.392605792221708
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.020898683014019204,
+          "test": -0.019265109578274764
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.00604972517979796,
+          "test": -0.009151386426231145
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0003800606937187645,
+          "test": -0.0014415681280146586
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.17919369673600433,
+        "total_variance": 1.9708997684161746,
+        "effective_rank": 6.14426898622664
+      },
+      "ret": {
+        "first_loss": 0.7660564283683584,
+        "last_loss": 0.028799046787525213,
+        "constant_loss": 0.4033085645988176
+      },
+      "seconds": 153.443412542
+    },
+    {
+      "name": "RET MLP 64 (K 8, seed 2)",
+      "kind": "RET MLP",
+      "k": 8,
+      "seed": 2,
+      "closure": {
+        "test": 0.9671575939969109,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9620563235206766,
+            "step": 1000,
+            "test": 0.965604186530347
+          },
+          {
+            "width": 64,
+            "validation": 0.9654870429743458,
+            "step": 1000,
+            "test": 0.9673106147597482
+          },
+          {
+            "width": 256,
+            "validation": 0.965558180485384,
+            "step": 825,
+            "test": 0.9671575939969109
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9671575939969109,
+            "no_change": 0.9677081040010183
+          },
+          {
+            "horizon": 5,
+            "model": 0.8300835200561338,
+            "no_change": 0.8388193602734539
+          },
+          {
+            "horizon": 20,
+            "model": 0.34083255511391375,
+            "no_change": 0.3628031809887572
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.13877620117131562,
+          "test": 0.1464553452996099
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.09414834258768567,
+          "test": -0.014621828030385808
+        },
+        {
+          "target": "pressure",
+          "ridge": 1e-6,
+          "validation": 0.004191045120949144,
+          "test": 0.002781762158245882
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.16450254768069755,
+        "total_variance": 2.081731303816269,
+        "effective_rank": 5.938693655740562
+      },
+      "ret": {
+        "first_loss": 1.023775400745582,
+        "last_loss": 0.029441437397168358,
+        "constant_loss": 0.4057970594437322
+      },
+      "seconds": 155.624609791
+    },
+    {
+      "name": "RET MLP 64 (K 8, seed 3)",
+      "kind": "RET MLP",
+      "k": 8,
+      "seed": 3,
+      "closure": {
+        "test": 0.9693421279094001,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9650622404480524,
+            "step": 1000,
+            "test": 0.9672827573257189
+          },
+          {
+            "width": 64,
+            "validation": 0.9663222276188574,
+            "step": 800,
+            "test": 0.9679321072363045
+          },
+          {
+            "width": 256,
+            "validation": 0.966797966874792,
+            "step": 275,
+            "test": 0.9693421279094001
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9693421279094001,
+            "no_change": 0.9701631209628391
+          },
+          {
+            "horizon": 5,
+            "model": 0.8407753624575102,
+            "no_change": 0.8517449516885423
+          },
+          {
+            "horizon": 20,
+            "model": 0.41872272759830886,
+            "no_change": 0.44285009222087934
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.14623166596087556,
+          "test": 0.043697809758935224
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.20959032475744765,
+          "test": -0.08596866969866723
+        },
+        {
+          "target": "pressure",
+          "ridge": 1e-6,
+          "validation": 0.0021593806813053895,
+          "test": -0.00030497433468656965
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.30010789713333075,
+        "total_variance": 3.6669245881246746,
+        "effective_rank": 6.131270047162799
+      },
+      "ret": {
+        "first_loss": 0.998607518755783,
+        "last_loss": 0.03775101038445802,
+        "constant_loss": 0.5515432355210934
+      },
+      "seconds": 156.676903666
+    },
+    {
+      "name": "RET MLP 64 (K 16, seed 1)",
+      "kind": "RET MLP",
+      "k": 16,
+      "seed": 1,
+      "closure": {
+        "test": 0.9685891597819851,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9070924561917648,
+            "step": 1000,
+            "test": 0.9156190883354378
+          },
+          {
+            "width": 64,
+            "validation": 0.9586204855785336,
+            "step": 975,
+            "test": 0.9667459373834937
+          },
+          {
+            "width": 256,
+            "validation": 0.9593398753066803,
+            "step": 475,
+            "test": 0.9685891597819851
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9685891597819851,
+            "no_change": 0.971405711490006
+          },
+          {
+            "horizon": 5,
+            "model": 0.8202041459316294,
+            "no_change": 0.8577256640353493
+          },
+          {
+            "horizon": 20,
+            "model": 0.20089357883492254,
+            "no_change": 0.4172604405090493
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.09855907036560752,
+          "test": -0.09514601815145052
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.04967364874826763,
+          "test": -0.05600244756737416
+        },
+        {
+          "target": "pressure",
+          "ridge": 1.0,
+          "validation": 0.0034668552787480156,
+          "test": 5.203501265871324e-6
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.2048961549981048,
+        "total_variance": 5.738361619669421,
+        "effective_rank": 11.71581791178835
+      },
+      "ret": {
+        "first_loss": 1.0064029775276038,
+        "last_loss": 0.03927500188040838,
+        "constant_loss": 0.48819046055211085
+      },
+      "seconds": 162.062846375
+    },
+    {
+      "name": "RET MLP 64 (K 16, seed 2)",
+      "kind": "RET MLP",
+      "k": 16,
+      "seed": 2,
+      "closure": {
+        "test": 0.9665482786144974,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9238532020021512,
+            "step": 1000,
+            "test": 0.9370265873421264
+          },
+          {
+            "width": 64,
+            "validation": 0.9621515613062464,
+            "step": 975,
+            "test": 0.9656187452764107
+          },
+          {
+            "width": 256,
+            "validation": 0.9636353638847392,
+            "step": 500,
+            "test": 0.9665482786144974
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9665482786144974,
+            "no_change": 0.9691418274732533
+          },
+          {
+            "horizon": 5,
+            "model": 0.8075488930504354,
+            "no_change": 0.8467813469865348
+          },
+          {
+            "horizon": 20,
+            "model": 0.16303432728904232,
+            "no_change": 0.3784773353087647
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.2143643724157135,
+          "test": 0.17254514078851602
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.10830865235254128,
+          "test": 0.17363230009531272
+        },
+        {
+          "target": "pressure",
+          "ridge": 1e-6,
+          "validation": 0.0069735150777706645,
+          "test": 0.009682941624368668
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.22441175475962993,
+        "total_variance": 5.669648799163426,
+        "effective_rank": 11.731474502535931
+      },
+      "ret": {
+        "first_loss": 0.8615751591752122,
+        "last_loss": 0.039322110307598815,
+        "constant_loss": 0.4897707056556815
+      },
+      "seconds": 161.991731625
+    },
+    {
+      "name": "RET MLP 64 (K 16, seed 3)",
+      "kind": "RET MLP",
+      "k": 16,
+      "seed": 3,
+      "closure": {
+        "test": 0.9656038480207938,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9428016042275167,
+            "step": 975,
+            "test": 0.9377730930719239
+          },
+          {
+            "width": 64,
+            "validation": 0.9634552383129246,
+            "step": 1000,
+            "test": 0.9641142190180869
+          },
+          {
+            "width": 256,
+            "validation": 0.9636091595319302,
+            "step": 475,
+            "test": 0.9656038480207938
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9656038480207938,
+            "no_change": 0.9684720878314874
+          },
+          {
+            "horizon": 5,
+            "model": 0.7956264235035938,
+            "no_change": 0.8448242084462185
+          },
+          {
+            "horizon": 20,
+            "model": 0.07117794039012781,
+            "no_change": 0.3960831531981981
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.215572175757913,
+          "test": 0.14231078641257444
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.15219678555250682,
+          "test": -0.013753214932825442
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": 0.0019894930861295013,
+          "test": -0.0009918603986895924
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.29944329846119255,
+        "total_variance": 6.694188732319437,
+        "effective_rank": 11.6713695106761
+      },
+      "ret": {
+        "first_loss": 0.8326097051307673,
+        "last_loss": 0.043635800161173764,
+        "constant_loss": 0.5283304192329256
+      },
+      "seconds": 161.459122708
+    }
+  ],
+  "seconds": 1405.479950542
+}

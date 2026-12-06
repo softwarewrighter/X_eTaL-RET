@@ -748,7 +748,151 @@ predictor's (0.44 to 0.76).
   larger step (with larger disks, or fewer steps of rollout) would make
   it informative.
 - **The probes are linear.** Temperature is quadratic in the state, so
-  a representation could hold it nonlinearly and still score low; the
-  MLP encoder (plan step 5) and nonlinear probes are later questions.
+  a representation could hold it nonlinearly and still score low.
+  Section 6 gives RET an encoder that could make it linear; nonlinear
+  probes are a later question.
 - **The pressure target is per step**, so noisy that nothing predicts
   it; a pressure averaged over a window would be a state-like target.
+
+## 6. Synthetic systems again: an encoder that can compute squares
+
+Sections 1 and 5 found RET's macrostate carrying little or no
+temperature, which is a sum of squared velocities. The depth-0 encoder,
+`z_t = LayerNorm(W h_t + b)`, is linear before its LayerNorm, so a
+linear probe of it reaches a square only through the LayerNorm. Here
+RET gets an MLP encoder,
+`z_t = LayerNorm(W_e GELU(LayerNorm(W_0 h_t + b_0)) + b_e)` (Ret's
+`rt:i_nitMlp`; the authors' pointwise MLP encoder with one hidden
+layer), which can compute even functions of the velocities, and the
+experiments of sections 1 and 5 are repeated with it. Tier B trains it,
+equal to Tier A in f64 (docs/gpu-backends.md).
+
+### Setup (fixed before the first number was computed)
+
+All of it is in `experiments/mlp-encoder/gas.json` and
+`collisions.json`, committed (335add2) before the run; its README
+gives the reading rules.
+
+- **Systems**: section 1's gas (6 particles without collisions, D 24,
+  20 trajectories of 30 steps, split 12, 4, 4; targets temperature,
+  momentum, wall impulse), and section 5's gas of 16 colliding disks
+  and its control without collisions (D 64, 100 trajectories of 120
+  steps, split 60, 20, 20; targets temperature, momentum, pressure).
+- **Protocol**: section 5's, unchanged, on all three (so section 1's
+  gas is scored here by the larger protocol, not section 1's): K 4, 8
+  and 16; RET with seeds 1, 2 and 3, a predictor of width 64, 600
+  full-batch steps; closure by a width sweep (16, 64, 256) chosen on
+  validation; rollout to 5 and 20 steps beside no change; probes with
+  the ridge chosen on validation; the collapse watch.
+- **Representations**: RET with the MLP encoder (hidden width 64, the
+  predictor's, not tuned) beside RET with the depth-0 encoder. On
+  section 1's gas every baseline is run too. On the disks and their
+  control the depth-0 and baseline rows are section 5's records: the
+  sweep is deterministic and the settings are the same.
+- **Reading rules**: per system and K, the MLP encoder carries more
+  temperature than the depth-0 encoder only if its three seeds' test
+  R^2 lie wholly above the depth-0 encoder's three, less only if wholly
+  below, otherwise the two are not told apart; "carries temperature"
+  needs all three seeds above 0.5 and above every baseline. The same
+  reading for closure and for the 20-step rollout minus no change (per
+  seed), with collapse reported beside them.
+
+### Results
+
+From `runs/mlp-encoder/gas-first.json`, `disks.json` and `gas.json`
+(`just mlp-encoder`; CPU, f64). Rows as in section 5: the mean of
+three seeds with their range, and no change on the same representation
+beside each rollout. Test R^2; effective rank on training trajectories.
+
+**Section 1's gas (6 particles, no collisions):**
+
+| Representation | Closure | Rollout 5 (no change) | Rollout 20 (no change) | Temperature | Momentum | Wall impulse | Effective rank |
+| - | - | - | - | - | - | - | - |
+| RET, depth-0 (K 4), seeds 1 to 3 | 0.908 (0.894 to 0.921) | 0.581 (0.527 to 0.649) (0.596) | -0.554 (-1.252 to 0.093) (-0.841) | -0.542 (-1.330 to -0.114) | -0.254 (-0.563 to -0.056) | -0.004 (-0.005 to -0.003) | 2.514 (2.379 to 2.607) |
+| RET, MLP (K 4), seeds 1 to 3 | 0.913 (0.889 to 0.945) | 0.540 (0.426 to 0.661) (0.611) | -0.649 (-1.131 to -0.311) (-0.455) | -0.897 (-2.293 to -0.126) | -0.215 (-0.706 to 0.206) | -0.001 (-0.006 to 0.008) | 2.523 (2.443 to 2.599) |
+| PCA (4) | 0.874 | -0.043 (0.596) | -2.747 (-0.745) | -0.786 | -0.433 | -0.021 | 3.883 |
+| random projection (4) | 0.874 | 0.305 (0.654) | -0.656 (-0.306) | -0.208 | -0.790 | -0.000 | 3.025 |
+| average 4, PCA (4) | 0.955 | -0.085 (0.697) | -5.606 (-0.819) | -0.810 | -0.318 | -0.009 | 3.877 |
+| linear autoencoder (4) | 0.910 | 0.285 (0.617) | -2.558 (-0.718) | -1.259 | -0.596 | -0.020 | 3.599 |
+| RET, depth-0 (K 8), seeds 1 to 3 | 0.918 (0.907 to 0.929) | 0.532 (0.512 to 0.566) (0.686) | -0.799 (-1.483 to -0.435) (-0.728) | -0.266 (-1.142 to 0.422) | -0.255 (-0.435 to -0.163) | -0.002 (-0.018 to 0.008) | 5.219 (4.874 to 5.510) |
+| RET, MLP (K 8), seeds 1 to 3 | 0.904 (0.894 to 0.918) | 0.379 (0.366 to 0.390) (0.654) | -1.678 (-2.206 to -0.894) (-0.657) | -1.123 (-1.539 to -0.716) | -0.112 (-0.233 to -0.008) | -0.017 (-0.032 to 0.011) | 5.899 (5.719 to 6.046) |
+| PCA (8) | 0.805 | -0.939 (0.646) | -4.060 (-0.462) | -0.712 | 0.185 | -0.015 | 7.430 |
+| random projection (8) | 0.823 | -0.059 (0.661) | -1.914 (-0.740) | -1.028 | -0.127 | 0.000 | 5.620 |
+| average 4, PCA (8) | 0.867 | -1.448 (0.747) | -4.536 (-0.381) | -0.685 | 0.009 | -0.015 | 7.334 |
+| linear autoencoder (8) | 0.784 | -0.694 (0.618) | -5.645 (-0.603) | -0.205 | 0.453 | -0.012 | 6.713 |
+| RET, depth-0 (K 16), seeds 1 to 3 | 0.834 (0.822 to 0.855) | 0.116 (-0.014 to 0.260) (0.701) | -1.456 (-2.027 to -0.994) (-0.617) | -0.077 (-0.672 to 0.252) | 0.322 (0.199 to 0.404) | -0.006 (-0.018 to 0.006) | 8.843 (8.492 to 9.356) |
+| RET, MLP (K 16), seeds 1 to 3 | 0.831 (0.760 to 0.867) | 0.054 (-0.233 to 0.270) (0.631) | -1.438 (-1.907 to -0.953) (-0.413) | -1.354 (-2.337 to -0.527) | 0.026 (-0.632 to 0.443) | -0.014 (-0.040 to 0.002) | 9.560 (8.619 to 10.13) |
+| PCA (16) | 0.750 | -0.592 (0.669) | -1.755 (-0.650) | -0.185 | 0.958 | -0.007 | 11.32 |
+| random projection (16) | 0.711 | -0.070 (0.654) | -0.636 (-0.364) | 0.097 | 0.264 | 0.016 | 8.277 |
+| average 4, PCA (16) | 0.830 | -0.504 (0.742) | -1.459 (-0.623) | -0.212 | 0.822 | -0.005 | 11.06 |
+| linear autoencoder (16) | 0.751 | -0.359 (0.674) | -1.835 (-0.599) | -0.255 | 0.952 | -0.010 | 10.74 |
+| *raw states (24)* | 0.661 | -0.650 (0.675) | -1.863 (-0.661) | -0.089 | 1.000 | -0.006 | 12.21 |
+| *squared states (24)* | 0.446 | -0.444 (0.951) | -2.673 (0.501) | 1.000 | -0.315 | 0.005 | 9.530 |
+### disks
+
+**With collisions (16 disks)**, the depth-0 rows from section 5:
+
+| - | - | - | - | - | - | - | - |
+| RET, depth-0 (K 4), seeds 1 to 3 | 0.842 (0.836 to 0.848) | 0.427 (0.366 to 0.467) (0.368) | -0.065 (-0.187 to 0.036) (-0.364) | 0.027 (0.016 to 0.037) | 0.030 (-0.023 to 0.083) | -0.000 (-0.002 to 0.002) | 2.846 (2.809 to 2.885) |
+| RET, MLP (K 4), seeds 1 to 3 | 0.823 (0.810 to 0.837) | 0.369 (0.351 to 0.388) (0.274) | -0.057 (-0.147 to 0.004) (-0.476) | 0.029 (0.005 to 0.063) | 0.061 (0.049 to 0.071) | 0.001 (-0.001 to 0.004) | 2.741 (2.685 to 2.793) |
+| RET, depth-0 (K 8), seeds 1 to 3 | 0.864 (0.860 to 0.866) | 0.452 (0.447 to 0.459) (0.418) | -0.080 (-0.113 to -0.043) (-0.400) | 0.094 (-0.021 to 0.165) | 0.075 (0.049 to 0.113) | 0.000 (-0.004 to 0.003) | 6.202 (6.100 to 6.302) |
+| RET, MLP (K 8), seeds 1 to 3 | 0.857 (0.854 to 0.863) | 0.459 (0.428 to 0.486) (0.390) | 0.015 (-0.035 to 0.047) (-0.384) | 0.070 (-0.049 to 0.177) | 0.162 (0.105 to 0.219) | 0.003 (-0.002 to 0.010) | 5.968 (5.817 to 6.145) |
+| RET, depth-0 (K 16), seeds 1 to 3 | 0.865 (0.860 to 0.875) | 0.440 (0.411 to 0.474) (0.417) | -0.157 (-0.225 to -0.109) (-0.408) | 0.265 (0.235 to 0.283) | 0.305 (0.233 to 0.384) | 0.004 (0.001 to 0.006) | 11.70 (11.26 to 12.01) |
+| RET, MLP (K 16), seeds 1 to 3 | 0.850 (0.846 to 0.856) | 0.427 (0.418 to 0.445) (0.365) | -0.032 (-0.058 to -0.000) (-0.468) | 0.152 (0.065 to 0.283) | 0.227 (0.170 to 0.306) | 0.006 (0.003 to 0.009) | 11.40 (11.24 to 11.50) |
+### gas
+
+**Without collisions (the control):**
+
+| - | - | - | - | - | - | - | - |
+| RET, depth-0 (K 4), seeds 1 to 3 | 0.968 (0.960 to 0.974) | 0.842 (0.810 to 0.862) (0.843) | 0.332 (0.205 to 0.432) (0.349) | -0.004 (-0.032 to 0.017) | -0.046 (-0.065 to -0.032) | -0.001 (-0.003 to -0.000) | 2.829 (2.762 to 2.868) |
+| RET, MLP (K 4), seeds 1 to 3 | 0.957 (0.951 to 0.968) | 0.797 (0.767 to 0.852) (0.800) | 0.289 (0.158 to 0.441) (0.283) | -0.002 (-0.018 to 0.009) | 0.001 (-0.024 to 0.025) | -0.000 (-0.001 to 0.000) | 2.675 (2.602 to 2.736) |
+| RET, depth-0 (K 8), seeds 1 to 3 | 0.972 (0.971 to 0.975) | 0.843 (0.829 to 0.856) (0.871) | 0.319 (0.279 to 0.341) (0.456) | 0.016 (-0.008 to 0.040) | -0.021 (-0.070 to 0.073) | -0.002 (-0.003 to -0.001) | 6.070 (5.980 to 6.189) |
+| RET, MLP (K 8), seeds 1 to 3 | 0.969 (0.967 to 0.971) | 0.840 (0.830 to 0.849) (0.851) | 0.368 (0.341 to 0.419) (0.399) | 0.057 (-0.019 to 0.146) | -0.037 (-0.086 to -0.009) | 0.000 (-0.001 to 0.003) | 6.071 (5.939 to 6.144) |
+| RET, depth-0 (K 16), seeds 1 to 3 | 0.972 (0.971 to 0.972) | 0.830 (0.818 to 0.838) (0.870) | 0.111 (0.015 to 0.216) (0.467) | 0.014 (-0.084 to 0.137) | 0.028 (-0.064 to 0.082) | -0.002 (-0.008 to 0.001) | 11.58 (11.43 to 11.71) |
+| RET, MLP (K 16), seeds 1 to 3 | 0.967 (0.966 to 0.969) | 0.808 (0.796 to 0.820) (0.850) | 0.145 (0.071 to 0.201) (0.397) | 0.073 (-0.095 to 0.173) | 0.035 (-0.056 to 0.174) | 0.003 (-0.001 to 0.010) | 11.71 (11.67 to 11.73) |
+
+Read by the rules (unrounded ranges):
+
+| | Temperature | Closure | Rollout 20 minus no change |
+| - | - | - | - |
+| Section 1's gas, K 4, 8, 16 | not told apart at any K | not told apart | not told apart; lower at K 8 (-1.33 to -0.44 against -0.40 to 0.20) |
+| Disks, K 4, 8, 16 | not told apart at any K | not told apart at K 4 and 8; lower at K 16 (0.846 to 0.856 against 0.860 to 0.875) | higher at every K: 0.40 to 0.43 against 0.25 to 0.33; 0.35 to 0.44 against 0.31 to 0.33; 0.38 to 0.49 against 0.20 to 0.32 |
+| Control, K 4, 8, 16 | not told apart at any K | not told apart at K 4 and 8; lower at K 16 (0.966 to 0.969 against 0.971 to 0.972) | higher at K 8 (-0.05 to -0.02 against -0.19 to -0.06); not told apart at K 4 and 16 |
+
+No run collapsed: with the MLP encoder every dimension keeps variance
+(the smallest 0.14 to 0.42), and every run's last training loss (0.03
+to 0.13) is far below a constant predictor's (0.39 to 0.69).
+
+### What the results say
+
+- **No: an encoder that can compute squares does not carry
+  temperature.** On no system and at no K does it carry more than the
+  depth-0 encoder, and nowhere does a seed come near 0.5: the best is
+  0.283 (the disks, K 16, the same as the depth-0 encoder's best),
+  while the squared states give 1.000. On section 1's gas both
+  encoders' temperature probes are mostly negative (worse than the
+  mean), the MLP encoder's more so (-0.90, -1.12, -1.35 on average). So
+  what kept temperature out of RET's macrostate was not the encoder's
+  inability to square: RET's objective, predicting its own next
+  macrostate, does not ask for it here.
+- **On the disks, the MLP encoder's macrostate rolls out further.**
+  Its 20-step rollout beats no change by more than the depth-0
+  encoder's at every K, every seed. Part of that comes from no change
+  scoring lower on its macrostate (at K 4 the rollouts themselves are
+  -0.057 and -0.065; at K 8 and 16 the MLP encoder's are higher too,
+  0.015 against -0.080 and -0.032 against -0.157): a comparison of the
+  rollouts themselves, made after seeing the results. The baselines'
+  best gains at K 4 and 8 (0.59, 0.55, section 5) are still larger.
+- **Closure is the same or slightly lower**, by 0.01 to 0.02 where the
+  rules tell the two apart; one-step closure is near its no-change
+  value here anyway (section 5).
+
+### Caveats
+
+- **One hidden width (64) and one depth.** A wider or deeper encoder,
+  or more training, could behave differently; nothing was tuned.
+- **The probes are linear**, as in section 5: a nonlinear probe could
+  find temperature held nonlinearly. Here the encoder itself could
+  have made it linear and did not.
+- **One split and one data set per system**, as in section 5; the
+  three seeds give the spread shown.

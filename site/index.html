@@ -33,5 +33,6 @@
   <li>On a simulated gas, RET's macrostate is far more self-predictable than any baseline, yet carries no temperature: closure and meaning came apart.</li>
   <li>RET trained on Pythia-160M by the paper's recipe (on Metal) reproduces its numbers: boundary contrast 0.621 against the paper's 0.643, and closure 0.92 to 0.94 against 0.26 to 0.60 for PCA and the raw states. Without its attention layer, the encoder loses most of both.</li>
   <li>The live explorer replays the planted-scene traces (release planted-traces-1) and four written responses to one question, with phases, rollouts, and traces of your own opened and saved in the page.</li>
-  <li>Next: the gas again, with particle collisions, so that energy drives the dynamics; an MLP encoder; probes chosen on validation data. Does RET find temperature when temperature is what matters?</li>
+  <li>On a gas with particle collisions, RET's macrostate carries some temperature (a probe R^2 of 0.24 to 0.28 at K 16) where no baseline does; without collisions it carries none. An encoder able to compute squares (an MLP) does not carry more: what RET keeps is set by its objective, not by what its encoder can compute.</li>
+  <li>Next: probes chosen on validation data across every simulated system, more trajectories and a second split, with the first experiment's probe numbers revisited.</li>
 </ul>
