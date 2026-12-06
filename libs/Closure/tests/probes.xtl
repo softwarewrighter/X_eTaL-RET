@@ -1,0 +1,37 @@
+#!/usr/bin/env xetal
+# Closure: a probe whose ridge is chosen on validation data
+# (p_robeChosen): the ridge is the one whose probe, fitted on the
+# training rows, scores best on the validation rows (the first, on a
+# tie); the test rows take no part in the choice. Run with
+# "just run Closure probes".
+"cl:" u_se< "Closure"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+### Data: y linear in 6 features plus noise; 8 training rows, so a probe without a ridge overfits
+u:d_ata := { (n, seed) ->
+  x := (n c_at 6) r_eshape (2.0 * (6 * n) sy:u_niform seed) - 1.0
+  y := (n c_at 1) r_eshape (x '+ '* i_nner 0.5 -0.3 0.2 0.0 0.1 -0.4) + 2.0 * (n sy:u_niform seed + 1) - 0.5
+  (x, y)
+}
+(x, y) := u:d_ata (8, 11)
+(xv, yv) := u:d_ata (40, 21)
+(xt, yt) := u:d_ata (40, 31)
+ridges := 0.000001 0.01 1.0 100.0
+u:v_al := { r ->
+  (_, s) := ((x, y), (xv, yv)) cl:p_robe r
+  s
+}
+u:t_est := { r ->
+  (_, s) := ((x, y), (xt, yt)) cl:p_robe r
+  s
+}
+vs := 'u:v_al e_ach ridges
+c := ridges cl:p_robeChosen ((x, y), (xv, yv), (xt, yt))
+best := (f_irst g_rade n_eg vs) s_elect ridges
+### The choice
+ch:r_eport ("three numbers: ridge, validation, test" ch:t_est 3 ch:i_s t_ally c) ch:a_nd ("the choice matters here: the smallest ridge overfits" ch:t_est ch:t_rue (f_irst vs) < 'm_ax r_/ vs) ch:a_nd ("the ridge with the best validation R^2" ch:t_est best ch:i_s f_irst c) ch:a_nd ("its validation R^2" ch:t_est ('m_ax r_/ vs) ch:n_ear 2 s_elect c) ch:a_nd ("its test R^2 is p_robe's" ch:t_est (u:t_est best) ch:n_ear 3 s_elect c)
+### The test rows take no part; one ridge is p_robe; ties go to the first
+(xo, yo) := u:d_ata (40, 41)
+c2 := ridges cl:p_robeChosen ((x, y), (xv, yv), (xo, yo))
+ct := ridges cl:p_robeChosen ((x, y), (xv, 0.0 * yv), (xt, yt))
+ch:r_eport ("other test rows: the same ridge and validation R^2" ch:t_est (2 t_ake c) ch:i_s 2 t_ake c2) ch:a_nd ("one ridge: p_robe with it" ch:t_est (0.01 c_at (u:v_al 0.01) c_at u:t_est 0.01) ch:n_ear (1 r_eshape 0.01) cl:p_robeChosen ((x, y), (xv, yv), (xt, yt))) ch:a_nd ("a scalar ridge too" ch:t_est ((1 r_eshape 1.0) cl:p_robeChosen ((x, y), (xv, yv), (xt, yt))) ch:i_s 1.0 cl:p_robeChosen ((x, y), (xv, yv), (xt, yt))) ch:a_nd ("a tie (constant validation targets: every R^2 0) goes to the first ridge" ch:t_est 0.000001 ch:i_s f_irst ct)

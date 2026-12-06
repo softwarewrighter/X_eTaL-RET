@@ -1,0 +1,58 @@
+#!/usr/bin/env xetal
+# Fixtures: Tier A's probes with the ridge chosen on validation
+# (Closure's p_robeChosen), unrounded, for the native sweep's parity
+# test (crates/ret-model/tests/probes.rs). On the first experiment's
+# gas (the data, split and targets of experiments/gas/main.xtl and
+# fixtures/gas): the raw states, the random projection to 8 (seed 5)
+# and the squared states, each probed for temperature, momentum, wall
+# impulse and density; on its chain (experiments/chain/main.xtl,
+# fixtures/chain): the raw states, the random projection to 4 (seed 5)
+# and the pairwise products, each probed for the mode energies, the
+# total energy and the first displacement. Ridges 1e-6, 1e-4, 1e-2, 1,
+# 100. Writes fixtures/probes/: chosen (a row per probe, in that order:
+# the ridge, its validation R^2, its test R^2), grid (per probe and
+# ridge: validation R^2, test R^2) and chain_total (the chain's total
+# energy, not in fixtures/chain). Run from the repository's root with
+# "just fixtures-probes"; deterministic, so running it again changes
+# nothing.
+"tr:" u_se< "Trace"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+ridges := 0.000001 0.0001 0.01 1.0 100.0
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+### The gas (as experiments/gas/main.xtl)
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, js) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+u:p_er := { f_ -> m_ix '{ i -> f_ i s_elect hs } m_ap r_ange 20 }
+temp := (20 30 1) r_eshape u:p_er 'sy:t_emperature
+mom := u:p_er 'sy:m_omentum
+imp := (20 30 1) r_eshape js
+dens := u:p_er '{ m -> 2 sy:d_ensity m }
+rnd := ((24, 8) bl:r_andomProjection 5) bl:a_pply hs
+sq := hs * hs
+### The chain (as experiments/chain/main.xtl)
+amps := 0.3 + 1.2 * 20 sy:u_niform 600
+cs := sy:c_hainBatch (4, 40, 0.1, amps, 2000 + r_ange 20)
+modes := m_ix '{ i -> sy:m_odeEnergies i s_elect cs } m_ap r_ange 20
+total := (20 40 1) r_eshape m_ix '{ i -> sy:c_hainEnergy i s_elect cs } m_ap r_ange 20
+x1 := (20 40 1) r_eshape 1 s_elect_3 cs
+crnd := ((8, 4) bl:r_andomProjection 5) bl:a_pply cs
+mask := r_avel (r_ange 8) '<= t_able r_ange 8
+quad := 1 '{ v -> mask r_eplicate r_avel v '* t_able v } r_ank cs
+### Probes
+u:p_arts := { (r, y) -> ((tr s_elect r, tr s_elect y), (va s_elect r, va s_elect y), (te s_elect r, te s_elect y)) }
+u:c_hosen := { ry -> ridges cl:p_robeChosen u:p_arts ry }
+u:s_core := { (w, s) -> s }
+u:g_rid := { ry ->
+  (t, v, e) := u:p_arts ry
+  r_avel m_ix '{ r -> (u:s_core (t, v) cl:p_robe r) c_at u:s_core (t, e) cl:p_robe r } m_ap ridges
+}
+u:a_ll := { f_ -> (f_ (hs, temp)) c_at (f_ (hs, mom)) c_at (f_ (hs, imp)) c_at (f_ (hs, dens)) c_at (f_ (rnd, temp)) c_at (f_ (rnd, mom)) c_at (f_ (rnd, imp)) c_at (f_ (rnd, dens)) c_at (f_ (sq, temp)) c_at (f_ (sq, mom)) c_at (f_ (sq, imp)) c_at (f_ (sq, dens)) c_at (f_ (cs, modes)) c_at (f_ (cs, total)) c_at (f_ (cs, x1)) c_at (f_ (crnd, modes)) c_at (f_ (crnd, total)) c_at (f_ (crnd, x1)) c_at (f_ (quad, modes)) c_at (f_ (quad, total)) c_at f_ (quad, x1) }
+chosen := (21 3) r_eshape u:a_ll 'u:c_hosen
+grid := (21 5 2) r_eshape u:a_ll 'u:g_rid
+d := "fixtures/probes"
+n := d tr:w_riteAll ("chosen" "grid" "chain_total", (e_nclose chosen) c_at (e_nclose grid) c_at e_nclose total)
+"probes: " c_at (f_ormat n) c_at " characters"
+"meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET fixtures/probes.xtl" "systems systems/gas as fixtures/gas; systems/chain as fixtures/chain" "rows gas: raw, random projection (8), squared states, each for temperature, momentum, wall impulse, density; chain: raw, random projection (4), pairwise products, each for mode energies, total energy, displacement 1" "ridges 0.000001 0.0001 0.01 1 100" "split cl:s_plit (20, 0.2, 0.2) seed 1" "projection seed 5" "precision float64") []N_PUT d c_at "/meta.txt"

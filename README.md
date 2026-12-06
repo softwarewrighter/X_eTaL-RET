@@ -100,6 +100,7 @@ just capabilities          # the backend's measurements: gradients, Metal agains
 just parity                # Tier B against Tier A on the fixtures: f64 to 1e-9, Metal f32 measured
 just systems fixtures/chain --preset chain --targets mode_energies   # a synthetic-system experiment in Tier B: RET against the baselines, scored as Tier A scores them
 just mlp-encoder           # RET with the MLP encoder on the gases, beside the depth-0 encoder and the baselines (experiments/mlp-encoder/)
+just probes                # probes with the ridge chosen on validation, 100 trajectories, two split seeds (experiments/probes/)
 just prepare-data pile-run # the Pythia run's 192,500 Pile chunks (downloads from the Hugging Face hub)
 just train                 # the paper's Pythia-160M RET run on the GPU, Pythia's states extracted in the loop (hours)
 just replicate             # the paper's closure and boundary numbers from the trained runs (hours)

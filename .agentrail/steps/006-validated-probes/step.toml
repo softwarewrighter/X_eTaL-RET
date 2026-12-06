@@ -1,6 +1,6 @@
 number = 6
 slug = "validated-probes"
-status = "pending"
+status = "in-progress"
 description = """
 Saga 4 step 6 (experiments): validated-probes. Host: super.
 

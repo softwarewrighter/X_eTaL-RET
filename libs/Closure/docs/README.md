@@ -56,6 +56,7 @@ and says nothing.
 | -------- | ---- | ---- |
 | `a cl:s_olve b` | `Float -> Float -> Float` | x with `a x = b` (Gauss-Jordan with partial pivoting); a singular matrix is an error |
 | `((x, y), (xt, yt)) cl:p_robe ridge` | `(...) -> Float -> (Float, Float)` | least squares from a representation to targets on (x, y), the bias unpenalized and the weights penalized by ridge; gives (weights with the bias as the last row, R^2 on (xt, yt)) |
+| `ridges cl:p_robeChosen ((x, y), (xv, yv), (xt, yt))` | `Float -> (...) -> Float` | a probe whose ridge is chosen on validation data: `p_robe` fitted on (x, y) with each ridge and scored on (xv, yv); the ridge with the best validation R^2 (the first, on a tie) is kept and scored on (xt, yt), which takes no part in the choice; gives the ridge, its validation R^2, its test R^2 (an empty grid is an error) |
 
 ### Closure
 
@@ -99,6 +100,15 @@ From `../tests/examples.xtl`:
 - Splits: sizes, every trajectory exactly once, determinism.
 - Probes: a planted linear map and bias recovered exactly, held-out
   R^2 1.
+- **The ridge chosen on validation** (`tests/probes.xtl`): on 8
+  training rows of a noisy linear target the smallest ridge overfits
+  (validation R^2 -0.56) and ridge 1 is chosen (-0.03); the choice is
+  `p_robe`'s best validation score and its test score `p_robe`'s;
+  other test rows change neither the ridge nor its validation score;
+  one ridge (or a scalar) is `p_robe` with it; a tie goes to the first
+  ridge; an empty grid is an error (`panic-probe-no-ridge`). Three
+  mutations are caught: choosing on the test rows, choosing the worst
+  ridge, and the last on a tie.
 - **Closure on known answers** (`tests/closure.xtl`): the rotator's
   true hidden points score above 0.95 (measured 0.998) and noise of the
   same shape below 0.2 (measured -0.025); rolling the predictor 3 steps

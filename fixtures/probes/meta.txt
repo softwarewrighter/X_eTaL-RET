@@ -1,0 +1,9 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET fixtures/probes.xtl
+systems systems/gas as fixtures/gas; systems/chain as fixtures/chain
+rows gas: raw, random projection (8), squared states, each for temperature, momentum, wall impulse, density; chain: raw, random projection (4), pairwise products, each for mode energies, total energy, displacement 1
+ridges 0.000001 0.0001 0.01 1 100
+split cl:s_plit (20, 0.2, 0.2) seed 1
+projection seed 5
+precision float64

@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Closure: an error, as it should be. Run with "just run Closure panic-probe-no-ridge".
+"cl:" u_se< "Closure"
+x := 4 2 r_eshape f_loat r_ange 8
+(0 r_eshape 0.0) cl:p_robeChosen ((x, x), (x, x), (x, x))

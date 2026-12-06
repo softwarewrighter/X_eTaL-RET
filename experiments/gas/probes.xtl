@@ -1,0 +1,70 @@
+#!/usr/bin/env xetal
+# Experiment, probes revisited: every representation of the gas
+# experiment (main.xtl) and of its sensitivity runs (sensitivity.xtl),
+# built exactly as there (same data, split, seeds and settings), probed
+# twice: with the ridge those programs fixed (1e-6, nearly none) and
+# with the ridge chosen on validation trajectories (Closure's
+# p_robeChosen, from 1e-6, 1e-4, 1e-2, 1 and 100: the probe fitted on
+# the 12 training trajectories with each ridge, the ridge with the best
+# R^2 on the 4 validation trajectories kept, its R^2 on the 4 test
+# trajectories reported; the test trajectories take no part in the
+# choice). The fixed-ridge numbers repeat the recorded ones (main.out,
+# sensitivity.out); only the ridge differs between the two.
+#
+# Columns per target (temperature, momentum, wall impulse, density):
+# the test R^2 with ridge 1e-6, then with the chosen ridge; then the
+# chosen ridges in the same order.
+# Run with "just experiment gas probes".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+### Data (as main.xtl)
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, js) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+u:p_er := { f_ -> m_ix '{ i -> f_ i s_elect hs } m_ap r_ange 20 }
+temp := (20 30 1) r_eshape u:p_er 'sy:t_emperature
+mom := u:p_er 'sy:m_omentum
+imp := (20 30 1) r_eshape js
+dens := u:p_er '{ m -> 2 sy:d_ensity m }
+"trajectories " c_at (f_ormat s_hape hs) c_at "; train " c_at (f_ormat tr) c_at "; validation " c_at (f_ormat va) c_at "; test " c_at f_ormat te
+### Representations (as main.xtl and sensitivity.xtl)
+u:r_et := { ((k, seed, m0, m), x) ->
+  ((enc, _), _, _) := (((f_irst -1 t_ake s_hape x, k, 16) rt:i_nit seed), (150, 0.003, 0.01, 15, 0.1, 1.0, m0, m, 100)) rt:t_rain tr s_elect x
+  enc rt:m_acrostates x
+}
+pca := (8 bl:p_ca tr s_elect hs) bl:p_roject hs
+rnd := ((24, 8) bl:r_andomProjection 5) bl:a_pply hs
+sm := 4 bl:s_mooth hs
+avg := (8 bl:p_ca tr s_elect sm) bl:p_roject sm
+((we, be), _) := (8, 300, 0.02, 1) bl:a_utoencoder tr s_elect hs
+ae := rt:l_inear (hs, we, be)
+sq := hs * hs
+### Probes
+ridges := 0.000001 0.0001 0.01 1.0 100.0
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:p_r := { (r, y) ->
+  (_, s) := ((tr s_elect r, tr s_elect y), (te s_elect r, te s_elect y)) cl:p_robe 0.000001
+  c := ridges cl:p_robeChosen ((tr s_elect r, tr s_elect y), (va s_elect r, va s_elect y), (te s_elect r, te s_elect y))
+  s c_at (3 s_elect c) c_at f_irst c
+}
+u:l_ine := { (name, r) ->
+  v := (4 3) r_eshape (u:p_r (r, temp)) c_at (u:p_r (r, mom)) c_at (u:p_r (r, imp)) c_at u:p_r (r, dens)
+  name c_at (f_ormat u:r_ound r_avel -1 d_rop_2 v) c_at "   ridges " c_at f_ormat r_avel -1 t_ake_2 v
+}
+"columns: temperature (ridge 1e-6, chosen), momentum (1e-6, chosen), wall impulse (1e-6, chosen), density (1e-6, chosen); the chosen ridges"
+u:l_ine ("RET (K 8)              ", u:r_et ((8, 1, 0.99, 0.996), hs))
+u:l_ine ("PCA (8)                ", pca)
+u:l_ine ("random projection (8)  ", rnd)
+u:l_ine ("average 4, PCA (8)     ", avg)
+u:l_ine ("linear autoencoder (8) ", ae)
+u:l_ine ("raw states (24)        ", hs)
+u:l_ine ("squared states (24)    ", sq)
+"sensitivity.xtl's RET variants"
+u:l_ine ("RET K 4                ", u:r_et ((4, 1, 0.99, 0.996), hs))
+u:l_ine ("RET K 16               ", u:r_et ((16, 1, 0.99, 0.996), hs))
+u:l_ine ("RET K 8, no EMA        ", u:r_et ((8, 1, 0.0, 0.0), hs))
+u:l_ine ("RET K 8, seed 2        ", u:r_et ((8, 2, 0.99, 0.996), hs))
+u:l_ine ("RET K 8 on squares     ", u:r_et ((8, 1, 0.99, 0.996), sq))

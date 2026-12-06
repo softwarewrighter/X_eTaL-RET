@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-probe-no-ridge.xtl"
+exit_code = 1

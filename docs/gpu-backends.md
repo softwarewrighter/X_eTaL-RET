@@ -183,6 +183,7 @@ when present, `Want::Cpu` for parity runs.
 | ... the loss, every gradient | f64, CPU | 1e-9 | 1.7e-15, 1.3e-15 |
 | ... model and teacher after 3 steps | f64, CPU | 1e-9 | 2.5e-15 |
 | ... the 150-step run: model and teacher, log, macrostates | f64, CPU | 1e-9 | 1.4e-12, 9.4e-14, 1.6e-12 |
+| Probes with the ridge chosen on validation (fixtures/probes, from fixtures/probes.xtl; 21 probes on the gas and chain): the chosen ridge; every ridge's validation and test R^2 | f64, CPU | equal; 1e-9 | equal; 1.1e-12 |
 | Metal against Tier A: macrostates | f32 | 1e-5 | 2.2e-7 (gas), 3.5e-7 (chain) |
 | ... the 150-step loss curve | f32 | 1e-3 | 1.5e-4 (gas), 2.1e-5 (chain) |
 | Tier B against the paper's own code (fixtures/reference/depth0, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 2.6e-16, 2.3e-16, 9.1e-16 |

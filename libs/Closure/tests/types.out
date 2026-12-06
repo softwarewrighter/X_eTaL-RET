@@ -9,6 +9,7 @@ l:c_ollapsed? : Truthy a => Float -> a
 l:s_plit : (Int, Float, Float) -> Int -> (Int, Int, Int)
 l:s_olve : Float -> Float -> Float
 l:p_robe : ((Float, Float), (Float, Float)) -> Float -> (Float, Float)
+l:p_robeChosen : Float -> ((Float, Float), (Float, Float), (Float, Float)) -> Float
 l:f_it : (Int, Int, Float, Int, Int) -> (Float, Float) -> ((Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), Float, Int)
 l:c_losure : (Int, Int, Float, Int, Int) -> (Float, Float, Float) -> (Float, Float)
 l:r_ollout : (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -> (Float, Int) -> Float

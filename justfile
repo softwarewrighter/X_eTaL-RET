@@ -99,6 +99,10 @@ fixtures-scores:
 fixtures-mlp:
     scripts/xt run fixtures/mlp.xtl
 
+# Write Tier A's probes with the ridge chosen on validation into fixtures/probes/ (seconds; deterministic)
+fixtures-probes:
+    scripts/xt run fixtures/probes.xtl
+
 # The collision experiment's data in text form into work/systems/ (Tier A; deterministic)
 collisions-data:
     scripts/xt run experiments/collisions/write.xtl
@@ -111,6 +115,14 @@ collisions:
 mlp-encoder:
     cargo run --quiet --release -p ret-cli -- sweep experiments/mlp-encoder/gas.json
     cargo run --quiet --release -p ret-cli -- sweep experiments/mlp-encoder/collisions.json
+
+# The validated-probes experiment's data (the first experiment's gas and chain, 100 trajectories) into work/systems/ (Tier A; deterministic)
+probes-data:
+    scripts/xt run experiments/probes/write.xtl
+
+# The validated-probes experiment in Tier B, recorded into runs/probes/ (experiments/probes/README.md; needs just probes-data and just collisions-data)
+probes:
+    for f in gas-split1 chain-split1 gas-split2 chain-split2 collisions-split2; do cargo run --quiet --release -p ret-cli -- sweep experiments/probes/$f.json || exit 1; done
 
 # The synthetic-system experiment in Tier B on a text trace: just systems fixtures/chain --preset chain --targets mode_energies
 systems dir *ARGS:
@@ -130,7 +142,7 @@ test-web:
 
 # Tier B against Tier A on the fixtures (f64 CPU to 1e-9; Metal f32 measured), with the numbers
 parity:
-    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity --test systems --test mlp -- --nocapture --test-threads 1
+    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity --test systems --test mlp --test probes -- --nocapture --test-threads 1
 
 # The backend's measurements (gradients against finite differences, Metal against CPU, matmul speed)
 capabilities:

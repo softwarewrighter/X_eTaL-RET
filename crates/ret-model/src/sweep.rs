@@ -8,7 +8,9 @@
 //! - that predictor rolled out to each horizon, beside no change
 //!   (predicting `r_(t+h)` as `r_t`);
 //! - a probe per target, its ridge chosen from a grid on validation
-//!   trajectories (fitted on training ones, scored on test ones);
+//!   trajectories (fitted on training ones, scored on test ones), every
+//!   ridge's scores kept beside the choice (Closure's `cl:p_robeChosen`,
+//!   tests/probes.rs);
 //! - the collapse watch: the smallest and total variance and the
 //!   effective rank on training trajectories, and for RET its last
 //!   training loss beside the loss of a constant predictor.
@@ -99,13 +101,24 @@ pub struct ClosureScore {
     pub rollout: Vec<Horizon>,
 }
 
-/// A probe with its ridge chosen on validation.
+/// One ridge's probe: fitted on training trajectories, scored on
+/// validation and on test ones.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RidgeScore {
+    pub ridge: f64,
+    pub validation: f64,
+    pub test: f64,
+}
+
+/// A probe with its ridge chosen on validation, and every ridge's
+/// scores beside it (the test scores take no part in the choice).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Probe {
     pub target: String,
     pub ridge: f64,
     pub validation: f64,
     pub test: f64,
+    pub grid: Vec<RidgeScore>,
 }
 
 /// The collapse watch on training trajectories.
@@ -156,24 +169,34 @@ pub fn no_change(r: &Stack, h: usize) -> Result<f64> {
 }
 
 /// A probe from `x` to `y`, its ridge the one of `ridges` with the best
-/// validation R^2 (the first, on a tie).
+/// validation R^2 (the first, on a tie): Closure's `cl:p_robeChosen`.
+/// Every ridge's validation and test R^2 are kept in `grid`.
 pub fn probe(ridges: &[f64], (x, y): (&Stack, &Stack), (tr, va, te): Split) -> Result<Probe> {
     let (xt, yt) = (x.select(tr), y.select(tr));
-    let mut best: Option<(f64, f64)> = None;
-    for &r in ridges {
-        let v = systems::probe(&xt, &yt, &x.select(va), &y.select(va), r)?;
-        if best.is_none_or(|(_, b)| v > b) {
-            best = Some((r, v));
-        }
-    }
-    let Some((ridge, validation)) = best else {
+    let (xv, yv, xe, ye) = (x.select(va), y.select(va), x.select(te), y.select(te));
+    let grid = ridges
+        .iter()
+        .map(|&ridge| {
+            Ok(RidgeScore {
+                ridge,
+                validation: systems::probe(&xt, &yt, &xv, &yv, ridge)?,
+                test: systems::probe(&xt, &yt, &xe, &ye, ridge)?,
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let Some(first) = grid.first() else {
         bail!("no ridge to choose from");
     };
+    let best = grid.iter().fold(
+        *first,
+        |b, g| if g.validation > b.validation { *g } else { b },
+    );
     Ok(Probe {
         target: String::new(),
-        ridge,
-        validation,
-        test: systems::probe(&xt, &yt, &x.select(te), &y.select(te), ridge)?,
+        ridge: best.ridge,
+        validation: best.validation,
+        test: best.test,
+        grid,
     })
 }
 

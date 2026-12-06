@@ -2,7 +2,8 @@
 
 Measuring a representation as the RET paper does: closure (a fresh
 predictor's held-out R^2), rollout, variance, effective rank, collapse,
-splits by whole trajectory and linear probes.
+splits by whole trajectory and linear probes (their ridge fixed, or
+chosen on validation trajectories).
 
 ```
 "cl:" u_se< "Closure"

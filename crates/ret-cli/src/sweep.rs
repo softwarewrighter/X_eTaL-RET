@@ -179,7 +179,7 @@ fn record(r: &Record) -> Value {
             "widths": c.widths.iter().map(|w| json!({"width": w.width, "validation": w.validation, "step": w.step, "test": w.test})).collect::<Vec<_>>(),
             "rollout": c.rollout.iter().map(|h| json!({"horizon": h.horizon, "model": h.model, "no_change": h.no_change})).collect::<Vec<_>>(),
         },
-        "probes": r.probes.iter().map(|p| json!({"target": p.target, "ridge": p.ridge, "validation": p.validation, "test": p.test})).collect::<Vec<_>>(),
+        "probes": r.probes.iter().map(|p| json!({"target": p.target, "ridge": p.ridge, "validation": p.validation, "test": p.test, "grid": p.grid.iter().map(|g| json!({"ridge": g.ridge, "validation": g.validation, "test": g.test})).collect::<Vec<_>>()})).collect::<Vec<_>>(),
         "collapse": {"min_variance": r.collapse.min_variance, "total_variance": r.collapse.total_variance, "effective_rank": r.collapse.effective_rank},
         "ret": r.ret.map(|x| json!({"first_loss": x.first_loss, "last_loss": x.last_loss, "constant_loss": x.constant_loss})),
         "seconds": r.seconds,

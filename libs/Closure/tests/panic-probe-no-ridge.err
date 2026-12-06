@@ -1,0 +1,9 @@
+error[domain]: p_robeChosen needs at least one ridge
+   --> ../src/Closure.xtl:190:19
+    |
+190 |   0 = t_ally rs ? "domain" []S_IGNAL "p_robeChosen needs at least one ridge"
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-probe-no-ridge.xtl:5:2
+    |
+  5 | (0 r_eshape 0.0) cl:p_robeChosen ((x, x), (x, x), (x, x))
+    |  -------------------------------------------------------- called from the program here

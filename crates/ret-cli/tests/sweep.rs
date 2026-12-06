@@ -59,6 +59,8 @@ fn a_record_per_system() {
     assert_eq!(rows[7]["name"], "pairwise products (36)");
     assert!(rows[7]["ret"].is_null());
     assert_eq!(rows[3]["probes"][0]["target"], "mode_energies");
+    // Every ridge of the grid, beside the choice.
+    assert_eq!(rows[3]["probes"][0]["grid"].as_array().unwrap().len(), 2);
     // The table on standard output names every record.
     let table = String::from_utf8(o.stdout).unwrap();
     assert!(table.contains("RET (K 2, seed 2)"), "{table}");

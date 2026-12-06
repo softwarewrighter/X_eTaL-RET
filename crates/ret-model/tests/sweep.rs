@@ -83,6 +83,22 @@ fn the_ridge_is_the_validation_s_choice() {
     )
     .unwrap();
     assert_eq!(p.test, test);
+    // Every ridge's scores are kept beside the choice, the chosen one's
+    // among them; the test scores took no part in it.
+    assert_eq!(p.grid.len(), 4);
+    for (i, g) in p.grid.iter().enumerate() {
+        assert_eq!((g.ridge, g.validation), (ridges[i], val[i]));
+        let t = systems::probe(
+            &x.select(&tr),
+            &y.select(&tr),
+            &x.select(&te),
+            &y.select(&te),
+            ridges[i],
+        )
+        .unwrap();
+        assert_eq!(g.test, t);
+    }
+    assert_eq!(p.grid[best].test, p.test);
 }
 
 #[test]

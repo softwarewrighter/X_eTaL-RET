@@ -176,6 +176,24 @@ l:p_robe := { ((x, y), (xt, yt)) ridge ->
   (w, ((h:w_ithBias h:r_ows xt) '+ '* i_nner w) l:r_2 h:r_ows yt)
 }
 
+## The held-out R^2 of a p_robe result.
+h:s_core := { (_, s) -> s }
+
+## ridges p_robeChosen ((x, y), (xv, yv), (xt, yt)): a probe whose
+## ridge is chosen on validation data: p_robe fitted on (x, y) with
+## each ridge and scored on (xv, yv); the ridge with the best
+## validation R^2 (the first, on a tie) is kept and its probe scored on
+## (xt, yt), which takes no part in the choice. Gives the ridge, its
+## validation R^2 and its test R^2, one vector.
+l:p_robeChosen := { ridges ((x, y), (xv, yv), (xt, yt)) ->
+  rs := r_avel ridges
+  0 = t_ally rs ? "domain" []S_IGNAL "p_robeChosen needs at least one ridge"
+  vs := '{ r -> h:s_core ((x, y), (xv, yv)) l:p_robe r } e_ach rs
+  i := f_irst g_rade n_eg vs
+  r := i s_elect rs
+  r c_at (i s_elect vs) c_at h:s_core ((x, y), (xt, yt)) l:p_robe r
+}
+
 ### Closure, the paper's protocol
 
 ## A representation's (current, next) pairs as rows: (r_t, r_(t+1)).

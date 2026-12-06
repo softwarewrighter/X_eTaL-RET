@@ -1,0 +1,11 @@
+ok: three numbers: ridge, validation, test
+ok: the choice matters here: the smallest ridge overfits
+ok: the ridge with the best validation R^2
+ok: its validation R^2
+ok: its test R^2 is p_robe's
+5 checks, all passed
+ok: other test rows: the same ridge and validation R^2
+ok: one ridge: p_robe with it
+ok: a scalar ridge too
+ok: a tie (constant validation targets: every R^2 0) goes to the first ridge
+4 checks, all passed

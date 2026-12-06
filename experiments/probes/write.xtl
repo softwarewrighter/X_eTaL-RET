@@ -1,0 +1,41 @@
+#!/usr/bin/env xetal
+# The validated-probes experiment's data (experiments/probes/README.md):
+# the first experiment's gas and chain with 100 trajectories instead of
+# 20, the same generators and settings, written in Trace's text form
+# for `ret sweep` (Tier B). Run from the repository's root with
+# "just probes-data" (writes work/systems/gas-100 and
+# work/systems/chain-100; deterministic).
+#
+# Gas: 6 particles (D = 24), 30 steps of 0.02, speeds up to 1, each
+# trajectory heated or cooled at its own constant rate per step,
+# uniform in (0.98, 1.02) (seed 500), starts from seeds 1001 to 1100;
+# targets per step: temperature, momentum (px, py), wall impulse,
+# density on a 2 by 2 grid. Chain: 4 masses (D = 8), 40 leapfrog steps
+# of 0.1, amplitudes uniform in (0.3, 1.5) (seed 600), starts from
+# seeds 2001 to 2100; targets per step: the 4 mode energies, the total
+# energy, the first displacement.
+"tr:" u_se< "Trace"
+"sy:" u_se< "Systems"
+### The gas
+rates := 0.98 + 0.04 * 100 sy:u_niform 500
+heats := o_\ (30 c_at 100) r_eshape rates
+(hs, js) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 100)
+u:p_er := { f_ -> m_ix '{ i -> f_ i s_elect hs } m_ap r_ange 100 }
+temp := (100 30 1) r_eshape u:p_er 'sy:t_emperature
+mom := u:p_er 'sy:m_omentum
+imp := (100 30 1) r_eshape js
+dens := u:p_er '{ m -> 2 sy:d_ensity m }
+g := "work/systems/gas-100"
+ng := g tr:w_riteAll ("hidden" "temperature" "momentum" "wall_impulse" "density", (e_nclose hs) c_at (e_nclose temp) c_at (e_nclose mom) c_at (e_nclose imp) c_at e_nclose dens)
+"gas: " c_at (f_ormat ng) c_at " characters"
+"gas meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET experiments/probes/write.xtl" "system systems/gas" "trajectories 100" "steps 30" "hidden_dim 24" "particles 6" "dt 0.02" "speed 1.0" "heat_rates seed 500, uniform 0.98 to 1.02" "seeds 1001 to 1100" "precision float64") []N_PUT g c_at "/meta.txt"
+### The chain
+amps := 0.3 + 1.2 * 100 sy:u_niform 600
+cs := sy:c_hainBatch (4, 40, 0.1, amps, 2000 + r_ange 100)
+modes := m_ix '{ i -> sy:m_odeEnergies i s_elect cs } m_ap r_ange 100
+total := (100 40 1) r_eshape m_ix '{ i -> sy:c_hainEnergy i s_elect cs } m_ap r_ange 100
+x1 := (100 40 1) r_eshape 1 s_elect_3 cs
+c := "work/systems/chain-100"
+nc := c tr:w_riteAll ("hidden" "mode_energies" "total_energy" "displacement_1", (e_nclose cs) c_at (e_nclose modes) c_at (e_nclose total) c_at e_nclose x1)
+"chain: " c_at (f_ormat nc) c_at " characters"
+"chain meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET experiments/probes/write.xtl" "system systems/chain" "trajectories 100" "steps 40" "hidden_dim 8" "masses 4" "dt 0.1" "amplitudes seed 600, uniform 0.3 to 1.5" "seeds 2001 to 2100" "precision float64") []N_PUT c c_at "/meta.txt"

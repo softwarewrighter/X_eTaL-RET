@@ -13,8 +13,10 @@ still produce them.
 | [`gas/sensitivity.xtl`](gas/sensitivity.xtl) | the gas's RET with K 4, 8 and 16, without the EMA teacher, with another seed, and on squared states |
 | [`chain/main.xtl`](chain/main.xtl) | RET against the baselines on a chain of 4 oscillators: closure, rollout, probes for the mode energies, the total energy and a displacement |
 | [`chain/sensitivity.xtl`](chain/sensitivity.xtl) | the chain's RET with K 2, 4 and 8, without the EMA teacher, with another seed, and on pairwise products |
+| [`gas/probes.xtl`](gas/probes.xtl), [`chain/probes.xtl`](chain/probes.xtl) | every probe of the main and sensitivity programs again, with the ridge fixed (as recorded) and chosen on validation trajectories |
 | [`collisions/`](collisions/README.md) | RET against the baselines on 16 colliding disks and the same gas without collisions, larger than the first experiment: written by Tier A, run by Tier B (`ret sweep`), recorded in runs/collisions/ |
 | [`mlp-encoder/`](mlp-encoder/README.md) | RET with the MLP encoder (a hidden layer before the depth-0 encoder) on the first gas, the colliding disks and their control: can an encoder that can compute squares carry temperature? Run by Tier B, recorded in runs/mlp-encoder/ |
+| [`probes/`](probes/README.md) | probes with the ridge chosen on validation trajectories: the first experiment's gas and chain with 100 trajectories and the colliding disks and their control, at two split seeds. Data by Tier A, run by Tier B, recorded in runs/probes/ |
 
 ```bash
 just experiment gas main       # run one and show its output (about 2.5 minutes)
