@@ -4,6 +4,8 @@ const TITLES = {
   "gas-sensitivity": "Gas: RET with one setting changed",
   "chain-main": "Chain of oscillators (4 masses): RET against the baselines",
   "chain-sensitivity": "Chain: RET with one setting changed",
+  "collisions-disks": "16 colliding disks: RET at K 4, 8, 16 (3 seeds) against the baselines",
+  "collisions-gas": "The same gas without collisions (the control)",
 };
 const RANGED = (c) => !/rank|variance/.test(c);
 

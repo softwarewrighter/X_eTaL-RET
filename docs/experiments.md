@@ -602,3 +602,153 @@ representations (largest difference 0, in the records).
   how much its parts repeat (the additions repeat).
 - Pythia-160M reads the texts; it does not write them, so these are
   trajectories of reading a solution, not of producing one.
+
+## 5. Synthetic systems again: a gas with collisions
+
+Section 1 found RET's gas macrostate the most closed representation but
+carrying no temperature. That gas has no collisions: each particle
+keeps its own speed between wall bounces, so nothing makes the
+temperature the variable the rest follows. Here the gas has
+collisions, which share energy between particles and randomize them
+(docs/results.md section 11), and the same gas without collisions is
+the control. The experiment is larger than section 1's, which Tier B
+makes affordable: it runs `ret sweep`, equal to Tier A's protocol in
+f64 (docs/gpu-backends.md).
+
+### Setup (fixed before the first number was computed)
+
+All of it is in `experiments/collisions/settings.json`, committed
+(cab5f41) before the run; its README gives every value.
+
+- **Data** (Tier A, `experiments/collisions/write.xtl`): 16 disks of
+  radius 0.08 in the unit box (D = 64), 100 trajectories of 120 steps
+  of 0.01, each heated or cooled at its own rate per step, uniform in
+  (0.995, 1.005), so its temperature changes over time (the same total
+  spread as section 1). The control is the same 16 particles from the
+  same starts and heating, without collisions. A disk has about 3.9
+  collisions per trajectory, where the velocity distribution relaxes
+  within 1 to 2. Split by whole trajectory: 60 training, 20 validation,
+  20 test.
+- **Representations**: at K 4, 8 and 16, RET with seeds 1, 2 and 3
+  (depth-0 encoder, predictor width 64, 600 full-batch steps, the
+  section 1 schedule scaled to them) and PCA, a random projection, the
+  average of the last 4 steps then PCA, and a linear autoencoder; then
+  the raw states and their squares.
+- **Scores**: closure as the paper measures it (a fresh predictor per
+  width, 16, 64 and 256, stopped on validation; the width with the best
+  validation R^2 chosen, its test R^2 reported); that predictor rolled
+  out 5 and 20 steps, beside no change (`r_t` itself predicting
+  `r_(t+h)`); probes for temperature (the total energy is 16 times it:
+  one probe serves both), momentum and pressure (each step's wall
+  impulse over the walls' length and the step), the ridge chosen from
+  1e-6 to 100 on validation; the collapse watch.
+
+### Results
+
+From `runs/collisions/disks.json` and `runs/collisions/gas.json`
+(`just collisions`; 50 minutes per system on the CPU). RET's rows are
+the mean of its three seeds, with their range; the no-change score
+beside each rollout is on the same representation (for RET, the mean
+over seeds). Test R^2 throughout; effective rank on training
+trajectories.
+
+**With collisions (16 disks):**
+
+| Representation | Closure | Rollout 5 (no change) | Rollout 20 (no change) | Temperature | Momentum | Pressure | Effective rank |
+| - | - | - | - | - | - | - | - |
+| RET (K 4), seeds 1 to 3 | 0.842 (0.836 to 0.848) | 0.427 (0.366 to 0.467) (0.368) | -0.065 (-0.187 to 0.036) (-0.364) | 0.027 (0.016 to 0.037) | 0.030 (-0.023 to 0.083) | -0.000 (-0.002 to 0.002) | 2.846 (2.809 to 2.885) |
+| PCA (4) | 0.843 | 0.382 (0.278) | -0.087 (-0.664) | 0.000 | 0.244 | -0.000 | 3.994 |
+| random projection (4) | 0.878 | 0.511 (0.455) | -0.003 (-0.416) | 0.014 | 0.087 | -0.000 | 3.887 |
+| average 4, PCA (4) | 0.960 | 0.463 (0.449) | -0.419 (-0.590) | -0.003 | 0.299 | -0.001 | 3.991 |
+| linear autoencoder (4) | 0.845 | 0.372 (0.268) | -0.068 (-0.661) | -0.003 | 0.301 | -0.000 | 3.218 |
+| RET (K 8), seeds 1 to 3 | 0.864 (0.860 to 0.866) | 0.452 (0.447 to 0.459) (0.418) | -0.080 (-0.113 to -0.043) (-0.400) | 0.094 (-0.021 to 0.165) | 0.075 (0.049 to 0.113) | 0.000 (-0.004 to 0.003) | 6.202 (6.100 to 6.302) |
+| PCA (8) | 0.837 | 0.367 (0.263) | -0.165 (-0.691) | -0.050 | 0.377 | -0.000 | 7.972 |
+| random projection (8) | 0.885 | 0.542 (0.493) | 0.060 (-0.310) | -0.049 | 0.228 | -0.001 | 7.257 |
+| average 4, PCA (8) | 0.958 | 0.439 (0.434) | -0.771 (-0.640) | -0.055 | 0.447 | -0.002 | 7.965 |
+| linear autoencoder (8) | 0.830 | 0.338 (0.245) | -0.229 (-0.775) | -0.045 | 0.426 | -0.002 | 6.705 |
+| RET (K 16), seeds 1 to 3 | 0.865 (0.860 to 0.875) | 0.440 (0.411 to 0.474) (0.417) | -0.157 (-0.225 to -0.109) (-0.408) | 0.265 (0.235 to 0.283) | 0.305 (0.233 to 0.384) | 0.004 (0.001 to 0.006) | 11.703 (11.258 to 12.012) |
+| PCA (16) | 0.829 | 0.278 (0.253) | -0.743 (-0.735) | -0.022 | 0.620 | 0.000 | 15.86 |
+| random projection (16) | 0.856 | 0.395 (0.396) | -0.567 (-0.480) | -0.241 | 0.348 | -0.011 | 13.20 |
+| average 4, PCA (16) | 0.953 | 0.360 (0.417) | -1.215 (-0.698) | -0.024 | 0.651 | -0.001 | 15.84 |
+| linear autoencoder (16) | 0.826 | 0.294 (0.241) | -0.599 (-0.757) | -0.024 | 0.618 | 0.001 | 12.92 |
+| *raw states (64)* | 0.835 | 0.210 (0.407) | -1.619 (-0.447) | -0.052 | 1.000 | -0.003 | 48.08 |
+| *squared states (64)* | 0.855 | 0.043 (0.601) | -2.184 (0.034) | 1.000 | -0.120 | 0.018 | 46.92 |
+
+**Without collisions (the control):**
+
+| Representation | Closure | Rollout 5 (no change) | Rollout 20 (no change) | Temperature | Momentum | Pressure | Effective rank |
+| - | - | - | - | - | - | - | - |
+| RET (K 4), seeds 1 to 3 | 0.968 (0.960 to 0.974) | 0.842 (0.810 to 0.862) (0.843) | 0.332 (0.205 to 0.432) (0.349) | -0.004 (-0.032 to 0.017) | -0.046 (-0.065 to -0.032) | -0.001 (-0.003 to -0.000) | 2.829 (2.762 to 2.868) |
+| PCA (4) | 0.966 | 0.830 (0.836) | 0.299 (0.362) | -0.047 | -0.014 | -0.001 | 3.990 |
+| random projection (4) | 0.975 | 0.870 (0.880) | 0.474 (0.498) | 0.038 | -0.083 | -0.000 | 3.827 |
+| average 4, PCA (4) | 0.991 | 0.870 (0.876) | 0.316 (0.389) | -0.050 | -0.023 | -0.001 | 3.990 |
+| linear autoencoder (4) | 0.960 | 0.803 (0.804) | 0.259 (0.253) | -0.054 | 0.005 | -0.001 | 3.114 |
+| RET (K 8), seeds 1 to 3 | 0.972 (0.971 to 0.975) | 0.843 (0.829 to 0.856) (0.871) | 0.319 (0.279 to 0.341) (0.456) | 0.016 (-0.008 to 0.040) | -0.021 (-0.070 to 0.073) | -0.002 (-0.003 to -0.001) | 6.070 (5.980 to 6.189) |
+| PCA (8) | 0.966 | 0.813 (0.836) | -0.012 (0.344) | -0.028 | 0.094 | 0.001 | 7.949 |
+| random projection (8) | 0.970 | 0.835 (0.871) | 0.287 (0.464) | 0.161 | 0.116 | -0.000 | 7.314 |
+| average 4, PCA (8) | 0.990 | 0.839 (0.874) | -0.244 (0.370) | -0.027 | 0.087 | 0.000 | 7.947 |
+| linear autoencoder (8) | 0.966 | 0.815 (0.836) | 0.081 (0.326) | -0.007 | 0.107 | 0.001 | 6.468 |
+| RET (K 16), seeds 1 to 3 | 0.972 (0.971 to 0.972) | 0.830 (0.818 to 0.838) (0.870) | 0.111 (0.015 to 0.216) (0.467) | 0.014 (-0.084 to 0.137) | 0.028 (-0.064 to 0.082) | -0.002 (-0.008 to 0.001) | 11.583 (11.426 to 11.709) |
+| PCA (16) | 0.961 | 0.714 (0.834) | -0.996 (0.346) | -0.049 | 0.275 | -0.000 | 15.69 |
+| random projection (16) | 0.959 | 0.759 (0.857) | -0.127 (0.418) | -0.071 | 0.156 | -0.004 | 12.77 |
+| average 4, PCA (16) | 0.986 | 0.737 (0.874) | -1.231 (0.375) | -0.057 | 0.257 | -0.001 | 15.68 |
+| linear autoencoder (16) | 0.959 | 0.724 (0.818) | -0.995 (0.289) | -0.065 | 0.227 | -0.000 | 12.49 |
+| *raw states (64)* | 0.924 | 0.391 (0.868) | -1.711 (0.452) | -0.258 | 1.000 | -0.027 | 43.59 |
+| *squared states (64)* | 0.889 | -0.035 (0.994) | -3.347 (0.917) | 1.000 | -0.329 | 0.016 | 36.97 |
+
+No RET run collapsed: every dimension keeps variance (the smallest
+0.17 to 0.62), the effective rank is 2.8 of 4, 6.0 to 6.3 of 8 and
+11.3 to 12.0 of 16, and every run's last training loss (0.11 to 0.18
+with collisions, 0.03 to 0.05 without) is far below a constant
+predictor's (0.44 to 0.76).
+
+### What the results say
+
+- **With collisions, RET carries some temperature, and no baseline
+  does.** At K 16 every seed's macrostate gives a temperature probe of
+  0.235 to 0.283, and at K 8 two of three seeds give 0.14 and 0.17;
+  no baseline reaches 0.015 at any K. Without collisions the same RET
+  carries none (-0.084 to 0.137 at K 16), as in section 1. So the
+  physics changed what RET keeps, in the direction the hypothesis of
+  section 1 predicted. But it is a small amount: the squared states
+  give temperature exactly (1.000), and 0.27 is a quarter of the way.
+- **One-step closure cannot tell the representations apart here.**
+  With steps of 0.01, consecutive states are nearly equal, so no change
+  alone scores 0.83 to 0.96 (with collisions) and 0.96 to 1.00 (without)
+  at one step, and every predictor ties it (the largest gain over no
+  change is 0.006). The step was chosen so that no disk moves its own
+  radius in a step; its effect on closure was not foreseen. Section 1's
+  finding that RET is the most closed representation is neither
+  repeated nor contradicted at this step.
+- **Ahead, predictors beat no change only where collisions mix the
+  gas, and RET does so at every K.** With collisions, at 20 steps
+  RET's rollout is above no change by 0.30, 0.32 and 0.25 (K 4, 8, 16:
+  as states decorrelate, predicting a drift toward typical values beats
+  predicting persistence). At K 4 and 8 most baselines do as well or
+  better (PCA, the random projection and the autoencoder by 0.37 to
+  0.59; the average by 0.17 and -0.13); at K 16 only the autoencoder
+  also beats it (0.16), the others falling below no change (-0.52 to
+  -0.01), as do the raw and squared states. Without collisions no
+  predictor beats no change at 5 or 20 steps by more than 0.006 (the
+  autoencoder at K 4); RET's are 0.00 to 0.36 below it.
+- **Momentum and pressure.** Momentum is linear in the velocities: the
+  raw states give it exactly, and the linear baselines carry more of it
+  (up to 0.65 at K 16) than RET (0.31 at K 16, with collisions). The
+  pressure of a single step (its wall impulse) is predicted by nothing,
+  not even the squared states (0.018): it is an event, not a state, as
+  the wall impulse was in section 1.
+
+### Caveats
+
+- **One split and one data set per system.** Three RET seeds give the
+  spread shown; the baselines have one fit each, and another split
+  could move every number by a few hundredths. Step 6 of the plan adds
+  a second split seed.
+- **The step size makes one-step closure near trivial**, as above; a
+  larger step (with larger disks, or fewer steps of rollout) would make
+  it informative.
+- **The probes are linear.** Temperature is quadratic in the state, so
+  a representation could hold it nonlinearly and still score low; the
+  MLP encoder (plan step 5) and nonlinear probes are later questions.
+- **The pressure target is per step**, so noisy that nothing predicts
+  it; a pressure averaged over a window would be a state-like target.

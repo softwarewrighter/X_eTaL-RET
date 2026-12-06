@@ -6,7 +6,8 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
 (scripts/pages.py) then builds from the committed JSON alone.
 
 - experiments.json: every row of the four recorded experiment outputs,
-  by column.
+  by column, and a table per system of the collision experiment
+  (runs/collisions).
 - training.json: the Pythia run's record (runs/pythia160m-l6, from
   `just train`): every held-out evaluation, every fifth step of the
   log, a summary.
@@ -50,6 +51,33 @@ def experiments() -> dict:
                 if k > 0 and all(re.fullmatch(r"-?[0-9]+(\.[0-9]+)?", w) for w in words[k:]):
                     rows.append({"name": " ".join(words[:k]), "values": [float(x) for x in words[k:]]})
             out[f"{system}-{name}"] = {"columns": cols, "rows": rows, "source": f"experiments/{system}/{name}.xtl (recorded output)"}
+    return out
+
+
+def collisions() -> dict:
+    """The collision experiment's records (runs/collisions/*.json, from
+    `ret sweep experiments/collisions/settings.json`), a table per
+    system: closure, rollout against no change at each horizon, each
+    probe, the effective rank and the smallest variance."""
+    out = {}
+    for f in sorted((ROOT / "runs" / "collisions").glob("*.json")):
+        r = json.loads(f.read_text())
+        recs = r["records"]
+        hs = [h["horizon"] for h in recs[0]["closure"]["rollout"]]
+        cols = ["closure"]
+        for h in hs:
+            cols += [f"rollout {h}", f"no change {h}"]
+        cols += [f"probe {p['target']}" for p in recs[0]["probes"]]
+        cols += ["effective rank", "smallest variance"]
+        rows = []
+        for x in recs:
+            v = [x["closure"]["test"]]
+            for h in x["closure"]["rollout"]:
+                v += [h["model"], h["no_change"]]
+            v += [p["test"] for p in x["probes"]]
+            v += [x["collapse"]["effective_rank"], x["collapse"]["min_variance"]]
+            rows.append({"name": x["name"], "values": [round(a, 4) for a in v]})
+        out[f"collisions-{r['system']}"] = {"columns": cols, "rows": rows, "source": f"runs/collisions/{f.name} (ret sweep experiments/collisions/settings.json: Tier B, equal to Tier A's protocol in f64)"}
     return out
 
 
@@ -225,7 +253,7 @@ def replication() -> dict:
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "experiments.json").write_text(json.dumps(experiments(), indent=1) + "\n")
+    (OUT / "experiments.json").write_text(json.dumps(experiments() | collisions(), indent=1) + "\n")
     if (ROOT / "runs" / "pythia160m-l6" / "meta.json").exists():
         (OUT / "training.json").write_text(json.dumps(training(), separators=(",", ":")) + "\n")
     if (ROOT / "runs" / "replicate").exists():

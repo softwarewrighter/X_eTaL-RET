@@ -337,7 +337,31 @@ the longer run was added after the first result.
   this gas, temperature is set by the start (or the heat input) and
   the velocities' shape is what moves.
 
-## 12. Speed
+## 12. RET on a gas with collisions (simulated)
+
+Source: `runs/collisions/disks.json` and `runs/collisions/gas.json`
+(`just collisions`: `ret sweep experiments/collisions/settings.json`,
+settings committed before the run), on trajectories Tier A wrote
+(`experiments/collisions/write.xtl`). 16 disks of radius 0.08 (D 64),
+100 trajectories of 120 steps of 0.01, each heated at its own rate;
+the control is the same gas without collisions. 60 training, 20
+validation, 20 test trajectories. Details and the full tables in
+[experiments.md](experiments.md) section 5. Test R^2.
+
+| Measurement | With collisions | Without |
+| ----------- | --------------- | ------- |
+| Temperature probe, RET K 16 (seeds 1 to 3) | 0.265 (0.235 to 0.283) | 0.014 (-0.084 to 0.137) |
+| Temperature probe, RET K 8 | 0.094 (-0.021 to 0.165) | 0.016 (-0.008 to 0.040) |
+| Temperature probe, best baseline at any K (PCA, random projection, average then PCA, autoencoder) | 0.014 | 0.161 (random projection, K 8) |
+| Temperature probe, squared states (64) | 1.000 | 1.000 |
+| Momentum probe, RET K 16; best baseline (K 16) | 0.305; 0.651 | 0.028; 0.275 |
+| Pressure probe (one step's wall impulse), any representation | -0.011 to 0.018 | -0.027 to 0.016 |
+| One-step closure, every representation; no change on it | 0.83 to 0.96; 0.83 to 0.96 (largest gain 0.006) | 0.89 to 0.99; 0.96 to 1.00 |
+| 20-step rollout minus no change, RET at K 4, 8, 16 | 0.30, 0.32, 0.25 | -0.02, -0.14, -0.36 |
+| RET's last training loss; a constant predictor's | 0.11 to 0.18; 0.44 to 0.76 | 0.03 to 0.05; 0.47 to 0.75 |
+| RET's effective rank at K 4, 8, 16 | 2.8, 6.2, 11.7 | 2.8, 6.1, 11.6 |
+
+## 13. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -346,6 +370,7 @@ the longer run was added after the first result.
 | One experiment program (several models trained and scored) | about 2.5 minutes |
 | Training both fixtures, 150 steps each | X_eTaL about 27 s; Tier B a fraction of a second on the CPU |
 | The gas experiment (7 representations trained and scored; experiments/gas/main.xtl, `ret systems`) | X_eTaL 158 s; Tier B 0.84 s on the CPU (f64), 7.2 s on Metal (f32: slower than the CPU at this size); M1 Ultra |
+| The collision experiment (`just collisions`: 2 systems of 100 by 120 by 64, 23 representations each, 3 closure widths per representation; CPU, f64) | 3,016 s and 3,023 s, 1 h 41 min in all; about 2 minutes per representation; its data written by X_eTaL in 7.6 s |
 | The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |
