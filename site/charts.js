@@ -9,6 +9,14 @@ const TITLES = {
   "mlp-encoder-gas-first": "Gas (6 particles), again: RET with the MLP encoder beside the depth-0 encoder and the baselines",
   "mlp-encoder-disks": "16 colliding disks: RET with the MLP encoder beside the depth-0 encoder and the baselines",
   "mlp-encoder-gas": "The same gas without collisions: RET with the MLP encoder (the control)",
+  "probes-revisited-gas": "Gas (6 particles): the first experiment's probes, with the ridge fixed at 1e-6 and chosen on validation",
+  "probes-revisited-chain": "Chain: the first experiment's probes, with the ridge fixed at 1e-6 and chosen on validation",
+  "probes-gas-100-split1": "Gas (6 particles), 100 trajectories, split seed 1: probes with the ridge chosen on validation",
+  "probes-chain-100-split1": "Chain, 100 trajectories, split seed 1: probes with the ridge chosen on validation",
+  "probes-gas-100-split2": "Gas (6 particles), 100 trajectories, split seed 2",
+  "probes-chain-100-split2": "Chain, 100 trajectories, split seed 2",
+  "probes-disks-split2": "16 colliding disks, split seed 2",
+  "probes-gas-split2": "The same gas without collisions, split seed 2 (the control)",
 };
 const RANGED = (c) => !/rank|variance/.test(c);
 

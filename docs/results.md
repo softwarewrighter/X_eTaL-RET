@@ -16,7 +16,10 @@ macrostates, its trained predictor rolled out, and responses to one
 question compared. Section 11 measures a simulated system itself (the
 gas of colliding disks), before any representation is learned on it;
 sections 12 and 13 learn them on it, with the depth-0 encoder and with
-an MLP encoder.
+an MLP encoder. Section 14 probes sections 1 and 12 again with the
+ridge chosen on validation trajectories, more trajectories and a
+second split; section 1's numbers that change are given there beside
+the old ones.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -29,10 +32,10 @@ whole; settings fixed before running.
 | ------- | ------- |
 | On the gas, RET's macrostate is the most self-predictable (closure R^2) | RET 0.867 (0.79 to 0.92 across K 4/8 and two seeds) against 0.36 to 0.71 for raw states, PCA, random projection, causal averaging, a linear autoencoder |
 | ... and the only one still predictable 3 steps ahead | RET 0.579; the others -0.85 to 0.11 |
-| But it does not carry the gas's physics | linear probes from RET: temperature 0.049, momentum -0.133; even when RET is given squared states (temperature then linear in its input): -3.1 |
+| But it does not carry the gas's physics | linear probes from RET: temperature 0.049, momentum -0.133; even when RET is given squared states (temperature then linear in its input): -3.1 (with the ridge chosen on validation, section 14: -0.151, 0.219, -1.150) |
 | The information is there for a quadratic reader | squared states give temperature 1.000; raw states give momentum 1.000 |
 | On the chain of oscillators, nothing separates RET | closure 0.962 to 0.971 for every linear representation, RET 0.966; RET's 3-step rollout the weakest (0.748) |
-| No linear summary carries an energy | mode-energy probes -0.50 to -0.34 for all; pairwise products 1.000 |
+| No linear summary carries an energy | mode-energy probes -0.50 to -0.34 for all; pairwise products 1.000 (with the ridge chosen on validation, section 14: -0.50 to -0.36; 1.000) |
 | The EMA teacher helps closure | gas 0.867 with, 0.792 without; chain 0.966 with, 0.946 without |
 | K 2 is degenerate under LayerNorm | chain closure -8256 (each dimension only takes two values) |
 
@@ -388,7 +391,37 @@ tables in [experiments.md](experiments.md) section 6.
 | MLP encoder's last training loss; a constant predictor's | 0.03 to 0.06; 0.39 to 0.69 | 0.09 to 0.13; 0.39 to 0.59 | 0.03 to 0.04; 0.40 to 0.56 |
 | MLP encoder's effective rank at K 4, 8, 16 | 2.5, 5.9, 9.6 | 2.7, 6.0, 11.4 | 2.7, 6.1, 11.7 |
 
-## 14. Speed
+## 14. Probes with the ridge chosen on validation (simulated)
+
+Source: part 1, `experiments/gas/probes.xtl` and
+`experiments/chain/probes.xtl` (recorded, `just test-experiments gas
+chain`): section 1's representations probed with the ridge fixed at
+1e-6 and with the ridge chosen on validation trajectories from 1e-6,
+1e-4, 1e-2, 1, 100. Part 2, `runs/probes/split1/` and `split2/`
+(`just probes`: `ret sweep` with section 12's protocol, settings and
+reading rules committed before the run): section 1's gas and chain with
+100 trajectories at split seeds 1 and 2, and section 12's disks and
+control at split seed 2. Tier A's and Tier B's chosen probes equal to
+1.1e-12 (crates/ret-model/tests/probes.rs). Test R^2. Details, the
+full tables and every revisited number beside its old value in
+[experiments.md](experiments.md) section 7.
+
+| Measurement | Number |
+| ----------- | ------ |
+| Section 1's probe numbers that change with the ridge chosen | gas 44 of 48 (38 up, 6 down); chain 15 of 36 (6 up, 9 down); none crosses 0.5 |
+| The worst overfit, fixed ridge -> chosen | squared states' momentum -151.261 -> -0.315; raw states' temperature -6.475 -> -0.089; pairwise products' first displacement -1.998 -> -0.033 |
+| RET (K 8) on section 1's gas, fixed -> chosen | temperature 0.049 -> -0.151; momentum -0.133 -> 0.219 |
+| RET (K 8) on section 1's chain, total energy | 0.678, unchanged (1e-6 chosen) |
+| Gas, 100 trajectories: RET temperature, K 16 (split seeds 1; 2) | 0.209 to 0.383; 0.237 to 0.260 (best baseline 0.117; 0.129) |
+| Gas, 100 trajectories: RET momentum, K 16 | 0.560 to 0.744; 0.523 to 0.704 (fixed ridge at split seed 1: 0.527 to 0.744); K 4 and 8 at most 0.372 |
+| Chain, 100 trajectories: RET total energy, K 4 and 6 | at most 0.153; 0.159 (pairwise products 1.000) |
+| Disks: RET temperature, K 16 (split seeds 1; 2) | 0.235 to 0.283; 0.106 to 0.114 (best baseline at any K 0.014; -0.076) |
+| References (squared states temperature, raw states momentum and first displacement, pairwise products energies) | 1.000 on every system and split |
+| Section 1's conclusions (no temperature in RET; references; no reduced representation carrying an energy; RET K 8's chain total energy) | hold on section 1's data; at 100 trajectories RET at K 16 carries momentum (all seeds, both splits) |
+| The chosen ridge at the grid's top (100); bottom (1e-6) | part 2: 369 and 151 of 556; part 1: 54 and 25 of 84 (the grid probably too narrow at the top; not widened) |
+| One-step closure at 100 trajectories, RET; best baseline at the same K | gas 0.930 to 0.959; 0.930 to 0.982; chain 0.968 to 0.988; 0.982 to 0.995 |
+
+## 15. Speed
 
 | What | Number |
 | ---- | ------ |
@@ -399,6 +432,7 @@ tables in [experiments.md](experiments.md) section 6.
 | The gas experiment (7 representations trained and scored; experiments/gas/main.xtl, `ret systems`) | X_eTaL 158 s; Tier B 0.84 s on the CPU (f64), 7.2 s on Metal (f32: slower than the CPU at this size); M1 Ultra |
 | The collision experiment (`just collisions`: 2 systems of 100 by 120 by 64, 23 representations each, 3 closure widths per representation; CPU, f64) | 3,016 s and 3,023 s, 1 h 41 min in all; about 2 minutes per representation; its data written by X_eTaL in 7.6 s |
 | The MLP encoder experiment (`just mlp-encoder`: 18 RET runs and every baseline on section 1's gas, 9 RET runs on each of the disks and their control; CPU, f64) | 436 s, 1,405 s and 1,405 s by the records, about 155 s per RET run on the 64-dimensional gases; 1 h 18 min from start to end |
+| The validated-probes experiment: part 1 in X_eTaL (experiments/gas/probes.xtl, chain/probes.xtl, every section 1 representation retrained and probed twice); part 2 (`just probes`: 6 sweeps of 100 trajectories, 23 or 16 representations each; CPU, f64) | 126 s and 92 s (native `xetal`, alone on the machine); 946 s and 939 s (gas, 100 by 30 by 24), 812 s and 813 s (chain, 100 by 40 by 8), 3,004 s and 3,006 s (disks and control at split seed 2), 2 h 39 min in all, matching the records' sum (the first few minutes shared the machine with part 1's first run) |
 | The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |

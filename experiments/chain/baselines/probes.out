@@ -1,0 +1,15 @@
+trajectories 20 40 8; train 3 4 5 8 9 10 11 12 13 16 17 19; validation 1 7 14 18; test 2 6 15 20
+columns: mode energies (ridge 1e-6, chosen), total energy (1e-6, chosen), displacement 1 (1e-6, chosen); the chosen ridges
+RET (K 4)              -0.502 -0.499 0.059 0.059 0.565 0.565   ridges 100.0 0.000001 0.000001
+PCA (4)                -0.377 -0.397 -0.019 -0.009 0.024 0.024   ridges 100.0 100.0 0.000001
+random projection (4)  -0.355 -0.362 -0.069 -0.069 0.725 0.725   ridges 100.0 0.000001 0.000001
+average 4, PCA (4)     -0.387 -0.407 -0.021 -0.011 0.097 0.097   ridges 100.0 100.0 0.000001
+linear autoencoder (4) -0.377 -0.406 -0.019 -0.009 0.024 0.024   ridges 100.0 100.0 0.000001
+raw states (8)         -0.341 -0.371 -0.046 -0.046 1.0 1.0   ridges 100.0 0.000001 0.000001
+pairwise products (36) 1.0 1.0 1.0 1.0 -1.998 -0.033   ridges 0.000001 0.000001 100.0
+sensitivity.xtl's RET variants
+RET K 2                -0.486 -0.486 -0.008 -0.008 -0.032 -0.032   ridges 0.000001 0.000001 0.000001
+RET K 8                0.006 -0.203 0.678 0.678 0.788 0.788   ridges 100.0 0.000001 0.000001
+RET K 4, no EMA        -0.498 -0.502 0.045 0.045 0.325 0.325   ridges 100.0 0.000001 0.000001
+RET K 4, seed 2        -0.556 -0.549 0.038 0.038 0.09 0.09   ridges 100.0 0.000001 0.000001
+RET K 4 on products    -0.172 -0.217 0.515 0.515 0.135 0.107   ridges 100.0 0.000001 100.0

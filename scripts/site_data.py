@@ -7,7 +7,10 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
 
 - experiments.json: every row of the four recorded experiment outputs,
   by column, and a table per system of the collision experiment
-  (runs/collisions) and the MLP encoder experiment's (runs/mlp-encoder).
+  (runs/collisions), the MLP encoder experiment's (runs/mlp-encoder)
+  and the validated-probes experiment's (runs/probes); and the first
+  experiment's probes revisited (experiments/*/baselines/probes.out),
+  each with the ridge fixed and chosen on validation.
 - training.json: the Pythia run's record (runs/pythia160m-l6, from
   `just train`): every held-out evaluation, every fifth step of the
   log, a summary.
@@ -110,6 +113,31 @@ def mlp_encoder() -> dict:
             recs = merged
             source += f" with runs/collisions/{f.name}"
         out[f"mlp-encoder-{r['system']}"] = sweep_table(recs, source + ": Tier B, equal to Tier A's protocol in f64")
+    return out
+
+
+def probes() -> dict:
+    """The validated-probes experiment: the first experiment's probes
+    revisited (experiments/gas and chain, probes.out: per target the test
+    R^2 with the ridge fixed at 1e-6 and chosen on validation), and a
+    table per system and split seed of runs/probes/split*/*.json (from
+    `ret sweep experiments/probes/*.json`)."""
+    out = {}
+    for system, targets in [("gas", ["temperature", "momentum", "wall impulse", "density"]), ("chain", ["mode energies", "total energy", "displacement 1"])]:
+        text = (ROOT / "experiments" / system / "baselines" / "probes.out").read_text()
+        cols = [f"{t} ({w})" for t in targets for w in ("ridge 1e-6", "chosen ridge")]
+        rows = []
+        for line in text.splitlines():
+            if "   ridges " not in line:
+                continue
+            head = line.split("   ridges ")[0].split()
+            k = len(head) - len(cols)
+            rows.append({"name": " ".join(head[:k]), "values": [float(x) for x in head[k:]]})
+        out[f"probes-revisited-{system}"] = {"columns": cols, "rows": rows, "source": f"experiments/{system}/probes.xtl (recorded output): every probe of main.xtl and sensitivity.xtl with the ridge fixed at 1e-6, as recorded, and chosen on validation"}
+    for f in sorted((ROOT / "runs" / "probes").glob("split*/*.json")):
+        r = json.loads(f.read_text())
+        split = f.parent.name
+        out[f"probes-{r['system']}-{split}"] = sweep_table(r["records"], f"runs/probes/{split}/{f.name} ({r['settings_file']}): Tier B, equal to Tier A's protocol in f64; probes with the ridge chosen on validation")
     return out
 
 
@@ -285,7 +313,7 @@ def replication() -> dict:
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "experiments.json").write_text(json.dumps(experiments() | collisions() | mlp_encoder(), indent=1) + "\n")
+    (OUT / "experiments.json").write_text(json.dumps(experiments() | collisions() | mlp_encoder() | probes(), indent=1) + "\n")
     if (ROOT / "runs" / "pythia160m-l6" / "meta.json").exists():
         (OUT / "training.json").write_text(json.dumps(training(), separators=(",", ":")) + "\n")
     if (ROOT / "runs" / "replicate").exists():

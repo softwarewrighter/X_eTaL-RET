@@ -58,7 +58,9 @@ perfect, 0 for predicting the mean, negative for worse.
 
 ### Results: the gas
 
-From `experiments/gas/main.xtl`:
+From `experiments/gas/main.xtl` (the probe columns with the ridge fixed
+at 1e-6; section 7 gives each beside its value with the ridge chosen
+on validation):
 
 | Representation | Closure | Rollout 3 | Temperature | Momentum | Wall impulse | Density | Effective rank | Total variance |
 | -------------- | ------- | --------- | ----------- | -------- | ------------ | ------- | -------------- | -------------- |
@@ -72,7 +74,9 @@ From `experiments/gas/main.xtl`:
 
 ### Results: the chain
 
-From `experiments/chain/main.xtl`:
+From `experiments/chain/main.xtl` (the probe columns with the ridge fixed
+at 1e-6; section 7 gives each beside its value with the ridge chosen
+on validation):
 
 | Representation | Closure | Rollout 3 | Mode energies | Total energy | Displacement 1 | Effective rank | Total variance |
 | -------------- | ------- | --------- | ------------- | ------------ | -------------- | -------------- | -------------- |
@@ -171,7 +175,13 @@ the macrostate is about.
   trajectories with 24 or 36 features overfits: the squared states'
   probe for momentum scores -151 on test trajectories. Probes are only
   meaningful where they generalize; the ridge here (1e-6) is nearly
-  none, a choice fixed before the run.
+  none, a choice fixed before the run. Section 7 revisits every probe
+  number of this section with the ridge chosen on validation
+  trajectories, each beside the number recorded here (which stands):
+  the far-negative scores come up to near 0 (-151 becomes -0.315), RET's
+  temperature 0.049 becomes -0.151 and its momentum -0.133 becomes
+  0.219, and the conclusions above still hold on these data. With 100
+  trajectories, RET at K 16 carries momentum (section 7).
 - **The wall impulse is an event, not a state.** It counts collisions
   in a step; no representation of the state before or after predicts
   it (all near 0 or below), as expected.
@@ -896,3 +906,242 @@ to 0.13) is far below a constant predictor's (0.39 to 0.69).
   have made it linear and did not.
 - **One split and one data set per system**, as in section 5; the
   three seeds give the spread shown.
+
+## 7. Probes that cannot overfit: the ridge chosen on validation
+
+Section 1 fitted its probes with a ridge fixed at 1e-6, nearly none,
+on 12 training trajectories, and some scored far below 0 (the squared
+states' momentum probe -151): they overfit. Here every probe's ridge
+is chosen on validation trajectories, section 1's probe numbers are
+revisited (part 1), and its systems and section 5's are probed again
+with 100 trajectories and a second split seed (part 2).
+
+### Setup (fixed before the first number was computed)
+
+All of it is in `experiments/probes/` (the README gives the reading
+rules), committed (e524a76) before the first number.
+
+- **The probe**: fitted on the training trajectories with each ridge
+  of the grid 1e-6, 1e-4, 1e-2, 1, 100 (section 5's grid, unchanged;
+  the bias unpenalized), scored on the validation trajectories; the
+  ridge with the best validation R^2 is kept (the first, on a tie) and
+  its test R^2 is the score. The test trajectories take no part in the
+  choice. Tier A's `cl:p_robeChosen` and Tier B's `sweep::probe` are
+  equal (every ridge's validation and test R^2 to 1.1e-12 on 21 probes;
+  crates/ret-model/tests/probes.rs, which also fails a choice made on
+  test data). Seen before the settings were committed: those 21
+  parity probes, on section 1's raw states, a random projection and
+  the quadratic references; nothing was changed after seeing them.
+- **Part 1** (Tier A, `experiments/gas/probes.xtl` and
+  `experiments/chain/probes.xtl`): every representation of section 1's
+  main and sensitivity programs, built exactly as there (12, 4, 4
+  trajectories), probed with the ridge fixed at 1e-6 (which repeats
+  section 1's recorded numbers, a check that passed) and with the ridge
+  chosen.
+- **Part 2** (Tier B, `just probes`): section 5's protocol and settings
+  (K sizes; RET with seeds 1, 2, 3; closure by a width sweep; rollout
+  beside no change; the collapse watch; every baseline and reference)
+  on section 1's gas and chain with 100 trajectories (written by Tier
+  A; the first 20 are section 1's 20), at split seeds 1 and 2, and on
+  section 5's disks and their control at split seed 2 (split seed 1 is
+  section 5's records, the same settings). Each split is 60 training,
+  20 validation, 20 test trajectories.
+- **Reading rules**: a revisited number "changes" if it differs at 3
+  decimals, and is shown beside the old one. Section 1's conclusions
+  re-checked: (1) RET carries no temperature on the gas, nor momentum;
+  (2) the references carry what they were built for (0.99 or above);
+  (3) no reduced representation, RET or a baseline, carries an energy
+  (above 0.5); (4) RET at K 8 on the chain carries some total energy
+  (part 1 only). "Carries" is a test R^2 above 0.5, for RET in all
+  three seeds; in part 2 a conclusion holds only if it holds at both
+  split seeds. Section 5's finding (RET at K 16 carries temperature
+  above every baseline on the disks) is re-checked at split seed 2.
+  How often the chosen ridge is at an edge of the grid is reported.
+
+### Results: part 1, section 1's probes revisited
+
+From `experiments/gas/baselines/probes.out` and
+`experiments/chain/baselines/probes.out` (`just test-experiments gas
+chain`). Each cell is section 1's number with the ridge fixed at 1e-6,
+then, if it changes, the number with the ridge chosen on validation
+(bold), and the chosen ridge. Section 1's numbers are not replaced:
+its tables stand as recorded, and these sit beside them.
+
+**The gas** (temperature, momentum, wall impulse, density): 44 of 48
+numbers change, 38 up and 6 down.
+
+| Representation | Temperature | Momentum | Wall impulse | Density |
+| - | - | - | - | - |
+| RET (K 8) | 0.049 -> **-0.151** (100) | -0.133 -> **0.219** (100) | -0.061 -> **-0.030** (100) | -1.288 -> **-0.904** (100) |
+| PCA (8) | -1.859 -> **-0.712** (100) | 0.185 (1e-6) | -0.029 -> **-0.015** (100) | -1.109 -> **-0.774** (100) |
+| random projection (8) | -3.013 -> **-1.028** (100) | -0.546 -> **-0.127** (100) | 0.012 -> **0.000** (100) | -0.785 -> **-0.505** (100) |
+| average 4, PCA (8) | -1.892 -> **-0.685** (100) | -0.002 -> **0.009** (1) | -0.029 -> **-0.015** (100) | -1.216 -> **-0.811** (100) |
+| linear autoencoder (8) | -1.011 -> **-0.205** (100) | 0.456 -> **0.453** (1) | -0.037 -> **-0.012** (100) | -1.024 -> **-0.659** (100) |
+| raw states (24) | -6.475 -> **-0.089** (100) | 1.000 (1e-6) | -1.171 -> **-0.006** (100) | -0.038 -> **-0.431** (100) |
+| squared states (24) | 1.000 (1e-6) | -151.261 -> **-0.315** (100) | -12.429 -> **0.005** (100) | -57.624 -> **-0.063** (100) |
+| *sensitivity.xtl's RET variants* | | | | |
+| RET K 4 | -1.220 -> **-0.346** (100) | -0.392 -> **-0.384** (1) | -0.017 -> **-0.012** (100) | -0.656 -> **-0.462** (100) |
+| RET K 16 | -0.862 (1e-6) | -0.289 -> **-0.130** (1) | -0.500 -> **-0.027** (100) | -0.645 -> **-0.719** (100) |
+| RET K 8, no EMA | -2.240 -> **-0.563** (100) | -0.084 -> **0.066** (100) | -0.063 -> **-0.032** (100) | -1.956 -> **-0.989** (100) |
+| RET K 8, seed 2 | -3.761 -> **-0.495** (100) | -0.854 -> **-0.818** (1) | -0.013 -> **0.003** (100) | -0.726 -> **-0.504** (100) |
+| RET K 8 on squares | -3.115 -> **-1.150** (100) | -1.487 -> **-0.661** (100) | -0.011 -> **-0.002** (100) | -0.058 -> **-0.083** (100) |
+
+**The chain** (mode energies, total energy, first displacement): 15 of 36
+numbers change, 6 up and 9 down.
+
+| Representation | Mode energies | Total energy | Displacement 1 |
+| - | - | - | - |
+| RET (K 4) | -0.502 -> **-0.499** (100) | 0.059 (1e-6) | 0.565 (1e-6) |
+| PCA (4) | -0.377 -> **-0.397** (100) | -0.019 -> **-0.009** (100) | 0.024 (1e-6) |
+| random projection (4) | -0.355 -> **-0.362** (100) | -0.069 (1e-6) | 0.725 (1e-6) |
+| average 4, PCA (4) | -0.387 -> **-0.407** (100) | -0.021 -> **-0.011** (100) | 0.097 (1e-6) |
+| linear autoencoder (4) | -0.377 -> **-0.406** (100) | -0.019 -> **-0.009** (100) | 0.024 (1e-6) |
+| raw states (8) | -0.341 -> **-0.371** (100) | -0.046 (1e-6) | 1.000 (1e-6) |
+| pairwise products (36) | 1.000 (1e-6) | 1.000 (1e-6) | -1.998 -> **-0.033** (100) |
+| *sensitivity.xtl's RET variants* | | | |
+| RET K 2 | -0.486 (1e-6) | -0.008 (1e-6) | -0.032 (1e-6) |
+| RET K 8 | 0.006 -> **-0.203** (100) | 0.678 (1e-6) | 0.788 (1e-6) |
+| RET K 4, no EMA | -0.498 -> **-0.502** (100) | 0.045 (1e-6) | 0.325 (1e-6) |
+| RET K 4, seed 2 | -0.556 -> **-0.549** (100) | 0.038 (1e-6) | 0.090 (1e-6) |
+| RET K 4 on products | -0.172 -> **-0.217** (100) | 0.515 (1e-6) | 0.135 -> **0.107** (100) |
+
+The chosen ridge is 100, the grid's largest, in 39 of the gas's 48
+probes and 15 of the chain's 36; 1e-6 in 4 and 21.
+
+### Results: part 2, 100 trajectories and two split seeds
+
+From `runs/probes/split1/` and `runs/probes/split2/` (`just
+probes-data` then `just probes`; CPU, f64) and, for the disks and their
+control at split seed 1, `runs/collisions/`. Each cell gives split
+seed 1, then split seed 2: RET's range over its three seeds, the best
+baseline at that K (PCA, random projection, average then PCA, linear
+autoencoder), and the references in italics. Test R^2.
+
+**Section 1's gas, 100 trajectories (6 particles, D 24):** split seed 1; split seed 2
+
+| Representation | Temperature | Momentum | Wall impulse | Density | Closure | Rollout 20 minus no change |
+| - | - | - | - | - | - | - |
+| RET (K 4), seeds 1 to 3 | -0.137 to 0.084; -0.154 to -0.084 | 0.012 to 0.208; 0.100 to 0.352 | -0.004 to -0.001; -0.005 to -0.002 | -0.152 to -0.065; -0.211 to -0.143 | 0.939 to 0.959; 0.930 to 0.931 | -0.231 to 0.354; 0.006 to 0.183 |
+| best baseline (K 4) | 0.097; -0.097 | 0.242; 0.175 | 0.001; -0.002 | -0.065; -0.149 | 0.982; 0.980 | -0.017; -0.196 |
+| RET (K 8), seeds 1 to 3 | -0.074 to 0.041; -0.073 to -0.013 | 0.105 to 0.328; 0.196 to 0.372 | -0.006 to 0.003; -0.005 to 0.000 | -0.163 to 0.015; -0.157 to -0.072 | 0.950 to 0.959; 0.942 to 0.950 | -0.057 to 0.023; -0.112 to 0.095 |
+| best baseline (K 8) | 0.087; 0.081 | 0.631; 0.744 | 0.002; -0.001 | -0.133; -0.264 | 0.980; 0.977 | -0.408; -0.021 |
+| RET (K 16), seeds 1 to 3 | 0.209 to 0.383; 0.237 to 0.260 | 0.560 to 0.744; 0.523 to 0.704 | 0.002 to 0.005; -0.001 to 0.010 | -0.119 to 0.041; -0.106 to -0.030 | 0.948 to 0.951; 0.932 to 0.941 | -0.734 to -0.560; -0.503 to -0.104 |
+| best baseline (K 16) | 0.117; 0.129 | 0.986; 0.982 | -0.001; 0.002 | 0.071; 0.137 | 0.936; 0.930 | -1.086; -0.430 |
+| *raw states (24)* | 0.075; 0.084 | 1.000; 1.000 | 0.001; -0.003 | 0.346; 0.409 | 0.911; 0.898 | -2.427; -1.280 |
+| *squared states (24)* | 1.000; 1.000 | -0.130; -0.092 | 0.015; 0.020 | 0.239; 0.252 | 0.951; 0.935 | -2.361; -1.477 |
+
+
+**Section 1's chain, 100 trajectories (4 masses, D 8):** split seed 1; split seed 2
+
+| Representation | Mode energies | Total energy | Displacement 1 | Closure | Rollout 20 minus no change |
+| - | - | - | - | - | - |
+| RET (K 4), seeds 1 to 3 | -0.050 to 0.022; -0.033 to -0.014 | -0.101 to 0.078; 0.032 to 0.132 | 0.070 to 0.442; -0.082 to 0.454 | 0.968 to 0.984; 0.971 to 0.978 | 0.294 to 0.997; 0.574 to 1.716 |
+| best baseline (K 4) | -0.026; -0.044 | -0.104; 0.006 | 0.737; 0.680 | 0.984; 0.982 | 1.864; 1.914 |
+| RET (K 6), seeds 1 to 3 | -0.013 to 0.039; -0.015 to 0.000 | 0.033 to 0.153; 0.099 to 0.159 | 0.329 to 0.502; 0.225 to 0.500 | 0.985 to 0.987; 0.983 to 0.988 | 0.947 to 1.845; 1.420 to 2.199 |
+| best baseline (K 6) | -0.025; -0.039 | -0.107; 0.013 | 0.979; 0.925 | 0.995; 0.991 | 2.222; 2.250 |
+| *pairwise products (36)* | 1.000; 1.000 | 1.000; 1.000 | 0.040; 0.124 | 0.988; 0.960 | 0.049; -0.280 |
+| *raw states (8)* | -0.022; -0.036 | -0.096; 0.015 | 1.000; 1.000 | 0.999; 0.998 | 3.357; 3.512 |
+
+
+**Section 5's disks (16, with collisions, D 64):** split seed 1; split seed 2
+
+| Representation | Temperature | Momentum | Pressure | Closure | Rollout 20 minus no change |
+| - | - | - | - | - | - |
+| RET (K 4), seeds 1 to 3 | 0.016 to 0.037; -0.140 to 0.017 | -0.023 to 0.083; 0.033 to 0.061 | -0.002 to 0.002; -0.004 to -0.001 | 0.836 to 0.848; 0.798 to 0.824 | 0.250 to 0.330; 0.244 to 0.351 |
+| best baseline (K 4) | 0.014; -0.095 | 0.301; 0.295 | -0.000; -0.003 | 0.960; 0.958 | 0.593; 0.622 |
+| RET (K 8), seeds 1 to 3 | -0.021 to 0.165; -0.060 to 0.050 | 0.049 to 0.113; 0.142 to 0.148 | -0.004 to 0.003; -0.004 to 0.003 | 0.860 to 0.866; 0.821 to 0.855 | 0.307 to 0.331; 0.317 to 0.370 |
+| best baseline (K 8) | -0.045; -0.084 | 0.447; 0.349 | -0.000; -0.003 | 0.958; 0.954 | 0.546; 0.574 |
+| RET (K 16), seeds 1 to 3 | 0.235 to 0.283; 0.106 to 0.114 | 0.233 to 0.384; 0.318 to 0.431 | 0.001 to 0.006; -0.004 to 0.002 | 0.860 to 0.875; 0.834 to 0.857 | 0.201 to 0.321; 0.227 to 0.367 |
+| best baseline (K 16) | -0.022; -0.076 | 0.651; 0.640 | 0.001; -0.006 | 0.953; 0.950 | 0.158; 0.191 |
+| *raw states (64)* | -0.052; -0.103 | 1.000; 1.000 | -0.003; -0.016 | 0.835; 0.815 | -1.172; -0.881 |
+| *squared states (64)* | 1.000; 1.000 | -0.120; -0.099 | 0.018; 0.016 | 0.855; 0.800 | -2.218; -1.597 |
+
+
+**Section 5's control (16, no collisions, D 64):** split seed 1; split seed 2
+
+| Representation | Temperature | Momentum | Pressure | Closure | Rollout 20 minus no change |
+| - | - | - | - | - | - |
+| RET (K 4), seeds 1 to 3 | -0.032 to 0.017; -0.128 to 0.173 | -0.065 to -0.032; 0.030 to 0.054 | -0.003 to -0.000; -0.003 to 0.004 | 0.960 to 0.974; 0.955 to 0.956 | -0.029 to -0.007; -0.011 to 0.058 |
+| best baseline (K 4) | 0.038; -0.144 | 0.005; 0.066 | -0.000; -0.001 | 0.991; 0.991 | 0.005; -0.033 |
+| RET (K 8), seeds 1 to 3 | -0.008 to 0.040; -0.073 to -0.006 | -0.070 to 0.073; 0.080 to 0.134 | -0.003 to -0.001; -0.002 to 0.000 | 0.971 to 0.975; 0.967 to 0.968 | -0.194 to -0.062; -0.201 to -0.041 |
+| best baseline (K 8) | 0.161; -0.096 | 0.116; 0.268 | 0.001; 0.002 | 0.990; 0.989 | -0.177; -0.191 |
+| RET (K 16), seeds 1 to 3 | -0.084 to 0.137; -0.095 to 0.172 | -0.064 to 0.082; 0.282 to 0.402 | -0.008 to 0.001; -0.001 to 0.007 | 0.971 to 0.972; 0.964 to 0.968 | -0.456 to -0.245; -0.421 to -0.158 |
+| best baseline (K 16) | -0.049; -0.247 | 0.275; 0.324 | -0.000; -0.001 | 0.986; 0.985 | -0.546; -0.627 |
+| *raw states (64)* | -0.258; -0.240 | 1.000; 1.000 | -0.027; -0.005 | 0.924; 0.918 | -2.163; -1.596 |
+| *squared states (64)* | 1.000; 1.000 | -0.329; -0.197 | 0.016; 0.020 | 0.889; 0.867 | -4.264; -3.462 |
+
+
+
+Read by the rules (unrounded):
+
+| Conclusion | Part 1 (section 1's data, ridge chosen) | Part 2, split seed 1 | Part 2, split seed 2 | Holds |
+| - | - | - | - | - |
+| 1. RET carries no temperature on the gas | RET's best -0.151 (K 8); every variant below 0 | best seed 0.383 (K 16) | best seed 0.260 (K 16) | yes |
+| 1. ... nor momentum | RET's best 0.219 (K 8) | K 16: all three seeds 0.560 to 0.744 | K 16: 0.523 to 0.704 | **no, at K 16** (K 4 and 8: yes) |
+| 2. The references carry what they were built for | every one 1.000 | every one 1.000 (gas, chain, disks, control) | every one 1.000 | yes |
+| 3. No reduced representation carries an energy | gas: yes (best -0.151); chain: two sensitivity variants above 0.5 on the total energy, unchanged by the ridge (RET K 8 0.678, RET K 4 on pairwise products 0.515) | yes (best 0.383, gas K 16 temperature) | yes (best 0.260) | yes in part 2; in part 1 only as section 1 already found it (see 4) |
+| 4. RET at K 8 on the chain carries some total energy | 0.678, unchanged (ridge 1e-6 chosen) | - | - | yes |
+| Section 5: RET at K 16 carries temperature above every baseline (disks) | - | 0.235 to 0.283 against at most 0.014 | 0.106 to 0.114 against at most -0.076 | yes, weaker at split seed 2 |
+
+The grid's edges: over part 2's 556 probes (section 5's records
+included), the chosen ridge is 100 in 369 (66 percent) and 1e-6 in 151;
+on the gases 100 dominates (gas-100 125 of 184, control 111 of 138,
+disks 88 of 138), on the chain it does not (45 of 96, 1e-6 46).
+
+No run collapsed: every RET run's smallest dimension variance is 0.07
+or more, and every last training loss (at most 0.18) is far below a
+constant predictor's (at least 0.38).
+
+### What the results say
+
+- **The far-negative scores were overfitting, and are gone.** With the
+  ridge chosen on validation, section 1's worst numbers come up to near
+  0 (the squared states' momentum from -151 to -0.315, the raw states'
+  temperature from -6.5 to -0.089, the pairwise products' first
+  displacement from -2.0 to -0.033). Nothing that was near 0 or below
+  becomes large: no revisited number crosses 0.5 in either direction.
+- **RET's one positive temperature number did not survive.** Section
+  1's 0.049 for RET at K 8 becomes -0.151; its momentum, -0.133,
+  becomes 0.219. Section 1's conclusions still hold on its own data.
+- **With 100 trajectories, RET at K 16 on section 1's gas carries
+  momentum** (0.52 to 0.74 in every seed at both splits), where section
+  1's 20 trajectories gave -0.13. The fixed ridge gives the same (0.53
+  to 0.74 at split seed 1), so it is the data, not the ridge. The
+  baselines at K 16 carry it more (0.98); RET at K 4 and 8 still does
+  not (at most 0.37). A likely reason, not tested: momentum is linear
+  in the state and changes only at wall bounces, the kind of slow
+  variable RET keeps once it has room.
+- **RET at K 16 on section 1's gas also carries some temperature above
+  every baseline** (0.21 to 0.38 and 0.24 to 0.26, baselines at most
+  0.13), like section 5's disks. This comparison was not among the
+  rules (they asked only for 0.5) and is a reading made after seeing
+  the results. Section 5's control, also without collisions, shows
+  none at either split.
+- **Section 5's finding holds at a second split, at half the size**:
+  0.106 to 0.114 against 0.235 to 0.283. Which 20 trajectories are the
+  test set moves it by that much, so the finding's size is uncertain
+  and its sign is not.
+- **Closure, rollout and collapse do not depend on the ridge.** On
+  section 1's systems with 100 trajectories and section 5's protocol,
+  RET's one-step closure (gas 0.93 to 0.96, chain 0.97 to 0.99) is at
+  or below the best baseline's at K 4 and 8 on the gas (0.98) and at
+  every K on the chain (0.98 to 0.995), and a little above it at K 16
+  on the gas (0.93 to 0.95 against 0.93 to 0.94). Section 1's closure
+  lead (RET 0.867 against 0.36 to 0.71) is not repeated here, where
+  the protocol (a width sweep, 600 steps) and the data both differ. On the chain RET's 20-step
+  rollout beats no change, but by less than the best baseline's.
+
+### Caveats
+
+- **The grid is probably too narrow at its top.** The largest ridge,
+  100, is chosen in two thirds of part 2's probes and four fifths of
+  the gas's in part 1, so a larger ridge would often be better on
+  validation, and some scores would move further toward 0. The rules
+  fixed the grid; it was not widened after seeing this.
+- **The probes are linear**, as before: a nonlinear probe could find
+  what a linear one does not.
+- **Two split seeds** give some sense of the spread; the disks'
+  temperature moved by half between them.
+- **Part 2's runs overlapped part 1's Tier A runs** for their first few
+  minutes on the same machine; this affects only the times
+  (results.md), not the numbers, which are deterministic.
