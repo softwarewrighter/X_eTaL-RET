@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-05
 
+- 21:48 `chore` complete Saga 4 step 4 (collision-experiment)
+
 - 21:48 `feat` collision experiment recorded (Saga 4 step 4): runs/collisions (1 h 41 min, CPU f64); with collisions RET at K 16 carries some temperature in every seed (0.24 to 0.28) and no baseline does (at most 0.014), without collisions none; one-step closure uninformative at this step (no change 0.83 to 1.00, every predictor ties it); RET's 20-step rollout beats no change at every K with collisions (0.25 to 0.32), no predictor does without; no collapse; experiments.md section 5, results.md section 12 (Speed now 13), the site's experiment charts
 
 - 20:00 `feat` collision experiment's settings, data and tools, before the first number (Saga 4 step 4): experiments/collisions/settings.json and README (16 disks, D 64, 100 trajectories of 120 steps; K 4, 8, 16; RET seeds 1 to 3; closure widths chosen on validation; ridge chosen on validation; rollout beside no change; the gas without collisions as the control); write.xtl (Tier A data); `ret sweep` and ret_model::sweep, equal to Tier A's scores with Tier A's settings, mutation-checked

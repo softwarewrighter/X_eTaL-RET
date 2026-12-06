@@ -1,0 +1,11 @@
+{
+  "task_type": "experiments",
+  "state": {
+    "number": 4,
+    "step": "collision-experiment"
+  },
+  "action": "Settings file committed first; Tier A data program; TDD sweep module and CLI with Tier A equality and mutations; 1h41m recorded run; tables generated from records and every claim checked against them (three corrected); site data from records; headless screenshot; gate",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-05T21:48:12"
+}
