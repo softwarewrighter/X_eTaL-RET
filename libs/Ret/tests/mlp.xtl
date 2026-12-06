@@ -1,0 +1,52 @@
+#!/usr/bin/env xetal
+# Ret: the MLP encoder, z_t = LayerNorm(W_e GELU(LayerNorm(W_0 h_t +
+# b_0)) + b_e) -- initialization, shapes, causality, the EMA teacher,
+# every gradient against central finite differences (the criterion of
+# gradients.xtl), training on the rotator. Run with "just run Ret mlp".
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u:e_rr := { g fd -> 'm_ax r_/ r_avel (a_bs g - fd) / 0.001 m_ax (a_bs g) + a_bs fd }
+### Initialization: the hidden layer first, then the linear encoder's arrays and the predictor from the same stream
+(enc, pred) := (5, 6, 3, 8) rt:i_nitMlp 7
+(w0, b0, g0, c0, we, be, ge, ce) := enc
+ch:r_eport ("hidden weights 6 by 5" ch:t_est 6 5 ch:i_s s_hape w0) ch:a_nd ("within 1/sqrt 5" ch:t_est ch:t_rue (s_qrt 0.2) > a_bs r_avel w0) ch:a_nd ("encoder weights 3 by 6" ch:t_est 3 6 ch:i_s s_hape we) ch:a_nd ("within 1/sqrt 6" ch:t_est ch:t_rue (s_qrt 1.0 / 6.0) > a_bs r_avel we) ch:a_nd ("LayerNorms 1 and 0" ch:t_est ((6 r_eshape 1.0) c_at (6 r_eshape 0.0) c_at (3 r_eshape 1.0) c_at 3 r_eshape 0.0) ch:i_s g0 c_at c0 c_at ge c_at ce) ch:a_nd ("the first values of the stream" ch:t_est (r_avel w0) ch:n_ear (s_qrt 0.2) * (2.0 * 30 sy:u_niform 7) - 1.0) ch:a_nd ("parameters: 6*5+6+6+6 + 3*6+3+3+3 + the predictor's 163" ch:t_est 238 ch:i_s t_ally rt:m_lpFlatten (enc, pred)) ch:a_nd ("deterministic" ch:t_est (rt:m_lpFlatten (enc, pred)) ch:i_s rt:m_lpFlatten (5, 6, 3, 8) rt:i_nitMlp 7)
+### Shapes: [T, D] -> [T, K]; [N, T, D] -> [N, T, K]; the linear encoder after the hidden layer
+h := 4 6 5 r_eshape 120 sy:u_niform 3
+a := (g0, c0) rt:l_ayerNorm rt:l_inear (h, w0, b0)
+ch:r_eport ("a trajectory" ch:t_est 6 3 ch:i_s s_hape enc rt:m_lpMacrostates 1 s_elect h) ch:a_nd ("a batch" ch:t_est 4 6 3 ch:i_s s_hape enc rt:m_lpMacrostates h) ch:a_nd ("the linear encoder on GELU of the hidden layer" ch:t_est ((we, be, ge, ce) rt:m_acrostates rt:g_eluExact a) ch:n_ear enc rt:m_lpMacrostates h) ch:a_nd ("the loss is a number" ch:t_est ch:t_rue 0.0 < (enc, pred, enc) rt:m_lpLoss h)
+### Causality: the encoder is pointwise, so changing h_5 changes z_5 alone
+h1 := 1 s_elect h
+h2 := h1 a_mend (5, 1 5 r_eshape 9.0)
+z1 := enc rt:m_lpMacrostates h1
+z2 := enc rt:m_lpMacrostates h2
+ch:r_eport ("z_1 to z_4 unchanged" ch:t_est (4 t_ake z1) ch:i_s 4 t_ake z2) ch:a_nd ("z_6 unchanged" ch:t_est (6 s_elect z1) ch:i_s 6 s_elect z2) ch:a_nd ("z_5 changed" ch:t_est 0 ch:i_s (5 s_elect z1) m_atch 5 s_elect z2)
+### The EMA teacher: m 1 keeps it, m 0 copies the student, m 0.5 averages, every array
+u:a_ll := { (a1, a2, a3, a4, a5, a6, a7, a8) -> (r_avel a1) c_at a2 c_at a3 c_at a4 c_at (r_avel a5) c_at a6 c_at a7 c_at a8 }
+(other, _) := (5, 6, 3, 8) rt:i_nitMlp 99
+(s, t) := (u:a_ll enc, u:a_ll other)
+ch:r_eport ("m 1: the teacher" ch:t_est t ch:i_s u:a_ll 1.0 rt:m_lpEma (enc, other)) ch:a_nd ("m 0: the student" ch:t_est s ch:i_s u:a_ll 0.0 rt:m_lpEma (enc, other)) ch:a_nd ("m 0.5: the mean" ch:t_est (0.5 * s + t) ch:n_ear u:a_ll 0.5 rt:m_lpEma (enc, other)) ch:a_nd ("m 0.25 on the second student" ch:t_est ((0.25 * t) + 0.75 * s) ch:n_ear u:a_ll 0.25 rt:m_lpEma (enc, other))
+### Gradients: D 3, E 4, K 3, H 4, 2 trajectories of 3 steps, a teacher different from the student
+(me, mp) := (3, 4, 3, 4) rt:i_nitMlp 31
+(mt, _) := (3, 4, 3, 4) rt:i_nitMlp 32
+hs := 2 3 3 r_eshape (2.0 * 18 sy:u_niform 33) - 1.0
+(loss, ge1, gp1, dh) := (me, mp, mt) rt:m_lpGrad hs
+x0 := rt:m_lpFlatten (me, mp)
+fd := '{ v -> ((me, mp) rt:m_lpUnflatten v) rt:m_lpLossOf (mt, hs) } op:f_initeDiff x0
+p := mp rt:p_redict -1 d_rop_2 me rt:m_lpMacrostates hs
+y := 1 d_rop_2 mt rt:m_lpMacrostates hs
+ch:r_eport ("the loss is rt:m_lpLoss" ch:t_est ((me, mp, mt) rt:m_lpLoss hs) ch:n_ear loss) ch:a_nd ("no residual near the kink" ch:t_est ch:t_rue 0.0001 < 'm_in r_/ r_avel a_bs p - y) ch:a_nd ("every parameter's gradient" ch:t_est ch:t_rue 1e-5 > (rt:m_lpFlatten (ge1, gp1)) u:e_rr fd) ch:a_nd ("112 parameters" ch:t_est 112 ch:i_s t_ally x0) ch:a_nd ("flatten and unflatten" ch:t_est x0 ch:i_s rt:m_lpFlatten (me, mp) rt:m_lpUnflatten x0) ch:a_nd ("dh, through the student only (the stop-gradient)" ch:t_est ch:t_rue 1e-5 > dh u:e_rr (s_hape hs) r_eshape '{ v -> ('+ r_/ r_avel a_bs (mp rt:p_redict -1 d_rop_2 me rt:m_lpMacrostates (s_hape hs) r_eshape v) - y) / f_loat t_ally r_avel y } op:f_initeDiff r_avel hs)
+### A batch of one equals the trajectory alone
+(l1, e1, q1, d1) := (me, mp, mt) rt:m_lpGrad 1 s_elect hs
+(l2, e2, q2, d2) := (me, mp, mt) rt:m_lpGrad (1 3 3) r_eshape 1 s_elect hs
+ch:r_eport ("same loss" ch:t_est l1 ch:n_ear l2) ch:a_nd ("same gradients" ch:t_est (rt:m_lpFlatten (e1, q1)) ch:n_ear rt:m_lpFlatten (e2, q2)) ch:a_nd ("dh keeps the input's shape" ch:t_est 3 3 ch:i_s s_hape d1)
+### Training on the rotator (as training.xtl): the loss falls, on held-out trajectories too, no collapse
+(hr, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, r_ange 8)
+(ht, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, 101 102 103 104)
+(re, rp) := (6, 8, 3, 16) rt:i_nitMlp 1
+cfg := (100, 0.003, 0.01, 20, 0.1, 1.0, 0.99, 0.996, 100)
+((fe, fp), ft, log) := ((re, rp), cfg) rt:m_lpTrain hr
+(_, _, log2) := ((re, rp), cfg) rt:m_lpTrain hr
+first := f_irst 1 s_elect_2 log
+ch:r_eport ("a log row per step" ch:t_est 100 4 ch:i_s s_hape log) ch:a_nd ("the first loss is the initial model's" ch:t_est ((re, rp, re) rt:m_lpLoss hr) ch:n_ear first) ch:a_nd ("the loss falls below a fifth" ch:t_est ch:t_rue (0.2 * first) > (fe, fp, ft) rt:m_lpLoss hr) ch:a_nd ("held-out trajectories too" ch:t_est ch:t_rue (0.2 * (re, rp, re) rt:m_lpLoss ht) > (fe, fp, ft) rt:m_lpLoss ht) ch:a_nd ("no collapse: every dimension's variance above 0.05" ch:t_est ch:t_rue 0.05 < 'm_in r_/ rt:v_ariances fe rt:m_lpMacrostates hr) ch:a_nd ("deterministic" ch:t_est log ch:i_s log2)

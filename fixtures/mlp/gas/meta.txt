@@ -1,0 +1,13 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET fixtures/mlp.xtl
+system systems/gas (fixtures/gas)
+split cl:s_plit (20, 0.2, 0.2) seed 1
+encoder mlp, hidden 16
+z_dim 8
+predictor_hidden 16
+predictor_layers 2
+train steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100
+init rt:i_nitMlp (24, 16, 8, 16) seed 1
+grad teacher: the encoder of rt:i_nitMlp (24, 16, 8, 16) seed 2
+precision float64

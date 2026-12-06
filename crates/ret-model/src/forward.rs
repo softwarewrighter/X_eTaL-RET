@@ -111,7 +111,9 @@ fn attention(x: &Tensor, qkv: &Tensor, out: &Tensor, heads: usize) -> candle_cor
 }
 
 /// The macrostates of hidden states `[N, T, D]` (or any leading axes at
-/// depth 0): the encoder's layers, then `LayerNorm(W_o x + b_o)`.
+/// depth 0): the encoder's layers, the MLP encoder's hidden layer
+/// `GELU(LayerNorm(W_0 x + b_0))` when it has one, then
+/// `LayerNorm(W_o x + b_o)`.
 pub fn encode(enc: &Params, h: &Tensor) -> Result<Tensor> {
     let mut x = h.clone();
     for l in 0..enc.depth() {
@@ -132,6 +134,13 @@ pub fn encode(enc: &Params, h: &Tensor) -> Result<Tensor> {
         x = (x + f)?;
     }
     let p = |n: &str| enc.get(&format!("encoder.{n}"));
+    if enc.mlp() {
+        x = gelu(&layer_norm(
+            &linear(&x, p("hidden.weight")?, p("hidden.bias")?)?,
+            p("hidden_norm.weight")?,
+            p("hidden_norm.bias")?,
+        )?)?;
+    }
     Ok(layer_norm(
         &linear(&x, p("output_proj.weight")?, p("output_proj.bias")?)?,
         p("output_norm.weight")?,

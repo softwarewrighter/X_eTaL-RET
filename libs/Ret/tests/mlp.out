@@ -1,0 +1,41 @@
+ok: hidden weights 6 by 5
+ok: within 1/sqrt 5
+ok: encoder weights 3 by 6
+ok: within 1/sqrt 6
+ok: LayerNorms 1 and 0
+ok: the first values of the stream
+ok: parameters: 6*5+6+6+6 + 3*6+3+3+3 + the predictor's 163
+ok: deterministic
+8 checks, all passed
+ok: a trajectory
+ok: a batch
+ok: the linear encoder on GELU of the hidden layer
+ok: the loss is a number
+4 checks, all passed
+ok: z_1 to z_4 unchanged
+ok: z_6 unchanged
+ok: z_5 changed
+3 checks, all passed
+ok: m 1: the teacher
+ok: m 0: the student
+ok: m 0.5: the mean
+ok: m 0.25 on the second student
+4 checks, all passed
+ok: the loss is rt:m_lpLoss
+ok: no residual near the kink
+ok: every parameter's gradient
+ok: 112 parameters
+ok: flatten and unflatten
+ok: dh, through the student only (the stop-gradient)
+6 checks, all passed
+ok: same loss
+ok: same gradients
+ok: dh keeps the input's shape
+3 checks, all passed
+ok: a log row per step
+ok: the first loss is the initial model's
+ok: the loss falls below a fifth
+ok: held-out trajectories too
+ok: no collapse: every dimension's variance above 0.05
+ok: deterministic
+6 checks, all passed

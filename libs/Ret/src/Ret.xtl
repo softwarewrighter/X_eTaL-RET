@@ -1,4 +1,4 @@
-## Ret: the RET model (Tier A): the depth-0 encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their gradients and training
+## Ret: the RET model (Tier A): the depth-0 encoder and an MLP encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their gradients and training
 ## Import it with an alias of your choice: "rt:" u_se< "Ret".
 ## Put libs/Ret/src on XETAL_PATH ("just path"); the reference is libs/Ret/docs.
 ## Names with l: are exported; those under h: are private to this file.
@@ -234,6 +234,20 @@ h:p_redBack := { ((w1, b1, g1, c1, w2, b2, g2, c2, w3, b3), z, (r, s, n1, xh1, s
   (dz, (dw1, db1, dg1, dc1, dw2, db2, dg2, dc2, dw3, db3))
 }
 
+## The predictor's half of the loss and its gradients, from the
+## student's macrostates z ([n t, k] rows) and the teacher's targets y
+## ([n (t - 1), k] rows): (loss, dz for every row of z, the predictor's
+## gradient tuple). Only z_1 .. z_(T-1) feed the predictor, so z_T's
+## rows get 0.
+h:h_ead := { (pred, (n, t, k), z, y) ->
+  zin := h:r_ows -1 d_rop_2 (n c_at t c_at k) r_eshape z
+  (p, r, s, n1, xh1, s1, n2, xh2, s2) := pred h:p_redForward zin
+  dp := l:l_1Grad (p, y)
+  (dzin, gp) := h:p_redBack (pred, zin, (r, s, n1, xh1, s1, n2, xh2, s2), dp)
+  dz := h:r_ows ((n c_at (t - 1) c_at k) r_eshape dzin) c_at_2 (n c_at 1 c_at k) r_eshape 0.0
+  (('+ r_/ r_avel a_bs p - y) / f_loat t_ally r_avel p, dz, gp)
+}
+
 ## (encoder, predictor, teacher) g_rad hs: the loss and its gradients:
 ## (loss, the encoder's gradient tuple, the predictor's, dh with hs's
 ## shape). The teacher gets no gradient (the stop-gradient). Only
@@ -245,15 +259,11 @@ l:g_rad := { (enc, pred, teacher) hs ->
   k := f_irst s_hape be
   hr := h:r_ows b
   (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (hr, we, be)
-  zin := h:r_ows -1 d_rop_2 (n c_at t c_at k) r_eshape z
   y := h:r_ows 1 d_rop_2 teacher l:m_acrostates b
-  (p, r, s, n1, xh1, s1, n2, xh2, s2) := pred h:p_redForward zin
-  dp := l:l_1Grad (p, y)
-  (dzin, gp) := h:p_redBack (pred, zin, (r, s, n1, xh1, s1, n2, xh2, s2), dp)
-  dz := h:r_ows ((n c_at (t - 1) c_at k) r_eshape dzin) c_at_2 (n c_at 1 c_at k) r_eshape 0.0
+  (loss, dz, gp) := h:h_ead (pred, (n, t, k), z, y)
   (da, dge, dce) := h:l_nBack (ge, xhe, se, dz)
   (dhr, dwe, dbe) := l:l_inearBack (hr, we, da)
-  (('+ r_/ r_avel a_bs p - y) / f_loat t_ally r_avel p, (dwe, dbe, dge, dce), gp, (s_hape hs) r_eshape dhr)
+  (loss, (dwe, dbe, dge, dce), gp, (s_hape hs) r_eshape dhr)
 }
 
 ### Flat parameter vectors
@@ -371,4 +381,128 @@ h:s_tep := { (template, (steps, lr, wd, warmup, floor, clip, m0, m, u), b, st, t
   v := l:v_ariances e l:m_acrostates b
   mom := (m0, m, u) op:m_omentum k
   (st1, mom l:e_ma (e1, te), k + 1, log c_at loss c_at rate c_at (('+ r_/ v) / f_loat t_ally v) c_at 'm_in r_/ v)
+}
+
+### The MLP encoder
+
+## An option beside the depth-0 encoder: a hidden layer of width e
+## before it, z_t = LayerNorm(W_e GELU(LayerNorm(W_0 h_t + b_0)) +
+## b_e). The hidden layer is the reference code's pointwise MLPEncoder
+## (Linear, LayerNorm, GELU, then Linear) with one hidden width; the
+## output LayerNorm is the depth-0 encoder's, so the hidden layer is
+## the only difference between the two. Pointwise, so causal by
+## construction. An encoder is (W_0, b_0, g_0, c_0, W_e, b_e, g_e,
+## c_e); the predictor, loss, teacher and training are the depth-0
+## model's.
+
+## (d, e, k, h) i_nitMlp seed: a fresh model with the MLP encoder, for
+## hidden states of d features, a hidden layer of e, macrostates of k
+## and a predictor of width h, initialized as rt:i_nit does from one
+## stream of Systems' generator: the hidden layer, then the encoder's
+## output layer, then the predictor's three.
+l:i_nitMlp := { (d, e, k, h) seed ->
+  (d < 1) | (e < 1) | (k < 1) | h < 1 ? "domain" []S_IGNAL "sizes must be at least 1, got " c_at f_ormat d c_at e c_at k c_at h
+  u0 := ((e * d) + e + (k * e) + k + (h * k) + h + (h * h) + h + (k * h) + k) sy:u_niform seed
+  (u1, w0, b0) := (e, d) h:d_enseInit u0
+  (u2, we, be) := (k, e) h:d_enseInit u1
+  (u3, w1, b1) := (h, k) h:d_enseInit u2
+  (u4, w2, b2) := (h, h) h:d_enseInit u3
+  (_, w3, b3) := (k, h) h:d_enseInit u4
+  f := e r_eshape 1.0
+  g := k r_eshape 1.0
+  o := h r_eshape 1.0
+  ((w0, b0, f, 0.0 * f, we, be, g, 0.0 * g), (w1, b1, o, 0.0 * o, w2, b2, o, 0.0 * o, w3, b3))
+}
+
+## encoder m_lpMacrostates hs: every hidden state's macrostate under
+## the MLP encoder, [T, D] to [T, K] and [N, T, D] to [N, T, K].
+l:m_lpMacrostates := { (w0, b0, g0, c0, we, be, ge, ce) hs ->
+  (we, be, ge, ce) l:m_acrostates l:g_eluExact (g0, c0) l:l_ayerNorm l:l_inear (hs, w0, b0)
+}
+
+## m m_lpEma (student, teacher): rt:e_ma for the MLP encoder's eight
+## arrays.
+l:m_lpEma := { m ((w0, b0, g0, c0, we, be, ge, ce), (t0, u0, h0, d0, te, tb, tg, tc)) ->
+  (m h:a_vg (w0, t0), m h:a_vg (b0, u0), m h:a_vg (g0, h0), m h:a_vg (c0, d0), m h:a_vg (we, te), m h:a_vg (be, tb), m h:a_vg (ge, tg), m h:a_vg (ce, tc))
+}
+
+## (encoder, predictor, teacher) m_lpLoss hs: rt:l_oss with the MLP
+## encoder (student and teacher).
+l:m_lpLoss := { (enc, pred, teacher) hs ->
+  b := h:b_atched hs
+  2 > f_irst 1 d_rop s_hape b ? "domain" []S_IGNAL "the loss needs at least 2 time steps, got shape " c_at h:s_hown s_hape hs
+  p := pred l:p_redict -1 d_rop_2 enc l:m_lpMacrostates b
+  y := 1 d_rop_2 teacher l:m_lpMacrostates b
+  d := r_avel a_bs p - y
+  ('+ r_/ d) / f_loat t_ally d
+}
+
+## (encoder, predictor, teacher) m_lpGrad hs: rt:g_rad with the MLP
+## encoder: (loss, the encoder's eight gradients, the predictor's, dh
+## with hs's shape).
+l:m_lpGrad := { (enc, pred, teacher) hs ->
+  (w0, b0, g0, c0, we, be, ge, ce) := enc
+  b := h:b_atched hs
+  (n, t, d) := (1 s_elect s_hape b, 2 s_elect s_hape b, 3 s_elect s_hape b)
+  k := f_irst s_hape be
+  hr := h:r_ows b
+  (a, xh0, s0) := (g0, c0) h:l_nForward l:l_inear (hr, w0, b0)
+  u := l:g_eluExact a
+  (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (u, we, be)
+  y := h:r_ows 1 d_rop_2 teacher l:m_lpMacrostates b
+  (loss, dz, gp) := h:h_ead (pred, (n, t, k), z, y)
+  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz)
+  (du, dwe, dbe) := l:l_inearBack (u, we, da)
+  (dv, dg0, dc0) := h:l_nBack (g0, xh0, s0, du * l:g_eluGrad a)
+  (dhr, dw0, db0) := l:l_inearBack (hr, w0, dv)
+  (loss, (dw0, db0, dg0, dc0, dwe, dbe, dge, dce), gp, (s_hape hs) r_eshape dhr)
+}
+
+## m_lpFlatten (encoder, predictor): every parameter in one vector, the
+## hidden layer's four arrays first, then as rt:f_latten.
+l:m_lpFlatten := { ((w0, b0, g0, c0, we, be, ge, ce), pred) ->
+  (r_avel w0) c_at b0 c_at g0 c_at c0 c_at l:f_latten ((we, be, ge, ce), pred)
+}
+
+## model m_lpUnflatten v: a model with the MLP encoder shaped like the
+## template, its values taken in order from v (the inverse of
+## m_lpFlatten).
+l:m_lpUnflatten := { ((w0, b0, g0, c0, we, be, ge, ce), pred) v ->
+  n := t_ally l:m_lpFlatten ((w0, b0, g0, c0, we, be, ge, ce), pred)
+  n != t_ally v ? "length-mismatch" []S_IGNAL "a vector of " c_at (f_ormat t_ally v) c_at " values for a model of " c_at f_ormat n
+  (a1, v1) := w0 h:l_ike v
+  (a2, v2) := b0 h:l_ike v1
+  (a3, v3) := g0 h:l_ike v2
+  (a4, v4) := c0 h:l_ike v3
+  ((x1, x2, x3, x4), q) := ((we, be, ge, ce), pred) l:u_nflatten v4
+  ((a1, a2, a3, a4, x1, x2, x3, x4), q)
+}
+
+## (encoder, predictor) m_lpLossOf (teacher, hs): rt:m_lpLoss with the
+## model as one argument (for finite differences over a flat vector).
+l:m_lpLossOf := { (enc, pred) (teacher, hs) -> (enc, pred, teacher) l:m_lpLoss hs }
+
+## (model, config) m_lpTrain hs: rt:t_rain with the MLP encoder, the
+## same steps and log.
+l:m_lpTrain := { ((enc, pred), cfg) hs ->
+  (steps, lr, wd, warmup, floor, clip, m0, m, u) := cfg
+  b := h:b_atched hs
+  s0 := op:a_damInit l:m_lpFlatten (enc, pred)
+  (st, teacher, _, log) := steps '{ (st, te, k, log) -> h:m_lpStep ((enc, pred), cfg, b, st, te, k, log) } p_ower (s0, enc, 0, 0 t_ake 0.0)
+  (w, _, _, _) := st
+  ((enc, pred) l:m_lpUnflatten w, teacher, (steps c_at 4) r_eshape log)
+}
+
+## One training step of m_lpTrain (k counted from 0).
+h:m_lpStep := { (template, (steps, lr, wd, warmup, floor, clip, m0, m, u), b, st, te, k, log) ->
+  (w, _, _, _) := st
+  (e, q) := template l:m_lpUnflatten w
+  (loss, ge, gq, _) := (e, q, te) l:m_lpGrad b
+  rate := lr * (warmup, steps, floor) op:s_chedule k
+  st1 := (rate, wd) op:a_damW (st, clip op:c_lip l:m_lpFlatten (ge, gq))
+  (w1, _, _, _) := st1
+  (e1, _) := template l:m_lpUnflatten w1
+  v := l:v_ariances e l:m_lpMacrostates b
+  mom := (m0, m, u) op:m_omentum k
+  (st1, mom l:m_lpEma (e1, te), k + 1, log c_at loss c_at rate c_at (('+ r_/ v) / f_loat t_ally v) c_at 'm_in r_/ v)
 }

@@ -38,6 +38,14 @@ Encoder (parameters `W_e [K, D]`, `b_e [K]`, `g_e [K]`, `c_e [K]`):
     a_t = h_t . W_e^T + b_e
     z_t = LN(a_t; g_e, c_e)
 
+The MLP encoder (Ret's `rt:i_nitMlp`, an option) puts a hidden layer
+of width `E` before it (parameters `W_0 [E, D]`, `b_0`, `g_0`, `c_0`,
+then `W_e [K, E]`): the reference code's pointwise `MLPEncoder` with
+one hidden width, followed by the depth-0 encoder's LayerNorm:
+
+    v_t = h_t . W_0^T + b_0        m_t = LN(v_t; g_0, c_0)    q_t = GELU(m_t)
+    a_t = q_t . W_e^T + b_e        z_t = LN(a_t; g_e, c_e)
+
 Predictor, two layers (parameters `W_1 [H, K]`, `b_1`, `g_1`, `c_1`,
 `W_2 [H, H]`, `b_2`, `g_2`, `c_2`, `W_3 [K, H]`, `b_3`):
 
@@ -122,6 +130,12 @@ The subgradient at 0 is 0, as PyTorch's `sign` and `abs` give.
 
 For steering (Saga 8) the same chain gives `dh = da . W_e`, the
 gradient with respect to the hidden state.
+
+With the MLP encoder the chain continues past `da`:
+
+    dq = da . W_e; dW_e = da^T . q, db_e = sum da   (dense W_e)
+    dm = dq * GELU'(m); dv, dg_0, dc_0              (LN with g_0)
+    dh = dv . W_0; dW_0 = dv^T . h, db_0 = sum dv   (dense W_0)
 
 ## 4. Optimization
 

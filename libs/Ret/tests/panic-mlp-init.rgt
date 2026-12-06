@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-mlp-init.xtl"
+exit_code = 1

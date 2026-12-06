@@ -13,6 +13,11 @@
 //!   effective rank on training trajectories, and for RET its last
 //!   training loss beside the loss of a constant predictor.
 //!
+//! RET runs with each encoder of the plan: the depth-0 encoder and the
+//! MLP encoder (Tier A's `rt:i_nitMlp`, a hidden layer before it); the
+//! baselines can be left out when a run only adds encoders to an
+//! earlier one with the same settings (the sweep is deterministic).
+//!
 //! With one width and one ridge it is [`systems::run`] (tests/sweep.rs).
 
 use std::time::Instant;
@@ -29,6 +34,16 @@ use crate::systems::{
 use crate::train::train;
 use crate::xetal;
 
+/// RET's encoder.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Encoder {
+    /// The depth-0 encoder, `LayerNorm(W h + b)` (`rt:i_nit`).
+    Linear,
+    /// The MLP encoder with a hidden layer of this width
+    /// (`rt:i_nitMlp`).
+    Mlp(usize),
+}
+
 /// What to run: [`Settings`] for everything one run shares, and the
 /// lists swept.
 #[derive(Clone, Debug, PartialEq)]
@@ -43,6 +58,10 @@ pub struct Plan {
     pub horizons: Vec<usize>,
     /// The probes' ridge grid.
     pub ridges: Vec<f64>,
+    /// RET's encoders, each trained with every seed.
+    pub encoders: Vec<Encoder>,
+    /// Whether to run the baselines, the raw states and the reference.
+    pub baselines: bool,
     /// The rest (its `k`, `init_seed` and the closure's width and ridge
     /// are taken from the lists above).
     pub settings: Settings,
@@ -111,8 +130,8 @@ pub struct RetRun {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record {
     pub name: String,
-    /// RET, PCA, random projection, average, autoencoder, raw, or the
-    /// reference's label.
+    /// RET, RET MLP, PCA, random projection, average, autoencoder, raw,
+    /// or the reference's label.
     pub kind: String,
     pub k: usize,
     pub seed: Option<i64>,
@@ -223,9 +242,10 @@ pub fn collapse(r: &Stack, tr: &[usize]) -> Result<Collapse> {
     })
 }
 
-/// Every representation of `h`: per K, RET for each seed, then PCA, the
-/// random projection, the causal average then PCA and the linear
-/// autoencoder; then the raw states and the reference.
+/// Every representation of `h`: per K, RET for each encoder and seed,
+/// then (with the baselines) PCA, the random projection, the causal
+/// average then PCA and the linear autoencoder; then the raw states and
+/// the reference.
 pub fn run(
     h: &Stack,
     targets: &[(String, Stack)],
@@ -290,9 +310,24 @@ pub fn run(
     let hd = h.tensor(dev, dtype)?;
     let htr = h.select(&tr);
     for &k in &plan.ks {
-        for &seed in &plan.seeds {
+        for (&encoder, &seed) in plan
+            .encoders
+            .iter()
+            .flat_map(|e| plan.seeds.iter().map(move |s| (e, s)))
+        {
             let t0 = Instant::now();
-            let init = xetal::init(h.k, k, s.width, seed, dev, dtype)?;
+            let (init, kind, label) = match encoder {
+                Encoder::Linear => (
+                    xetal::init(h.k, k, s.width, seed, dev, dtype)?,
+                    "RET",
+                    "RET".to_string(),
+                ),
+                Encoder::Mlp(e) => (
+                    xetal::init_mlp(h.k, e, k, s.width, seed, dev, dtype)?,
+                    "RET MLP",
+                    format!("RET MLP {e}"),
+                ),
+            };
             let (model, teacher, log) = train(&init, &s.train, &htr.tensor(dev, dtype)?)?;
             let z = Stack::new(h.n, h.t, k, host(&encode(&model, &hd)?)?)?;
             let zt = Stack::new(
@@ -314,13 +349,16 @@ pub fn run(
                 constant_loss,
             };
             score(
-                format!("RET (K {k}, seed {seed})"),
-                "RET",
+                format!("{label} (K {k}, seed {seed})"),
+                kind,
                 Some(seed),
                 &z,
                 Some(ret),
                 t0,
             )?;
+        }
+        if !plan.baselines {
+            continue;
         }
         let t0 = Instant::now();
         let (m, v) = pca(k, &htr)?;
@@ -365,6 +403,9 @@ pub fn run(
             None,
             t0,
         )?;
+    }
+    if !plan.baselines {
+        return Ok(out);
     }
     let t0 = Instant::now();
     score(format!("raw states ({})", h.k), "raw", None, h, None, t0)?;

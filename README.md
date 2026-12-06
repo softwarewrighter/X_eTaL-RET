@@ -61,7 +61,7 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 | [Baselines](libs/Baselines/docs/README.md) | `bl:` | the representations RET must beat: random projection, PCA, causal averaging, a linear autoencoder |
 | [Closure](libs/Closure/docs/README.md) | `cl:` | measuring a representation: closure as the paper measures it, rollout, variance, effective rank, collapse, splits by trajectory, probes |
 | [Optim](libs/Optim/docs/README.md) | `op:` | optimization over a flat parameter vector: finite differences, SGD, AdamW, clipping, schedules, the teacher's momentum |
-| [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model (Tier A): the paper's encoder at depth 0, the residual-MLP predictor, the EMA teacher, the L1 loss, their hand-derived gradients and training |
+| [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model (Tier A): the paper's encoder at depth 0 and an MLP encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their hand-derived gradients and training |
 | [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density), ideal or of colliding disks, a chain of oscillators (total and normal-mode energies) and a rotator, deterministic from a seed |
 | [Trace](libs/Trace/docs/README.md) | `tr:` | trace files in text form: named arrays with shapes, metadata; the fixtures' format |
 
@@ -99,6 +99,7 @@ just test-rust             # fmt, clippy -D warnings, tests on CPU and Metal
 just capabilities          # the backend's measurements: gradients, Metal against CPU, matmul speed
 just parity                # Tier B against Tier A on the fixtures: f64 to 1e-9, Metal f32 measured
 just systems fixtures/chain --preset chain --targets mode_energies   # a synthetic-system experiment in Tier B: RET against the baselines, scored as Tier A scores them
+just mlp-encoder           # RET with the MLP encoder on the gases, beside the depth-0 encoder and the baselines (experiments/mlp-encoder/)
 just prepare-data pile-run # the Pythia run's 192,500 Pile chunks (downloads from the Hugging Face hub)
 just train                 # the paper's Pythia-160M RET run on the GPU, Pythia's states extracted in the loop (hours)
 just replicate             # the paper's closure and boundary numbers from the trained runs (hours)

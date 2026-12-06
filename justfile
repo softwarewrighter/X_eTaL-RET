@@ -95,6 +95,10 @@ fixtures:
 fixtures-scores:
     scripts/xt run fixtures/scores.xtl
 
+# Write Tier A's MLP-encoder model, gradients and training on the gas into fixtures/mlp/gas (deterministic; about 30 seconds)
+fixtures-mlp:
+    scripts/xt run fixtures/mlp.xtl
+
 # The collision experiment's data in text form into work/systems/ (Tier A; deterministic)
 collisions-data:
     scripts/xt run experiments/collisions/write.xtl
@@ -102,6 +106,11 @@ collisions-data:
 # The collision experiment in Tier B, recorded into runs/collisions/ (experiments/collisions/README.md)
 collisions:
     cargo run --quiet --release -p ret-cli -- sweep experiments/collisions/settings.json
+
+# The MLP encoder experiment in Tier B, recorded into runs/mlp-encoder/ (experiments/mlp-encoder/README.md; disks and gas need just collisions-data)
+mlp-encoder:
+    cargo run --quiet --release -p ret-cli -- sweep experiments/mlp-encoder/gas.json
+    cargo run --quiet --release -p ret-cli -- sweep experiments/mlp-encoder/collisions.json
 
 # The synthetic-system experiment in Tier B on a text trace: just systems fixtures/chain --preset chain --targets mode_energies
 systems dir *ARGS:
@@ -121,7 +130,7 @@ test-web:
 
 # Tier B against Tier A on the fixtures (f64 CPU to 1e-9; Metal f32 measured), with the numbers
 parity:
-    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity --test systems -- --nocapture --test-threads 1
+    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity --test systems --test mlp -- --nocapture --test-threads 1
 
 # The backend's measurements (gradients against finite differences, Metal against CPU, matmul speed)
 capabilities:

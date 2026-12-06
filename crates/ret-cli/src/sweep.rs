@@ -10,7 +10,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device};
-use ret_model::sweep::{self, Plan, Record};
+use ret_model::sweep::{self, Encoder, Plan, Record};
 use ret_model::systems::{Closure, Reference, Settings, Stack};
 use ret_model::train::Config;
 use ret_trace::Trace;
@@ -67,7 +67,25 @@ struct ClosureSettings {
     seed: i64,
 }
 
-/// The settings file.
+/// One of RET's encoders: `{"kind": "linear"}` or `{"kind": "mlp",
+/// "width": E}`.
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
+enum EncoderSettings {
+    Linear,
+    Mlp { width: usize },
+}
+
+fn linear() -> Vec<EncoderSettings> {
+    vec![EncoderSettings::Linear]
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// The settings file. `encoders` (default the linear one) and
+/// `baselines` (default true) may be left out.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
@@ -85,6 +103,10 @@ struct File {
     horizons: Vec<usize>,
     ridges: Vec<f64>,
     device: String,
+    #[serde(default = "linear")]
+    encoders: Vec<EncoderSettings>,
+    #[serde(default = "yes")]
+    baselines: bool,
 }
 
 fn plan(f: &File) -> Result<Plan> {
@@ -102,6 +124,15 @@ fn plan(f: &File) -> Result<Plan> {
         widths: c.widths.clone(),
         horizons: f.horizons.clone(),
         ridges: f.ridges.clone(),
+        encoders: f
+            .encoders
+            .iter()
+            .map(|e| match e {
+                EncoderSettings::Linear => Encoder::Linear,
+                EncoderSettings::Mlp { width } => Encoder::Mlp(*width),
+            })
+            .collect(),
+        baselines: f.baselines,
         settings: Settings {
             k: 0,
             width: r.predictor_width,

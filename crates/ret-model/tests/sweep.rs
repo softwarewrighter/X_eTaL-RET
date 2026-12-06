@@ -7,8 +7,8 @@
 //! (fixtures/scores/gas).
 use std::path::Path;
 
-use candle_core::{DType, Device};
-use ret_model::sweep::{self, Plan};
+use candle_core::{DType, Device, Tensor};
+use ret_model::sweep::{self, Encoder, Plan};
 use ret_model::systems::{self, Closure, Settings, Stack};
 use ret_model::xetal;
 use ret_trace::{Array, Trace};
@@ -140,6 +140,8 @@ fn with_tier_a_s_settings_the_sweep_gives_tier_a_s_scores() {
         widths: vec![16],
         horizons: vec![3],
         ridges: vec![1e-6],
+        encoders: vec![Encoder::Linear],
+        baselines: true,
         settings: s,
     };
     let records = sweep::run(&h, &targets, &plan, &CPU, DType::F64).unwrap();
@@ -172,4 +174,60 @@ fn with_tier_a_s_settings_the_sweep_gives_tier_a_s_scores() {
     assert!(records[0].collapse.min_variance > 0.0);
     assert!(ret.last_loss < ret.constant_loss, "{ret:?}");
     assert!(records[1].ret.is_none());
+}
+
+#[test]
+fn the_mlp_encoder_is_rt_m_lp_train_s_and_the_baselines_can_be_left_out() {
+    let (h, targets) = gas();
+    let s = Settings::gas();
+    let train = ret_model::Config {
+        steps: 20,
+        ..s.train
+    };
+    let plan = Plan {
+        ks: vec![4],
+        seeds: vec![1, 2],
+        widths: vec![8],
+        horizons: vec![1],
+        ridges: vec![1e-6, 1.0],
+        encoders: vec![Encoder::Linear, Encoder::Mlp(12)],
+        baselines: false,
+        settings: Settings { train, ..s },
+    };
+    let records = sweep::run(&h, &targets, &plan, &CPU, DType::F64).unwrap();
+    let names: Vec<&str> = records.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "RET (K 4, seed 1)",
+            "RET (K 4, seed 2)",
+            "RET MLP 12 (K 4, seed 1)",
+            "RET MLP 12 (K 4, seed 2)"
+        ]
+    );
+    assert_eq!(records[2].kind, "RET MLP");
+    // The MLP record's model is Tier A's: the (D, 12, 4, width) model of
+    // its seed, trained on the training trajectories.
+    let (tr, va, te) = xetal::split(20, 0.2, 0.2, 1).unwrap();
+    let init = xetal::init_mlp(24, 12, 4, s.width, 2, &CPU, DType::F64).unwrap();
+    let t = |x: &Stack| Tensor::from_vec(x.data.clone(), (x.n, x.t, x.k), &CPU).unwrap();
+    let (model, _, log) = ret_model::train(&init, &train, &t(&h.select(&tr))).unwrap();
+    let ret = records[3].ret.unwrap();
+    assert_eq!((ret.first_loss, ret.last_loss), (log[0][0], log[19][0]));
+    let z = Stack::new(
+        20,
+        30,
+        4,
+        ret_model::forward::encode(&model, &t(&h))
+            .unwrap()
+            .flatten_all()
+            .unwrap()
+            .to_vec1()
+            .unwrap(),
+    )
+    .unwrap();
+    let p = sweep::probe(&plan.ridges, (&z, &targets[0].1), (&tr, &va, &te)).unwrap();
+    assert_eq!(records[3].probes[0].test, p.test);
+    // Different from the linear encoder's.
+    assert_ne!(records[1].probes[0].test, p.test);
 }

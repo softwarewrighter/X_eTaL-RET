@@ -1,7 +1,8 @@
 # Ret
 
 The RET model (Tier A): the paper's encoder at depth 0
-(`z_t = LayerNorm(W h_t + b)`), the residual-MLP predictor with the
+(`z_t = LayerNorm(W h_t + b)`) and an MLP encoder (a hidden layer
+with GELU before it), the residual-MLP predictor with the
 exact GELU, the EMA teacher and the L1 prediction loss, checked
 against an independent reference; every gradient derived by hand and
 checked by finite differences; full-batch training as the reference

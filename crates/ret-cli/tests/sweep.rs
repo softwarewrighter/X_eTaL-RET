@@ -65,6 +65,41 @@ fn a_record_per_system() {
 }
 
 #[test]
+fn encoders_and_no_baselines() {
+    let d = tempfile::tempdir().unwrap();
+    let out = d.path().join("chain.json");
+    let file = d.path().join("settings.json");
+    let extra = ",\n  \"encoders\": [{\"kind\": \"linear\"}, {\"kind\": \"mlp\", \"width\": 6}],\n  \"baselines\": false";
+    std::fs::write(&file, settings(&out, extra)).unwrap();
+    let o = ret(&["sweep", file.to_str().unwrap()]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    let names: Vec<&str> = v["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "RET (K 2, seed 1)",
+            "RET (K 2, seed 2)",
+            "RET MLP 6 (K 2, seed 1)",
+            "RET MLP 6 (K 2, seed 2)"
+        ]
+    );
+    assert_eq!(v["settings"]["encoders"][1]["width"], 6);
+    // An encoder of another kind is refused.
+    let bad = ",\n  \"encoders\": [{\"kind\": \"transformer\"}]";
+    std::fs::write(&file, settings(&out, bad)).unwrap();
+    let o = ret(&["sweep", file.to_str().unwrap()]);
+    assert!(!o.status.success());
+    assert!(String::from_utf8_lossy(&o.stderr).contains("transformer"));
+}
+
+#[test]
 fn an_unknown_setting_is_refused() {
     let d = tempfile::tempdir().unwrap();
     let file = d.path().join("settings.json");

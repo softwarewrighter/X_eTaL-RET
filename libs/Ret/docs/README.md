@@ -1,7 +1,7 @@
 # Ret
 
-The RET model (Tier A): the depth-0 encoder, the residual-MLP
-predictor, the EMA teacher and the L1 loss.
+The RET model (Tier A): the depth-0 encoder and an MLP encoder, the
+residual-MLP predictor, the EMA teacher and the L1 loss.
 
 ```
 "rt:" u_se< "Ret"
@@ -104,6 +104,38 @@ the gradients of its input and parameters, summed over the rows
 | `(encoder, predictor) rt:l_ossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:l_oss` with the model as one argument |
 | `rt:v_ariances zs` | `Float -> Float` | each macrostate dimension's variance over all trajectories and steps: the collapse watch |
 | `(model, config) rt:t_rain hs` | `(...) -> Float -> (model, teacher, log)` | full-batch training as the reference code trains: gradient, global-norm clipping, AdamW at the scheduled rate, then the teacher moved toward the encoder at the scheduled momentum. config is `(steps, lr, wd, warmup, floor, clip, m0, m, u)`; the paper's are `(_, 3e-4, 0.01, 300, 0.1, 1.0, 0.99, 0.996, 1000)`. The log has a row per step: loss, learning rate, mean and smallest variance of the student's macrostates |
+
+### The MLP encoder
+
+An option beside the depth-0 encoder: a hidden layer of width `e`
+before it,
+
+```
+hidden:  a_t = GELU(LayerNorm(W_0 h_t + b_0))
+encoder: z_t = LayerNorm(W_e a_t + b_e)
+```
+
+The hidden layer is the reference code's pointwise `MLPEncoder`
+(Linear, LayerNorm, GELU, then Linear) with one hidden width instead
+of its two (512 and 256); the output LayerNorm is the depth-0
+encoder's, so the hidden layer is the only difference between the two
+encoders. Like the depth-0 encoder it is pointwise, so causal by
+construction (`tests/mlp.xtl` checks it). The encoder is the tuple
+`(W_0, b_0, g_0, c_0, W_e, b_e, g_e, c_e)`; the predictor, the loss,
+the teacher and the training steps are the depth-0 model's. Pages
+that show results from it say "RET, MLP encoder".
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `(d, e, k, h) rt:i_nitMlp seed` | `(Int, Int, Int, Int) -> Int -> (encoder, predictor)` | a model for `d` hidden features, a hidden layer of `e`, `k` macrostate dimensions and predictor width `h`, initialized as `rt:i_nit` does from one stream of `sy:u_niform`: the hidden layer, then the output layer, then the predictor |
+| `encoder rt:m_lpMacrostates hs` | `(8 Floats) -> Float -> Float` | every hidden state's macrostate under the MLP encoder, `[T, D]` to `[T, K]`, `[N, T, D]` to `[N, T, K]` |
+| `m rt:m_lpEma (student, teacher)` | `Float -> (encoder, encoder) -> encoder` | `rt:e_ma` for the eight arrays |
+| `(encoder, predictor, teacher) rt:m_lpLoss hs` | `(...) -> Float -> Float` | `rt:l_oss` with the MLP encoder |
+| `(encoder, predictor, teacher) rt:m_lpGrad hs` | `(...) -> Float -> (Float, encoder, predictor, Float)` | `rt:g_rad` with the MLP encoder: (loss, the encoder's eight gradients, the predictor's ten, `dh`), checked by finite differences |
+| `rt:m_lpFlatten (encoder, predictor)` | `(...) -> Float` | every parameter in one vector, the hidden layer's four arrays first, then as `rt:f_latten` |
+| `model rt:m_lpUnflatten v` | `(...) -> Float -> (...)` | the inverse, shaped like the template |
+| `(encoder, predictor) rt:m_lpLossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:m_lpLoss` with the model as one argument |
+| `(model, config) rt:m_lpTrain hs` | `(...) -> Float -> (model, teacher, log)` | `rt:t_rain` with the MLP encoder: the same steps, config and log |
 
 ## Training on the rotator: what happened
 

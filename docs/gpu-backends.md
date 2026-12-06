@@ -179,6 +179,10 @@ when present, `Want::Cpu` for parity runs.
 | ... the loss, every gradient | f64, CPU | 1e-9 | 1.1e-15 and 3.6e-15 (gas), 1.6e-16 and 4.2e-15 (chain) |
 | ... model and teacher after 3 steps | f64, CPU | 1e-9 | 5.4e-16 and 4.3e-16 (gas) |
 | ... the 150-step run: log, model, teacher | f64, CPU | 1e-9 | 5.3e-15, 4.2e-14, 9.4e-15 (gas); 3.2e-15, 1.5e-13, 4.9e-14 (chain) |
+| The MLP encoder (fixtures/mlp/gas, from fixtures/mlp.xtl): the initial model from Systems' generator | f64, CPU | exact | equal |
+| ... the loss, every gradient | f64, CPU | 1e-9 | 1.7e-15, 1.3e-15 |
+| ... model and teacher after 3 steps | f64, CPU | 1e-9 | 2.5e-15 |
+| ... the 150-step run: model and teacher, log, macrostates | f64, CPU | 1e-9 | 1.4e-12, 9.4e-14, 1.6e-12 |
 | Metal against Tier A: macrostates | f32 | 1e-5 | 2.2e-7 (gas), 3.5e-7 (chain) |
 | ... the 150-step loss curve | f32 | 1e-3 | 1.5e-4 (gas), 2.1e-5 (chain) |
 | Tier B against the paper's own code (fixtures/reference/depth0, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 2.6e-16, 2.3e-16, 9.1e-16 |
@@ -191,8 +195,9 @@ when present, `Want::Cpu` for parity runs.
 | ... on Metal: all 56 scores, absolute | f32 | 1e-2 | 2.4e-3 (RET's row, trained in f32; 4.6e-6 at most in the others) |
 | ... on Metal: RET's macrostates | f32 | none set | 2.8e-3 |
 
-`just parity` runs these (`crates/ret-model/tests/parity.rs` and
-`crates/ret-model/tests/systems.rs`) and prints the numbers. Tier A's training of both fixtures takes about 27 seconds
+`just parity` runs these (`crates/ret-model/tests/parity.rs`,
+`crates/ret-model/tests/systems.rs` and `crates/ret-model/tests/mlp.rs`)
+and prints the numbers. Tier A's training of both fixtures takes about 27 seconds
 in X_eTaL; the same 2 x 150 steps take a fraction of a second in Tier B
 on the CPU. The gas experiment (seven representations trained
 and scored) takes 158 s in X_eTaL and 0.84 s in Tier B on the CPU

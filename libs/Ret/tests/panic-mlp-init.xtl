@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Ret: an error, as it should be. Run with "just run Ret panic-mlp-init".
+"rt:" u_se< "Ret"
+(4, 0, 2, 3) rt:i_nitMlp 1

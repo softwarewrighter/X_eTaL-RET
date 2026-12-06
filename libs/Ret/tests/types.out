@@ -20,3 +20,12 @@ l:u_nflatten : ((a, a, a, a), (a, a, a, a, a, a, a, a, a, a)) -> b -> ((b, b, b,
 l:l_ossOf : Num a => ((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)) -> ((Float, Float, Float, Float), a) -> Float
 l:v_ariances : Float -> Float
 l:t_rain : (((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)), (Int, Float, Float, Int, Float, Float, Float, Float, Int)) -> Float -> (((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)), (Float, Float, Float, Float), Float)
+l:i_nitMlp : (Int, Int, Int, Int) -> Int -> ((Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float))
+l:m_lpMacrostates : Num a => (Float, Float, Float, Float, Float, Float, Float, Float) -> a -> Float
+l:m_lpEma : Float -> ((Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float)) -> (Float, Float, Float, Float, Float, Float, Float, Float)
+l:m_lpLoss : Num a => ((Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float)) -> a -> Float
+l:m_lpGrad : ((Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float)) -> Float -> (Float, (Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), Float)
+l:m_lpFlatten : ((a, a, a, a, a, a, a, a), (a, a, a, a, a, a, a, a, a, a)) -> a
+l:m_lpUnflatten : ((a, a, a, a, a, a, a, a), (a, a, a, a, a, a, a, a, a, a)) -> b -> ((b, b, b, b, b, b, b, b), (b, b, b, b, b, b, b, b, b, b))
+l:m_lpLossOf : Num a => ((Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)) -> ((Float, Float, Float, Float, Float, Float, Float, Float), a) -> Float
+l:m_lpTrain : (((Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)), (Int, Float, Float, Int, Float, Float, Float, Float, Int)) -> Float -> (((Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)), (Float, Float, Float, Float, Float, Float, Float, Float), Float)

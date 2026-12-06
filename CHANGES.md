@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-06
+
+- 08:41 `feat` MLP encoder in Tier A and Tier B, and the experiment's settings before the first number (Saga 4 step 5): Ret's rt:i_nitMlp, m_lpMacrostates, m_lpGrad (hand-derived, finite-difference checked), m_lpTrain and the rest (a hidden layer GELU(LayerNorm(W_0 h + b_0)) before the depth-0 encoder; tests/mlp.xtl with causality, three mutations caught); fixtures/mlp.xtl; Tier B's encoder and xetal::init_mlp equal to Tier A (init exact, gradients 1.3e-15, 150 steps 1.6e-12); ret sweep's encoders and baselines settings; experiments/mlp-encoder (settings and reading rules)
+
 ## 2026-12-05
 
 - 21:48 `chore` complete Saga 4 step 4 (collision-experiment)

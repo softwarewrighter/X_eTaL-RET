@@ -1,7 +1,9 @@
 //! A model's parameters, named as the RET reference code's state_dict
 //! names them: an encoder of any depth (`encoder.layers.N.*`, then
 //! `encoder.output_proj.*` and `encoder.output_norm.*`) and the
-//! predictor (`predictor.net.*`).
+//! predictor (`predictor.net.*`). The MLP encoder (Tier A's
+//! `rt:i_nitMlp`) puts a hidden layer, `encoder.hidden.*` and
+//! `encoder.hidden_norm.*`, before the output projection.
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device, Tensor};
@@ -23,6 +25,15 @@ pub const NAMES: [&str; 14] = [
     "predictor.net.3.block.1.bias",
     "predictor.net.4.weight",
     "predictor.net.4.bias",
+];
+
+/// The MLP encoder's hidden layer, before the output projection: a
+/// Linear and a LayerNorm, then GELU (Tier A's `rt:m_lpMacrostates`).
+pub const HIDDEN: [&str; 4] = [
+    "encoder.hidden.weight",
+    "encoder.hidden.bias",
+    "encoder.hidden_norm.weight",
+    "encoder.hidden_norm.bias",
 ];
 
 /// One transformer layer's parameter names after `encoder.layers.N.`.
@@ -209,7 +220,14 @@ impl Params {
         let depth = (0..)
             .take_while(|l| has(&format!("encoder.layers.{l}.norm1.weight")))
             .count();
-        let names = names(depth, has("predictor.net.0.weight"));
+        let mut names = names(depth, has("predictor.net.0.weight"));
+        if has(HIDDEN[0]) {
+            let at = names
+                .iter()
+                .position(|n| n == NAMES[0])
+                .unwrap_or(names.len());
+            names.splice(at..at, HIDDEN.iter().map(|n| n.to_string()));
+        }
         let tensors = names
             .iter()
             .map(|name| {
@@ -255,6 +273,11 @@ impl Params {
             .iter()
             .filter(|n| n.ends_with(".norm1.weight"))
             .count()
+    }
+
+    /// Whether the encoder has the MLP encoder's hidden layer.
+    pub fn mlp(&self) -> bool {
+        self.names.iter().any(|n| n == HIDDEN[0])
     }
 
     /// The encoder alone (as a teacher starts).

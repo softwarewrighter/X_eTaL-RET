@@ -7,7 +7,7 @@
 use anyhow::{Result, bail};
 use candle_core::{DType, Device, Tensor};
 
-use crate::params::{NAMES, Params};
+use crate::params::{HIDDEN, NAMES, Params};
 
 /// The generator's modulus, 2^31 - 1.
 const M: i64 = 2_147_483_647;
@@ -80,7 +80,46 @@ pub fn init(d: usize, k: usize, h: usize, seed: i64, dev: &Device, dtype: DType)
     if d < 1 || k < 1 || h < 1 {
         bail!("sizes must be at least 1, got {d} {k} {h}");
     }
-    let u = uniform(k * d + k + h * k + h + h * h + h + k * h + k, seed)?;
+    build(None, d, k, h, seed, dev, dtype)
+}
+
+/// `(d, e, k, h) rt:i_nitMlp seed`: a model with the MLP encoder (a
+/// hidden layer of `e` before the output projection) as Tier A starts
+/// it: from one stream, the hidden layer, then the output layer, then
+/// the predictor's three.
+pub fn init_mlp(
+    d: usize,
+    e: usize,
+    k: usize,
+    h: usize,
+    seed: i64,
+    dev: &Device,
+    dtype: DType,
+) -> Result<Params> {
+    if d < 1 || e < 1 || k < 1 || h < 1 {
+        bail!("sizes must be at least 1, got {d} {e} {k} {h}");
+    }
+    build(Some(e), d, k, h, seed, dev, dtype)
+}
+
+/// The model of [`init`] (`hidden` None) or [`init_mlp`].
+fn build(
+    hidden: Option<usize>,
+    d: usize,
+    k: usize,
+    h: usize,
+    seed: i64,
+    dev: &Device,
+    dtype: DType,
+) -> Result<Params> {
+    let (first, ein) = match hidden {
+        Some(e) => (e * d + e, e),
+        None => (0, d),
+    };
+    let u = uniform(
+        first + k * ein + k + h * k + h + h * h + h + k * h + k,
+        seed,
+    )?;
     let mut at = 0;
     let mut dense = |o: usize, i: usize| {
         let a = 1.0 / (i as f64).sqrt();
@@ -92,14 +131,26 @@ pub fn init(d: usize, k: usize, h: usize, seed: i64, dev: &Device, dtype: DType)
         let w = draw(o * i);
         (w, draw(o))
     };
-    let (we, be) = dense(k, d);
+    let ones = |n: usize| vec![1.0; n];
+    let zeros = |n: usize| vec![0.0; n];
+    let mut arrays: Vec<(Vec<f64>, Vec<usize>)> = Vec::new();
+    let mut names: Vec<String> = Vec::new();
+    if let Some(e) = hidden {
+        let (w0, b0) = dense(e, d);
+        arrays.extend([
+            (w0, vec![e, d]),
+            (b0, vec![e]),
+            (ones(e), vec![e]),
+            (zeros(e), vec![e]),
+        ]);
+        names.extend(HIDDEN.iter().map(|n| n.to_string()));
+    }
+    let (we, be) = dense(k, ein);
     let (w1, b1) = dense(h, k);
     let (w2, b2) = dense(h, h);
     let (w3, b3) = dense(k, h);
-    let ones = |n: usize| vec![1.0; n];
-    let zeros = |n: usize| vec![0.0; n];
-    let arrays: [(Vec<f64>, Vec<usize>); 14] = [
-        (we, vec![k, d]),
+    arrays.extend([
+        (we, vec![k, ein]),
         (be, vec![k]),
         (ones(k), vec![k]),
         (zeros(k), vec![k]),
@@ -113,7 +164,8 @@ pub fn init(d: usize, k: usize, h: usize, seed: i64, dev: &Device, dtype: DType)
         (zeros(h), vec![h]),
         (w3, vec![k, h]),
         (b3, vec![k]),
-    ];
+    ]);
+    names.extend(NAMES.iter().map(|n| n.to_string()));
     let tensors = arrays
         .into_iter()
         .map(|(v, s)| {
@@ -123,7 +175,7 @@ pub fn init(d: usize, k: usize, h: usize, seed: i64, dev: &Device, dtype: DType)
         })
         .collect::<Result<Vec<_>>>()?;
     Ok(Params {
-        names: NAMES.iter().map(|n| n.to_string()).collect(),
+        names,
         tensors,
         heads: 1,
     })
