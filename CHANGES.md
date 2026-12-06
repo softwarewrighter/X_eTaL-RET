@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-05
 
+- 19:35 `chore` complete Saga 4 step 3 (tier-b-systems)
+
 - 19:35 `feat` tier-b-systems (Saga 4 step 3): `ret systems`, the synthetic-system experiment in Tier B on trajectories Tier A writes, every random draw reproduced from Systems' generator; equal to Tier A in f64 (all 56 scores of the gas to 1.6e-10; the printed table Tier A's line for line), Metal f32 within 2.4e-3, mutation-checked; fixtures/scores.xtl writes Tier A's unrounded table; the gas experiment takes 0.84 s against X_eTaL's 158 s
 
 - 08:19 `chore` complete Saga 4 step 2 (collisions)

@@ -1,0 +1,11 @@
+{
+  "task_type": "experiments",
+  "state": {
+    "number": 3,
+    "step": "tier-b-systems"
+  },
+  "action": "Tests first (generator, split, init, baselines, scores, CLI table vs recorded output); Tier A fixture of unrounded scores; mutation checks; timed CPU and Metal; gate; just warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-05T19:35:52"
+}
