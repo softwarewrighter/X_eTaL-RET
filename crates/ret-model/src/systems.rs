@@ -101,7 +101,7 @@ impl Stack {
     }
 
     /// Steps `from .. from + len` of every trajectory, as rows.
-    fn window(&self, from: usize, len: usize) -> Vec<f64> {
+    pub(crate) fn window(&self, from: usize, len: usize) -> Vec<f64> {
         (0..self.n)
             .flat_map(|i| {
                 let a = (i * self.t + from) * self.k;
@@ -111,22 +111,22 @@ impl Stack {
     }
 
     /// Every (current, next) pair as rows: (r_t, r_(t+1)).
-    fn pairs(&self) -> (Vec<f64>, Vec<f64>) {
+    pub(crate) fn pairs(&self) -> (Vec<f64>, Vec<f64>) {
         (self.window(0, self.t - 1), self.window(1, self.t - 1))
     }
 
-    fn tensor(&self, dev: &Device, dtype: DType) -> Result<Tensor> {
+    pub(crate) fn tensor(&self, dev: &Device, dtype: DType) -> Result<Tensor> {
         tensor(&self.data, &[self.n, self.t, self.k], dev, dtype)
     }
 }
 
-fn tensor(v: &[f64], shape: &[usize], dev: &Device, dtype: DType) -> Result<Tensor> {
+pub(crate) fn tensor(v: &[f64], shape: &[usize], dev: &Device, dtype: DType) -> Result<Tensor> {
     Ok(Tensor::from_vec(v.to_vec(), shape, &Device::Cpu)?
         .to_dtype(dtype)?
         .to_device(dev)?)
 }
 
-fn host(t: &Tensor) -> Result<Vec<f64>> {
+pub(crate) fn host(t: &Tensor) -> Result<Vec<f64>> {
     Ok(t.to_device(&Device::Cpu)?
         .to_dtype(DType::F64)?
         .flatten_all()?
@@ -156,7 +156,7 @@ pub fn r2(p: &[f64], y: &[f64], k: usize) -> f64 {
 }
 
 /// Column means of rows of `k`.
-fn means(x: &[f64], k: usize) -> Vec<f64> {
+pub(crate) fn means(x: &[f64], k: usize) -> Vec<f64> {
     let rows = x.len() / k;
     let mut m = vec![0.0; k];
     for r in x.chunks(k) {
@@ -483,7 +483,7 @@ impl Reference {
         }
     }
 
-    fn label(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
             Reference::None => "",
             Reference::Squares => "squared states",

@@ -6,6 +6,7 @@ mod compare;
 mod phases;
 mod replicate;
 mod rollout;
+mod sweep;
 mod systems;
 mod train;
 
@@ -109,6 +110,15 @@ enum Command {
     /// effective rank, total variance). Defaults: experiments/gas/main.xtl's
     /// settings; in f64 on the CPU it prints Tier A's table.
     Systems(Box<SystemsArgs>),
+    /// The synthetic-system experiment at a size Tier B allows, from a
+    /// settings file (experiments/collisions/settings.json): RET at several
+    /// K and seeds against the baselines, closure by a width sweep chosen on
+    /// validation, rollout beside no change, probes with the ridge chosen on
+    /// validation, the collapse watch; a JSON record per system.
+    Sweep {
+        /// The settings file.
+        settings: PathBuf,
+    },
     /// The planted-boundary contrast of every story in a trace with
     /// boundaries (hidden states, or macrostates from `ret encode`).
     Boundary {
@@ -565,6 +575,7 @@ fn main() -> anyhow::Result<()> {
         Command::Compare { trace, phases, out } => {
             compare::run(&trace, phases.as_deref(), out.as_deref())?
         }
+        Command::Sweep { settings } => sweep::run(&settings)?,
         Command::Systems(a) => systems::run(&systems::Options {
             dir: &a.dir,
             targets: &a.targets,

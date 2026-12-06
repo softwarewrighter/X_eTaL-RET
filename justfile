@@ -95,6 +95,14 @@ fixtures:
 fixtures-scores:
     scripts/xt run fixtures/scores.xtl
 
+# The collision experiment's data in text form into work/systems/ (Tier A; deterministic)
+collisions-data:
+    scripts/xt run experiments/collisions/write.xtl
+
+# The collision experiment in Tier B, recorded into runs/collisions/ (experiments/collisions/README.md)
+collisions:
+    cargo run --quiet --release -p ret-cli -- sweep experiments/collisions/settings.json
+
 # The synthetic-system experiment in Tier B on a text trace: just systems fixtures/chain --preset chain --targets mode_energies
 systems dir *ARGS:
     cargo run --quiet --release -p ret-cli $( [ "$(uname -s)" = Darwin ] && echo --features metal ) -- systems {{dir}} {{ARGS}}

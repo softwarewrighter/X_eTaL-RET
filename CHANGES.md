@@ -23,6 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-05
 
+- 20:00 `feat` collision experiment's settings, data and tools, before the first number (Saga 4 step 4): experiments/collisions/settings.json and README (16 disks, D 64, 100 trajectories of 120 steps; K 4, 8, 16; RET seeds 1 to 3; closure widths chosen on validation; ridge chosen on validation; rollout beside no change; the gas without collisions as the control); write.xtl (Tier A data); `ret sweep` and ret_model::sweep, equal to Tier A's scores with Tier A's settings, mutation-checked
+
 - 19:35 `chore` complete Saga 4 step 3 (tier-b-systems)
 
 - 19:35 `feat` tier-b-systems (Saga 4 step 3): `ret systems`, the synthetic-system experiment in Tier B on trajectories Tier A writes, every random draw reproduced from Systems' generator; equal to Tier A in f64 (all 56 scores of the gas to 1.6e-10; the printed table Tier A's line for line), Metal f32 within 2.4e-3, mutation-checked; fixtures/scores.xtl writes Tier A's unrounded table; the gas experiment takes 0.84 s against X_eTaL's 158 s

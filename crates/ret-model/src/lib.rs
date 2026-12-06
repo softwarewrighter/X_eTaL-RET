@@ -19,6 +19,7 @@ pub mod optim;
 pub mod params;
 pub mod pca;
 pub mod rollout;
+pub mod sweep;
 pub mod systems;
 pub mod train;
 pub mod trainer;

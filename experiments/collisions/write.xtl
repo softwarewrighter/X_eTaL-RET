@@ -1,0 +1,39 @@
+#!/usr/bin/env xetal
+# The collision experiment's data (experiments/collisions/README.md):
+# the gas of colliding disks and, as the control, the same gas without
+# collisions, from the same starts and heating, written in Trace's text
+# form for `ret sweep` (Tier B). Run from the repository's root with
+# "just collisions-data" (writes work/systems/disks and
+# work/systems/gas; deterministic).
+#
+# 100 trajectories of 16 particles (D = 64), 120 steps of 0.01, velocity
+# components uniform in (-1, 1), each trajectory heated or cooled at its
+# own constant rate per step, uniform in (0.995, 1.005) (seed 500), so
+# its temperature changes over time; starts from seeds 3001 to 3100.
+# Disks have radius 0.08. Targets per step: temperature (the mean kinetic
+# energy per particle; the total energy is 16 times it, the gas having
+# no potential energy), momentum (px, py), pressure (the wall impulse
+# over the walls' length and the step) and, for the disks, collisions.
+"tr:" u_se< "Trace"
+"sy:" u_se< "Systems"
+(n, steps, dt, speed, r) := (16, 120, 0.01, 1.0, 0.08)
+rates := 0.995 + 0.01 * 100 sy:u_niform 500
+heats := o_\ (steps c_at 100) r_eshape rates
+seeds := 3000 + r_ange 100
+u:t_argets := { (dir, hs, js) ->
+  temp := (100 c_at steps c_at 1) r_eshape m_ix '{ i -> sy:t_emperature i s_elect hs } m_ap r_ange 100
+  mom := m_ix '{ i -> sy:m_omentum i s_elect hs } m_ap r_ange 100
+  pres := (100 c_at steps c_at 1) r_eshape dt sy:p_ressure js
+  dir tr:w_riteAll ("hidden" "temperature" "momentum" "pressure", (e_nclose hs) c_at (e_nclose temp) c_at (e_nclose mom) c_at e_nclose pres)
+}
+(hd, jd, cd) := sy:d_iskBatch (n, r, steps, dt, speed, heats, seeds)
+d := "work/systems/disks"
+nd := u:t_argets (d, hd, jd)
+nc := d tr:w_riteAll (1 r_eshape e_nclose "collisions", 1 r_eshape e_nclose (100 c_at steps c_at 1) r_eshape f_loat cd)
+"disks: " c_at (f_ormat nd + nc) c_at " characters; collisions per disk per step " c_at f_ormat (f_loat '+ r_/ r_avel cd) / f_loat 100 * steps * n
+"disks meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET experiments/collisions/write.xtl" "system systems/disks" "trajectories 100" "steps 120" "hidden_dim 64" "particles 16" "radius 0.08" "dt 0.01" "speed 1.0" "heat_rates seed 500, uniform 0.995 to 1.005" "seeds 3001 to 3100" "precision float64") []N_PUT d c_at "/meta.txt"
+(hg, jg) := sy:g_asBatch (n, steps, dt, speed, heats, seeds)
+g := "work/systems/gas"
+ng := u:t_argets (g, hg, jg)
+"gas: " c_at (f_ormat ng) c_at " characters"
+"gas meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET experiments/collisions/write.xtl" "system systems/gas" "trajectories 100" "steps 120" "hidden_dim 64" "particles 16" "dt 0.01" "speed 1.0" "heat_rates seed 500, uniform 0.995 to 1.005" "seeds 3001 to 3100" "precision float64") []N_PUT g c_at "/meta.txt"
