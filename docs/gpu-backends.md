@@ -184,11 +184,20 @@ when present, `Want::Cpu` for parity runs.
 | Tier B against the paper's own code (fixtures/reference/depth0, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 2.6e-16, 2.3e-16, 9.1e-16 |
 | Tier B's transformer encoder (depth 1, 2 heads, rotary) against the paper's (fixtures/reference/depth1, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 5.8e-16, 2.4e-16, 1.3e-15 |
 | ... on Metal: macrostates | f32 | 1e-5 | 1.6e-7 |
+| The gas experiment (`ret systems`; fixtures/scores/gas, from experiments/gas/main.xtl's protocol): split and initial model from Systems' generator | f64, CPU | exact | equal |
+| ... every baseline's fit: PCA, random projection, average then PCA, linear autoencoder | f64, CPU | 1e-9 | 6.0e-15 at most (the projection exactly equal) |
+| ... RET's training log and macrostates | f64, CPU | 1e-9 | 5.3e-15, 5.1e-14 |
+| ... all 56 scores (7 representations by 8), absolute | f64, CPU | 1e-9 | 1.6e-10 (a probe whose value is -151; 3.8e-14 at most in RET's row) |
+| ... on Metal: all 56 scores, absolute | f32 | 1e-2 | 2.4e-3 (RET's row, trained in f32; 4.6e-6 at most in the others) |
+| ... on Metal: RET's macrostates | f32 | none set | 2.8e-3 |
 
-`just parity` runs these (`crates/ret-model/tests/parity.rs`) and prints
-the numbers. Tier A's training of both fixtures takes about 27 seconds
+`just parity` runs these (`crates/ret-model/tests/parity.rs` and
+`crates/ret-model/tests/systems.rs`) and prints the numbers. Tier A's training of both fixtures takes about 27 seconds
 in X_eTaL; the same 2 x 150 steps take a fraction of a second in Tier B
-on the CPU.
+on the CPU. The gas experiment (seven representations trained
+and scored) takes 158 s in X_eTaL and 0.84 s in Tier B on the CPU
+(f64); on Metal (f32) 7.2 s, slower at this size than the CPU, each of
+its thousands of small steps paying the GPU's dispatch cost.
 
 Later steps add rows: the GPT-NeoX forward against the reference
 environment, the paper's encoder, training runs on Metal and CUDA.

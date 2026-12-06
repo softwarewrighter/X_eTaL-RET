@@ -20,6 +20,15 @@ just test-experiments          # check every recorded output (several minutes)
 just bless-experiments gas     # record new outputs (review the diff!; each program runs twice)
 ```
 
+The same experiment runs natively, Tier B on the trajectories Tier A
+writes, with every random draw as Tier A's: in f64 on the CPU it prints
+the same table in under a second (`crates/ret-cli/tests/systems.rs`
+checks the gas's line for line and the chain's columns):
+
+```bash
+just systems fixtures/chain --preset chain --targets mode_energies
+```
+
 They are kept small because X_eTaL's matrix product is slow (ask X1 in
 [docs/xetal-asks.md](../docs/xetal-asks.md)), and they are not part of
 the default gate.

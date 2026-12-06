@@ -91,6 +91,14 @@ bless-experiments *SYSTEMS:
 fixtures:
     scripts/xt run fixtures/make.xtl
 
+# Write Tier A's unrounded scores of the gas experiment into fixtures/scores/gas (deterministic; about 3 minutes)
+fixtures-scores:
+    scripts/xt run fixtures/scores.xtl
+
+# The synthetic-system experiment in Tier B on a text trace: just systems fixtures/chain --preset chain --targets mode_energies
+systems dir *ARGS:
+    cargo run --quiet --release -p ret-cli $( [ "$(uname -s)" = Darwin ] && echo --features metal ) -- systems {{dir}} {{ARGS}}
+
 # Build the native tools (crates/), with Metal on a Mac: just build [--release]
 build *ARGS:
     cargo build {{ARGS}} $( [ "$(uname -s)" = Darwin ] && echo --features ret-backend/metal,ret-model/metal,ret-capture/metal,ret-cli/metal )
@@ -105,7 +113,7 @@ test-web:
 
 # Tier B against Tier A on the fixtures (f64 CPU to 1e-9; Metal f32 measured), with the numbers
 parity:
-    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity -- --nocapture --test-threads 1
+    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity --test systems -- --nocapture --test-threads 1
 
 # The backend's measurements (gradients against finite differences, Metal against CPU, matmul speed)
 capabilities:

@@ -98,6 +98,7 @@ just build                 # the native tools (with Metal on a Mac)
 just test-rust             # fmt, clippy -D warnings, tests on CPU and Metal
 just capabilities          # the backend's measurements: gradients, Metal against CPU, matmul speed
 just parity                # Tier B against Tier A on the fixtures: f64 to 1e-9, Metal f32 measured
+just systems fixtures/chain --preset chain --targets mode_energies   # a synthetic-system experiment in Tier B: RET against the baselines, scored as Tier A scores them
 just prepare-data pile-run # the Pythia run's 192,500 Pile chunks (downloads from the Hugging Face hub)
 just train                 # the paper's Pythia-160M RET run on the GPU, Pythia's states extracted in the loop (hours)
 just replicate             # the paper's closure and boundary numbers from the trained runs (hours)
@@ -109,6 +110,16 @@ just phases                # phases as the paper's code finds them: 64 clusters 
 just two-responses         # four responses to one question (written here) compared pair by pair, recorded in runs/two-responses/ (docs/experiments.md section 4)
 just rollout               # the trained predictors rolled out on the planted stories, recorded in runs/rollout/ and drawn (docs/experiments.md section 3)
 ```
+
+`ret systems` runs the synthetic-system experiments
+([experiments/](experiments/README.md)) natively on trajectories Tier A
+wrote in text form: RET, PCA, a random projection, a causal average, a
+linear autoencoder, the raw states and a reference (squares or pairwise
+products), each scored for closure, rollout, a probe per target,
+effective rank and total variance. Every random draw follows Systems'
+generator, so in f64 on the CPU it prints the table Tier A records,
+about 190 times faster (0.84 s against 158 s for the gas);
+`--out` keeps the unrounded scores as JSON.
 
 `ret train` writes a run directory: `meta.json` (settings, model, data,
 device, time and memory), `log.jsonl` (a line per step), `eval.jsonl`

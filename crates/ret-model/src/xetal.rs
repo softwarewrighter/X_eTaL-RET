@@ -1,0 +1,169 @@
+//! Tier A's random draws, reproduced: every random number in the
+//! synthetic experiments comes from Systems' `sy:u_niform` (Park and
+//! Miller's minimal standard generator, pure in its seed), so Tier B
+//! draws the same split, the same initial models and the same random
+//! projection without reading them from Tier A.
+
+use anyhow::{Result, bail};
+use candle_core::{DType, Device, Tensor};
+
+use crate::params::{NAMES, Params};
+
+/// The generator's modulus, 2^31 - 1.
+const M: i64 = 2_147_483_647;
+
+/// `n sy:u_niform seed`: `n` values in (0, 1), `s <- 16807 s mod
+/// (2^31 - 1)` from `seed` (1 to 2^31 - 2), each `s / (2^31 - 1)`.
+pub fn uniform(n: usize, seed: i64) -> Result<Vec<f64>> {
+    if !(1..M).contains(&seed) {
+        bail!("a seed is from 1 to 2147483646, got {seed}");
+    }
+    let mut s = seed;
+    Ok((0..n)
+        .map(|_| {
+            s = 16807 * s % M;
+            s as f64 / M as f64
+        })
+        .collect())
+}
+
+/// `g_rade v`: the positions (from 1) that sort `v` ascending, ties in
+/// order.
+fn grade(v: &[f64]) -> Vec<usize> {
+    let mut p: Vec<usize> = (1..=v.len()).collect();
+    p.sort_by(|&a, &b| v[a - 1].total_cmp(&v[b - 1]));
+    p
+}
+
+/// `(n, fval, ftest) cl:s_plit seed`: trajectories 1 to `n` split at
+/// random into training, validation and test sets (each sorted):
+/// `floor(fval n)` and `floor(ftest n)`, at least 1 each, the rest
+/// training.
+pub fn split(
+    n: usize,
+    fval: f64,
+    ftest: f64,
+    seed: i64,
+) -> Result<(Vec<usize>, Vec<usize>, Vec<usize>)> {
+    let p = grade(&uniform(n, seed)?);
+    let nv = ((fval * n as f64).floor() as usize).max(1);
+    let nt = ((ftest * n as f64).floor() as usize).max(1);
+    if n <= nv + nt {
+        bail!("splitting {n} trajectories leaves none for training");
+    }
+    let sorted = |s: &[usize]| {
+        let mut v = s.to_vec();
+        v.sort_unstable();
+        v
+    };
+    Ok((
+        sorted(&p[nv + nt..]),
+        sorted(&p[..nv]),
+        sorted(&p[nv..nv + nt]),
+    ))
+}
+
+/// `n bl:g_aussian seed`: `n` standard normal values by Box-Muller from
+/// `2n` uniform ones, `sqrt(-2 log u_i) cos(2 pi u_(n+i))`.
+pub fn gaussian(n: usize, seed: i64) -> Result<Vec<f64>> {
+    let u = uniform(2 * n, seed)?;
+    Ok((0..n)
+        .map(|i| (-2.0 * u[i].ln()).sqrt() * (2.0 * (std::f64::consts::PI * u[n + i])).cos())
+        .collect())
+}
+
+/// `(d, k, h) rt:i_nit seed`: a depth-0 model (encoder and predictor) as
+/// Tier A starts it: from one stream of the generator, each dense
+/// layer's weight then bias uniform in `+-1/sqrt(fan_in)` (encoder, then
+/// the predictor's three), every LayerNorm scale 1 and shift 0.
+pub fn init(d: usize, k: usize, h: usize, seed: i64, dev: &Device, dtype: DType) -> Result<Params> {
+    if d < 1 || k < 1 || h < 1 {
+        bail!("sizes must be at least 1, got {d} {k} {h}");
+    }
+    let u = uniform(k * d + k + h * k + h + h * h + h + k * h + k, seed)?;
+    let mut at = 0;
+    let mut dense = |o: usize, i: usize| {
+        let a = 1.0 / (i as f64).sqrt();
+        let mut draw = |n: usize| {
+            let v: Vec<f64> = u[at..at + n].iter().map(|x| a * (2.0 * x - 1.0)).collect();
+            at += n;
+            v
+        };
+        let w = draw(o * i);
+        (w, draw(o))
+    };
+    let (we, be) = dense(k, d);
+    let (w1, b1) = dense(h, k);
+    let (w2, b2) = dense(h, h);
+    let (w3, b3) = dense(k, h);
+    let ones = |n: usize| vec![1.0; n];
+    let zeros = |n: usize| vec![0.0; n];
+    let arrays: [(Vec<f64>, Vec<usize>); 14] = [
+        (we, vec![k, d]),
+        (be, vec![k]),
+        (ones(k), vec![k]),
+        (zeros(k), vec![k]),
+        (w1, vec![h, k]),
+        (b1, vec![h]),
+        (ones(h), vec![h]),
+        (zeros(h), vec![h]),
+        (w2, vec![h, h]),
+        (b2, vec![h]),
+        (ones(h), vec![h]),
+        (zeros(h), vec![h]),
+        (w3, vec![k, h]),
+        (b3, vec![k]),
+    ];
+    let tensors = arrays
+        .into_iter()
+        .map(|(v, s)| {
+            Ok(Tensor::from_vec(v, s, &Device::Cpu)?
+                .to_dtype(dtype)?
+                .to_device(dev)?)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(Params {
+        names: NAMES.iter().map(|n| n.to_string()).collect(),
+        tensors,
+        heads: 1,
+    })
+}
+
+/// The fresh predictor of Closure's `f_it`: the predictor of
+/// `(k, k, width) rt:i_nit seed`.
+pub fn predictor(k: usize, width: usize, seed: i64, dev: &Device, dtype: DType) -> Result<Params> {
+    let m = init(k, k, width, seed, dev, dtype)?;
+    Ok(Params {
+        names: m.names[4..].to_vec(),
+        tensors: m.tensors[4..].to_vec(),
+        heads: 1,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grade_is_ascending_and_stable() {
+        assert_eq!(grade(&[0.5, 0.1, 0.5, 0.0]), vec![4, 2, 1, 3]);
+    }
+
+    #[test]
+    fn the_predictor_follows_an_encoder_of_k() {
+        let m = init(3, 3, 5, 7, &Device::Cpu, DType::F64).unwrap();
+        let p = predictor(3, 5, 7, &Device::Cpu, DType::F64).unwrap();
+        assert_eq!(p.names[0], "predictor.net.0.weight");
+        let a = m.tensors[4]
+            .flatten_all()
+            .unwrap()
+            .to_vec1::<f64>()
+            .unwrap();
+        let b = p.tensors[0]
+            .flatten_all()
+            .unwrap()
+            .to_vec1::<f64>()
+            .unwrap();
+        assert_eq!(a, b);
+    }
+}

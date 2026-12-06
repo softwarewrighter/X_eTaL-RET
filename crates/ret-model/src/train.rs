@@ -9,7 +9,7 @@ use crate::trainer::Trainer;
 
 /// Training settings, Tier A's `(steps, lr, wd, warmup, floor, clip, m0,
 /// m, u)`.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Config {
     /// Optimizer steps.
     pub steps: usize,

@@ -268,6 +268,7 @@ between that and caching a subset (a few GiB fits every machine here).
 | --------- | ------ |
 | `fixtures/gas/` | `hidden` [20, 30, 24], `macrostates` [20, 30, 8], `temperature`, `momentum`, `wall_impulse`, the three splits, `training_log`, `model/` and `teacher/` (RET trained as in experiments/gas/main.xtl), `init/` (the model before training), `grad/` (Tier A's `loss` and every parameter's gradient for `model/` and `teacher/` on the training trajectories), `steps3/` and `steps3_teacher/` (after 3 steps of the same configuration), `meta.txt` |
 | `fixtures/chain/` | `hidden` [20, 40, 8], `macrostates` [20, 40, 4], `mode_energies`, the splits, `training_log`, `model/`, `teacher/`, `init/`, `grad/`, `steps3/`, `steps3_teacher/`, `meta.txt` |
+| `fixtures/scores/gas/` | arrays alone, not a trace (`fixtures/scores.xtl`, `just fixtures-scores`): Tier A's unrounded `scores` [7, 8] of experiments/gas/main.xtl (a row per representation; closure, rollout 3, four probes, effective rank, total variance), the `density` it probes, and what each baseline fitted: `pca_mean`, `pca_components`, `projection`, `smooth_mean`, `smooth_components`, `ae_weight`, `ae_bias`, `ae_error`; `meta.txt` |
 
 `fixtures/reference/` holds fixtures from the RET paper's own code
 (reference/python, `just reference-fixtures`): `pythia/` (Pythia-160M's

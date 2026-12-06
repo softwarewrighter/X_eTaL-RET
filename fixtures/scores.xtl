@@ -1,0 +1,58 @@
+#!/usr/bin/env xetal
+# Fixtures: Tier A's scores of the gas experiment (experiments/gas/main.xtl,
+# the same data, split, settings and seeds as fixtures/gas), unrounded,
+# with what each baseline fitted, for the native `ret systems` command's
+# parity test (crates/ret-model/tests/systems.rs). Writes
+# fixtures/scores/gas/: density (the 2 by 2 density the experiment
+# probes, not in fixtures/gas), pca_mean and pca_components, projection
+# (the random projection), smooth_mean and smooth_components (the PCA of
+# the causal average over 4 steps), ae_weight and ae_bias (the linear
+# autoencoder's encoder), ae_error (its final reconstruction error), and
+# scores: a row per representation (RET, PCA, random projection,
+# average then PCA, autoencoder, raw states, squared states), the
+# columns closure, rollout 3, probe temperature, probe momentum, probe
+# wall impulse, probe density, effective rank, total variance. Run from
+# the repository's root with "just fixtures-scores" (about 3 minutes);
+# deterministic, so running it again changes nothing.
+"tr:" u_se< "Trace"
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+### Data (as fixtures/make.xtl and experiments/gas/main.xtl)
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, js) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+u:p_er := { f_ -> m_ix '{ i -> f_ i s_elect hs } m_ap r_ange 20 }
+temp := (20 30 1) r_eshape u:p_er 'sy:t_emperature
+mom := u:p_er 'sy:m_omentum
+imp := (20 30 1) r_eshape js
+dens := u:p_er '{ m -> 2 sy:d_ensity m }
+### Representations
+((enc, pred), _, log) := (((24, 8, 16) rt:i_nit 1), (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain tr s_elect hs
+ret := enc rt:m_acrostates hs
+(pm, pv) := 8 bl:p_ca tr s_elect hs
+pca := (pm, pv) bl:p_roject hs
+proj := (24, 8) bl:r_andomProjection 5
+rnd := proj bl:a_pply hs
+sm := 4 bl:s_mooth hs
+(sm1, sv) := 8 bl:p_ca tr s_elect sm
+avg := (sm1, sv) bl:p_roject sm
+((we, be), aerr) := (8, 300, 0.02, 1) bl:a_utoencoder tr s_elect hs
+ae := rt:l_inear (hs, we, be)
+sq := hs * hs
+### Scores, unrounded
+u:p_r := { (r, y) ->
+  (_, s) := ((tr s_elect r, tr s_elect y), (te s_elect r, te s_elect y)) cl:p_robe 0.000001
+  s
+}
+u:s_cores := { r ->
+  ev := (16, 200, 0.01, 20, 1, 3, 0.000001) cl:e_valuate (r, temp, (tr, va, te))
+  (2 t_ake ev) c_at (3 s_elect ev) c_at (u:p_r (r, mom)) c_at (u:p_r (r, imp)) c_at (u:p_r (r, dens)) c_at 3 d_rop ev
+}
+scores := (7 8) r_eshape (u:s_cores ret) c_at (u:s_cores pca) c_at (u:s_cores rnd) c_at (u:s_cores avg) c_at (u:s_cores ae) c_at (u:s_cores hs) c_at u:s_cores sq
+d := "fixtures/scores/gas"
+n := d tr:w_riteAll ("density" "pca_mean" "pca_components" "projection" "smooth_mean" "smooth_components" "ae_weight" "ae_bias" "ae_error" "scores", (e_nclose dens) c_at (e_nclose pm) c_at (e_nclose pv) c_at (e_nclose proj) c_at (e_nclose sm1) c_at (e_nclose sv) c_at (e_nclose we) c_at (e_nclose be) c_at (e_nclose 1 r_eshape aerr) c_at e_nclose scores)
+"scores: " c_at (f_ormat n) c_at " characters"
+"meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET fixtures/scores.xtl" "system systems/gas, as fixtures/gas" "rows RET, PCA, random projection, average 4 then PCA, linear autoencoder, raw states, squared states" "columns closure, rollout 3, probe temperature, probe momentum, probe wall impulse, probe density, effective rank, total variance" "closure width 16, steps 200, lr 0.01, every 20, seed 1, horizon 3, ridge 0.000001" "k 8" "projection seed 5" "smooth 4" "autoencoder steps 300, lr 0.02, seed 1" "precision float64") []N_PUT d c_at "/meta.txt"

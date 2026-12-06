@@ -1,0 +1,12 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET fixtures/scores.xtl
+system systems/gas, as fixtures/gas
+rows RET, PCA, random projection, average 4 then PCA, linear autoencoder, raw states, squared states
+columns closure, rollout 3, probe temperature, probe momentum, probe wall impulse, probe density, effective rank, total variance
+closure width 16, steps 200, lr 0.01, every 20, seed 1, horizon 3, ridge 0.000001
+k 8
+projection seed 5
+smooth 4
+autoencoder steps 300, lr 0.02, seed 1
+precision float64

@@ -69,6 +69,15 @@ Largest difference over largest magnitude, on the fixtures.
 | Macrostates, Metal f32 | 2.2e-7 | 3.5e-7 |
 | 150-step loss curve, Metal f32 | 1.5e-4 | 2.1e-5 |
 
+| The whole synthetic-system experiment (`ret systems`; crates/ret-model/tests/systems.rs, crates/ret-cli/tests/systems.rs) against Tier A's | Number |
+| ------------------------------------------------------------------------------ | ------ |
+| The split, RET's initial model, the random projection (Systems' generator reproduced) | equal, exactly |
+| Each baseline's fit (PCA, average then PCA, linear autoencoder), f64 CPU, gas | 6.0e-15 at most |
+| RET's training log and macrostates, f64 CPU, gas | 5.3e-15, 5.1e-14 |
+| The score table (7 representations by 8 scores; fixtures/scores/gas), largest absolute difference, f64 CPU | 1.6e-10; the printed table is Tier A's recorded one line for line (gas), and every column it computes of the chain's |
+| The same table, Metal f32 | 2.4e-3, in RET's row (RET trained in f32); 4.6e-6 at most in the others |
+| Three mutations of the protocol (the probe's bias penalized, the last closure fit kept instead of the best, the causal average's window off by one) | each fails the tests |
+
 | Against the paper's own code (fixtures/reference) | Number |
 | ------------------------------------------------- | ------ |
 | Tier B's depth-0 model against the reference encoder and predictor at depth 0 (float64): macrostates, loss, gradients | 2.6e-16, 2.3e-16, 9.1e-16: Tier A is the authors' model at depth 0 |
@@ -336,6 +345,7 @@ the longer run was added after the first result.
 | One Tier A training step, rotator size (160 rows, 478 parameters) | about 26 ms |
 | One experiment program (several models trained and scored) | about 2.5 minutes |
 | Training both fixtures, 150 steps each | X_eTaL about 27 s; Tier B a fraction of a second on the CPU |
+| The gas experiment (7 representations trained and scored; experiments/gas/main.xtl, `ret systems`) | X_eTaL 158 s; Tier B 0.84 s on the CPU (f64), 7.2 s on Metal (f32: slower than the CPU at this size); M1 Ultra |
 | The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |

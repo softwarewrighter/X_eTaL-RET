@@ -6,6 +6,7 @@ mod compare;
 mod phases;
 mod replicate;
 mod rollout;
+mod systems;
 mod train;
 
 use std::path::{Path, PathBuf};
@@ -101,6 +102,13 @@ enum Command {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+    /// The synthetic-system experiment on trajectories in text form (Tier
+    /// A writes them): RET against PCA, a random projection, a causal
+    /// average, a linear autoencoder and the raw states, each scored as
+    /// Tier A's Closure scores it (closure, rollout, a probe per target,
+    /// effective rank, total variance). Defaults: experiments/gas/main.xtl's
+    /// settings; in f64 on the CPU it prints Tier A's table.
+    Systems(Box<SystemsArgs>),
     /// The planted-boundary contrast of every story in a trace with
     /// boundaries (hidden states, or macrostates from `ret encode`).
     Boundary {
@@ -110,6 +118,33 @@ enum Command {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+}
+
+#[derive(clap::Args)]
+struct SystemsArgs {
+    /// The trace directory in text form: hidden.txt [N, T, D] and the targets.
+    dir: PathBuf,
+    /// Arrays of the trace to probe for, each [N, T, m], comma-separated.
+    #[arg(long, value_delimiter = ',')]
+    targets: Vec<String>,
+    /// The settings to start from: gas (experiments/gas/main.xtl) or chain.
+    #[arg(long, default_value = "gas")]
+    preset: String,
+    /// Dimensions of every reduced representation (gas 8, chain 4).
+    #[arg(long)]
+    k: Option<usize>,
+    /// The reference beside the raw states: none, squares or products.
+    #[arg(long)]
+    reference: Option<String>,
+    /// RET's training steps (150).
+    #[arg(long)]
+    train_steps: Option<usize>,
+    /// cpu (f64), metal or best (f32 on a GPU).
+    #[arg(long, default_value = "cpu")]
+    device: String,
+    /// Write the unrounded scores as JSON here.
+    #[arg(long)]
+    out: Option<PathBuf>,
 }
 
 #[derive(clap::Args)]
@@ -530,6 +565,16 @@ fn main() -> anyhow::Result<()> {
         Command::Compare { trace, phases, out } => {
             compare::run(&trace, phases.as_deref(), out.as_deref())?
         }
+        Command::Systems(a) => systems::run(&systems::Options {
+            dir: &a.dir,
+            targets: &a.targets,
+            preset: &a.preset,
+            k: a.k,
+            reference: a.reference.as_deref(),
+            train_steps: a.train_steps,
+            device: &a.device,
+            out: a.out,
+        })?,
         Command::Boundary { trace, out } => replicate::boundary(&trace, out.as_deref())?,
         Command::Phases(PhasesCommand::Fit {
             traces,
