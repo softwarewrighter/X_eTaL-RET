@@ -1,0 +1,11 @@
+{
+  "task_type": "experiments",
+  "state": {
+    "number": 6,
+    "step": "validated-probes"
+  },
+  "action": "TDD in Closure and ret-model, parity test vs Tier A fixtures, Tier A revisit programs with reg-rs baselines, ret sweep runs, reading rules applied by script on unrounded records, docs and site data, headless page check",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-06T14:16:35"
+}

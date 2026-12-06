@@ -1,6 +1,6 @@
 number = 6
 slug = "validated-probes"
-status = "in-progress"
+status = "completed"
 description = """
 Saga 4 step 6 (experiments): validated-probes. Host: super.
 
@@ -8,5 +8,6 @@ Probes that cann..."""
 role = "production"
 context_files = []
 created_at = "2026-12-04T19:22:49"
+completed_at = "2026-12-06T14:16:35"
 task_type = "experiments"
-commits = []
+commits = ["4e336afe8f9862220b6be86058738d98c3b73e0d"]
