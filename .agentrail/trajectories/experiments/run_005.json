@@ -1,0 +1,11 @@
+{
+  "task_type": "experiments",
+  "state": {
+    "number": 5,
+    "step": "mlp-encoder"
+  },
+  "action": "TDD in X_eTaL (tests/mlp.xtl, mutations), Tier B parity fixtures (fixtures/mlp.xtl, tests/mlp.rs), ret sweep encoder settings, recorded run with a copied binary, scratchpad analysis scripts applying the fixed reading rules on unrounded records, site_data.py and charts.js, headless Chrome check on 127.0.0.1, just gate, just warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-06T10:05:26"
+}
