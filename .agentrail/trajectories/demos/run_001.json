@@ -1,0 +1,11 @@
+{
+  "task_type": "demos",
+  "state": {
+    "number": 1,
+    "step": "demos-layout"
+  },
+  "action": "Adapted sibling test-demos.sh; wrote demos iteratively, checking every printed number against hand calculation; replaced a 48 s network fit with a hand linear rollout; corrected two wrong comments against the output; gate and warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-07T13:50:58"
+}

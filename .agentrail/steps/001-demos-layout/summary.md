@@ -1,0 +1,1 @@
+demos/ layout with just demos, test-demos (in gate), bless-demos; demos 01 micro-macro, 02 oscillator-chain, 03 closure, each under 1 s, baselines recorded after review; test-demos red then green, mutation caught; demos/README.md, README, results speed row, plan row; demo 02 wording corrected (linear chain: mode energies conserved).
