@@ -1,0 +1,11 @@
+{
+  "task_type": "demos",
+  "state": {
+    "number": 2,
+    "step": "demos-ret"
+  },
+  "action": "Read Ret source, wrote demos iteratively in X_eTaL, compared hand computations with library calls, bless-demos after review, gate and warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-07T14:22:36"
+}

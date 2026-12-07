@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-07
 
+- 14:22 `chore` complete Saga 5 step 2 (demos-ret)
 - 14:19 `demo` demos 04 encoder, 05 predictor-ema, 06 training (Saga 5 step 2): the depth-0 encoder by hand, causality and why K is at least 3; the loss, one gradient step and one EMA update by hand; RET trained on the gas with the loss beside a constant predictor's and the collapse watch; baselines recorded after review; demos/README.md, README, results.md speed row, plan row
 - 13:50 `chore` complete Saga 5 step 1 (demos-layout)
 - 13:48 `demo` the numbered demos begin (Saga 5 step 1): demos/ with 01 micro-macro, 02 oscillator-chain, 03 closure, each recorded as a reg-rs baseline in demos/baselines/; just demos, just test-demos (in the gate), just bless-demos (scripts/test-demos.sh, adapted from X_eTaL-tensors'); demos/README.md, README, results.md's speed row, the plan (demo 02's description corrected: a linear chain's mode energies are each conserved, not exchanged)

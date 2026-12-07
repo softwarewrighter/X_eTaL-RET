@@ -1,0 +1,1 @@
+Demos 04 encoder, 05 predictor-ema, 06 training written, every printed number checked (hand computations equal Ret's), three wrong comments corrected from output, baselines recorded; 06 takes ~18 s (training); docs, plan row, results speed row.
