@@ -216,9 +216,9 @@ web-smoke:
 pages:
     scripts/pages.py
 
-# Build the site and serve it at http://localhost:8000/X_eTaL-RET/ (the base the live explorer is built for)
+# Build the site and serve it at http://localhost:4148/X_eTaL-RET/ (the base the live explorer is built for)
 serve-pages: pages
-    d="$(mktemp -d)" && ln -s "$PWD/pages" "$d/X_eTaL-RET" && cd "$d" && echo "http://localhost:8000/X_eTaL-RET/" && uv run --no-project python3 -m http.server 8000 --bind 127.0.0.1
+    d="$(mktemp -d)" && ln -s "$PWD/pages" "$d/X_eTaL-RET" && cd "$d" && echo "http://localhost:4148/X_eTaL-RET/" && uv run --no-project python3 -m http.server 4148 --bind 127.0.0.1
 
 # American spellings only: every tracked file we own, British forms flagged
 spelling:

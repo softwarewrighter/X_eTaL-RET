@@ -197,7 +197,7 @@ just test-web              # fmt, no warnings, clippy, the tests, the wasm32 bui
 just site-traces           # export the explorer's traces, raw and RET at depth 1 and 0 (needs work/traces and Pythia's tokenizer)
 just pages                 # the site into pages/, the live explorer (trunk) into pages/explore/
 just web-smoke             # the built explorer in headless Chrome: a run, a phase, the contrasts and Play against native numbers
-just serve-pages           # serve it at http://localhost:8000/X_eTaL-RET/
+just serve-pages           # serve it at http://localhost:4148/X_eTaL-RET/
 ```
 
 ## Build and test

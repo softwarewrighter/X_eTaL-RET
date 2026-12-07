@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-07
+
+- 12:28 `build` just serve-pages serves on port 4148 (was 8000), the user's request
+
 ## 2026-12-06
 
 - 14:16 `chore` complete Saga 4 step 6 (validated-probes)
