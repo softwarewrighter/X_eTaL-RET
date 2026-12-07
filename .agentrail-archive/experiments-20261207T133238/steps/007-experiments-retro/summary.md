@@ -1,0 +1,1 @@
+Saga 4 retro in docs/plan.md; site experiments page led by the four experiments' findings, home card and Next bullet, README status; Saga 5 reviewed with the user (12 demos gas to LLM trace; static pages plus a browser Run button) and planned in docs/plan.md. Also serve-pages moved to port 4148 at the user's request (a936cde).
