@@ -1,0 +1,47 @@
+#!/usr/bin/env xetal
+# 05. The predictor, the loss and the teacher: one training step by
+# hand. A predictor maps each macrostate z_t to a guess at the next.
+# Its target is not the student encoder's z_(t+1) but a teacher's: a
+# copy of the encoder that follows it slowly (an exponential moving
+# average, EMA) and is never trained directly. The loss is the mean
+# absolute difference (JEPA: predict in the learned space, not the
+# input). Here one gradient step is taken by hand and the teacher
+# moved; Ret's training (demo 06) repeats this with AdamW and a
+# schedule.
+# Run with "just demos 05".
+"sy:" u_se< "Systems"
+"rt:" u_se< "Ret"
+### Demo 01's gas, 40 steps, and a fresh model: encoder 24 to K 4, predictor of width 16
+heats := (20 r_eshape 1.0) c_at 20 r_eshape 1.02
+(m, _) := sy:g_asRun (6, 40, 0.02, 1.0, heats, 1000)
+(enc, pred) := (24, 4, 16) rt:i_nit 1
+rt:p_arameters (enc, pred)
+### The predictor's guesses for steps 2 to 40, from the macrostates at steps 1 to 39
+z := enc rt:m_acrostates m
+p := pred rt:p_redict -1 d_rop z
+s_hape p
+### The teacher starts as a copy of the encoder; the loss by hand: the mean absolute difference from the teacher's z_2 .. z_40
+y := 1 d_rop enc rt:m_acrostates m
+('+ r_/ r_avel a_bs p - y) / f_loat 39 * 4
+### ... equals Ret's loss
+(enc, pred, enc) rt:l_oss m
+### The gradient of the loss for every parameter of the student and the predictor (the teacher gets none: a stop-gradient)
+(loss, ge, gp, _) := (enc, pred, enc) rt:g_rad m
+g := rt:f_latten (ge, gp)
+t_ally g
+s_qrt '+ r_/ g * g
+### One step of gradient descent by hand, rate 0.05: every parameter moved against its gradient
+(enc1, pred1) := (enc, pred) rt:u_nflatten (rt:f_latten (enc, pred)) - 0.05 * g
+### The loss falls (the teacher held fixed)
+(enc1, pred1, enc) rt:l_oss m
+### The teacher follows: m teacher + (1 - m) student, with m 0.9 here (the paper's 0.996 moves it 0.4% a step). Its first weight before, after, and by hand
+(we, _, _, _) := enc
+(we1, _, _, _) := enc1
+teach := 0.9 rt:e_ma (enc1, enc)
+(tw, _, _, _) := teach
+1 s_elect r_avel we
+1 s_elect r_avel tw
+(0.9 * 1 s_elect r_avel we) + 0.1 * 1 s_elect r_avel we1
+### The loss against the moved teacher: the target itself has moved
+(enc1, pred1, teach) rt:l_oss m
+### Why a teacher at all: a student chasing its own z_(t+1) could make the macrostate the same at every step and the loss 0 (collapse: LayerNorm keeps each z_t at variance 1 over its K numbers, not over time). The teacher's lag makes that harder, not impossible; demo 06 watches each dimension's variance over time

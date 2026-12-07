@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../04-encoder.xtl"
+exit_code = 0

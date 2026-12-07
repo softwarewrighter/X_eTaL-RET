@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../05-predictor-ema.xtl"
+exit_code = 0

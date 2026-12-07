@@ -1,0 +1,42 @@
+#!/usr/bin/env xetal
+# 04. The encoder: from a microstate to a macrostate. RET's simplest
+# encoder (the paper's at depth 0) is a linear map to K numbers
+# followed by LayerNorm: z_t = LayerNorm(W h_t + b). LayerNorm shifts
+# and scales each z_t to mean 0 and variance 1 over its K numbers, so
+# only the direction of W h_t + b survives. Each z_t depends on h_t
+# alone. Here the encoder is untrained; demo 06 trains it.
+# Run with "just demos 04".
+"sy:" u_se< "Systems"
+"rt:" u_se< "Ret"
+### Demo 01's gas: one trajectory, 40 steps of 24 numbers
+heats := (20 r_eshape 1.0) c_at 20 r_eshape 1.02
+(m, _) := sy:g_asRun (6, 40, 0.02, 1.0, heats, 1000)
+### An encoder from 24 numbers to K 4 (and a predictor of width 16, for demo 05), initialized from seed 1
+((we, be, ge, ce), _) := (24, 4, 16) rt:i_nit 1
+s_hape we
+### The macrostates: 40 steps of 4 numbers
+z := (we, be, ge, ce) rt:m_acrostates m
+s_hape z
+1 2 40 s_elect z
+### By hand at step 1: the linear map, then subtract the mean and divide by the standard deviation (LayerNorm adds 0.00001 to the variance)
+a := (we '+ '* i_nner 1 s_elect m) + be
+d := a - ('+ r_/ a) / 4.0
+d / s_qrt 0.00001 + ('+ r_/ d * d) / 4.0
+### Every macrostate has mean 0 and variance 1 over its 4 numbers: the largest departures over the 40 steps (the 0.00001 shows where W h_t + b is nearly even)
+'m_ax r_/ a_bs ('+ r_/_2 z) / 4.0
+'m_ax r_/ a_bs 1.0 - ('+ r_/_2 z * z) / 4.0
+### Causal: change the microstate at step 10 only, and only the macrostate at step 10 changes
+m2 := m + (s_hape m) r_eshape ((9 * 24) r_eshape 0.0) c_at (24 r_eshape 0.5) c_at (30 * 24) r_eshape 0.0
+z2 := (we, be, ge, ce) rt:m_acrostates m2
+'+ r_/_2 a_bs z2 - z
+### Why K must be at least 3. With K 1, LayerNorm leaves nothing: every macrostate is 0
+(e1, _) := (24, 1, 16) rt:i_nit 1
+'m_ax r_/ a_bs r_avel e1 rt:m_acrostates m
+### With K 2, the two numbers are a and -a with a near +1 or -1: each macrostate is one of two points. The first number at steps 1 to 6, and the second plus the first, at every step 0
+(e2, _) := (24, 2, 16) rt:i_nit 1
+k2 := e2 rt:m_acrostates m
+6 t_ake 1 s_elect_2 k2
+'m_ax r_/ a_bs ('+ r_/_2 k2)
+### With K 3 the macrostates lie on a circle (mean 0, variance 1 leaves one angle free) and can vary smoothly: the first number at steps 1 to 6
+(e3, _) := (24, 3, 16) rt:i_nit 1
+6 t_ake 1 s_elect_2 e3 rt:m_acrostates m

@@ -1,0 +1,42 @@
+#!/usr/bin/env xetal
+# 06. Training RET on the gas. The step of demo 05, repeated with
+# AdamW, a warmup then cosine learning rate, gradient clipping and a
+# teacher whose momentum rises from 0.99 to 0.996, on 12 training
+# trajectories of a 6-particle gas, at the first experiment's small
+# sizes (K 8, a predictor of width 16, 150 full-batch steps; the paper
+# trains far longer on far more data). Watched: the loss, a constant
+# predictor's loss beside it, and each macrostate dimension's variance
+# over time (the collapse watch: a dimension near 0 carries nothing).
+# It takes about 20 seconds: the training is the slow part.
+# Run with "just demos 06".
+"sy:" u_se< "Systems"
+"rt:" u_se< "Ret"
+"cl:" u_se< "Closure"
+### Data: demo 03's 20 gas trajectories (30 steps, each heated at its own rate) and its split
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, _) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+### Settings: (steps, rate, weight decay, warmup, floor, clip, momentum start, momentum end, momentum steps)
+cfg := (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)
+((enc, pred), teacher, log) := (((24, 8, 16) rt:i_nit 1), cfg) rt:t_rain tr s_elect hs
+### The log at steps 1, 25, 50, 75, 100, 125 and 150: step, loss, learning rate, mean and smallest variance of the macrostate's dimensions
+rows := 1 25 50 75 100 125 150
+(o_\ (1 c_at 7) r_eshape f_loat rows) c_at_2 rows s_elect log
+### Against a constant predictor: the mean absolute difference of the teacher's macrostates from their mean, on the training trajectories. The trained predictor's loss is far below it
+y := 1 d_rop_2 teacher rt:m_acrostates tr s_elect hs
+r := (('* r_/ 2 t_ake s_hape y) c_at 8) r_eshape y
+c := (('+ r_/ r) / f_loat f_irst s_hape r)
+('+ r_/ r_avel a_bs r - (s_hape r) r_eshape c) / f_loat t_ally r_avel r
+### On the 4 test trajectories, never trained on: the loss, then the constant predictor's (its mean taken from the training trajectories)
+(enc, pred, teacher) rt:l_oss te s_elect hs
+yt := 1 d_rop_2 teacher rt:m_acrostates te s_elect hs
+rt := (('* r_/ 2 t_ake s_hape yt) c_at 8) r_eshape yt
+('+ r_/ r_avel a_bs rt - (s_hape rt) r_eshape c) / f_loat t_ally r_avel rt
+### The collapse watch on the trained encoder: each of the 8 dimensions' variance over every training step; none near 0
+rt:v_ariances enc rt:m_acrostates tr s_elect hs
+### What it catches: an encoder whose weights are 0 gives the same macrostate at every step. Its largest variance is 0 (to rounding), and "no change" predicts it perfectly (the largest difference between consecutive macrostates): perfectly predictable, carrying nothing
+(we, be, ge, ce) := enc
+zf := (0.0 * we, be, ge, ce) rt:m_acrostates tr s_elect hs
+'m_ax r_/ rt:v_ariances zf
+'m_ax r_/ r_avel a_bs (1 d_rop_2 zf) - -1 d_rop_2 zf

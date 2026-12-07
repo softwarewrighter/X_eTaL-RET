@@ -1,6 +1,6 @@
 number = 2
 slug = "demos-ret"
-status = "pending"
+status = "in-progress"
 description = "Saga 5 step 2 (demos): demos-ret. Host: super. Saga 5 (demos), see docs/plan...."
 role = "production"
 context_files = []
