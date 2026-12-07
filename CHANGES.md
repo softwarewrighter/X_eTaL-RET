@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-07
 
+- 13:48 `demo` the numbered demos begin (Saga 5 step 1): demos/ with 01 micro-macro, 02 oscillator-chain, 03 closure, each recorded as a reg-rs baseline in demos/baselines/; just demos, just test-demos (in the gate), just bless-demos (scripts/test-demos.sh, adapted from X_eTaL-tensors'); demos/README.md, README, results.md's speed row, the plan (demo 02's description corrected: a linear chain's mode energies are each conserved, not exchanged)
 - 13:32 `chore` complete and archive Saga 4 (experiments); initialize Saga 5 (demos), seven steps
 - 13:30 `plan` Saga 4's retro; the site's experiments page led by what the four experiments found, the home page and README status updated; Saga 5 (the numbered demos) reviewed with the user: twelve demos from a gas to an LLM trace, static pages plus a Run button in the browser (Saga 4 step 7)
 - 12:28 `build` just serve-pages serves on port 4148 (was 8000), the user's request

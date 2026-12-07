@@ -602,7 +602,7 @@ talk. Host: super for every step.
 | # | Demo | What it teaches |
 | - | ---- | --------------- |
 | 01 | micro-macro | a gas: 24 numbers per step against temperature and momentum |
-| 02 | oscillator-chain | normal modes; energy conserved, mode energies exchanged |
+| 02 | oscillator-chain | normal modes; each mode's energy conserved (the chain is linear, so none passes between modes; was "mode energies exchanged", corrected in step 1) |
 | 03 | closure | predicting the next state, with no change beside it |
 | 04 | encoder | the depth-0 encoder, a linear map and LayerNorm; why K is at least 3 |
 | 05 | predictor-ema | the JEPA loss, the EMA teacher, one step by hand |
@@ -616,7 +616,7 @@ talk. Host: super for every step.
 
 | Step | Slug | What |
 | ---- | ---- | ---- |
-| 1 | demos-layout | `demos/`, `just demos`, `just test-demos` (in the gate), demos/README.md; demos 01 to 03 |
+| 1 | demos-layout | (done) `demos/`, `just demos`, `just test-demos` and `just bless-demos` (scripts/test-demos.sh, adapted from X_eTaL-tensors'; in the gate, which also checks demos/README.md), demos/README.md, README. 01 micro-macro (6 particles: temperature exactly constant without heat while every particle moves; reversed particles, the same macrostate), 02 oscillator-chain (modes orthonormal to 1.4e-16, frequencies by hand, each mode's energy constant to 0.0032 over 300 steps), 03 closure (no change at horizons 1 to 5; a linear predictor fitted by least squares and rolled out by hand: exact on the chain, below no change on the gas, 0.870 against 0.937 one step ahead; temperature 0.993 under no change). Each under a second natively (a network predictor in 03 took 48 s and was replaced by the linear rollout). Was: `demos/`, `just demos`, `just test-demos` (in the gate), demos/README.md; demos 01 to 03 |
 | 2 | demos-ret | demos 04 to 06 |
 | 3 | demos-comparison | demos 07 to 10 |
 | 4 | demos-llm | demos 11 and 12, on the published planted-scene traces |

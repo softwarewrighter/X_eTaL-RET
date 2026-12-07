@@ -75,6 +75,18 @@ test-lib name:
 bless name:
     XETAL_BLESS=1 scripts/test-libs.sh "$1"
 
+# Run the numbered demos (or one, by number): just demos 03
+demos num="":
+    @cd demos && for p in ${1:-[0-9][0-9]}-*.xtl; do [ -n "$1" ] || echo "== $p"; ../scripts/xt run "$p"; done
+
+# Test the numbered demos with reg-rs (demos/baselines/; in the gate)
+test-demos:
+    scripts/test-demos.sh
+
+# Create missing baselines and accept new output for the numbered demos (review the diff!)
+bless-demos:
+    XETAL_BLESS=1 scripts/test-demos.sh
+
 # Run an experiment program and show its output: just experiment gas main
 experiment system name:
     cd experiments/{{system}} && ../../scripts/xt run {{name}}.xtl

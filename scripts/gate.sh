@@ -4,7 +4,8 @@
 # and its libraries answering through scripts/xt) and X_eTaL-libraries
 # (scripts/libraries.sh); the library tooling checking itself
 # (scripts/selftest-libs.sh); every library's baselines and pinned types
-# (scripts/test-libs.sh, reg-rs); every example on a library page found
+# (scripts/test-libs.sh, reg-rs); the numbered demos' baselines
+# (scripts/test-demos.sh); every example on a library page found
 # in its baselines (scripts/check-examples.py); American spellings and
 # the CHANGES.md form (each checker with its self-test first); then
 # ASCII-only markdown for the docs we own; the native lab's Rust
@@ -21,6 +22,7 @@ echo "libraries: ok ($(cut -c1-7 "$root/LIBRARIES_COMMIT"))"
 "$root/scripts/selftest-libs.sh"
 "$root/scripts/test-libs.sh"
 "$root/scripts/check-examples.py"
+"$root/scripts/test-demos.sh"
 # The site's footer names the machine the work is published from (the
 # Actions runner that renders it cannot know): record this one.
 hostname -s > "$root/BUILD_HOST"
@@ -32,7 +34,7 @@ hostname -s > "$root/BUILD_HOST"
 "$root/scripts/check-changes.py" --self-test
 "$root/scripts/check-changes.py"
 md=(README.md CHANGES.md)   # not CLAUDE.md: its agentrail briefing is generated, not ASCII
-for f in docs/*.md experiments/README.md reference/python/README.md libs/*/README.md libs/*/docs/*.md; do [ -e "$f" ] && md+=("$f"); done
+for f in docs/*.md demos/README.md experiments/README.md reference/python/README.md libs/*/README.md libs/*/docs/*.md; do [ -e "$f" ] && md+=("$f"); done
 for f in "${md[@]}"; do sw-markdown-checker -f "$f" >/dev/null || { sw-markdown-checker -f "$f"; exit 1; }; done
 echo "markdown: ok (${#md[@]} files, ASCII only)"
 echo "gate: ok"

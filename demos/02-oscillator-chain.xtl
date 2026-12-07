@@ -1,0 +1,32 @@
+#!/usr/bin/env xetal
+# 02. A chain of oscillators: 4 unit masses joined by unit springs, the
+# ends fixed. The microstate is 8 numbers (4 displacements, then 4
+# velocities) and changes all the time. Its normal modes are fixed
+# shapes, each oscillating at its own frequency; in this linear chain
+# no energy passes between them, so each mode's energy is a
+# macrovariable that stays constant, and they sum to the total energy.
+# Run with "just demos 02".
+"sy:" u_se< "Systems"
+### A trajectory: 300 leapfrog steps of 0.05 from a random start
+m := sy:c_hainRun (4, 300, 0.05, 1.0, 5)
+s_hape m
+### The displacements at steps 1, 100, 200 and 300: never the same twice
+1 100 200 300 s_elect 4 t_ake_2 m
+### The normal modes: one shape per row, and their frequencies, 2 sin(k pi / 10)
+(phi, w) := sy:m_odes 4
+phi
+w
+### The frequencies by hand
+2.0 * s_in (p_i @) * 1.0 2.0 3.0 4.0 / 10.0
+### The modes are orthonormal: phi times its transpose is the identity, to rounding (its largest difference from it)
+id := f_loat (r_ange 4) '= t_able r_ange 4
+'m_ax r_/ r_avel a_bs (phi '+ '* i_nner o_\ phi) - id
+### The energy in each mode at the same steps: constant, up to the leapfrog's small error
+e := sy:m_odeEnergies m
+1 100 200 300 s_elect e
+### The total energy, the sum of the mode energies, at the same steps
+1 100 200 300 s_elect sy:c_hainEnergy m
+'+ r_/_2 1 100 200 300 s_elect e
+### The largest change of any mode's energy over the whole run, against the smallest mode energy
+('m_ax r_/ r_avel ('m_ax r_/ e) - 'm_in r_/ e)
+'m_in r_/ 1 s_elect e

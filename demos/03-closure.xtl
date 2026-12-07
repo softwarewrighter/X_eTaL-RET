@@ -1,0 +1,51 @@
+#!/usr/bin/env xetal
+# 03. Closure: can a state predict its own next value? RET asks this of
+# a macrostate. The score is R^2 on test trajectories (1 perfect, 0 no
+# better than the mean). "No change", predicting that the next state
+# equals this one, is the baseline every predictor must beat: a slowly
+# moving state is easy to predict without understanding anything.
+# Trajectories are split whole into training, validation and test
+# sets, so no test step is ever trained on.
+# Run with "just demos 03".
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+### Data: 20 chain trajectories (40 steps, 4 masses) and 20 gas trajectories (30 steps, 6 particles, each heated at its own rate)
+ch := sy:c_hainBatch (4, 40, 0.05, 1.0, 100 + r_ange 20)
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(gs, _) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+s_hape ch
+s_hape gs
+### The split: 12 training, 4 validation, 4 test trajectories (validation is for choices such as when to stop training; this demo makes none)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+tr
+va
+te
+### No change at horizons 1 to 5: the R^2 of r_t as the prediction of r_(t+h), on the test trajectories
+u:n_oChange := { r -> '{ k -> ((n_eg k) d_rop_2 r) cl:r_2 k d_rop_2 r } e_ach r_ange 5 }
+u:n_oChange te s_elect ch
+u:n_oChange te s_elect gs
+### A linear predictor: least squares from r_t to r_(t+1) on the training trajectories (the weights, with a bias row)
+u:f_it := { r ->
+  (w, _) := ((-1 d_rop_2 tr s_elect r, 1 d_rop_2 tr s_elect r), (-1 d_rop_2 te s_elect r, 1 d_rop_2 te s_elect r)) cl:p_robe 0.000001
+  w
+}
+### One step of it: append a 1 to each row, multiply by the weights
+u:s_tep := { w z -> (z c_at_2 ((f_irst s_hape z) c_at 1) r_eshape 1.0) '+ '* i_nner w }
+### Rolled out 1 to 5 steps from each test state without looking at the data again, scored against r_(t+h)
+u:r_olled := { r ->
+  w := u:f_it r
+  x := te s_elect r
+  '{ k ->
+    z0 := (n_eg k) d_rop_2 x
+    sh := s_hape z0
+    z := k '{ z -> w u:s_tep z } p_ower (('* r_/ -1 d_rop sh) c_at -1 t_ake sh) r_eshape z0
+    (sh r_eshape z) cl:r_2 k d_rop_2 x
+  } e_ach r_ange 5
+}
+u:r_olled ch
+u:r_olled gs
+### The chain's dynamics are linear, so its linear predictor is exact at every horizon. The gas's walls are not linear, and its predictor (600 weights from 12 short trajectories) scores below no change even at one step, and further below as its errors compound: beating no change is not automatic
+### A macrovariable: the gas's temperature changes only through the heating, so no change alone predicts it well. That is why a closure score means little without no change beside it
+temp := (20 30 1) r_eshape m_ix '{ i -> sy:t_emperature i s_elect gs } m_ap r_ange 20
+u:n_oChange te s_elect temp

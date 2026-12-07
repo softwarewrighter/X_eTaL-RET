@@ -1,0 +1,36 @@
+#!/usr/bin/env xetal
+# 01. Microstate and macrostate. A gas of 6 particles in a unit box:
+# each step's microstate is 24 numbers (x, y, vx, vy per particle),
+# and two numbers summarize what matters about it, the temperature and
+# the momentum. Many microstates share one macrostate, and the
+# macrostate changes more slowly. This is what RET looks for in a
+# system whose macrovariables are not known in advance.
+# Run with "just demos 01".
+"sy:" u_se< "Systems"
+### A trajectory: 40 steps of 0.02, the first 20 unheated, then each step's velocities multiplied by 1.02
+heats := (20 r_eshape 1.0) c_at 20 r_eshape 1.02
+(m, _) := sy:g_asRun (6, 40, 0.02, 1.0, heats, 1000)
+s_hape m
+### The microstate at step 1, one row per particle (x, y, vx, vy)
+s1 := 6 4 r_eshape 1 s_elect m
+s1
+### The temperature: the mean kinetic energy per particle, at steps 1, 20, 21 and 40
+t := sy:t_emperature m
+1 20 21 40 s_elect t
+### The same at step 1 by hand: half the mean over particles of vx^2 + vy^2
+v := 2 d_rop_2 s1
+('+ r_/ r_avel v * v) / 12.0
+### The momentum (px, py) at the same steps: the walls change it, the heating scales it
+1 20 21 40 s_elect sy:m_omentum m
+### Many microstates, one macrostate: the particles listed in reverse order are a different microstate
+r := 6 5 4 3 2 1 s_elect s1
+r m_atch s1
+### ... with the same temperature and the same momentum (to the last digit or so: the sums are taken in another order)
+sy:t_emperature 1 24 r_eshape r_avel r
+sy:m_omentum 1 24 r_eshape r_avel r
+### Without heat the temperature is exactly constant (a wall reverses a velocity, never its size): its largest change over steps 1 to 20
+('m_ax r_/ 20 t_ake t) - 'm_in r_/ 20 t_ake t
+### ... while every particle moves at every step: the smallest distance a particle moves from step 1 to step 2
+s2 := 6 4 r_eshape 2 s_elect m
+d := (2 t_ake_2 s2) - 2 t_ake_2 s1
+'m_in r_/ s_qrt '+ r_/_2 d * d

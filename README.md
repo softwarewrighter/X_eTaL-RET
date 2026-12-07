@@ -223,6 +223,8 @@ just pins          # clone and build X_eTaL, X_eTaL-libraries and X_eTaL-tensors
 just check-pins    # the pinned X_eTaL and tensor libraries answer
 just libs          # this repository's libraries
 just test          # every library's baselines
+just demos         # the numbered demos, from a gas's microstate to closure (demos/README.md); just demos 03 runs one
+just test-demos    # their recorded outputs
 just gate          # everything: pins, tooling self-tests, baselines, spelling, CHANGES, markdown
 ```
 
@@ -237,6 +239,7 @@ that puts every library used here in reach of your own `xetal`.
 | ---- | ---- |
 | `libs/<Name>/` | a library: `src/`, `tests/` (reg-rs baselines), `docs/README.md` (its reference), `demos/` |
 | `templates/Library/` | what `just new-lib` copies |
+| `demos/` | the numbered demos, a series teaching RET step by step, and their recorded outputs (`demos/baselines/`) |
 | `experiments/` | experiment programs and their recorded outputs |
 | `fixtures/` | the synthetic traces in text form, for parity tests and replay (`just fixtures`); `fixtures/reference/`, the paper's own code's outputs, to check against |
 | `crates/` | the native tools (Rust, Candle): Tier B |
