@@ -74,6 +74,15 @@ macrostate is far more closed than every baseline's, but it does not
 carry temperature or momentum; on a chain of oscillators, nothing
 separates it from linear baselines.
 
+Three further experiments (docs/experiments.md sections 5 to 7), run
+in Tier B at sizes Tier A cannot reach and equal to it where both run:
+on a gas whose particles collide, RET's macrostate carries some
+temperature (a probe R^2 of 0.24 to 0.28 at one split, 0.11 at another)
+where no baseline does, and none without collisions; an encoder able to
+compute squares (an MLP) carries no more; and with probes whose ridge
+is chosen on validation data, the first experiment's conclusions hold,
+while with 100 trajectories RET at K 16 carries the gas's momentum.
+
 On Pythia-160M (docs/experiments.md section 2), RET trained natively on
 Metal reproduces the paper's numbers: the planted-boundary contrast
 0.621 against the paper's 0.643 (raw hidden states 0.082), and closure

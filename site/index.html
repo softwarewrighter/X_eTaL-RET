@@ -20,7 +20,7 @@
 <h2>Also here</h2>
 <div class="cards">
   <a class="card" href="replication.html"><h3>The paper's numbers, reproduced</h3><p class="muted">Closure of RET against PCA and the raw states on three datasets, and the planted-boundary contrast, beside the paper's; the encoder with and without its attention layer.</p></a>
-  <a class="card" href="experiments.html"><h3>Experiment charts</h3><p class="muted">RET against PCA, random projection, averaging and an autoencoder on simulated physics with known answers: closure, rollout, probes.</p></a>
+  <a class="card" href="experiments.html"><h3>Experiment charts</h3><p class="muted">RET against PCA, random projection, averaging and an autoencoder on simulated physics with known answers (a gas, an oscillator chain, a gas of colliding disks): closure, rollout, probes with the ridge chosen on validation, and an MLP encoder.</p></a>
   <a class="card" href="docs/results.html"><h3>All results</h3><p class="muted">Every measured number so far, with the test or program that produced it.</p></a>
   <a class="card" href="docs/ELI5-paper.html"><h3>The paper, explained simply</h3><p class="muted">Gas, temperature, and what an effective theory of a language model would be.</p></a>
   <a class="card" href="docs/ELI5-project.html"><h3>This project, explained simply</h3><p class="muted">Two tiers, why simulated systems first, what counts as success.</p></a>
@@ -35,4 +35,5 @@
   <li>The live explorer replays the planted-scene traces (release planted-traces-1) and four written responses to one question, with phases, rollouts, and traces of your own opened and saved in the page.</li>
   <li>On a gas with particle collisions, RET's macrostate carries some temperature (a probe R^2 of 0.24 to 0.28 at K 16) where no baseline does; without collisions it carries none. An encoder able to compute squares (an MLP) does not carry more: what RET keeps is set by its objective, not by what its encoder can compute.</li>
   <li>Probes with the ridge chosen on validation data: the first experiment's far-negative scores were overfitting and come up to near 0, its conclusions hold, and with 100 trajectories RET at K 16 carries the gas's momentum; the collision finding holds at a second split, at half the size.</li>
+  <li>Next: a numbered series of X_eTaL demos teaching RET from a gas's microstate to an LLM's macrostate, each on the site and runnable in the browser.</li>
 </ul>

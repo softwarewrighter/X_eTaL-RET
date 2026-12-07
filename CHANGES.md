@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-07
 
+- 13:30 `plan` Saga 4's retro; the site's experiments page led by what the four experiments found, the home page and README status updated; Saga 5 (the numbered demos) reviewed with the user: twelve demos from a gas to an LLM trace, static pages plus a Run button in the browser (Saga 4 step 7)
 - 12:28 `build` just serve-pages serves on port 4148 (was 8000), the user's request
 
 ## 2026-12-06

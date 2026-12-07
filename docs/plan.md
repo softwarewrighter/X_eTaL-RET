@@ -482,7 +482,7 @@ every rollout. The explorer's checks run outside the gate (`just
 web-smoke`, Chrome): run them at each step that touches web/. Phases
 are fitted on depth 1 only. The page holds a user's text trace as f32.
 
-## Saga 4 -- experiments: does RET find the physics when it matters?  [ACTIVE: the user chose it, 2026-12-04]
+## Saga 4 -- experiments: does RET find the physics when it matters?  [DONE 2026-12-07]
 
 Saga 1's deferred experiments (its step 8 found RET's gas macrostate
 the most closed of all representations but carrying no temperature or
@@ -507,15 +507,122 @@ kept. Host: super for every step.
 | 4 | collision-experiment | (done) Settings committed before the first number (cab5f41, experiments/collisions/settings.json): 16 disks of radius 0.08 and the same gas without collisions, 100 trajectories of 120 steps of 0.01 (D 64), written by Tier A (write.xtl, 7.6 s); `ret sweep` (ret_model::sweep: closure by a width sweep chosen on validation, rollout beside no change, probes with the ridge chosen on validation, the collapse watch; equal to Tier A with Tier A's settings; mutation-checked); RET at K 4, 8, 16 with 3 seeds against PCA, random projection, average then PCA, linear autoencoder, raw and squared states; recorded in runs/collisions (1 h 41 min, CPU f64); experiments.md section 5, results.md section 12, the site's experiments page. Found: with collisions RET at K 16 carries some temperature in every seed (0.24 to 0.28) and no baseline does (at most 0.014), without collisions it carries none; one-step closure is uninformative at this step (no change scores 0.83 to 1.00 and every predictor ties it), so section 1's closure lead is neither repeated nor contradicted; with collisions RET's 20-step rollout beats no change at every K (0.25 to 0.32), without collisions no predictor does; no collapse. Was: Saga 1's experiment repeated on the collision gas at a size Tier B allows: RET against the baselines, closure, rollout beside no change, probes for temperature, energy and momentum; results.md and experiments.md, positive or negative |
 | 5 | mlp-encoder | (done) Ret's MLP encoder (`i_nitMlp`, `m_lpMacrostates`, `m_lpGrad`, `m_lpTrain` and the rest: a hidden layer GELU(LayerNorm(W_0 h + b_0)) before the depth-0 encoder; forward, hand-derived backward, 112 parameters and dh against finite differences, causality, the EMA over every array; three mutations caught) and Tier B's (`init_mlp`, `Params::mlp`; equal to Tier A in f64: init exact, gradients 1.3e-15, 150 steps 1.4e-12; a mutation caught); `ret sweep` gains an encoder list and optional baselines. Settings and reading rules committed before the first number (335add2, experiments/mlp-encoder); recorded in runs/mlp-encoder (1 h 18 min, CPU f64); experiments.md section 6, results.md section 13, the site's charts. Found: the MLP encoder carries no temperature on section 1's gas, the disks or their control, at any K (never told apart from the depth-0 encoder; best seed 0.283, squared states 1.000), so the encoder's inability to square was not what kept temperature out; on the disks its 20-step rollout gain is higher at every K (means 0.40 to 0.44 against 0.25 to 0.32, partly from a lower no-change score); closure the same or 0.01 lower; no collapse. Was: an MLP encoder option in Tier A (hand-derived gradients, finite-difference checks, the causality test) and in Tier B (equal in f64); the gas experiments repeated with it |
 | 6 | validated-probes | (done) Closure's `p_robeChosen` (Tier A: the ridge from a grid by validation R^2, the first on a tie; three mutations caught) and Tier B's `sweep::probe` keeping every ridge's validation and test R^2 (equal to Tier A to 1.1e-12 on 21 probes, tests/probes.rs, which fails a choice made on test data). Settings and reading rules committed before the first number (e524a76, experiments/probes). Part 1 (Tier A, experiments/{gas,chain}/probes.xtl, recorded): every Saga 1 probe with the ridge fixed and chosen; part 2 (`just probes`, runs/probes, 2 h 39 min, CPU f64): Saga 1's gas and chain with 100 trajectories at split seeds 1 and 2, the collision gas and control at split seed 2; experiments.md section 7 (section 1's numbers kept, the changed ones beside them), results.md section 14, the site's charts. Found: 44 of 48 gas and 15 of 36 chain numbers change, the far-negative ones to near 0 (-151 to -0.315), none across 0.5; RET's 0.049 temperature becomes -0.151; Saga 1's conclusions hold on its data; at 100 trajectories RET at K 16 carries momentum (0.52 to 0.74, both splits) and some temperature above every baseline (0.21 to 0.38); the collision finding holds at split seed 2 at half the size (0.106 to 0.114); the ridge 100, the grid's top, is chosen in 369 of 556 probes (said, not repaired). Was: probes with the ridge chosen on validation trajectories, more trajectories, a second split seed, across Saga 1's systems and the collision gas; Saga 1's probe numbers revisited and any that change recorded beside the old |
-| 7 | experiments-retro | retro; the experiment pages on the site updated; Saga 5 (the numbered demos) reviewed and initialized |
+| 7 | experiments-retro | (done) the retro below; the site's experiments page led by what the four experiments found, its home card updated; Saga 5 reviewed with the user (2026-12-07: the twelve demos from a gas to an LLM trace, static pages plus a Run button in the browser) and initialized. Was: retro; the experiment pages on the site updated; Saga 5 (the numbered demos) reviewed and initialized |
 
-## Saga 5 -- the numbered demos
+### Retro
+
+*Delivered.* Systems' gas of colliding disks (time-stepped, exact in
+momentum and energy at every step; its velocity kurtosis relaxes to the
+energy shell's within 1 to 2 collisions per disk). The synthetic-system
+experiments in Tier B: `ret systems` (the first experiment, equal to
+Tier A in f64, every random draw reproduced from Systems' generator)
+and `ret sweep` (closure by a width sweep, rollout beside no change,
+probes with the ridge chosen on validation, the collapse watch, any
+encoder, every baseline). An MLP encoder in Tier A and Tier B, equal in
+f64. Closure's `p_robeChosen`. Three experiments, each with its settings
+and reading rules committed before its first number: experiments.md
+sections 5 to 7, results.md sections 11 to 14, the site's charts.
+
+*The results.* With particle collisions, RET at K 16 carries some
+temperature (0.24 to 0.28 at one split, 0.11 at a second) where no
+baseline does; without collisions it carries none. An encoder able to
+compute squares carries no more temperature on any system: what RET
+keeps is set by its objective, not by what its encoder can compute.
+One-step closure is uninformative at the disks' time step (no change
+scores 0.83 to 1.00 and every predictor ties it); over 20 steps RET's
+predictor beats no change on the disks at every K. Probes that cannot
+overfit leave the first experiment's conclusions standing and its
+far-negative scores near 0; with 100 trajectories RET at K 16 carries
+the first gas's momentum. None of it is RET finding temperature in the
+sense the paper's analogy suggests; all of it is recorded, negative
+parts included.
+
+*What worked.* Tier A as the oracle and Tier B as the runner: every
+Tier B computation was first made equal to Tier A in f64 at a size both
+can run (to 1e-12 or better), then run at a size only Tier B can. The
+reading rules written before the first number, including what to do
+with an unwelcome result (the ridge grid's top chosen two thirds of the
+time: said, not repaired). Generating every table from the records by
+script and checking each sentence against the unrounded numbers, which
+caught wrong claims before each commit (three in step 4, a closure
+comparison in step 6). Mutation checks on every new computation,
+including one only the parity test caught (a ridge chosen on test
+data).
+
+*What cost the most.* Wall time: the recorded runs took 1 h 41 min,
+1 h 18 min and 2 h 39 min on the CPU in f64, single runs that could
+not be shortened without changing the settings. X_eTaL's speed (ask
+X1) is why the larger systems run in Tier B at all. Own errors, each
+caught before a push: table values first typed from memory instead of
+generated (step 5), about 24 minutes of step 5's run not covered by its
+records (documented), a doc edit lost to a failed shell pipeline (step
+6, restored and rebuilt), and a reading rule (no reduced representation
+carries an energy) that section 1's own sensitivity runs already broke,
+said in section 7.
+
+*Asks.* None new. X1 (speed) and R1 (exact GELU in Neural) stay open;
+the pins moved to each main at the saga's start (step 1), none of the
+126 X_eTaL commits landing X1.
+
+*What moved.* The ridge grid stays as fixed (1e-6 to 100), though its
+top is chosen most often; a wider grid would be a new experiment with
+its own settings. The disks' temperature finding is half as large at a
+second split, so its size is uncertain and its sign is not. The
+experiments run in Tier B on the CPU (f64); Metal was not needed at
+these sizes. `just serve-pages` serves on port 4148 (the user,
+2026-12-07).
+
+*What to watch.* Report no change beside every rollout and the best
+baseline beside every probe. Record wall time from the records, and
+say when another job shared the machine. A probe score can halve between
+split seeds at 20 test trajectories (the disks, K 16): report the
+spread, not one split. The first experiment's 20-trajectory numbers are kept
+as recorded, with the revisited ones beside them (section 7).
+
+## Saga 5 -- the numbered demos  [ACTIVE: the user chose it, 2026-12-04; reviewed 2026-12-07]
 
 Saga 1's deferred educational demos (the user, 2026-12-01 and
 2026-12-04): a numbered series of X_eTaL programs that teaches RET from
-the first array to a trained macrostate, each a recorded baseline and
-each on the site. Steps planned at the saga's start, after Saga 4's
-results.
+a gas's microstate to an LLM's macrostate. The user chose the twelve
+below and static pages plus a Run button in the browser (2026-12-07).
+
+Layout as X_eTaL-tensors' demos: `demos/NN-name.xtl`, each with a
+header saying what it shows and how to run it (`just demos NN`), its
+output recorded as a reg-rs baseline in `demos/baselines/` (`just
+test-demos`, in the gate), every number it prints produced by the
+program, nothing typed in. Each runs in seconds natively (ask X1): a
+demo that would train long uses small sizes and says so. They use the
+libraries here (Systems, Ret, Closure, Baselines, Optim, Trace) and
+the pinned Tensor, Contract and Neural, never reimplementing them; a
+missing function goes into its library by TDD first. No Pile-derived
+data: the LLM demos read the published planted-scene traces
+(site/data/traces). User-facing text says what and how, with no saga
+talk. Host: super for every step.
+
+| # | Demo | What it teaches |
+| - | ---- | --------------- |
+| 01 | micro-macro | a gas: 24 numbers per step against temperature and momentum |
+| 02 | oscillator-chain | normal modes; energy conserved, mode energies exchanged |
+| 03 | closure | predicting the next state, with no change beside it |
+| 04 | encoder | the depth-0 encoder, a linear map and LayerNorm; why K is at least 3 |
+| 05 | predictor-ema | the JEPA loss, the EMA teacher, one step by hand |
+| 06 | training | RET trained on the gas: the loss, the collapse watch |
+| 07 | baselines | PCA, random projection, averaging, an autoencoder |
+| 08 | probes | a linear probe, overfitting, the ridge chosen on validation |
+| 09 | collisions | when energy drives the dynamics |
+| 10 | mlp-encoder | an encoder that can compute squares, still no temperature |
+| 11 | llm-trace | a Pythia-160M trace: raw hidden states against RET's macrostates |
+| 12 | boundaries | the similarity matrix, the boundary contrast, phases |
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | demos-layout | `demos/`, `just demos`, `just test-demos` (in the gate), demos/README.md; demos 01 to 03 |
+| 2 | demos-ret | demos 04 to 06 |
+| 3 | demos-comparison | demos 07 to 10 |
+| 4 | demos-llm | demos 11 and 12, on the published planted-scene traces |
+| 5 | demos-site | a page per demo on the site, each statement then its recorded output (generated from the baselines; the page check compares them) |
+| 6 | demos-run | a Run button on each demo page fast enough in the browser, running it in the explorer's engine (ret-play, WebAssembly) with the libraries embedded; web-smoke checks its output equals the baseline; slow demos say why they are static |
+| 7 | demos-retro | retro; Saga 6 (closure and geometry) reviewed with the user and initialized |
 
 ## Saga 6 -- closure and geometry
 
