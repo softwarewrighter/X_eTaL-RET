@@ -31,6 +31,16 @@ the pinned X_eTaL-tensors libraries; `just demos` puts them on the
 path. The output alone is numbers in order; the comments in each
 program say what each one is.
 
+The site has a page per demo
+([the demos](https://softwarewrighter.github.io/X_eTaL-RET/demos/index.html)),
+each statement followed by what it printed, built by `just pages` from
+the programs and their recorded output. Which lines each statement
+prints is recorded beside the baseline (`baselines/NN-name.lines`, by
+`just demo-lines`, which runs each demo as a notebook and checks that
+its output is the baseline); the page check in `just gate` fails when
+a page's outputs, put together, are not the baseline. After changing a
+demo, `just bless-demos` (review the diff), then `just demo-lines NN`.
+
 Some measured points, from the recorded output:
 
 - 01: without heating the temperature is exactly constant (0.2593 for

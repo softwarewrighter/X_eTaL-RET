@@ -12,7 +12,8 @@ compared, and traces of your own opened (never uploaded) and saved.
 
 The rest of the [live site](https://softwarewrighter.github.io/X_eTaL-RET/):
 the replication of the paper's Pythia-160M numbers, charts of every
-experiment, and all results so far.
+experiment, [the numbered demos](https://softwarewrighter.github.io/X_eTaL-RET/demos/index.html)
+(each statement beside its recorded output), and all results so far.
 
 **Blog series: [Deep Learning](https://blog.softwarewrighter.com/series/#deep-learning)** -- research papers
 reproduced and analyzed in X_eTaL.
@@ -204,7 +205,8 @@ token ids and scene starts. The shown set saves as `.rtb`.
 ```sh
 just test-web              # fmt, no warnings, clippy, the tests, the wasm32 build
 just site-traces           # export the explorer's traces, raw and RET at depth 1 and 0 (needs work/traces and Pythia's tokenizer)
-just pages                 # the site into pages/, the live explorer (trunk) into pages/explore/
+just pages                 # the site into pages/ (with a page per numbered demo), the live explorer (trunk) into pages/explore/
+just demo-lines            # record which output lines each demo statement prints, for its page (after bless-demos)
 just web-smoke             # the built explorer in headless Chrome: a run, a phase, the contrasts and Play against native numbers
 just serve-pages           # serve it at http://localhost:4148/X_eTaL-RET/
 ```

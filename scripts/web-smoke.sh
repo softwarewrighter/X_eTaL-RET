@@ -10,7 +10,8 @@
 # (runs/replicate/boundary-*.json, from ret boundary); the views'
 # canvases must be there; a story saved in text form and opened again
 # (?roundtrip) must give the same numbers; and the old explorer page
-# must redirect here.
+# must redirect here; and the demo pages list every demo and show demo
+# 12's recorded output.
 # Serves pages/ locally under /X_eTaL-RET/, the base it is built for.
 # Needs Google Chrome (CHROME overrides); not in the gate.
 #   scripts/web-smoke.sh
@@ -86,6 +87,18 @@ grep -q "the text form, read by X_eTaL's Trace library: macrostates of shape \[8
 grep -q '<h3>Your trace (128 values a step)</h3>' <<<"$rt" || { echo "FAIL: the opened trace is not shown"; fail=1; }
 grep -q "<strong>$c1</strong>" <<<"$rt" || { echo "FAIL: the opened trace's contrast is not $c1"; fail=1; }
 grep -q "$phase" <<<"$rt" || { echo "FAIL: the opened trace's first phase is not '$phase'"; fail=1; }
+# The demo pages: the index lists every numbered demo, and a demo's page,
+# as the browser shows it, has the outputs of its recorded baseline.
+idx="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome5" \
+  --virtual-time-budget=5000 --dump-dom "http://localhost:$port/X_eTaL-RET/demos/index.html" 2>/dev/null || true)"
+ndemos="$(ls "$root"/demos/[0-9][0-9]-*.xtl | wc -l | tr -d ' ')"
+[ "$(grep -o '<td><a href="[0-9][0-9]-[a-z0-9-]*\.html">' <<<"$idx" | wc -l | tr -d ' ')" = "$ndemos" ] || { echo "FAIL: the demos index does not list all $ndemos demos"; fail=1; }
+demo="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome6" \
+  --virtual-time-budget=5000 --dump-dom "http://localhost:$port/X_eTaL-RET/demos/12-boundaries.html" 2>/dev/null || true)"
+uv run --no-project python3 -c '
+import html, re, sys
+shown = [html.unescape(t) for t in re.findall(r"<pre class=\"demo-out\">(.*?)</pre>", sys.stdin.read(), re.S)]
+sys.exit(0 if "".join(t + "\n" for t in shown) == open(sys.argv[1]).read() else 1)' "$root/demos/baselines/12-boundaries.out" <<<"$demo" || { echo "FAIL: demo 12's page does not show its recorded output"; fail=1; }
 grep -q 'http-equiv="refresh" content="0; url=explore/"' "$root/pages/explorer.html" || { echo "FAIL: explorer.html does not redirect"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step, a pair of responses compared as ret compare recorded it, a story saved in text form and opened again unchanged)"
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step, a pair of responses compared as ret compare recorded it, a story saved in text form and opened again unchanged, the demo pages)"
 exit $fail

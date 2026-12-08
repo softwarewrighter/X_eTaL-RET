@@ -51,3 +51,7 @@ figure img { max-width: 100%; height: auto; display: block; }
 .button { display: inline-block; background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
 .button:hover { opacity: 0.9; }
 @media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
+.demo-note { margin: 18px 0 6px; }
+pre.demo-code { margin: 6px 0 0; }
+pre.demo-out { margin: 0 0 6px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 0 6px 6px; }
+.demo-nav { margin-top: 24px; }

@@ -87,6 +87,10 @@ test-demos:
 bless-demos:
     XETAL_BLESS=1 scripts/test-demos.sh
 
+# Record which output lines each demo statement prints, for the site's demo pages (after bless-demos): just demo-lines 03 11
+demo-lines *nums:
+    scripts/demo_lines.py {{nums}}
+
 # Run an experiment program and show its output: just experiment gas main
 experiment system name:
     cd experiments/{{system}} && ../../scripts/xt run {{name}}.xtl

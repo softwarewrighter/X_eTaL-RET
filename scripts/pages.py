@@ -29,10 +29,12 @@ from pathlib import Path
 
 import markdown
 
+from demo_lines import statements
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/softwarewrighter/X_eTaL-RET"
 DOCS = ["results", "experiments", "ELI5-paper", "ELI5-project", "paper-analysis", "gpu-backends", "trace-format", "mathematics", "phases"]
-NAV = [("index.html", "Home"), ("explore/", "Live explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("replication.html", "Replication"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
+NAV = [("index.html", "Home"), ("explore/", "Live explorer"), ("experiments.html", "Charts"), ("training.html", "Training"), ("replication.html", "Replication"), ("demos/index.html", "Demos"), ("docs/results.html", "Results"), ("docs/ELI5-paper.html", "The paper"), ("docs/ELI5-project.html", "The project")]
 
 
 def commit() -> str:
@@ -144,11 +146,121 @@ def build(out: Path) -> None:
         body = body.replace('src="../site/', 'src="../')
         title = next((l[2:] for l in src.splitlines() if l.startswith("# ")), name)
         (out / "docs" / f"{name}.html").write_text(layout(title, body, 1))
+    demo_pages(out)
     (out / ".nojekyll").write_text("")
 
 
-def check(out: Path) -> list[str]:
+def demo_parts(path: Path) -> dict:
+    """A numbered demo as its page shows it: number, title (the header's
+    first sentence), the header's text, and its blocks in order: ("note",
+    text) for a ### comment, ("code", text) for the statements between
+    notes and outputs, ("out", text) for what the statement above printed
+    (its recorded output: demos/baselines/NN-name.out, split by the
+    counts in NN-name.lines, which scripts/demo_lines.py records)."""
+    src = path.read_text()
+    head = [l[2:] if l.startswith("# ") else l[1:] for l in src.splitlines()[1:] if l.startswith("#") and not l.startswith("###")]
+    head = head[: next((i for i, l in enumerate(src.splitlines()[1:]) if not l.startswith("#") or l.startswith("###")), len(head))]
+    text = " ".join(l.strip() for l in head)
+    m = re.match(r"(\d\d)\. (.*?\.)(?: |$)", text)
+    base = path.parent / "baselines" / path.stem
+    outs = (base.with_suffix(".out")).read_text().splitlines()
+    counts = [int(c) for c in base.with_suffix(".lines").read_text().split()] if base.with_suffix(".lines").exists() else []
+    blocks, code, at = [], [], 0
+    for (note, stmt), n in zip(statements(src), counts):
+        if note:
+            if code:
+                blocks.append(("code", "\n".join(code)))
+                code = []
+            blocks.append(("note", note))
+        code.append(stmt)
+        if n:
+            blocks.append(("code", "\n".join(code)))
+            code = []
+            blocks.append(("out", "\n".join(outs[at:at + n])))
+            at += n
+    if code:
+        blocks.append(("code", "\n".join(code)))
+    tail = []
+    for line in reversed(src.rstrip("\n").splitlines()):
+        if not line.startswith("###"):
+            break
+        tail.insert(0, line[3:].strip())
+    if tail:
+        blocks.append(("note", "\n".join(tail)))
+    first = m.group(2).rstrip(".")
+    title, colon, rest = first.partition(": ")
+    intro = (rest[0].upper() + rest[1:] + ". " if colon else "") + text[m.end():].strip()
+    return {"number": m.group(1), "title": title, "intro": intro, "blocks": blocks,
+            "statements": len(statements(src)), "counts": counts, "lines": len(outs)}
+
+
+def demo_pages(out: Path) -> None:
+    """A page per numbered demo, each statement then its recorded output,
+    and an index from demos/README.md's table."""
+    d = out / "demos"
+    d.mkdir(parents=True, exist_ok=True)
+    progs = sorted((ROOT / "demos").glob("[0-9][0-9]-*.xtl"))
+    rows = dict(re.findall(r"^\| \[(\d\d-[a-z0-9-]+)\]\(\S+\) \| (.*) \|$", (ROOT / "demos" / "README.md").read_text(), re.M))
+    items = []
+    for i, p in enumerate(progs):
+        parts = demo_parts(p)
+        body = [f"<p class=\"muted\"><a href=\"index.html\">The demos</a> / {parts['number']}</p>",
+                f"<h1>{parts['number']}. {html.escape(parts['title'])}</h1>",
+                f"<p>{html.escape(parts['intro'])}</p>",
+                f"<p class=\"muted\">The program, <a href=\"{REPO}/blob/main/demos/{p.name}\">demos/{p.name}</a>, statement by statement, each followed by what it printed: the recorded output (demos/baselines/{p.stem}.out), which <code>just test-demos</code> checks on every change. Comments in X_eTaL begin with <code>#</code>; the notes here are the program's <code>###</code> comments.</p>"]
+        for kind, text in parts["blocks"]:
+            if kind == "note":
+                body.extend(f"<p class=\"demo-note\">{html.escape(t)}</p>" for t in text.split("\n"))
+            elif kind == "code":
+                body.append(f"<pre class=\"demo-code\">{html.escape(text)}</pre>")
+            else:
+                body.append(f"<pre class=\"demo-out\">{html.escape(text)}</pre>")
+        nav = []
+        if i > 0:
+            nav.append(f"<a href=\"{progs[i - 1].stem}.html\">Previous: {progs[i - 1].stem}</a>")
+        if i + 1 < len(progs):
+            nav.append(f"<a href=\"{progs[i + 1].stem}.html\">Next: {progs[i + 1].stem}</a>")
+        body.append(f"<p class=\"demo-nav\">{' | '.join(nav)}</p>")
+        (d / f"{p.stem}.html").write_text(layout(f"Demo {parts['number']}: {parts['title']}", "\n".join(body), 1))
+        items.append(f"<tr><td>{parts['number']}</td><td><a href=\"{p.stem}.html\">{html.escape(parts['title'])}</a></td><td>{html.escape(re.sub(r'`([^`]*)`', r'\\1', rows.get(p.stem, '')))}</td></tr>")
+    index = ["<h1>The numbered demos</h1>",
+             "<p>Short X_eTaL programs that teach Representational Effective Theory (RET) step by step, from a simulated gas's microstate to a trained macrostate, what it does and does not carry, and then a language model's hidden states and RET's macrostates of them. Each page shows a program statement by statement with the output it recorded; every number is computed by the program.</p>",
+             f"<p class=\"muted\">Run them yourself with <code>just demos</code>, or one with <code>just demos 03</code> (<a href=\"{REPO}/tree/main/demos\">demos/</a> in the repository).</p>",
+             "<table><tr><th>#</th><th>Demo</th><th>What it shows</th></tr>", *items, "</table>"]
+    (d / "index.html").write_text(layout("The numbered demos", "\n".join(index), 1))
+
+
+def check_demos(out: Path) -> list[str]:
+    """Each demo's page against its baseline: as many statements as the
+    split records, as many lines as the baseline, and the outputs the page
+    shows, put together, the baseline exactly."""
     problems = []
+    for p in sorted((ROOT / "demos").glob("[0-9][0-9]-*.xtl")):
+        page = out / "demos" / f"{p.stem}.html"
+        lines = p.parent / "baselines" / f"{p.stem}.lines"
+        if not lines.exists():
+            problems.append(f"demos/{p.stem}: no demos/baselines/{p.stem}.lines (scripts/demo_lines.py)")
+            continue
+        parts = demo_parts(p)
+        if parts["statements"] != len(parts["counts"]):
+            problems.append(f"demos/{p.stem}: the source has {parts['statements']} statements, {p.stem}.lines {len(parts['counts'])} (scripts/demo_lines.py {parts['number']})")
+        if sum(parts["counts"]) != parts["lines"]:
+            problems.append(f"demos/{p.stem}: {p.stem}.lines counts {sum(parts['counts'])} lines, the baseline has {parts['lines']} (scripts/demo_lines.py {parts['number']})")
+        if not page.exists():
+            problems.append(f"demos/{p.stem}.html was not built")
+            continue
+        shown = [html.unescape(t) for t in re.findall(r'<pre class="demo-out">(.*?)</pre>', page.read_text(), re.S)]
+        want = (p.parent / "baselines" / f"{p.stem}.out").read_text()
+        if "".join(t + "\n" for t in shown) != want:
+            problems.append(f"demos/{p.stem}.html: the outputs shown are not demos/baselines/{p.stem}.out")
+    for f in sorted((ROOT / "demos" / "baselines").glob("*.lines")):
+        if not (ROOT / "demos" / f"{f.stem}.xtl").exists():
+            problems.append(f"demos/baselines/{f.name} has no demo")
+    return problems
+
+
+def check(out: Path) -> list[str]:
+    problems = check_demos(out)
     for page in out.rglob("*.html"):
         text = page.read_text()
         for ref in re.findall(r'(?:href|src)="([^"]+)"', text):
