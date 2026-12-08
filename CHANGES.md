@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-08
 
+- 09:43 `chore` complete Saga 6 step 1 (pins)
 - 09:38 `vendor` Pins to the mains of X_eTaL (15bfe83, 50 commits) and X_eTaL-libraries (1f4cb9d); X_eTaL-tensors unchanged (61eeeaa); every baseline, the experiments, the browser demos and web-smoke unchanged; test-experiments skips data writers and empty directories (failing since Saga 4); X1 and X2 not landed
 - 08:56 `chore` complete and archive Saga 5 (demos); initialize Saga 6 (geometry), seven steps
 - 08:51 `docs` Saga 5 retro (docs/plan.md); the site's home page says the demos run in the browser and what comes next; Saga 6 (closure and geometry) planned with the user: pins, the attention encoder in Tier A, long rollouts, the vector field and fixed points, divergence and recurrence, intrinsic dimension

@@ -1,0 +1,1 @@
+Pins moved to X_eTaL 15bfe83 (50 commits) and X_eTaL-libraries 1f4cb9d; tensors unchanged at 61eeeaa; gate, warnings, experiments, pages, demo-times and web-smoke unchanged, nothing reblessed; fixed test-experiments (failing since Saga 4: unbaselined data writer, empty-dir crash); X1 and X2 not landed; lint unchanged; X_eTaL-manifolds noted for step 6
