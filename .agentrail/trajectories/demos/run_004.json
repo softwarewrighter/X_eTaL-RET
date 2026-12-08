@@ -1,0 +1,11 @@
+{
+  "task_type": "demos",
+  "state": {
+    "number": 4,
+    "step": "demos-llm"
+  },
+  "action": "Inspected the rtb format and the native boundary code, wrote failing Trace tests, implemented readers, mutation-checked, wrote demos and compared with Python and native records, fixed an off-by-one found that way, bless after review",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-07T19:19:11"
+}

@@ -1,0 +1,1 @@
+Trace reads the browser form (r_eadBrowser) and the phase fit (r_eadPhases) by TDD; demos 11 llm-trace and 12 boundaries on the published traces, every number checked against numpy or the native records; test-demos runs demos from demos/; gate and warnings pass
