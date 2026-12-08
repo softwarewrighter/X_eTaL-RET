@@ -65,6 +65,8 @@ and says nothing.
 | `(width, steps, lr, every, seed) cl:f_it (train, val)` | `(...) -> (Float, Float) -> (predictor, Float, Int)` | a fresh predictor of this width trained on the training pairs `(r_t, r_(t+1))` by AdamW on the MSE, the parameters with the best validation R^2 kept (checked every `every` steps: early stopping); gives (the predictor, its validation R^2, the step) |
 | `(widths, steps, lr, every, seed) cl:c_losure (train, val, test)` | `(...) -> (Float, Float, Float) -> (Float, Float)` | for each width, a fit and its test R^2; gives (a row per width: width, validation R^2, step, test R^2; the closure score, the test R^2 of the width best on validation) |
 | `predictor cl:r_ollout (r, h)` | `(...) -> (Float, Int) -> Float` | for horizons 1 to h, the R^2 of applying the predictor that many times from `r_t`, never re-observing, against `r_(t + horizon)` |
+| `cl:n_oChange (r, h)` | `(Float, Int) -> Float` | rollout's matched baseline: for horizons 1 to h, the R^2 of `r_t` itself as the prediction of `r_(t + horizon)` |
+| `a cl:f_irstBelow b` | `Ord a => a -> a -> Int` | the first horizon (from 1) at which scores a fall below scores b (a rollout's against no change's, or against 0); 0 when they never do |
 | `(width, steps, lr, every, seed, h, ridge) cl:e_valuate (r, y, (tr, va, te))` | `(...) -> (Float, Float, (Int, Int, Int)) -> Float` | every score of a representation at once, for an experiment: a predictor fitted on tr and stopped on va; on te its one-step R^2 (closure) and its R^2 rolled h steps; a probe's R^2 from r to targets y (fitted on tr); the effective rank and total variance on tr. Five numbers |
 
 Choosing the width and the stopping step on validation trajectories and
@@ -115,6 +117,12 @@ From `../tests/examples.xtl`:
   ahead still scores above 0.9.
 - `e_valuate` agrees with `c_losure`, `r_ollout` and `p_robe` called
   one by one, and probes the true points for themselves at 1.
+- **Long rollouts' measures** (`tests/rollouts.xtl`): no change on a
+  ramp 1 to 6 scores 0.5, -2.2 and -12.5 at 1, 2 and 3 steps (by hand);
+  a constant's targets have no variance, so 0; pooled over a ramp and
+  twice it, 1 - 25/90. `f_irstBelow` finds the first horizon below, 0
+  when none, and an equal score is not below. Two mutations are caught:
+  no change scored against itself, and `<=` for `<`.
 
 ## Demos
 

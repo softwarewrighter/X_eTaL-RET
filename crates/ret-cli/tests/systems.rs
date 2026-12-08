@@ -114,3 +114,83 @@ fn the_chain_preset_gives_tier_a_s_columns() {
         assert_eq!(gv.iter().collect::<Vec<_>>(), keep, "{gn}");
     }
 }
+
+/// The lines after "columns: rollout" in a Tier A rollouts program's
+/// output, or after the same header in `ret systems --horizons`'s.
+fn curve_rows(t: &str) -> Vec<String> {
+    t.lines()
+        .skip_while(|l| !l.starts_with("columns: rollout"))
+        .skip(1)
+        .map(str::to_string)
+        .collect()
+}
+
+#[test]
+fn the_long_rollouts_are_tier_a_s() {
+    // experiments/gas/rollouts.xtl: every representation's predictor
+    // rolled 1 to 29 steps beside no change, and the horizons where it
+    // falls below no change and below 0, line for line.
+    let d = tempfile::tempdir().unwrap();
+    gas(d.path());
+    let o = ret(&[
+        "systems",
+        d.path().to_str().unwrap(),
+        "--targets",
+        "temperature,momentum,wall_impulse,density",
+        "--horizons",
+        "29",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = String::from_utf8(o.stdout).unwrap();
+    let want =
+        std::fs::read_to_string(root().join("experiments/gas/baselines/rollouts.out")).unwrap();
+    assert_eq!(curve_rows(&want).len(), 7);
+    assert_eq!(curve_rows(&got), curve_rows(&want));
+    // The score table is printed before them, unchanged.
+    let main = std::fs::read_to_string(root().join("experiments/gas/baselines/main.out")).unwrap();
+    let table = |t: &str| -> Vec<String> {
+        t.lines()
+            .skip_while(|l| !l.starts_with("RET ("))
+            .take(7)
+            .map(str::to_string)
+            .collect()
+    };
+    assert_eq!(table(&got), table(&main));
+}
+
+#[test]
+fn the_chain_s_long_rollouts_are_tier_a_s() {
+    let chain = root().join("fixtures/chain");
+    let o = ret(&[
+        "systems",
+        chain.to_str().unwrap(),
+        "--preset",
+        "chain",
+        "--targets",
+        "mode_energies",
+        "--horizons",
+        "39",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = String::from_utf8(o.stdout).unwrap();
+    let want =
+        std::fs::read_to_string(root().join("experiments/chain/baselines/rollouts.out")).unwrap();
+    assert_eq!(curve_rows(&want).len(), 7);
+    assert_eq!(curve_rows(&got), curve_rows(&want));
+}
+
+#[test]
+fn a_horizon_as_long_as_the_trajectories_is_an_error() {
+    let d = tempfile::tempdir().unwrap();
+    gas(d.path());
+    let o = ret(&[
+        "systems",
+        d.path().to_str().unwrap(),
+        "--targets",
+        "temperature",
+        "--horizons",
+        "30",
+    ]);
+    assert!(!o.status.success());
+    assert!(String::from_utf8_lossy(&o.stderr).contains("30"));
+}

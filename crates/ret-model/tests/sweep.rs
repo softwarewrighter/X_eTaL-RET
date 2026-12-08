@@ -147,6 +147,41 @@ fn the_width_is_the_validation_s_choice() {
 }
 
 #[test]
+fn every_horizon_in_one_pass_is_each_horizon_s_rollout() {
+    // systems::rollouts applies the predictor once per horizon to every
+    // start at once; systems::rollout, Tier A's way, rolls each horizon
+    // from scratch on the starts that horizon leaves. The same numbers.
+    let (h, _) = gas();
+    let (tr, va, te) = xetal::split(20, 0.2, 0.2, 1).unwrap();
+    let c = Closure {
+        width: 16,
+        steps: 60,
+        lr: 0.01,
+        every: 20,
+        seed: 1,
+        horizon: 3,
+        ridge: 0.0,
+    };
+    let (p, _, _) = systems::fit(&c, &h.select(&tr), &h.select(&va), &CPU, DType::F64).unwrap();
+    let rte = h.select(&te);
+    let hs: Vec<usize> = (1..=29).collect();
+    let fast = systems::rollouts(&p, &rte, &hs, &CPU, DType::F64).unwrap();
+    assert_eq!(fast.len(), 29);
+    let mut worst = 0.0f64;
+    for (&k, f) in hs.iter().zip(&fast) {
+        let slow = systems::rollout(&p, &rte, k, &CPU, DType::F64).unwrap();
+        worst = worst.max((f - slow).abs() / slow.abs().max(1.0));
+    }
+    println!("one pass against each horizon's: {worst:.1e}");
+    assert!(worst < 1e-12, "{worst}");
+    // Some horizons only, in any order; one too long is an error.
+    let some = systems::rollouts(&p, &rte, &[20, 1, 5], &CPU, DType::F64).unwrap();
+    assert_eq!(some, vec![fast[19], fast[0], fast[4]]);
+    assert!(systems::rollouts(&p, &rte, &[30], &CPU, DType::F64).is_err());
+    assert!(systems::rollouts(&p, &rte, &[0], &CPU, DType::F64).is_err());
+}
+
+#[test]
 fn with_tier_a_s_settings_the_sweep_gives_tier_a_s_scores() {
     let (h, targets) = gas();
     let s = Settings::gas();

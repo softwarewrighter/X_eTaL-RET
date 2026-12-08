@@ -217,6 +217,10 @@ site-traces:
 two-responses:
     scripts/two-responses.sh
 
+# The long-rollouts experiment (experiments/long-rollouts): every horizon on the simulated systems (ret sweep) and Pythia's trained predictors to 64 steps (ret rollout --summary), into runs/long-rollouts/; `just long-rollouts sweep` or `pythia` for one part
+long-rollouts what="all":
+    scripts/long-rollouts.sh {{what}}
+
 # Rollouts (docs/experiments.md section 3): the trained predictors rolled out on the planted-scene stories into runs/rollout/, drawn into site/images/rollout/
 rollout:
     scripts/rollout.sh

@@ -255,6 +255,21 @@ l:r_ollout := { pred (r, h) ->
   '{ k -> ((k '{ z -> pred rt:p_redict z } p_ower (n_eg k) d_rop_2 r) l:r_2 k d_rop_2 r) } e_ach r_ange h
 }
 
+## n_oChange (r, h): the matched baseline of r_ollout: for each horizon
+## 1 to h, the R^2 of r_t itself as the prediction of r_(t + horizon).
+l:n_oChange := { (r, h) ->
+  '{ k -> ((n_eg k) d_rop_2 r) l:r_2 k d_rop_2 r } e_ach r_ange h
+}
+
+## a f_irstBelow b: the first horizon (counted from 1) at which the
+## scores a fall below the scores b of the same horizons (a rollout's
+## against no change's, or against 0); 0 when they never do.
+l:f_irstBelow := { a b ->
+  w := w_here a < b
+  0 = t_ally w ? 0
+  f_irst w
+}
+
 ### One representation, every score
 
 ## (width, steps, lr, every, seed, h, ridge) e_valuate (r, y, (tr, va, te)):

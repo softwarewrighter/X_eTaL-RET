@@ -164,6 +164,7 @@ fn plan(f: &File) -> Result<Plan> {
                 ridge: 0.0,
             },
             reference,
+            horizons: 0,
         },
     })
 }

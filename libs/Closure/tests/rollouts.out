@@ -1,0 +1,13 @@
+ok: a ramp's no change: 3 horizons
+ok: 1 step: 1 - 5/10
+ok: 2 steps: 1 - 16/5
+ok: 3 steps: 1 - 27/2
+ok: a constant's targets have no variance: 0
+ok: pooled over trajectories: a ramp and twice it
+6 checks, all passed
+ok: below at the first horizon
+ok: below at the third
+ok: never below: 0
+ok: equal is not below
+ok: below 0
+5 checks, all passed

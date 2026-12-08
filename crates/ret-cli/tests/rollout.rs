@@ -9,6 +9,7 @@ use std::process::Command;
 use candle_core::{DType, Device, Tensor};
 use ret_model::forward::encode;
 use ret_model::rollout::score;
+use ret_model::systems::first_below;
 use ret_model::{Params, Shape};
 use ret_trace::Meta;
 use ret_trace::native::{Dtype, IndexLine, write_checkpoint};
@@ -171,6 +172,41 @@ fn rollout_scores_a_checkpoint_on_its_own_macrostates() {
     assert_eq!(rs[1]["from"], 4);
     assert_eq!(rs[1]["points"].as_array().unwrap().len(), 4);
     assert_eq!(rs[1]["points"][0], st["path"][4]);
+
+    // The first horizon below no change and below 0 (0: never), as
+    // Closure's f_irstBelow.
+    assert_eq!(
+        h["below_no_change"].as_u64(),
+        Some(first_below(&want.r2, &want.persistence) as u64)
+    );
+    assert_eq!(
+        h["below_zero"].as_u64(),
+        Some(first_below(&want.r2, &[0.0; 4]) as u64)
+    );
+
+    // --summary: the same scores without the stories' details.
+    let short = d.path().join("short.json");
+    let o = ret(&[
+        "rollout",
+        s(&tr),
+        "--model",
+        s(&model),
+        "--heads",
+        "1",
+        "--horizons",
+        "4",
+        "--basis",
+        s(&basis),
+        "--summary",
+        "--out",
+        s(&short),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let q: Value = serde_json::from_str(&std::fs::read_to_string(&short).unwrap()).unwrap();
+    assert_eq!(q["horizons"], r["horizons"]);
+    assert_eq!(q["sets"], r["sets"]);
+    assert_eq!(q["one_step_by_position"], r["one_step_by_position"]);
+    assert!(q.get("stories").is_none());
 
     // A teacher file that is not a teacher is refused.
     let o = ret(&[

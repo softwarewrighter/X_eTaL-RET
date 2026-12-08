@@ -238,12 +238,14 @@ pub fn closure(
             chosen = i;
         }
     }
+    let models = systems::rollouts(&kept[chosen], &rte, horizons, dev, dtype)?;
     let rollout = horizons
         .iter()
-        .map(|&h| {
+        .zip(models)
+        .map(|(&h, model)| {
             Ok(Horizon {
                 horizon: h,
-                model: systems::rollout(&kept[chosen], &rte, h, dev, dtype)?,
+                model,
                 no_change: no_change(&rte, h)?,
             })
         })

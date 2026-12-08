@@ -566,6 +566,93 @@ pub fn rollout(p: &Params, r: &Stack, h: usize, dev: &Device, dtype: DType) -> R
     Ok(r2(&host(&z)?, &r.window(h, r.t - h), r.k))
 }
 
+/// A representation's predictor rolled out over many horizons beside no
+/// change, as experiments/gas/rollouts.xtl measures it: `pred
+/// cl:r_ollout (r, h)` and `cl:n_oChange (r, h)`, index `k - 1` for
+/// horizon `k`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Curve {
+    pub rollout: Vec<f64>,
+    pub no_change: Vec<f64>,
+}
+
+impl Curve {
+    /// The first horizon at which the rollout falls below no change; 0
+    /// if it never does.
+    pub fn below_no_change(&self) -> usize {
+        first_below(&self.rollout, &self.no_change)
+    }
+
+    /// The first horizon at which the rollout falls below 0 (the
+    /// targets' mean); 0 if it never does.
+    pub fn below_zero(&self) -> usize {
+        first_below(&self.rollout, &vec![0.0; self.rollout.len()])
+    }
+}
+
+/// `a cl:f_irstBelow b`: the first index, counted from 1, at which `a`
+/// is below `b`; 0 when it never is.
+pub fn first_below(a: &[f64], b: &[f64]) -> usize {
+    a.iter()
+        .zip(b)
+        .position(|(x, y)| x < y)
+        .map_or(0, |i| i + 1)
+}
+
+/// The predictor `p` rolled 1 to `h` steps on `r` beside no change.
+pub fn curve(p: &Params, r: &Stack, h: usize, dev: &Device, dtype: DType) -> Result<Curve> {
+    let rollout = (1..=h)
+        .map(|k| rollout(p, r, k, dev, dtype))
+        .collect::<Result<Vec<_>>>()?;
+    let no_change = (1..=h)
+        .map(|k| crate::sweep::no_change(r, k))
+        .collect::<Result<Vec<_>>>()?;
+    Ok(Curve { rollout, no_change })
+}
+
+/// [`rollout`] at each of the horizons `hs`, in one pass: the predictor
+/// applied once per step to every start at once, horizon `k` scoring the
+/// starts it leaves inside their trajectory. The same R^2 as rolling
+/// each horizon from scratch (tests/sweep.rs), at the cost of the
+/// longest horizon alone.
+pub fn rollouts(
+    p: &Params,
+    r: &Stack,
+    hs: &[usize],
+    dev: &Device,
+    dtype: DType,
+) -> Result<Vec<f64>> {
+    let longest = hs.iter().copied().max().unwrap_or(0);
+    if hs.contains(&0) || longest >= r.t {
+        bail!(
+            "rollouts of {hs:?} steps need trajectories longer than each; these have {}",
+            r.t
+        );
+    }
+    let span = r.t - 1;
+    let x = r.window(0, span);
+    let mut z = tensor(&x, &[x.len() / r.k, r.k], dev, dtype)?;
+    let mut at = vec![f64::NAN; hs.len()];
+    for k in 1..=longest {
+        z = predict(p, &z)?;
+        if !hs.contains(&k) {
+            continue;
+        }
+        let all = host(&z)?;
+        let keep = r.t - k;
+        let pred: Vec<f64> = (0..r.n)
+            .flat_map(|i| all[i * span * r.k..(i * span + keep) * r.k].iter().copied())
+            .collect();
+        let score = r2(&pred, &r.window(k, keep), r.k);
+        for (a, &h) in at.iter_mut().zip(hs) {
+            if h == k {
+                *a = score;
+            }
+        }
+    }
+    Ok(at)
+}
+
 /// One representation's scores, `cl:e_valuate` with a probe per target:
 /// closure, rollout, each probe, effective rank, total variance.
 pub fn evaluate(
@@ -576,6 +663,20 @@ pub fn evaluate(
     dev: &Device,
     dtype: DType,
 ) -> Result<Vec<f64>> {
+    Ok(evaluate_with_curve(c, r, targets, split, 0, dev, dtype)?.0)
+}
+
+/// [`evaluate`], and when `horizons` is above 0 the same predictor's
+/// [`curve`] to that horizon on the test trajectories.
+pub fn evaluate_with_curve(
+    c: &Closure,
+    r: &Stack,
+    targets: &[(String, Stack)],
+    split: &(Vec<usize>, Vec<usize>, Vec<usize>),
+    horizons: usize,
+    dev: &Device,
+    dtype: DType,
+) -> Result<(Vec<f64>, Option<Curve>)> {
     let (tr, va, te) = split;
     let (rtr, rte) = (r.select(tr), r.select(te));
     let (p, _, _) = fit(c, &rtr, &r.select(va), dev, dtype)?;
@@ -590,7 +691,12 @@ pub fn evaluate(
     }
     s.push(effective_rank(&covariance(&rtr.data, r.k), r.k)?);
     s.push(total_variance(&rtr.data, r.k));
-    Ok(s)
+    let c = if horizons > 0 {
+        Some(curve(&p, &rte, horizons, dev, dtype)?)
+    } else {
+        None
+    };
+    Ok((s, c))
 }
 
 // ------------------------------------------------------------------ run
@@ -618,6 +724,8 @@ pub struct Settings {
     pub closure: Closure,
     /// The reference beside the raw states.
     pub reference: Reference,
+    /// The longest horizon of each representation's [`Curve`] (0: none).
+    pub horizons: usize,
 }
 
 impl Settings {
@@ -652,6 +760,7 @@ impl Settings {
                 ridge: 1e-6,
             },
             reference: Reference::Squares,
+            horizons: 0,
         }
     }
 
@@ -674,6 +783,8 @@ pub struct Row {
     /// Closure, rollout, a probe per target, effective rank, total
     /// variance.
     pub scores: Vec<f64>,
+    /// Its predictor's long rollout, when [`Settings::horizons`] asks.
+    pub curve: Option<Curve>,
     /// Seconds to make and score it.
     pub seconds: f64,
 }
@@ -711,15 +822,25 @@ pub fn run(
             );
         }
     }
+    if s.horizons >= h.t {
+        bail!(
+            "a rollout of {} steps needs trajectories longer than {}; these have {}",
+            s.horizons,
+            s.horizons,
+            h.t
+        );
+    }
     let split = xetal::split(h.n, s.split.0, s.split.1, s.split.2)?;
     let tr = &split.0;
     let k = s.k;
     let mut rows = Vec::new();
     let mut score = |name: String, r: &Stack, started: Instant| -> Result<()> {
-        let scores = evaluate(&s.closure, r, targets, &split, dev, dtype)?;
+        let (scores, curve) =
+            evaluate_with_curve(&s.closure, r, targets, &split, s.horizons, dev, dtype)?;
         rows.push(Row {
             name,
             scores,
+            curve,
             seconds: started.elapsed().as_secs_f64(),
         });
         Ok(())

@@ -1,6 +1,6 @@
 number = 3
 slug = "long-rollouts"
-status = "pending"
+status = "in-progress"
 description = "Saga 6 step 3 (geometry): long-rollouts. Host: super. Saga 6 (closure and geo..."
 role = "production"
 context_files = []

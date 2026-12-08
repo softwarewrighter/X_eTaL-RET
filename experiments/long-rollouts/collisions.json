@@ -1,0 +1,85 @@
+{
+  "what": "The long-rollouts experiment (experiments/long-rollouts/README.md): the gas of 16 colliding disks and its control without collisions (100 trajectories of 120 steps), the collision experiment's protocol, every horizon 1 to 119; RET with the depth-0 and the attention encoder, every baseline. Fixed before the first number.",
+  "systems": [
+    {
+      "name": "disks",
+      "dir": "work/systems/disks",
+      "out": "runs/long-rollouts/disks.json"
+    },
+    {
+      "name": "gas",
+      "dir": "work/systems/gas",
+      "out": "runs/long-rollouts/gas.json"
+    }
+  ],
+  "targets": [
+    "temperature",
+    "momentum",
+    "pressure"
+  ],
+  "split": {
+    "validation": 0.2,
+    "test": 0.2,
+    "seed": 1
+  },
+  "ks": [
+    4,
+    8,
+    16
+  ],
+  "ret": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "predictor_width": 64,
+    "steps": 600,
+    "lr": 0.003,
+    "wd": 0.01,
+    "warmup": 60,
+    "floor": 0.1,
+    "clip": 1.0,
+    "m0": 0.99,
+    "m": 0.996,
+    "u": 400
+  },
+  "projection_seed": 5,
+  "window": 4,
+  "autoencoder": {
+    "steps": 300,
+    "lr": 0.02,
+    "seed": 1
+  },
+  "reference": "squares",
+  "closure": {
+    "widths": [
+      16,
+      64,
+      256
+    ],
+    "steps": 1000,
+    "lr": 0.003,
+    "every": 25,
+    "seed": 1
+  },
+  "horizons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119],
+  "ridges": [
+    1e-06,
+    0.0001,
+    0.01,
+    1.0,
+    100.0
+  ],
+  "device": "cpu",
+  "encoders": [
+    {
+      "kind": "linear"
+    },
+    {
+      "kind": "attention",
+      "heads": 4
+    }
+  ],
+  "baselines": true
+}

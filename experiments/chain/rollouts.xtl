@@ -1,0 +1,50 @@
+#!/usr/bin/env xetal
+# Experiment: closure over many steps. Each representation of
+# experiments/chain/main.xtl (the same data, split and settings) gets
+# the same fresh predictor (width 16, 200 steps, stopped on
+# validation), rolled 1 to 39 steps ahead on the test trajectories
+# without re-observing, beside no change (r_t as the prediction of
+# r_(t+k)) at every horizon: R^2 pooled over the test trajectories and
+# dimensions. Then the first horizon at which the rollout falls below
+# no change, and the first at which it falls below 0 (the mean); 0 if
+# never. The chain is linear, so its raw states' rollout can stay
+# near 1 for as long as the predictor learned the propagator.
+# Run with "just experiment chain rollouts".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+### Data
+amps := 0.3 + 1.2 * 20 sy:u_niform 600
+hs := sy:c_hainBatch (4, 40, 0.1, amps, 2000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+"trajectories " c_at (f_ormat s_hape hs) c_at "; train " c_at (f_ormat tr) c_at "; validation " c_at (f_ormat va) c_at "; test " c_at f_ormat te
+### Representations
+((enc, pred), _, log) := (((8, 4, 16) rt:i_nit 1), (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain tr s_elect hs
+"RET training loss, first and last: " c_at f_ormat 1 150 s_elect 1 s_elect_2 log
+ret := enc rt:m_acrostates hs
+pca := (4 bl:p_ca tr s_elect hs) bl:p_roject hs
+rnd := ((8, 4) bl:r_andomProjection 5) bl:a_pply hs
+sm := 4 bl:s_mooth hs
+avg := (4 bl:p_ca tr s_elect sm) bl:p_roject sm
+((we, be), _) := (4, 300, 0.02, 1) bl:a_utoencoder tr s_elect hs
+ae := rt:l_inear (hs, we, be)
+mask := r_avel (r_ange 8) '<= t_able r_ange 8
+quad := 1 '{ v -> mask r_eplicate r_avel v '* t_able v } r_ank hs
+### Rollouts
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:c_urves := { (name, r) ->
+  (p, _, _) := (16, 200, 0.01, 20, 1) cl:f_it (tr s_elect r, va s_elect r)
+  rte := te s_elect r
+  ro := p cl:r_ollout (rte, 39)
+  nc := cl:n_oChange (rte, 39)
+  name c_at (f_ormat u:r_ound ro) c_at " | " c_at (f_ormat u:r_ound nc) c_at " | " c_at f_ormat (ro cl:f_irstBelow nc) c_at ro cl:f_irstBelow 0.0 * ro
+}
+"columns: rollout R^2 at horizons 1 to 39 | no change R^2 at horizons 1 to 39 | the first horizon below no change, the first below 0 (0: never)"
+u:c_urves ("RET (K 4)              ", ret)
+u:c_urves ("PCA (4)                ", pca)
+u:c_urves ("random projection (4)  ", rnd)
+u:c_urves ("average 4, PCA (4)     ", avg)
+u:c_urves ("linear autoencoder (4) ", ae)
+u:c_urves ("raw states (8)         ", hs)
+u:c_urves ("pairwise products (36) ", quad)

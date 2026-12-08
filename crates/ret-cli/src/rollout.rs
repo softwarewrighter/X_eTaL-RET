@@ -7,7 +7,10 @@
 //! EMA teacher's macrostates (what the predictor was trained to match).
 //! Each story's one-step errors, scene starts against elsewhere, and its
 //! rollouts from its first step and each scene start in the explorer's
-//! PCA plane, for the images (scripts/rollout_images.py).
+//! PCA plane, for the images (scripts/rollout_images.py); with
+//! `--summary` those details are left out and only the scores kept.
+//! Each set of horizons also gives the first horizon at which the
+//! rollout falls below no change and below 0 (0: never).
 
 use std::path::{Path, PathBuf};
 
@@ -17,6 +20,7 @@ use ret_model::Params;
 use ret_model::boundary::{medians, unit_rows, unit_rows_about};
 use ret_model::forward::encode;
 use ret_model::rollout::{Horizons, rollout, row_errors, score, spread};
+use ret_model::systems::first_below;
 use ret_trace::native;
 use ret_trace::stream::Reader;
 use ret_views::Basis;
@@ -38,6 +42,8 @@ pub struct Args<'a> {
     pub basis_key: &'a str,
     pub device: &'a str,
     pub out: Option<&'a Path>,
+    /// Leave out each story's details (errors, paths, rollouts).
+    pub summary: bool,
 }
 
 /// A checkpoint file's parameters, checked to be the `dir` it should be.
@@ -79,7 +85,9 @@ pub fn read_basis(path: &Path, key: &str) -> Result<Basis> {
 }
 
 fn horizons(h: &Horizons, teacher: &Horizons) -> Value {
-    json!({"pairs": h.pairs, "r2": h.r2, "persistence_r2": h.persistence, "r2_teacher_targets": teacher.r2})
+    json!({"pairs": h.pairs, "r2": h.r2, "persistence_r2": h.persistence, "r2_teacher_targets": teacher.r2,
+           "below_no_change": first_below(&h.r2, &h.persistence),
+           "below_zero": first_below(&h.r2, &vec![0.0; h.r2.len()])})
 }
 
 fn rows(z: &Tensor) -> Result<Vec<Vec<f64>>> {
@@ -248,6 +256,13 @@ pub fn run(a: Args) -> Result<()> {
         "one_step_by_position": {"predictor": split(&one), "persistence": split(&still)},
         "stories": out_stories,
     });
+    let mut res = res;
+    if a.summary
+        && let Some(o) = res.as_object_mut()
+    {
+        o.remove("stories");
+        o.insert("stories_left_out".into(), json!(stories.len()));
+    }
     let text = serde_json::to_string_pretty(&res)? + "\n";
     match a.out {
         Some(p) => {

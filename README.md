@@ -125,6 +125,7 @@ cargo run --release -p ret-cli -- trace to-native fixtures/gas work/gas-native  
 cargo run --release -p ret-cli -- trace to-browser work/traces/T site/data/traces/T.rtb --tokenizer auto   # one file for the site
 just phases                # phases as the paper's code finds them: 64 clusters in 12 groups, fitted and assigned (docs/phases.md)
 just two-responses         # four responses to one question (written here) compared pair by pair, recorded in runs/two-responses/ (docs/experiments.md section 4)
+just long-rollouts         # closure over many steps: every horizon beside no change, simulated systems and Pythia's predictors, recorded in runs/long-rollouts/
 just rollout               # the trained predictors rolled out on the planted stories, recorded in runs/rollout/ and drawn (docs/experiments.md section 3)
 ```
 

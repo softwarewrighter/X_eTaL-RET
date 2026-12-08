@@ -21,6 +21,7 @@ pub struct Options<'a> {
     pub k: Option<usize>,
     pub reference: Option<&'a str>,
     pub train_steps: Option<usize>,
+    pub horizons: usize,
     pub device: &'a str,
     pub out: Option<PathBuf>,
 }
@@ -46,6 +47,7 @@ fn settings(o: &Options) -> Result<Settings> {
     if let Some(n) = o.train_steps {
         s.train.steps = n;
     }
+    s.horizons = o.horizons;
     Ok(s)
 }
 
@@ -108,13 +110,47 @@ pub fn run(o: &Options) -> Result<()> {
             .collect();
         println!("{:<23}{}", row.name, v.join(" "));
     }
+    if s.horizons > 0 {
+        println!(
+            "columns: rollout R^2 at horizons 1 to {h} | no change R^2 at horizons 1 to {h} | the first horizon below no change, the first below 0 (0: never)",
+            h = s.horizons
+        );
+        for row in &r.rows {
+            if let Some(c) = &row.curve {
+                let f = |v: &[f64]| -> String {
+                    let s: Vec<String> = v
+                        .iter()
+                        .map(|x| format!("{:?}", systems::round3(*x)))
+                        .collect();
+                    s.join(" ")
+                };
+                println!(
+                    "{:<23}{} | {} | {} {}",
+                    row.name,
+                    f(&c.rollout),
+                    f(&c.no_change),
+                    c.below_no_change(),
+                    c.below_zero()
+                );
+            }
+        }
+    }
     let seconds = started.elapsed().as_secs_f64();
     eprintln!("{seconds:.2} s on {}", ret_backend::describe(&dev));
     if let Some(path) = &o.out {
         let rows: Vec<_> = r
             .rows
             .iter()
-            .map(|row| json!({"name": row.name, "scores": row.scores, "seconds": row.seconds}))
+            .map(|row| {
+                let mut v = json!({"name": row.name, "scores": row.scores, "seconds": row.seconds});
+                if let Some(c) = &row.curve {
+                    v["rollout"] = json!(c.rollout);
+                    v["no_change"] = json!(c.no_change);
+                    v["below_no_change"] = json!(c.below_no_change());
+                    v["below_zero"] = json!(c.below_zero());
+                }
+                v
+            })
             .collect();
         let doc = json!({
             "trace": o.dir.display().to_string(),

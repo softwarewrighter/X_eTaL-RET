@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Long rollouts' measures on answers known by hand: no change's R^2 by
+# horizon (a ramp 1 to 6: 0.5, -2.2, -12.5; a constant: 0), and the
+# first horizon at which one curve falls below another (0 if never);
+# pooled over trajectories, a ramp and twice it: 1 - 25/90 at 1 step.
+# Run with "just run Closure rollouts".
+"cl:" u_se< "Closure"
+"ch:" u_se< "Check"
+ramp := (1 6 1) r_eshape f_loat r_ange 6
+nc := cl:n_oChange (ramp, 3)
+flat := (2 5 1) r_eshape 10 r_eshape 3.0
+two := (2 6 1) r_eshape ramp c_at 2.0 * ramp
+ch:r_eport ("a ramp's no change: 3 horizons" ch:t_est 3 ch:i_s t_ally nc) ch:a_nd ("1 step: 1 - 5/10" ch:t_est 0.5 ch:n_ear f_irst nc) ch:a_nd ("2 steps: 1 - 16/5" ch:t_est -2.2 ch:n_ear 2 s_elect nc) ch:a_nd ("3 steps: 1 - 27/2" ch:t_est -12.5 ch:n_ear 3 s_elect nc) ch:a_nd ("a constant's targets have no variance: 0" ch:t_est 0.0 0.0 ch:n_ear cl:n_oChange (flat, 2)) ch:a_nd ("pooled over trajectories: a ramp and twice it" ch:t_est (1.0 - 25.0 / 90.0) ch:n_ear f_irst cl:n_oChange (two, 1))
+a := 0.9 0.8 0.5
+ch:r_eport ("below at the first horizon" ch:t_est 1 ch:i_s a cl:f_irstBelow 0.95 0.7 0.6) ch:a_nd ("below at the third" ch:t_est 3 ch:i_s a cl:f_irstBelow 0.5 0.7 0.6) ch:a_nd ("never below: 0" ch:t_est 0 ch:i_s a cl:f_irstBelow 0.5 0.7 0.4) ch:a_nd ("equal is not below" ch:t_est 0 ch:i_s a cl:f_irstBelow a) ch:a_nd ("below 0" ch:t_est 2 ch:i_s 0.3 -0.1 0.2 cl:f_irstBelow 0.0 0.0 0.0)

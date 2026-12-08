@@ -13,4 +13,6 @@ l:p_robeChosen : Float -> ((Float, Float), (Float, Float), (Float, Float)) -> Fl
 l:f_it : (Int, Int, Float, Int, Int) -> (Float, Float) -> ((Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), Float, Int)
 l:c_losure : (Int, Int, Float, Int, Int) -> (Float, Float, Float) -> (Float, Float)
 l:r_ollout : (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -> (Float, Int) -> Float
+l:n_oChange : (Float, Int) -> Float
+l:f_irstBelow : Ord a => a -> a -> Int
 l:e_valuate : (Int, Int, Float, Int, Int, Int, Float) -> (Float, Float, (Int, Int, Int)) -> Float

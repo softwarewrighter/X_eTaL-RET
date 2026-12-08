@@ -149,6 +149,10 @@ struct SystemsArgs {
     /// RET's training steps (150).
     #[arg(long)]
     train_steps: Option<usize>,
+    /// Also roll each representation's predictor 1 to this many steps
+    /// beside no change (experiments/gas/rollouts.xtl; 0: not).
+    #[arg(long, default_value_t = 0)]
+    horizons: usize,
     /// cpu (f64), metal or best (f32 on a GPU).
     #[arg(long, default_value = "cpu")]
     device: String,
@@ -190,6 +194,9 @@ struct RolloutArgs {
     /// Write the JSON here (default: standard output).
     #[arg(long)]
     out: Option<PathBuf>,
+    /// Only the scores: leave out each story's errors, path and rollouts.
+    #[arg(long)]
+    summary: bool,
 }
 
 #[derive(Subcommand)]
@@ -571,6 +578,7 @@ fn main() -> anyhow::Result<()> {
             basis_key: &a.basis_key,
             device: &a.device,
             out: a.out.as_deref(),
+            summary: a.summary,
         })?,
         Command::Compare { trace, phases, out } => {
             compare::run(&trace, phases.as_deref(), out.as_deref())?
@@ -583,6 +591,7 @@ fn main() -> anyhow::Result<()> {
             k: a.k,
             reference: a.reference.as_deref(),
             train_steps: a.train_steps,
+            horizons: a.horizons,
             device: &a.device,
             out: a.out,
         })?,
