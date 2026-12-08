@@ -2,10 +2,11 @@
 
 A series of short X_eTaL programs that teaches Representational
 Effective Theory (RET) step by step, from a simulated gas's microstate
-to a trained macrostate. Each one prints only numbers it computes, runs
-in seconds, and has its output recorded as a baseline in
-[baselines/](baselines/), checked by `just test-demos` (part of `just
-gate`).
+to a trained macrostate and what it does and does not carry. Each one
+prints only numbers it computes, most run in seconds (the few that
+train say how long they take), and each has its output recorded as a
+baseline in [baselines/](baselines/), checked by `just test-demos`
+(part of `just gate`).
 
 Run them all with `just demos`, or one by number: `just demos 03`.
 
@@ -17,6 +18,10 @@ Run them all with `just demos`, or one by number: `just demos 03`.
 | [04-encoder](04-encoder.xtl) | the encoder, a linear map then LayerNorm, computed by hand; causality; why the macrostate needs at least 3 numbers |
 | [05-predictor-ema](05-predictor-ema.xtl) | the predictor, the loss against a teacher's next macrostate, one gradient step and one teacher (EMA) update by hand |
 | [06-training](06-training.xtl) | RET trained on the gas at small sizes (about 20 seconds): the loss beside a constant predictor's, on training and test trajectories, and the collapse watch |
+| [07-baselines](07-baselines.xtl) | RET beside PCA, a random projection, averaging and a linear autoencoder, 8 numbers each, scored the same way (about 35 seconds) |
+| [08-probes](08-probes.xtl) | a linear probe for the temperature, how it overfits on few examples, and its ridge chosen on validation |
+| [09-collisions](09-collisions.xtl) | colliding disks beside the same gas without collisions: with collisions, each particle's energy is soon forgotten and the temperature is what persists |
+| [10-mlp-encoder](10-mlp-encoder.xtl) | an encoder with a hidden layer, which can make even functions such as squares, trained beside the depth-0 encoder: still no temperature at this size (about 45 seconds) |
 
 Every demo uses this repository's libraries ([libs/](../libs/)) and
 the pinned X_eTaL-tensors libraries; `just demos` puts them on the
@@ -41,3 +46,20 @@ Some measured points, from the recorded output:
 - 06: after 150 steps the training loss is 0.171 (a constant
   predictor's 0.609), the test loss 0.326 (0.564); the smallest
   dimension's variance is 0.411, so nothing collapsed.
+- 07: at one step no change scores 0.92 to 0.98 and each linear
+  predictor at best matches it; no representation of 8 numbers gives
+  the temperature on test (R^2 0.049 for RET, below 0 for the
+  others), the squared states give it exactly.
+- 08: on 2 training trajectories the raw-state probe fits them to R^2
+  1.0 and scores -23.47 on test; chosen on validation the ridge is 100
+  for the raw states (test -0.089) and 1e-6 for the squared states
+  (1.0).
+- 09: no change predicts a particle's energy 10 steps ahead with R^2
+  0.993 in the gas and 0.291 among the disks; the temperature, the
+  same in both, 0.975.
+- 10: every temperature probe of the trained encoders scores between
+  -0.151 and 0.109 on test.
+
+These are demo sizes, a few trajectories and short training, and the
+numbers are the demos' own, not the recorded experiments'
+([docs/experiments.md](../docs/experiments.md)).

@@ -1,0 +1,58 @@
+#!/usr/bin/env xetal
+# 07. Baselines: a learned macrostate means something only beside
+# simpler representations of the same size, scored the same way. Here
+# RET (trained as in demo 06) stands beside four representations of 8
+# numbers that need no physics: PCA (the 8 directions of largest
+# variance), a random projection, the average of the last 4 steps then
+# PCA, and a linear autoencoder (trained to reconstruct the state
+# through 8 numbers). Each is fitted on the training trajectories only
+# and scored on the test ones with the same three measures: closure
+# (a linear predictor of the next value, beside no change), a linear
+# probe for the temperature, and the effective rank (how many of the 8
+# dimensions carry the variance).
+# The numbers are at demo sizes (12 training trajectories of 30 steps,
+# a linear predictor), smaller and simpler than the recorded
+# experiments (docs/experiments.md), and are not their results.
+# It takes about 35 seconds: training RET is the slow part.
+# Run with "just demos 07".
+"sy:" u_se< "Systems"
+"rt:" u_se< "Ret"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+### Data: demo 03's 20 gas trajectories and split, and the temperature at every step
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, _) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+temp := (20 30 1) r_eshape m_ix '{ i -> sy:t_emperature i s_elect hs } m_ap r_ange 20
+### The five representations of 8 numbers, each [20, 30, 8], fitted on the training trajectories
+((enc, _), _, _) := (((24, 8, 16) rt:i_nit 1), (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain tr s_elect hs
+ret := enc rt:m_acrostates hs
+pca := (8 bl:p_ca tr s_elect hs) bl:p_roject hs
+rnd := ((24, 8) bl:r_andomProjection 5) bl:a_pply hs
+sm := 4 bl:s_mooth hs
+avg := (8 bl:p_ca tr s_elect sm) bl:p_roject sm
+((we, be), err) := (8, 300, 0.02, 1) bl:a_utoencoder tr s_elect hs
+ae := rt:l_inear (hs, we, be)
+s_hape ret
+### The autoencoder: the fraction of the states' variance its reconstruction keeps on the training trajectories (1 minus its squared error summed over the 24 values, over their total variance)
+1.0 - (24.0 * err) / '+ r_/ cl:v_ariances tr s_elect hs
+### The scores of a representation r, rounded to 3 places: no change's one-step R^2 on test; a linear predictor's (least squares from r_t to r_(t+1) on training); the temperature probe's R^2 on test; the effective rank on training
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:s_cores := { r ->
+  x := te s_elect r
+  nc := (-1 d_rop_2 x) cl:r_2 1 d_rop_2 x
+  (_, lin) := ((-1 d_rop_2 tr s_elect r, 1 d_rop_2 tr s_elect r), (-1 d_rop_2 x, 1 d_rop_2 x)) cl:p_robe 0.000001
+  (_, pt) := ((tr s_elect r, tr s_elect temp), (x, te s_elect temp)) cl:p_robe 0.000001
+  u:r_ound nc c_at lin c_at pt c_at cl:e_ffectiveRank cl:c_ovariance tr s_elect r
+}
+### One row each: no change, linear predictor, temperature probe, effective rank. RET, PCA, random projection, average then PCA, autoencoder
+u:s_cores ret
+u:s_cores pca
+u:s_cores rnd
+u:s_cores avg
+u:s_cores ae
+### The raw states (24 numbers) and their squares, references rather than rivals: a square makes the kinetic energy, and so the temperature, linear
+u:s_cores hs
+u:s_cores hs * hs
+### Read down the columns. At one step no change is hard to beat: every representation moves little in 0.02 of time, and a linear predictor at best matches it. No representation of 8 numbers gives the temperature linearly (R^2 near or below 0 on test), RET's included at this size: the temperature is a sum of squared velocities, and each of these maps is linear in the state before any normalization. The squared states give it exactly (1.0), the cue demo 10 follows. The effective rank shows how the variance is spread: PCA, the averages and the autoencoder use 6.7 or more of their 8 dimensions, RET and the random projection about 5.5

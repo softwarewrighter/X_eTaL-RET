@@ -1,0 +1,48 @@
+#!/usr/bin/env xetal
+# 08. Probes: does a representation contain a known quantity? A linear
+# probe answers by least squares from the representation to the
+# quantity, fitted on training trajectories and scored by R^2 on test
+# ones. Its trap is overfitting: with many numbers and few examples a
+# probe fits its training data whatever it contains, and scores well
+# there and badly elsewhere. Its cure is a ridge, a penalty on large
+# weights, whose size is chosen on validation trajectories, never on
+# the test ones.
+# The numbers are at demo sizes (the gas of demos 03 to 07) and are not
+# the recorded experiments' results (docs/experiments.md).
+# Run with "just demos 08".
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+### Data: demo 03's 20 gas trajectories and split, and the temperature at every step
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, _) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+temp := (20 30 1) r_eshape m_ix '{ i -> sy:t_emperature i s_elect hs } m_ap r_ange 20
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+### A probe from the squared states (24 numbers) to the temperature, its R^2 on test: exact, since the temperature is the mean of the squared velocities over 2
+sq := hs * hs
+(w, s) := ((tr s_elect sq, tr s_elect temp), (te s_elect sq, te s_elect temp)) cl:p_robe 0.0
+u:r_ound s
+### Its weights (the bias last), which say how: 1/12 on every squared velocity, 0 on every squared position
+u:r_ound r_avel w
+### Overfitting: probes from the raw states fitted on the first 2 training trajectories only (60 rows, 25 weights). R^2 on those 60 rows, then on the test trajectories, at ridge 1e-6 (effectively none; exactly 0 leaves these equations singular)
+x2 := 2 t_ake tr
+u:p_air := { (r, ridge) ->
+  (_, a) := ((x2 s_elect r, x2 s_elect temp), (x2 s_elect r, x2 s_elect temp)) cl:p_robe ridge
+  (_, b) := ((x2 s_elect r, x2 s_elect temp), (te s_elect r, te s_elect temp)) cl:p_robe ridge
+  u:r_ound a c_at b
+}
+u:p_air (hs, 0.000001)
+### The same with the raw and squared states side by side (48 numbers, 49 weights from 60 rows). The temperature is exactly linear in the squares, yet the test R^2 is still poor: with nearly as many weights as rows, least squares fits the 2 trajectories with weights that do not generalize, and finding the right ones needs more examples (above, 12 trajectories found them exactly). A good training score says nothing on its own
+u:p_air (hs c_at_3 sq, 0.000001)
+### The ridge: for each penalty (1e-6, 1e-4, 0.01, 1, 100), training and test R^2 of the raw-state probe on 2 trajectories, a row each. A larger ridge gives up training fit and loses less on test, but no ridge makes the raw states give the temperature
+ridges := 0.000001 0.0001 0.01 1.0 100.0
+m_ix '{ r -> u:p_air (hs, r) } m_ap ridges
+### Choosing the ridge: each fitted on all 12 training trajectories and scored on the 4 validation ones; the best validation R^2 picks the ridge, and only then is the test R^2 taken. Gives the ridge, its validation R^2 and its test R^2: for the raw states, then for the squared states
+u:c_hosen := { r ->
+  v := ridges cl:p_robeChosen ((tr s_elect r, tr s_elect temp), (va s_elect r, va s_elect temp), (te s_elect r, te s_elect temp))
+  (1 t_ake v) c_at u:r_ound 1 d_rop v
+}
+u:c_hosen hs
+u:c_hosen sq
+### The raw states get the largest ridge and still score below 0: a probe measures what a representation holds linearly, and they do not hold the temperature linearly. The squared states get the smallest ridge, 1e-6, and score 1.0

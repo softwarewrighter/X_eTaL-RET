@@ -1,0 +1,45 @@
+#!/usr/bin/env xetal
+# 09. Collisions: when energy drives the dynamics. The gas of demos 01
+# to 08 has no collisions, so each particle keeps its own speed
+# forever (the walls only flip its signs; the heating scales every
+# speed alike) and its own energy is as slow
+# as the temperature: nothing singles the temperature out. Disks that
+# collide share their energy and keep only its total, so the
+# temperature becomes the slow variable that every particle's energy
+# moves around. Here 16 disks of radius 0.08 are run beside the same
+# 16 particles without collisions, from the same starts and heating.
+# The sizes are small (20 trajectories of 100 steps), for a demo, not
+# the recorded collision experiment (docs/experiments.md).
+# Run with "just demos 09".
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+### Data: 20 trajectories of 100 steps of 0.01, velocity components up to 1, each heated or cooled at its own rate per step, uniform in (0.995, 1.005); the disks, then the same particles without collisions
+rates := 0.995 + 0.01 * 20 sy:u_niform 500
+heats := o_\ (100 c_at 20) r_eshape rates
+seeds := 3000 + r_ange 20
+(hd, _, cd) := sy:d_iskBatch (16, 0.08, 100, 0.01, 1.0, heats, seeds)
+(hg, _) := sy:g_asBatch (16, 100, 0.01, 1.0, heats, seeds)
+s_hape hd
+### Collisions per disk per step, over every trajectory and step
+(f_loat '+ r_/ r_avel cd) / f_loat 20 * 100 * 16
+### The velocities' excess kurtosis (how their spread is shaped) at steps 1, 25, 50 and 100, the mean over the 20 trajectories: the gas keeps its start's value exactly (the walls only flip signs); the disks move from it toward the value of energy shared at random among 16 disks (the last number), close to it by step 100
+u:k_urt := { h -> ('+ r_/ m_ix '{ i -> 1 25 50 100 s_elect sy:k_urtosis i s_elect h } m_ap r_ange 20) / 20.0 }
+u:k_urt hg
+u:k_urt hd
+sy:s_hellKurtosis 16
+### Each particle's kinetic energy at each step, [20, 100, 16], and the temperature, their mean, [20, 100, 1]
+u:e_nergies := { h ->
+  v := (20 100 16 4) r_eshape h * h
+  0.5 * (3 s_elect_4 v) + 4 s_elect_4 v
+}
+eg := u:e_nergies hg
+ed := u:e_nergies hd
+u:t_emp := { h -> (20 100 1) r_eshape m_ix '{ i -> sy:t_emperature i s_elect h } m_ap r_ange 20 }
+### What persists: no change's R^2 (each step's value as the prediction of the value h steps later) at h = 1, 10, 50, over all trajectories. Per-particle energies of the gas, then of the disks; the temperature of the gas, then of the disks
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:n_oChange := { r -> u:r_ound '{ h -> ((n_eg h) d_rop_2 r) cl:r_2 h d_rop_2 r } e_ach 1 10 50 }
+u:n_oChange eg
+u:n_oChange ed
+u:n_oChange u:t_emp hg
+u:n_oChange u:t_emp hd
+### The two temperatures are the same numbers: collisions conserve energy, and both systems get the same heating. What differs is everything else. In the gas each particle's energy persists as well as the temperature does, even better by this score, so a representation has no reason to prefer the temperature. In the disks a particle's energy is mostly forgotten within 10 steps (R^2 0.291) and worse than the mean by 50, while the temperature keeps 0.975 and 0.582: with collisions, the temperature is what persists

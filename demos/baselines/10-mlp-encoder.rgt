@@ -1,0 +1,2 @@
+command = "../../scripts/xt run ../10-mlp-encoder.xtl"
+exit_code = 0

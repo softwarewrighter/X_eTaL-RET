@@ -1,0 +1,54 @@
+#!/usr/bin/env xetal
+# 10. The MLP encoder: an encoder that can compute squares. Demo 07
+# found no macrostate of 8 numbers giving the temperature linearly, and
+# the squared states giving it exactly. The depth-0 encoder is linear
+# before its LayerNorm, so it cannot square a velocity; the MLP encoder
+# puts a hidden layer, GELU(LayerNorm(W_0 h + b_0)), before it, and a
+# GELU can make an even function of its input, as a square is. Does
+# training then put the temperature into the macrostate? Not at this
+# size.
+# The sizes are a demo's (the gas of demos 03 to 08, a hidden layer of
+# 16, demo 06's training settings and seed for both encoders), not the
+# recorded MLP encoder experiment (docs/experiments.md), whose hidden
+# layer is 64 wide.
+# It takes about a minute: training the two encoders is the slow part.
+# Run with "just demos 10".
+"sy:" u_se< "Systems"
+"rt:" u_se< "Ret"
+"cl:" u_se< "Closure"
+### An even function from GELUs: GELU(x) + GELU(-x) at x = 0, 0.5, 1, 2, then at -0.5, -1, -2: the same values on both sides, as x^2 has. It is x erf(x / sqrt 2), which grows like x^2 near 0 and like |x| further out
+u:e_ven := { x -> (rt:g_eluExact x) + rt:g_eluExact n_eg x }
+u:e_ven 0.0 0.5 1.0 2.0
+u:e_ven -0.5 -1.0 -2.0
+### Data: demo 03's 20 gas trajectories and split, and the temperature at every step
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, _) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+temp := (20 30 1) r_eshape m_ix '{ i -> sy:t_emperature i s_elect hs } m_ap r_ange 20
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+### A probe for the temperature from a representation r, its ridge chosen on validation (demo 08): the ridge, then the validation and test R^2
+u:p_robe := { r ->
+  v := 0.000001 0.0001 0.01 1.0 100.0 cl:p_robeChosen ((tr s_elect r, tr s_elect temp), (va s_elect r, va s_elect temp), (te s_elect r, te s_elect temp))
+  (1 t_ake v) c_at u:r_ound 1 d_rop v
+}
+### The MLP encoder's hidden layer, 16 numbers per step
+u:h_idden := { (w0, b0, g0, c0, _, _, _, _) -> rt:g_eluExact (g0, c0) rt:l_ayerNorm rt:l_inear (hs, w0, b0) }
+### Before any training: a probe from the hidden layer of a fresh MLP encoder (random weights). Its 16 GELUs of random directions do not give the temperature either: an even function is possible, not automatic
+cfg := (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)
+(me0, mp0) := (24, 16, 8, 16) rt:i_nitMlp 1
+u:p_robe u:h_idden me0
+### Training both encoders with demo 06's settings: the last training loss of the depth-0 encoder, then of the MLP encoder
+((de, _), _, dlog) := (((24, 8, 16) rt:i_nit 1), cfg) rt:t_rain tr s_elect hs
+((me, _), _, mlog) := ((me0, mp0), cfg) rt:m_lpTrain tr s_elect hs
+u:r_ound 1 s_elect 150 s_elect dlog
+u:r_ound 1 s_elect 150 s_elect mlog
+### The collapse watch: each encoder's smallest dimension variance at the last step; neither collapsed
+u:r_ound 4 s_elect 150 s_elect dlog
+u:r_ound 4 s_elect 150 s_elect mlog
+### The temperature probe from each macrostate of 8 numbers: the depth-0 encoder's, then the MLP encoder's
+u:p_robe de rt:m_acrostates hs
+u:p_robe me rt:m_lpMacrostates hs
+### And from the trained MLP encoder's hidden layer
+u:p_robe u:h_idden me
+### Every probe takes the largest ridge and scores near 0 on test: neither macrostate, nor the trained hidden layer, carries the temperature at this size, though the MLP encoder ends with the lower training loss (each loss is against its own teacher, so the two are not like for like). One reading, not tested here: predicting the next macrostate does not ask for the temperature in a gas whose particles keep their own energies (demo 09)
