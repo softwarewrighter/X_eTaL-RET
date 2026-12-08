@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-08
 
+- 11:59 `docs` The attention encoder experiment recorded (runs/attention-encoder, 1 h 33 min, CPU f64) and read by its fixed rules (`scripts/encoder_reading.py`): with the paper's encoder the disks' temperature at K 16 is gone (-0.135 to 0.130 against the depth-0 encoder's 0.235 to 0.283), no system's temperature is carried, closure is higher on the disks and the control only because the macrostate moves more slowly (one-step gain at most 0.004), no collapse; experiments.md section 8, results.md section 16, the site's charts, the parity rows in gpu-backends.md and `just parity`
 - 10:17 `feat` The attention encoder (the paper's depth 1) in Tier A: Ret's `i_nitAttn`, `a_ttnGrad`, `a_ttnTrain` and the rest, rotary frequencies in float32 (`s_ingle`), every gradient against finite differences, causal; Tier B's `init_attn` equal to it in f64 (gradients 2.5e-15, 150 steps 2.4e-12); `ret sweep` gains it; the experiment's settings and reading rules before the first number
 - 09:43 `chore` complete Saga 6 step 1 (pins)
 - 09:38 `vendor` Pins to the mains of X_eTaL (15bfe83, 50 commits) and X_eTaL-libraries (1f4cb9d); X_eTaL-tensors unchanged (61eeeaa); every baseline, the experiments, the browser demos and web-smoke unchanged; test-experiments skips data writers and empty directories (failing since Saga 4); X1 and X2 not landed

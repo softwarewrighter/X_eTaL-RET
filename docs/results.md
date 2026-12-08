@@ -19,7 +19,9 @@ sections 12 and 13 learn them on it, with the depth-0 encoder and with
 an MLP encoder. Section 14 probes sections 1 and 12 again with the
 ridge chosen on validation trajectories, more trajectories and a
 second split; section 1's numbers that change are given there beside
-the old ones.
+the old ones. Section 16 learns them again with the paper's
+encoder (one causal transformer layer) on section 1's gas and section
+12's disks and control.
 
 ## 1. Does RET rediscover known macrovariables? (simulated systems)
 
@@ -444,6 +446,8 @@ full tables and every revisited number beside its old value in
 | The gas experiment (7 representations trained and scored; experiments/gas/main.xtl, `ret systems`) | X_eTaL 158 s; Tier B 0.84 s on the CPU (f64), 7.2 s on Metal (f32: slower than the CPU at this size); M1 Ultra |
 | The collision experiment (`just collisions`: 2 systems of 100 by 120 by 64, 23 representations each, 3 closure widths per representation; CPU, f64) | 3,016 s and 3,023 s, 1 h 41 min in all; about 2 minutes per representation; its data written by X_eTaL in 7.6 s |
 | The MLP encoder experiment (`just mlp-encoder`: 18 RET runs and every baseline on section 1's gas, 9 RET runs on each of the disks and their control; CPU, f64) | 436 s, 1,405 s and 1,405 s by the records, about 155 s per RET run on the 64-dimensional gases; 1 h 18 min from start to end |
+| The attention encoder experiment (`just attention-encoder`: 9 RET runs on section 1's gas and on each of the disks and their control; CPU, f64) | 189 s, 2,819 s and 2,546 s by the records, about 19 s per RET run on section 1's gas and 277 to 345 s on the 64-dimensional gases; 1 h 33 min from start to end |
+| One Tier A training step with the attention encoder (Ret's `a_ttnTrain`, the gas fixture: 7,960 parameters) | about 4.5 s, so the experiment trains in Tier B |
 | The validated-probes experiment: part 1 in X_eTaL (experiments/gas/probes.xtl, chain/probes.xtl, every section 1 representation retrained and probed twice); part 2 (`just probes`: 6 sweeps of 100 trajectories, 23 or 16 representations each; CPU, f64) | 126 s and 92 s (native `xetal`, alone on the machine); 946 s and 939 s (gas, 100 by 30 by 24), 812 s and 813 s (chain, 100 by 40 by 8), 3,004 s and 3,006 s (disks and control at split seed 2), 2 h 39 min in all, matching the records' sum (the first few minutes shared the machine with part 1's first run) |
 | The numbered demos 01 to 12 (`just demos`, native `xetal`) | 0.22 s, 0.22 s, 0.50 s, 0.22 s, 0.26 s, 18 s (06 trains RET for 150 steps), 35 s (07: RET and the autoencoder trained), 0.6 s, 1.0 s, 46 s (10: the depth-0 and MLP encoders trained), 9.7 s, 12 s (11 and 12 read the 1 MB published traces; 11's participation ratio by each story's Gram matrix, since the 768 by 768 covariance took 48 s); a network predictor in demo 03 (two fits of width 16, 200 steps) took 48 s, so the demo rolls out a linear one instead |
 | The numbered demos 01 to 12 in a browser (`just demo-times`: X_eTaL's engine in WebAssembly, web/ret-run, headless Chrome 158 on super, M1 Ultra; demos/baselines/browser-times.txt) | 0.04 s, 0.03 s, 0.33 s, 0.04 s, 0.07 s, 19.5 s, 38.9 s, 0.61 s, 1.00 s, 51.4 s, 9.98 s, 13.8 s, 1.03 to 1.15 times the native `xetal` times of the five slow ones; the same engine natively (`cargo test --release -p ret-play --test numbered -- --ignored`) 0.02 s to 47.3 s. The rule, fixed before any was timed: a Run button when under 10 s, so 01 to 05, 08, 09 and 11 (at the border: 10.52 s in the first full run, 9.98 s in the recorded one). Every output equals its baseline character for character except 05's, equal to 12 significant digits (one number, 0.6921327084415093, ends in 4 in the browser), and 06's, whose numbers differ in their last two or three digits after 150 training steps and whose final one, zero but for rounding (1.6e-28 natively), is 1.8e-28; natively through the same engine all twelve equal their baselines, so the difference is the WebAssembly build's, most likely its math library (exp and the like) rounding the last digit otherwise. Re-timed at X_eTaL 15bfe83 (2026-12-08, the file now holds these): 0.04, 0.02, 0.32, 0.03, 0.06, 20.4, 41.0, 0.59, 0.74, 53.7, 8.98, 12.8 s, every verdict and the runnable set unchanged |
@@ -454,6 +458,35 @@ full tables and every revisited number beside its old value in
 | `ret rollout`, 12 stories, 16 horizons, one checkpoint (CPU) | about 2 s |
 | Systems' disk gas: 8 disks, 200 steps, native `xetal` | about 0.2 s; experiments/disks/relax.xtl (500 runs of 300 to 1,500 steps) about 66 s |
 | X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
+
+## 16. RET with the paper's encoder (simulated)
+
+Source: `runs/attention-encoder/gas-first.json`, `disks.json` and
+`gas.json` (`just attention-encoder`: `ret sweep
+experiments/attention-encoder/gas.json` and `collisions.json`, settings
+and reading rules committed before the run). RET with the paper's
+encoder (one causal transformer layer, 4 heads, rotary positions,
+before the output map and its LayerNorm; Ret's `rt:i_nitAttn`, equal to
+Tier B's in f64, docs/gpu-backends.md) beside the depth-0 and MLP
+encoders, by section 12's protocol, on section 1's gas and on section
+12's disks and their control (the other rows are sections 12 and 13's
+records). Seeds 1 to 3; test R^2. Details and the full tables in
+[experiments.md](experiments.md) section 8; `scripts/encoder_reading.py`
+prints every reading.
+
+| Measurement | Section 1's gas | Disks (collisions) | Control (none) |
+| ----------- | --------------- | ------------------ | -------------- |
+| Temperature probe, attention encoder, K 4, 8, 16 (mean) | -1.226, -1.129, -2.085 | 0.028, 0.075, -0.035 | 0.116, 0.166, 0.125 |
+| Temperature probe, depth-0 encoder, K 4, 8, 16 (mean) | -0.542, -0.266, -0.077 | 0.027, 0.094, 0.265 | -0.004, 0.016, 0.014 |
+| Temperature probe, attention encoder's best seed | -0.226 | 0.149 | 0.264 |
+| Temperature, attention against depth-0 (three seeds wholly above or below) | lower at K 16 | lower at K 16 (-0.135 to 0.130; 0.235 to 0.283) | not told apart at any K |
+| Closure, attention; depth-0 (K 4, 8, 16, means) | 0.930, 0.902, 0.859; 0.908, 0.918, 0.834 | 0.882, 0.889, 0.891; 0.842, 0.864, 0.865 | 0.972, 0.980, 0.979; 0.968, 0.972, 0.972 |
+| Closure, attention against depth-0 | not told apart | higher at every K | higher at K 8 and 16 |
+| One-step gain over no change, attention encoder | -0.12 to -0.003 | 0.0001 to 0.004 | -0.002 to 0.0002 |
+| 20-step rollout minus no change, attention; depth-0 (K 4, 8, 16, means) | 0.126, -0.275, -0.968; 0.288, -0.071, -0.839 | 0.157, 0.206, 0.102; 0.299, 0.320, 0.251 | 0.022, -0.077, -0.281; -0.018, -0.138, -0.356 |
+| Rollout gain, attention against depth-0 | not told apart | lower at K 8 and 16 | not told apart |
+| Attention encoder's last training loss; a constant predictor's | 0.04 to 0.05; 0.54 to 0.67 | 0.05 to 0.10; 0.36 to 0.84 | 0.02 to 0.04; 0.42 to 0.82 |
+| Attention encoder's effective rank at K 4, 8, 16 | 2.6, 5.0, 8.1 | 2.7, 5.6, 9.3 | 2.8, 5.6, 9.8 |
 
 ## Not yet measured
 

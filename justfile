@@ -171,7 +171,7 @@ test-web:
 
 # Tier B against Tier A on the fixtures (f64 CPU to 1e-9; Metal f32 measured), with the numbers
 parity:
-    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity --test systems --test mlp --test probes -- --nocapture --test-threads 1
+    cargo test --release -p ret-model $( [ "$(uname -s)" = Darwin ] && echo --features metal ) --test parity --test systems --test mlp --test attention --test probes -- --nocapture --test-threads 1
 
 # The backend's measurements (gradients against finite differences, Metal against CPU, matmul speed)
 capabilities:

@@ -1,14 +1,15 @@
 <!-- page: Experiment charts -->
 <h1>Experiment charts</h1>
-<p>Simulated systems with known answers, scored on held-out trajectories (details in <a href="docs/experiments.html">the experiment write-up</a>). These test the method, not language models: the paper's gas is an analogy; here it is a test bed. RET here is the paper's encoder at depth 0 (and, where labeled, an MLP encoder), trained in Tier A on the small systems and in Tier B, equal to Tier A in f64, on the larger ones.</p>
+<p>Simulated systems with known answers, scored on held-out trajectories (details in <a href="docs/experiments.html">the experiment write-up</a>). These test the method, not language models: the paper's gas is an analogy; here it is a test bed. RET here is the paper's encoder at depth 0 (and, where labeled, an MLP encoder or the paper's one-layer transformer encoder), trained in Tier A on the small systems and in Tier B, equal to Tier A in f64, on the larger ones.</p>
 <h2>What the experiments found</h2>
 <ul>
   <li><b>The first gas and chain</b> (20 trajectories): RET's macrostate is the most self-predictable representation of the gas, but carries no temperature or momentum; on the chain nothing separates it from the linear baselines.</li>
   <li><b>A gas with collisions</b> (16 disks, 100 trajectories): RET at K 16 carries some temperature, a probe R<sup>2</sup> of 0.24 to 0.28 at one split and 0.11 at another, where no baseline does; without collisions it carries none.</li>
   <li><b>An encoder that can compute squares</b> (an MLP): no more temperature on any system. What RET keeps is set by its objective, not by what its encoder can compute.</li>
   <li><b>Probes that cannot overfit</b> (the ridge chosen on validation data): the first experiment's far-negative scores were overfitting and come up to near 0, and its conclusions hold; with 100 trajectories, RET at K 16 carries the first gas's momentum. The largest ridge in the grid is chosen in two thirds of the probes, so the grid was probably too narrow.</li>
+  <li><b>The paper's encoder</b> (one causal attention layer before the output map): the disks' temperature at K 16 is gone (-0.14 to 0.13 against 0.24 to 0.28), and no system's temperature is carried. Its macrostate is more self-predictable on the disks, but only because it moves more slowly: one step ahead it gains almost nothing over no change.</li>
 </ul>
-<p class="muted">Every number below is copied from a recorded run; the tables that follow are in the order of the write-up's sections 1, 5, 6 and 7.</p>
+<p class="muted">Every number below is copied from a recorded run; the tables that follow are in the order of the write-up's sections 1, 5, 6, 7 and 8.</p>
 <p class="muted">R<sup>2</sup>: 1 is perfect, 0 is predicting the mean, negative is worse. Bars show -1 to 1; values beyond are drawn at the edge and labeled with their true value.</p>
 <div id="tables"></div>
 <script src="charts.js"></script>

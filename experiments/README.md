@@ -16,6 +16,7 @@ still produce them.
 | [`gas/probes.xtl`](gas/probes.xtl), [`chain/probes.xtl`](chain/probes.xtl) | every probe of the main and sensitivity programs again, with the ridge fixed (as recorded) and chosen on validation trajectories |
 | [`collisions/`](collisions/README.md) | RET against the baselines on 16 colliding disks and the same gas without collisions, larger than the first experiment: written by Tier A, run by Tier B (`ret sweep`), recorded in runs/collisions/ |
 | [`mlp-encoder/`](mlp-encoder/README.md) | RET with the MLP encoder (a hidden layer before the depth-0 encoder) on the first gas, the colliding disks and their control: can an encoder that can compute squares carry temperature? Run by Tier B, recorded in runs/mlp-encoder/ |
+| [`attention-encoder/`](attention-encoder/README.md) | RET with the paper's encoder (one causal transformer layer, 4 heads) on the same three systems: does any finding change? Run by Tier B, recorded in runs/attention-encoder/ |
 | [`probes/`](probes/README.md) | probes with the ridge chosen on validation trajectories: the first experiment's gas and chain with 100 trajectories and the colliding disks and their control, at two split seeds. Data by Tier A, run by Tier B, recorded in runs/probes/ |
 
 ```bash

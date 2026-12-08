@@ -7,7 +7,8 @@ and the captured planted-scene traces (work/traces/planted-scenes, from
 
 - experiments.json: every row of the four recorded experiment outputs,
   by column, and a table per system of the collision experiment
-  (runs/collisions), the MLP encoder experiment's (runs/mlp-encoder)
+  (runs/collisions), the MLP encoder experiment's (runs/mlp-encoder),
+  the attention encoder experiment's (runs/attention-encoder)
   and the validated-probes experiment's (runs/probes); and the first
   experiment's probes revisited (experiments/*/baselines/probes.out),
   each with the ridge fixed and chosen on validation.
@@ -113,6 +114,41 @@ def mlp_encoder() -> dict:
             recs = merged
             source += f" with runs/collisions/{f.name}"
         out[f"mlp-encoder-{r['system']}"] = sweep_table(recs, source + ": Tier B, equal to Tier A's protocol in f64")
+    return out
+
+
+def after_each_k(base: list, recs: list, kind: str) -> list:
+    """base with recs placed after its last record of the kind at each
+    K, so each K's encoders sit together."""
+    out = []
+    for x in base:
+        out.append(x)
+        if x["kind"] == kind and not any(y["kind"] == kind and y["k"] == x["k"] and y["seed"] > x["seed"] for y in base):
+            out += [y for y in recs if y["k"] == x["k"]]
+    return out
+
+
+def attention_encoder() -> dict:
+    """The attention encoder experiment's records
+    (runs/attention-encoder/*.json, from `ret sweep
+    experiments/attention-encoder/*.json`), a table per system: its
+    records hold the attention encoder only, each placed after the MLP
+    encoder's records of the same K, with the depth-0 encoder's and the
+    baselines' (runs/mlp-encoder/gas-first.json for the first gas,
+    runs/collisions and runs/mlp-encoder for the disks and their
+    control; the same settings)."""
+    out = {}
+    for f in sorted((ROOT / "runs" / "attention-encoder").glob("*.json")):
+        r = json.loads(f.read_text())
+        load = lambda d: json.loads((ROOT / "runs" / d / f.name).read_text())["records"]
+        if f.stem == "gas-first":
+            base, others = load("mlp-encoder"), f"runs/mlp-encoder/{f.name}"
+        else:
+            base = after_each_k(load("collisions"), load("mlp-encoder"), "RET")
+            others = f"runs/collisions/{f.name} and runs/mlp-encoder/{f.name}"
+        recs = after_each_k(base, r["records"], "RET MLP")
+        source = f"runs/attention-encoder/{f.name} ({r['settings_file']}) with {others}: Tier B, equal to Tier A's protocol in f64"
+        out[f"attention-encoder-{r['system']}"] = sweep_table(recs, source)
     return out
 
 
@@ -313,7 +349,7 @@ def replication() -> dict:
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "experiments.json").write_text(json.dumps(experiments() | collisions() | mlp_encoder() | probes(), indent=1) + "\n")
+    (OUT / "experiments.json").write_text(json.dumps(experiments() | collisions() | mlp_encoder() | probes() | attention_encoder(), indent=1) + "\n")
     if (ROOT / "runs" / "pythia160m-l6" / "meta.json").exists():
         (OUT / "training.json").write_text(json.dumps(training(), separators=(",", ":")) + "\n")
     if (ROOT / "runs" / "replicate").exists():

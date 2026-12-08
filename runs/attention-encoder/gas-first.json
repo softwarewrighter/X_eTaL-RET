@@ -1,0 +1,1630 @@
+{
+  "system": "gas-first",
+  "trace": "fixtures/gas",
+  "what": "The attention encoder (the paper's depth 1, 4 heads) on the first experiment's gas (fixtures/gas, experiments/attention-encoder/README.md), the collision experiment's protocol and settings; the depth-0 encoder's, the MLP encoder's and the baselines' rows are runs/mlp-encoder/gas-first.json's. Fixed before the first number.",
+  "trace_meta": [
+    [
+      "producer",
+      "X_eTaL-RET fixtures/make.xtl"
+    ],
+    [
+      "system",
+      "systems/gas"
+    ],
+    [
+      "trajectories",
+      "20"
+    ],
+    [
+      "steps",
+      "30"
+    ],
+    [
+      "hidden_dim",
+      "24"
+    ],
+    [
+      "particles",
+      "6"
+    ],
+    [
+      "dt",
+      "0.02"
+    ],
+    [
+      "speed",
+      "1.0"
+    ],
+    [
+      "heat_rates",
+      "seed 500, uniform 0.98 to 1.02"
+    ],
+    [
+      "seeds",
+      "1001 to 1020"
+    ],
+    [
+      "split",
+      "cl:s_plit (20, 0.2, 0.2) seed 1"
+    ],
+    [
+      "encoder",
+      "depth 0"
+    ],
+    [
+      "z_dim",
+      "8"
+    ],
+    [
+      "predictor_hidden",
+      "16"
+    ],
+    [
+      "predictor_layers",
+      "2"
+    ],
+    [
+      "train",
+      "steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100"
+    ],
+    [
+      "init",
+      "rt:i_nit (24, 8, 16) seed 1"
+    ],
+    [
+      "precision",
+      "float64"
+    ]
+  ],
+  "shape": [
+    20,
+    30,
+    24
+  ],
+  "settings_file": "experiments/attention-encoder/gas.json",
+  "settings": {
+    "what": "The attention encoder (the paper's depth 1, 4 heads) on the first experiment's gas (fixtures/gas, experiments/attention-encoder/README.md), the collision experiment's protocol and settings; the depth-0 encoder's, the MLP encoder's and the baselines' rows are runs/mlp-encoder/gas-first.json's. Fixed before the first number.",
+    "systems": [
+      {
+        "name": "gas-first",
+        "dir": "fixtures/gas",
+        "out": "runs/attention-encoder/gas-first.json"
+      }
+    ],
+    "targets": [
+      "temperature",
+      "momentum",
+      "wall_impulse"
+    ],
+    "split": {
+      "validation": 0.2,
+      "test": 0.2,
+      "seed": 1
+    },
+    "ks": [
+      4,
+      8,
+      16
+    ],
+    "ret": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "predictor_width": 64,
+      "steps": 600,
+      "lr": 0.003,
+      "wd": 0.01,
+      "warmup": 60,
+      "floor": 0.1,
+      "clip": 1.0,
+      "m0": 0.99,
+      "m": 0.996,
+      "u": 400
+    },
+    "projection_seed": 5,
+    "window": 4,
+    "autoencoder": {
+      "steps": 300,
+      "lr": 0.02,
+      "seed": 1
+    },
+    "reference": "squares",
+    "closure": {
+      "widths": [
+        16,
+        64,
+        256
+      ],
+      "steps": 1000,
+      "lr": 0.003,
+      "every": 25,
+      "seed": 1
+    },
+    "horizons": [
+      1,
+      5,
+      20
+    ],
+    "ridges": [
+      1e-6,
+      0.0001,
+      0.01,
+      1.0,
+      100.0
+    ],
+    "device": "cpu",
+    "encoders": [
+      {
+        "kind": "attention",
+        "heads": 4
+      }
+    ],
+    "baselines": false
+  },
+  "device": "cpu",
+  "precision": "f64",
+  "split": {
+    "train": [
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      16,
+      17,
+      19
+    ],
+    "validation": [
+      1,
+      7,
+      14,
+      18
+    ],
+    "test": [
+      2,
+      6,
+      15,
+      20
+    ]
+  },
+  "records": [
+    {
+      "name": "RET attention 4 (K 4, seed 1)",
+      "kind": "RET attention",
+      "k": 4,
+      "seed": 1,
+      "closure": {
+        "test": 0.9574099109465517,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9581139949999867,
+            "step": 175,
+            "test": 0.9535319194879792
+          },
+          {
+            "width": 64,
+            "validation": 0.9597888055842576,
+            "step": 50,
+            "test": 0.9574099109465517
+          },
+          {
+            "width": 256,
+            "validation": 0.9556918574097026,
+            "step": 100,
+            "test": 0.9566219369979847
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9574099109465517,
+            "no_change": 0.9599579993105808
+          },
+          {
+            "horizon": 5,
+            "model": 0.8201450669248631,
+            "no_change": 0.8249979718955007
+          },
+          {
+            "horizon": 20,
+            "model": 0.0823218829939486,
+            "no_change": -0.15868057491497956
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.18848362431798038,
+          "test": -1.31895878329312,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.18848362431798038,
+              "test": -1.31895878329312
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.1884835467625029,
+              "test": -1.3189576051019762
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.1884757917966785,
+              "test": -1.3188398008646178
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.18770607134573447,
+              "test": -1.3072060199610092
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.14142318918913765,
+              "test": -0.7563926136446759
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.2271213068334781,
+          "test": -0.7414171039275588,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.22682083599792058,
+              "test": -0.7437529298202745
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.226820866899634,
+              "test": -0.7437526984970213
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.2268239559016505,
+              "test": -0.7437295662323204
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.2271213068334781,
+              "test": -0.7414171039275588
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.20542732517918338,
+              "test": -0.5634231615968042
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.005679276225705188,
+          "test": -0.01669832263131732,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.009011216111576736,
+              "test": -0.028920318029821646
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.009011210756197263,
+              "test": -0.02892029296504206
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.009010675256713618,
+              "test": -0.028917786784156796
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.008957505322558124,
+              "test": -0.028670100626838613
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.005679276225705188,
+              "test": -0.01669832263131732
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.2586265602299444,
+        "total_variance": 2.0725357400391684,
+        "effective_rank": 2.5326883155072193
+      },
+      "ret": {
+        "first_loss": 0.9565676626140209,
+        "last_loss": 0.041584830831428776,
+        "constant_loss": 0.5783405546400493
+      },
+      "seconds": 18.815637458
+    },
+    {
+      "name": "RET attention 4 (K 4, seed 2)",
+      "kind": "RET attention",
+      "k": 4,
+      "seed": 2,
+      "closure": {
+        "test": 0.9058175857445612,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9585389293139613,
+            "step": 200,
+            "test": 0.9112494435098892
+          },
+          {
+            "width": 64,
+            "validation": 0.962050711034424,
+            "step": 150,
+            "test": 0.909557208113835
+          },
+          {
+            "width": 256,
+            "validation": 0.9639196396308181,
+            "step": 125,
+            "test": 0.9058175857445612
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9058175857445612,
+            "no_change": 0.9219902678623247
+          },
+          {
+            "horizon": 5,
+            "model": 0.549416850884759,
+            "no_change": 0.6455927257773071
+          },
+          {
+            "horizon": 20,
+            "model": -0.9068985714167559,
+            "no_change": -0.5421219272485573
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.04014839419644978,
+          "test": -0.48470122774987145,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.09154781849881877,
+              "test": -0.840047548320034
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.09154771313199705,
+              "test": -0.8400469161380473
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.09153717749948331,
+              "test": -0.8399837029221378
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.09049401467011742,
+              "test": -0.8337118320506678
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.04014839419644978,
+              "test": -0.48470122774987145
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.08323477781981103,
+          "test": -0.10536249727611291,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.08323477781981103,
+              "test": -0.10536249727611291
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.083234713206632,
+              "test": -0.10536255567963271
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.08322825159639391,
+              "test": -0.10536839657984687
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.08257922261051809,
+              "test": -0.10595787739184592
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.014037816048990792,
+              "test": -0.17696258951574517
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.0011009869706013475,
+          "test": -0.007935113521471804,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0033878944552878654,
+              "test": -0.012853572672150815
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.003387889620026341,
+              "test": -0.012853564083580737
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0033874061425001045,
+              "test": -0.012852705291070965
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.00333954042402107,
+              "test": -0.01276746747563462
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0011009869706013475,
+              "test": -0.007935113521471804
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3544640521960155,
+        "total_variance": 1.8386671231097085,
+        "effective_rank": 2.6668997846074434
+      },
+      "ret": {
+        "first_loss": 1.0844104809766903,
+        "last_loss": 0.03989307811580334,
+        "constant_loss": 0.5401569381819078
+      },
+      "seconds": 18.956273208
+    },
+    {
+      "name": "RET attention 4 (K 4, seed 3)",
+      "kind": "RET attention",
+      "k": 4,
+      "seed": 3,
+      "closure": {
+        "test": 0.9253593616260792,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.882901609460182,
+            "step": 200,
+            "test": 0.9224371005248122
+          },
+          {
+            "width": 64,
+            "validation": 0.8832478806702798,
+            "step": 75,
+            "test": 0.9253593616260792
+          },
+          {
+            "width": 256,
+            "validation": 0.8819808872010485,
+            "step": 425,
+            "test": 0.9032253813154012
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9253593616260792,
+            "no_change": 0.9403418517478124
+          },
+          {
+            "horizon": 5,
+            "model": 0.4950895494608841,
+            "no_change": 0.6415881819476046
+          },
+          {
+            "horizon": 20,
+            "model": -0.6420864426508748,
+            "no_change": -1.1423996059281776
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -1.0001264595201453,
+          "test": -1.8749967586095524,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -1.5106621967992564,
+              "test": -2.804012526016817
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -1.5106613853047066,
+              "test": -2.804011115209283
+            },
+            {
+              "ridge": 0.01,
+              "validation": -1.5105802410221623,
+              "test": -2.8038700425755554
+            },
+            {
+              "ridge": 1.0,
+              "validation": -1.5025171579792982,
+              "test": -2.7898433734612005
+            },
+            {
+              "ridge": 100.0,
+              "validation": -1.0001264595201453,
+              "test": -1.8749967586095524
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.4038988759415736,
+          "test": -0.4897512694201067,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.7440537703806169,
+              "test": -0.7533913269795873
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.7440530445586144,
+              "test": -0.7533907001754663
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.7439804701495729,
+              "test": -0.753328027607941
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.7368001867441749,
+              "test": -0.7471383663727191
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.4038988759415736,
+              "test": -0.4897512694201067
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.002464430901371051,
+          "test": 0.0120012487732587,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.005344051635707281,
+              "test": 0.017934028664360224
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.005344046056383611,
+              "test": 0.017934019892410946
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.005343488173823241,
+              "test": 0.017933142742691865
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.005288194257395684,
+              "test": 0.017845877097229623
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.002464430901371051,
+              "test": 0.0120012487732587
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3610766061836484,
+        "total_variance": 2.187877016461335,
+        "effective_rank": 2.5895719238387507
+      },
+      "ret": {
+        "first_loss": 1.2432021725915443,
+        "last_loss": 0.043062267230636386,
+        "constant_loss": 0.5917696677739986
+      },
+      "seconds": 19.018009375
+    },
+    {
+      "name": "RET attention 4 (K 8, seed 1)",
+      "kind": "RET attention",
+      "k": 8,
+      "seed": 1,
+      "closure": {
+        "test": 0.8478230186669035,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9065869276977665,
+            "step": 1000,
+            "test": 0.7760579330810766
+          },
+          {
+            "width": 64,
+            "validation": 0.9198369928412732,
+            "step": 125,
+            "test": 0.8261290111424908
+          },
+          {
+            "width": 256,
+            "validation": 0.9376089845102745,
+            "step": 100,
+            "test": 0.8478230186669035
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8478230186669035,
+            "no_change": 0.9301398015837217
+          },
+          {
+            "horizon": 5,
+            "model": 0.21466361969299685,
+            "no_change": 0.7066796347734667
+          },
+          {
+            "horizon": 20,
+            "model": 0.035096632825755814,
+            "no_change": -0.1681613566564788
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.10690432959585017,
+          "test": -0.540802148329754,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.049189961626701084,
+              "test": -3.0330145918553235
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.04918931313594488,
+              "test": -3.0330051503942848
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.04912448036728834,
+              "test": -3.032061243438773
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.04280077763381507,
+              "test": -2.9400081751941807
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.10690432959585017,
+              "test": -0.540802148329754
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.2233636999335724,
+          "test": -1.249898409061128,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.21881566262808838,
+              "test": -1.3026079128779031
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.21881612855560562,
+              "test": -1.3026025564632877
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.21886270530019636,
+              "test": -1.3020670563094714
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.2233636999335724,
+              "test": -1.249898409061128
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.21687100194858566,
+              "test": -0.027941256573714046
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.01588957245645295,
+          "test": -0.009045086985131734,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.021598099946310567,
+              "test": -0.029576174967189006
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.02159809834818094,
+              "test": -0.029576117442638994
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.02159793834093482,
+              "test": -0.029570366081183463
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.021580039036402487,
+              "test": -0.029005953221910907
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.01588957245645295,
+              "test": -0.009045086985131734
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3633952849557287,
+        "total_variance": 5.623571226035831,
+        "effective_rank": 5.337563380346639
+      },
+      "ret": {
+        "first_loss": 0.773536226782883,
+        "last_loss": 0.046655551515976765,
+        "constant_loss": 0.6387776696544268
+      },
+      "seconds": 21.696698083
+    },
+    {
+      "name": "RET attention 4 (K 8, seed 2)",
+      "kind": "RET attention",
+      "k": 8,
+      "seed": 2,
+      "closure": {
+        "test": 0.9405079293351782,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8790729979958235,
+            "step": 525,
+            "test": 0.9393869310073404
+          },
+          {
+            "width": 64,
+            "validation": 0.8982935104702624,
+            "step": 125,
+            "test": 0.9341791445677912
+          },
+          {
+            "width": 256,
+            "validation": 0.9333600612036569,
+            "step": 50,
+            "test": 0.9405079293351782
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9405079293351782,
+            "no_change": 0.9538652584044239
+          },
+          {
+            "horizon": 5,
+            "model": 0.4420193104868707,
+            "no_change": 0.6503897206709938
+          },
+          {
+            "horizon": 20,
+            "model": -2.340099836691934,
+            "no_change": -1.3985514999428559
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.35995378133141154,
+          "test": -0.22646950485816664,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.7950975408598278,
+              "test": -0.32468242570735084
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.7950963801532813,
+              "test": -0.324681927106079
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.7949803300146343,
+              "test": -0.3246320827271014
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.7835767581439397,
+              "test": -0.3198011141854522
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.35995378133141154,
+              "test": -0.22646950485816664
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.0014850870435761943,
+          "test": -0.16825479619499628,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.10656836567671135,
+              "test": -0.4460235073584522
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.10656772792732783,
+              "test": -0.4460221122683605
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.10650397327796512,
+              "test": -0.4458826426783309
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.10032622659454304,
+              "test": -0.43232084901648693
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.0014850870435761943,
+              "test": -0.16825479619499628
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.015139106167103566,
+          "test": -0.01362439469231913,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.050438856954667655,
+              "test": -0.04739758859952592
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.05043874158161632,
+              "test": -0.04739748403929167
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.050427206852805107,
+              "test": -0.047387030216436976
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.04929895051473032,
+              "test": -0.04636320320128262
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.015139106167103566,
+              "test": -0.01362439469231913
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.2954687507955755,
+        "total_variance": 4.0873028349577565,
+        "effective_rank": 4.809939854515071
+      },
+      "ret": {
+        "first_loss": 1.2128322730034446,
+        "last_loss": 0.0441696228559779,
+        "constant_loss": 0.5619107220208918
+      },
+      "seconds": 21.727033542
+    },
+    {
+      "name": "RET attention 4 (K 8, seed 3)",
+      "kind": "RET attention",
+      "k": 8,
+      "seed": 3,
+      "closure": {
+        "test": 0.9169976264088018,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8819680077673033,
+            "step": 375,
+            "test": 0.9148384109946053
+          },
+          {
+            "width": 64,
+            "validation": 0.882071909779656,
+            "step": 75,
+            "test": 0.904216073367923
+          },
+          {
+            "width": 256,
+            "validation": 0.8958980088937528,
+            "step": 75,
+            "test": 0.9169976264088018
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9169976264088018,
+            "no_change": 0.9650956032329688
+          },
+          {
+            "horizon": 5,
+            "model": 0.5678943270742869,
+            "no_change": 0.8198699019104226
+          },
+          {
+            "horizon": 20,
+            "model": 0.019778130360613377,
+            "no_change": 0.10598277083737906
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.35893355936589955,
+          "test": -2.6203943779076866,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.9250106085689433,
+              "test": -7.356175560426289
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.9250086090461496,
+              "test": -7.356160555835604
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.9248087075100591,
+              "test": -7.354660442508916
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.9053135265539851,
+              "test": -7.208025298459329
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.35893355936589955,
+              "test": -2.6203943779076866
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.47651923810748154,
+          "test": -0.05190846303550045,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.473839800611615,
+              "test": -0.07245447217246515
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.4738400949695748,
+              "test": -0.07245235898072488
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.4738695006976299,
+              "test": -0.07224112125377835
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.47651923810748154,
+              "test": -0.05190846303550045
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.2485001656883976,
+              "test": 0.17114683247213458
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.004477266441740513,
+          "test": -0.014522264374000615,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0471757767567309,
+              "test": -0.08334752891478714
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.04717556762226183,
+              "test": -0.0833472363661274
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.04715466117665801,
+              "test": -0.0833179904018746
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.04513199770758414,
+              "test": -0.0804799446269866
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.004477266441740513,
+              "test": -0.014522264374000615
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.31213685418551457,
+        "total_variance": 5.181707898458182,
+        "effective_rank": 4.704163844371999
+      },
+      "ret": {
+        "first_loss": 0.9640127880748264,
+        "last_loss": 0.04498147635819288,
+        "constant_loss": 0.6436722626352392
+      },
+      "seconds": 21.517070834
+    },
+    {
+      "name": "RET attention 4 (K 16, seed 1)",
+      "kind": "RET attention",
+      "k": 16,
+      "seed": 1,
+      "closure": {
+        "test": 0.8727670491238367,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.7659894895780589,
+            "step": 400,
+            "test": 0.6618650640068675
+          },
+          {
+            "width": 64,
+            "validation": 0.8664995868228547,
+            "step": 125,
+            "test": 0.8141715825518776
+          },
+          {
+            "width": 256,
+            "validation": 0.8952723946306279,
+            "step": 75,
+            "test": 0.8727670491238367
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8727670491238367,
+            "no_change": 0.9439850856613593
+          },
+          {
+            "horizon": 5,
+            "model": 0.14177043267726652,
+            "no_change": 0.6960615259412719
+          },
+          {
+            "horizon": 20,
+            "model": -0.9115587532978502,
+            "no_change": -0.22095430418288897
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.2777282198131934,
+          "test": -3.052781335330887,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -1.5275103813024362,
+              "test": -4.530641419333004
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -1.527435190471436,
+              "test": -4.5306044226556175
+            },
+            {
+              "ridge": 0.01,
+              "validation": -1.51996946861053,
+              "test": -4.5269728161739895
+            },
+            {
+              "ridge": 1.0,
+              "validation": -1.0846807391819233,
+              "test": -4.471744193061908
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.2777282198131934,
+              "test": -3.052781335330887
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.07895086424955655,
+          "test": 0.4043422684534733,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.23211588297744012,
+              "test": -0.19509674557322998
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.232121343195141,
+              "test": -0.19507727313093626
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.23266318877318426,
+              "test": -0.19314138656716673
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.2604234958915679,
+              "test": -0.06863644401828917
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.07895086424955655,
+              "test": 0.4043422684534733
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.0146418951114331,
+          "test": -0.028890509869586856,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.09897537045896043,
+              "test": -0.3081548279885309
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0989689344752851,
+              "test": -0.30813780565242976
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.09833186628576596,
+              "test": -0.3064492796162688
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0680608744246054,
+              "test": -0.2131504495383123
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0146418951114331,
+              "test": -0.028890509869586856
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3753618185222505,
+        "total_variance": 10.720277892834028,
+        "effective_rank": 8.421767257210313
+      },
+      "ret": {
+        "first_loss": 0.913077635844978,
+        "last_loss": 0.05378936024820188,
+        "constant_loss": 0.6204805461976166
+      },
+      "seconds": 22.067421334
+    },
+    {
+      "name": "RET attention 4 (K 16, seed 2)",
+      "kind": "RET attention",
+      "k": 16,
+      "seed": 2,
+      "closure": {
+        "test": 0.819512406738096,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.5340357114065504,
+            "step": 150,
+            "test": 0.5359708676836934
+          },
+          {
+            "width": 64,
+            "validation": 0.6983396887353587,
+            "step": 175,
+            "test": 0.6521981573543671
+          },
+          {
+            "width": 256,
+            "validation": 0.8256138149416545,
+            "step": 75,
+            "test": 0.819512406738096
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.819512406738096,
+            "no_change": 0.9400131803471138
+          },
+          {
+            "horizon": 5,
+            "model": 0.058495520746607244,
+            "no_change": 0.6754725296289099
+          },
+          {
+            "horizon": 20,
+            "model": -1.420183487340101,
+            "no_change": -0.5821618556261186
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.29527100079817004,
+          "test": -1.6037269636168308,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -1.6123701519938511,
+              "test": -2.862529391130616
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -1.612311232861114,
+              "test": -2.8624967524832394
+            },
+            {
+              "ridge": 0.01,
+              "validation": -1.606465182082189,
+              "test": -2.8594812426378677
+            },
+            {
+              "ridge": 1.0,
+              "validation": -1.2651189781410328,
+              "test": -3.348386933832238
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.29527100079817004,
+              "test": -1.6037269636168308
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.4255666714038512,
+          "test": -0.03608670733023378,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.09846060829094905,
+              "test": -1.8454714049907013
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.0985002514790847,
+              "test": -1.845240259719672
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.10240910619366128,
+              "test": -1.8224990331292377
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.2697569399066412,
+              "test": -0.937047479614185
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.4255666714038512,
+              "test": -0.03608670733023378
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.024700310047914176,
+          "test": 0.001637343357985488,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.1349443187243442,
+              "test": -1.8018274747111471
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.13492678948658554,
+              "test": -1.8017020253665676
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.13319197285710693,
+              "test": -1.7892435689389004
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.05622077376748691,
+              "test": -1.045776097524521
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.024700310047914176,
+              "test": 0.001637343357985488
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3899429878011433,
+        "total_variance": 11.603959738568513,
+        "effective_rank": 7.769485507445984
+      },
+      "ret": {
+        "first_loss": 0.8978997972261396,
+        "last_loss": 0.051079284347451445,
+        "constant_loss": 0.670654821156879
+      },
+      "seconds": 22.3065165
+    },
+    {
+      "name": "RET attention 4 (K 16, seed 3)",
+      "kind": "RET attention",
+      "k": 16,
+      "seed": 3,
+      "closure": {
+        "test": 0.8842256456308994,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.6954847956632966,
+            "step": 700,
+            "test": 0.8002819875651787
+          },
+          {
+            "width": 64,
+            "validation": 0.7277005194210133,
+            "step": 225,
+            "test": 0.8473440672172607
+          },
+          {
+            "width": 256,
+            "validation": 0.832479240958723,
+            "step": 125,
+            "test": 0.8842256456308994
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8842256456308994,
+            "no_change": 0.9618667516911664
+          },
+          {
+            "horizon": 5,
+            "model": 0.35700901159933074,
+            "no_change": 0.7944926962128096
+          },
+          {
+            "horizon": 20,
+            "model": -1.277529783219359,
+            "no_change": 0.0971969927919889
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.06440846948018197,
+          "test": -1.5997805020704292,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -1.7356659374182102,
+              "test": -3.4718674099260642
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -1.7355014452969262,
+              "test": -3.471936822147616
+            },
+            {
+              "ridge": 0.01,
+              "validation": -1.7192072536734133,
+              "test": -3.4788142664234334
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.8804749143051069,
+              "test": -3.752779240379633
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.06440846948018197,
+              "test": -1.5997805020704292
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1.0,
+          "validation": 0.5486583744691149,
+          "test": -0.2135703024778024,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.10723352872127578,
+              "test": -0.12210968821166857
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.10733892817097368,
+              "test": -0.12211559585060683
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.11774608635334716,
+              "test": -0.1227242758320144
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.5486583744691149,
+              "test": -0.2135703024778024
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.33579118819072185,
+              "test": 0.023103972176884313
+            }
+          ]
+        },
+        {
+          "target": "wall_impulse",
+          "ridge": 100.0,
+          "validation": -0.013292775671478019,
+          "test": 0.004711597001942014,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.07833658457199966,
+              "test": -0.043983321475473236
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.07833676728325623,
+              "test": -0.04398391230677845
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.07835647045415128,
+              "test": -0.04404244014076464
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.08275882244667487,
+              "test": -0.04550842577120773
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.013292775671478019,
+              "test": 0.004711597001942014
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.27448317433578395,
+        "total_variance": 11.613287951451778,
+        "effective_rank": 8.210702504151325
+      },
+      "ret": {
+        "first_loss": 0.9039291449184192,
+        "last_loss": 0.04521192887932676,
+        "constant_loss": 0.6594088007312519
+      },
+      "seconds": 22.453181917
+    }
+  ],
+  "seconds": 188.561469541
+}

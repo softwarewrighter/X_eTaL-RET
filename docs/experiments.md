@@ -1145,3 +1145,154 @@ constant predictor's (at least 0.38).
 - **Part 2's runs overlapped part 1's Tier A runs** for their first few
   minutes on the same machine; this affects only the times
   (results.md), not the numbers, which are deterministic.
+
+## 8. Synthetic systems again: the paper's encoder
+
+Every simulated experiment so far (sections 1 and 5 to 7) used a
+pointwise encoder: z_t saw h_t alone. The paper's encoder puts one
+causal transformer layer before the output map and its LayerNorm (4
+heads, rotary positions over each head's width, a 4 D wide MLP), so
+z_t can draw on h_1 .. h_t: a gas's temperature, for instance, could be
+read from how fast the particles moved over recent steps. On
+Pythia-160M, dropping that layer cost most of the closure and the
+boundary contrast (section 2). Here sections 5 and 6 are repeated with
+it: Ret's `rt:i_nitAttn` (forward and hand-derived backward, every
+gradient against finite differences, causal), trained by Tier B's
+`init_attn`, equal to it in f64 (gradients to 2.5e-15, 150 training
+steps to 2.4e-12; docs/gpu-backends.md).
+
+### Setup (fixed before the first number was computed)
+
+All of it is in `experiments/attention-encoder/gas.json` and
+`collisions.json`, committed (cddef21) before the run; its README
+gives the reading rules.
+
+- **Systems and protocol**: section 6's, unchanged: section 1's gas
+  (D 24) and section 5's disks and their control (D 64), K 4, 8 and
+  16, seeds 1, 2 and 3, a predictor of width 64, 600 full-batch steps,
+  closure by a width sweep, rollout to 5 and 20 steps beside no change,
+  probes with the ridge chosen on validation, the collapse watch.
+- **Representations**: RET with the attention encoder, 4 heads (the
+  paper's count; heads of width 6 on section 1's gas, 16 on the disks
+  and the control), nothing tuned. The depth-0 encoder's and the
+  baselines' rows are section 6's records (section 5's for the disks
+  and the control), the MLP encoder's section 6's: the sweep is
+  deterministic and the new encoder does not change the code those
+  rows run.
+- **Reading rules**: section 6's, the attention encoder read against
+  the depth-0 encoder and against the MLP encoder, for temperature,
+  momentum, closure and the 20-step rollout minus no change. A finding
+  of sections 1, 5 and 6 changes only if a reading differs from the
+  depth-0 encoder's.
+
+### Results
+
+From `runs/attention-encoder/gas-first.json`, `disks.json` and
+`gas.json` (`just attention-encoder`; CPU, f64), with the depth-0
+and MLP rows from section 6 (the baselines' rows are there too). Rows
+as in section 6: the mean of three seeds with their range, and no
+change on the same representation beside each rollout. Test R^2;
+effective rank on training trajectories.
+
+**Section 1's gas (6 particles, no collisions):**
+
+| Representation | Closure | Rollout 5 (no change) | Rollout 20 (no change) | Temperature | Momentum | Wall impulse | Effective rank |
+| - | - | - | - | - | - | - | - |
+| RET, depth-0 (K 4), seeds 1 to 3 | 0.908 (0.894 to 0.921) | 0.581 (0.527 to 0.649) (0.596) | -0.554 (-1.252 to 0.093) (-0.841) | -0.542 (-1.330 to -0.114) | -0.254 (-0.563 to -0.056) | -0.004 (-0.005 to -0.003) | 2.514 (2.379 to 2.607) |
+| RET, MLP (K 4), seeds 1 to 3 | 0.913 (0.889 to 0.945) | 0.540 (0.426 to 0.661) (0.611) | -0.649 (-1.131 to -0.311) (-0.455) | -0.897 (-2.293 to -0.126) | -0.215 (-0.706 to 0.206) | -0.001 (-0.006 to 0.008) | 2.523 (2.443 to 2.599) |
+| RET, attention (K 4), seeds 1 to 3 | 0.930 (0.906 to 0.957) | 0.622 (0.495 to 0.820) (0.704) | -0.489 (-0.907 to 0.082) (-0.614) | -1.226 (-1.875 to -0.485) | -0.446 (-0.741 to -0.105) | -0.004 (-0.017 to 0.012) | 2.596 (2.533 to 2.667) |
+| RET, depth-0 (K 8), seeds 1 to 3 | 0.918 (0.907 to 0.929) | 0.532 (0.512 to 0.566) (0.686) | -0.799 (-1.483 to -0.435) (-0.728) | -0.266 (-1.142 to 0.422) | -0.255 (-0.435 to -0.163) | -0.002 (-0.018 to 0.008) | 5.219 (4.874 to 5.510) |
+| RET, MLP (K 8), seeds 1 to 3 | 0.904 (0.894 to 0.918) | 0.379 (0.366 to 0.390) (0.654) | -1.678 (-2.206 to -0.894) (-0.657) | -1.123 (-1.539 to -0.716) | -0.112 (-0.233 to -0.008) | -0.017 (-0.032 to 0.011) | 5.899 (5.719 to 6.046) |
+| RET, attention (K 8), seeds 1 to 3 | 0.902 (0.848 to 0.941) | 0.408 (0.215 to 0.568) (0.726) | -0.762 (-2.340 to 0.035) (-0.487) | -1.129 (-2.620 to -0.226) | -0.490 (-1.250 to -0.052) | -0.012 (-0.015 to -0.009) | 4.951 (4.704 to 5.338) |
+| RET, depth-0 (K 16), seeds 1 to 3 | 0.834 (0.822 to 0.855) | 0.116 (-0.014 to 0.260) (0.701) | -1.456 (-2.027 to -0.994) (-0.617) | -0.077 (-0.672 to 0.252) | 0.322 (0.199 to 0.404) | -0.006 (-0.018 to 0.006) | 8.843 (8.492 to 9.356) |
+| RET, MLP (K 16), seeds 1 to 3 | 0.831 (0.760 to 0.867) | 0.054 (-0.233 to 0.270) (0.631) | -1.438 (-1.907 to -0.953) (-0.413) | -1.354 (-2.337 to -0.527) | 0.026 (-0.632 to 0.443) | -0.014 (-0.040 to 0.002) | 9.560 (8.619 to 10.13) |
+| RET, attention (K 16), seeds 1 to 3 | 0.859 (0.820 to 0.884) | 0.186 (0.058 to 0.357) (0.722) | -1.203 (-1.420 to -0.912) (-0.235) | -2.085 (-3.053 to -1.600) | 0.052 (-0.214 to 0.404) | -0.008 (-0.029 to 0.005) | 8.134 (7.769 to 8.422) |
+
+**With collisions (16 disks):**
+
+| Representation | Closure | Rollout 5 (no change) | Rollout 20 (no change) | Temperature | Momentum | Pressure | Effective rank |
+| - | - | - | - | - | - | - | - |
+| RET, depth-0 (K 4), seeds 1 to 3 | 0.842 (0.836 to 0.848) | 0.427 (0.366 to 0.467) (0.368) | -0.065 (-0.187 to 0.036) (-0.364) | 0.027 (0.016 to 0.037) | 0.030 (-0.023 to 0.083) | -0.000 (-0.002 to 0.002) | 2.846 (2.809 to 2.885) |
+| RET, MLP (K 4), seeds 1 to 3 | 0.823 (0.810 to 0.837) | 0.369 (0.351 to 0.388) (0.274) | -0.057 (-0.147 to 0.004) (-0.476) | 0.029 (0.005 to 0.063) | 0.061 (0.049 to 0.071) | 0.001 (-0.001 to 0.004) | 2.741 (2.685 to 2.793) |
+| RET, attention (K 4), seeds 1 to 3 | 0.882 (0.873 to 0.890) | 0.525 (0.512 to 0.543) (0.488) | 0.082 (-0.048 to 0.166) (-0.075) | 0.028 (-0.013 to 0.070) | 0.033 (0.001 to 0.079) | 0.000 (-0.001 to 0.001) | 2.723 (2.687 to 2.750) |
+| RET, depth-0 (K 8), seeds 1 to 3 | 0.864 (0.860 to 0.866) | 0.452 (0.447 to 0.459) (0.418) | -0.080 (-0.113 to -0.043) (-0.400) | 0.094 (-0.021 to 0.165) | 0.075 (0.049 to 0.113) | 0.000 (-0.004 to 0.003) | 6.202 (6.100 to 6.302) |
+| RET, MLP (K 8), seeds 1 to 3 | 0.857 (0.854 to 0.863) | 0.459 (0.428 to 0.486) (0.390) | 0.015 (-0.035 to 0.047) (-0.384) | 0.070 (-0.049 to 0.177) | 0.162 (0.105 to 0.219) | 0.003 (-0.002 to 0.010) | 5.968 (5.817 to 6.145) |
+| RET, attention (K 8), seeds 1 to 3 | 0.889 (0.881 to 0.893) | 0.542 (0.529 to 0.553) (0.510) | 0.015 (-0.035 to 0.066) (-0.191) | 0.075 (0.015 to 0.149) | 0.094 (0.054 to 0.136) | 0.002 (0.001 to 0.005) | 5.598 (5.322 to 5.892) |
+| RET, depth-0 (K 16), seeds 1 to 3 | 0.865 (0.860 to 0.875) | 0.440 (0.411 to 0.474) (0.417) | -0.157 (-0.225 to -0.109) (-0.408) | 0.265 (0.235 to 0.283) | 0.305 (0.233 to 0.384) | 0.004 (0.001 to 0.006) | 11.7 (11.26 to 12.01) |
+| RET, MLP (K 16), seeds 1 to 3 | 0.850 (0.846 to 0.856) | 0.427 (0.418 to 0.445) (0.365) | -0.032 (-0.058 to -0.000) (-0.468) | 0.152 (0.065 to 0.283) | 0.227 (0.170 to 0.306) | 0.006 (0.003 to 0.009) | 11.4 (11.24 to 11.5) |
+| RET, attention (K 16), seeds 1 to 3 | 0.891 (0.890 to 0.891) | 0.527 (0.521 to 0.533) (0.515) | -0.059 (-0.078 to -0.035) (-0.161) | -0.035 (-0.135 to 0.130) | 0.256 (0.213 to 0.292) | 0.001 (-0.000 to 0.003) | 9.338 (8.975 to 9.584) |
+
+**Without collisions (the control):**
+
+| Representation | Closure | Rollout 5 (no change) | Rollout 20 (no change) | Temperature | Momentum | Pressure | Effective rank |
+| - | - | - | - | - | - | - | - |
+| RET, depth-0 (K 4), seeds 1 to 3 | 0.968 (0.960 to 0.974) | 0.842 (0.810 to 0.862) (0.843) | 0.332 (0.205 to 0.432) (0.349) | -0.004 (-0.032 to 0.017) | -0.046 (-0.065 to -0.032) | -0.001 (-0.003 to -0.000) | 2.829 (2.762 to 2.868) |
+| RET, MLP (K 4), seeds 1 to 3 | 0.957 (0.951 to 0.968) | 0.797 (0.767 to 0.852) (0.800) | 0.289 (0.158 to 0.441) (0.283) | -0.002 (-0.018 to 0.009) | 0.001 (-0.024 to 0.025) | -0.000 (-0.001 to 0.000) | 2.675 (2.602 to 2.736) |
+| RET, attention (K 4), seeds 1 to 3 | 0.972 (0.970 to 0.975) | 0.858 (0.848 to 0.866) (0.857) | 0.446 (0.399 to 0.494) (0.424) | 0.116 (0.017 to 0.227) | 0.003 (-0.030 to 0.034) | 0.003 (0.000 to 0.006) | 2.753 (2.662 to 2.822) |
+| RET, depth-0 (K 8), seeds 1 to 3 | 0.972 (0.971 to 0.975) | 0.843 (0.829 to 0.856) (0.871) | 0.319 (0.279 to 0.341) (0.456) | 0.016 (-0.008 to 0.040) | -0.021 (-0.070 to 0.073) | -0.002 (-0.003 to -0.001) | 6.070 (5.980 to 6.189) |
+| RET, MLP (K 8), seeds 1 to 3 | 0.969 (0.967 to 0.971) | 0.840 (0.830 to 0.849) (0.851) | 0.368 (0.341 to 0.419) (0.399) | 0.057 (-0.019 to 0.146) | -0.037 (-0.086 to -0.009) | 0.000 (-0.001 to 0.003) | 6.071 (5.939 to 6.144) |
+| RET, attention (K 8), seeds 1 to 3 | 0.980 (0.977 to 0.983) | 0.891 (0.878 to 0.905) (0.898) | 0.505 (0.445 to 0.561) (0.581) | 0.166 (0.016 to 0.264) | 0.018 (-0.022 to 0.067) | 0.002 (-0.001 to 0.004) | 5.558 (5.230 to 5.978) |
+| RET, depth-0 (K 16), seeds 1 to 3 | 0.972 (0.971 to 0.972) | 0.830 (0.818 to 0.838) (0.870) | 0.111 (0.015 to 0.216) (0.467) | 0.014 (-0.084 to 0.137) | 0.028 (-0.064 to 0.082) | -0.002 (-0.008 to 0.001) | 11.58 (11.43 to 11.71) |
+| RET, MLP (K 16), seeds 1 to 3 | 0.967 (0.966 to 0.969) | 0.808 (0.796 to 0.820) (0.850) | 0.145 (0.071 to 0.201) (0.397) | 0.073 (-0.095 to 0.173) | 0.035 (-0.056 to 0.174) | 0.003 (-0.001 to 0.010) | 11.71 (11.67 to 11.73) |
+| RET, attention (K 16), seeds 1 to 3 | 0.979 (0.979 to 0.979) | 0.867 (0.863 to 0.872) (0.899) | 0.278 (0.276 to 0.280) (0.559) | 0.125 (-0.009 to 0.224) | 0.156 (0.099 to 0.221) | 0.002 (-0.001 to 0.003) | 9.822 (9.717 to 10.01) |
+
+Read by the rules (unrounded ranges; `scripts/encoder_reading.py`
+prints every reading):
+
+| | Temperature | Closure | Rollout 20 minus no change |
+| - | - | - | - |
+| Section 1's gas, against depth-0 | lower at K 16 (-3.05 to -1.60 against -0.67 to 0.25); not told apart at K 4 and 8 | not told apart at any K | not told apart at any K |
+| Section 1's gas, against MLP | not told apart at any K | not told apart at any K | not told apart at any K |
+| Disks, against depth-0 | lower at K 16 (-0.135 to 0.130 against 0.235 to 0.283); not told apart at K 4 and 8 | higher at every K (0.873 to 0.890, 0.881 to 0.893, 0.890 to 0.891 against at most 0.848, 0.866, 0.875) | lower at K 8 and 16 (0.16 to 0.23 against 0.31 to 0.33; 0.09 to 0.12 against 0.20 to 0.32); not told apart at K 4 |
+| Disks, against MLP | not told apart at any K | higher at every K | lower at every K |
+| Control, against depth-0 | not told apart at any K | higher at K 8 and 16; not told apart at K 4 | not told apart at any K |
+| Control, against MLP | higher at K 4 (0.017 to 0.227 against -0.018 to 0.009); not told apart at K 8 and 16 | higher at every K | not told apart at any K |
+
+The attention encoder carries temperature nowhere: its best seed is
+0.264 (the control, K 8), and on section 1's gas every seed is
+negative. Momentum is told apart from the depth-0 encoder's only on the
+control, higher at K 4 and 16 (best seed 0.221), far below the 0.5 the
+rules ask. No run collapsed: every dimension keeps variance (the
+smallest 0.15 to 0.63), and every run's last training loss (0.02 to
+0.10) is far below a constant predictor's (0.36 to 0.84).
+
+### What the results say
+
+- **The one temperature RET's macrostate carried is gone with the
+  paper's encoder.** On the disks at K 16 the depth-0 encoder's three
+  seeds gave 0.24 to 0.28 where no baseline gives more than -0.02;
+  the attention encoder's give -0.135 to 0.130, wholly below. That
+  finding of section 5 changes: it does not hold for the paper's
+  encoder. Nowhere else does the attention encoder carry temperature,
+  so the other findings stand: none on the control, none on section
+  1's gas.
+- **Its macrostate is more closed, but not because it predicts
+  better.** On the disks closure is higher at every K (0.88 to 0.89
+  against 0.84 to 0.87), on the control at K 8 and 16, and above the
+  MLP encoder's everywhere on both. Yet one step ahead it still gains
+  almost nothing over no change (at most 0.004 on the disks, 0.0002
+  on the control), so one-step closure stays uninformative there
+  (section 5): what rose is no change's own score, a macrostate that
+  moves more slowly (no change at 20 steps -0.08 to -0.19 on the
+  disks against -0.36 to -0.41 for the depth-0 encoder; a comparison made
+  after seeing the results). On both, the best baseline's closure
+  (0.95 to 0.99) is still higher.
+- **The 20-step rollout still beats no change on the disks at every
+  K, every seed** (gains 0.05 to 0.26), as section 5 found, but by
+  less than the depth-0 encoder at K 8 and 16, and less than the MLP
+  encoder at every K.
+- **On section 1's gas nothing is told apart** from the depth-0
+  encoder except a lower temperature probe at K 16; closure there is
+  the same.
+
+### Caveats
+
+- **One layer, four heads, nothing tuned**, and 600 training steps;
+  a different width, more steps or another head count could behave
+  differently.
+- **The probes are linear.** The layer could have made temperature
+  linear (a mean of recent squared speeds) and did not.
+- **One split and one data set per system**, as in sections 5 and 6;
+  the three seeds give the spread shown. Section 7 found the disks'
+  depth-0 temperature moving by half between split seeds, so the
+  finding that changed was already a fragile one.
