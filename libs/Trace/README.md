@@ -2,7 +2,8 @@
 
 Trace files in text form (docs/trace-format.md): arrays with a name
 and a shape, metadata as key-value lines; exact round trips; the
-fixtures checked.
+fixtures checked. It also reads the browser form, the binary traces
+the site publishes (`tr:r_eadBrowser`).
 
 ```
 "tr:" u_se< "Trace"

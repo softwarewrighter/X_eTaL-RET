@@ -2,7 +2,8 @@
 
 A series of short X_eTaL programs that teaches Representational
 Effective Theory (RET) step by step, from a simulated gas's microstate
-to a trained macrostate and what it does and does not carry. Each one
+to a trained macrostate, what it does and does not carry, and then
+a language model's hidden states and RET's macrostates of them. Each one
 prints only numbers it computes, most run in seconds (the few that
 train say how long they take), and each has its output recorded as a
 baseline in [baselines/](baselines/), checked by `just test-demos`
@@ -22,6 +23,8 @@ Run them all with `just demos`, or one by number: `just demos 03`.
 | [08-probes](08-probes.xtl) | a linear probe for the temperature, how it overfits on few examples, and its ridge chosen on validation |
 | [09-collisions](09-collisions.xtl) | colliding disks beside the same gas without collisions: with collisions, each particle's energy is soon forgotten and the temperature is what persists |
 | [10-mlp-encoder](10-mlp-encoder.xtl) | an encoder with a hidden layer, which can make even functions such as squares, trained beside the depth-0 encoder: still no temperature at this size (about 45 seconds) |
+| [11-llm-trace](11-llm-trace.xtl) | Pythia-160M's hidden states on six stories of three planted scenes, beside RET's macrostates of them (depth 1 and depth 0), read from the site's published traces: huge tokens, how much each moves per token, how many directions the variance uses |
+| [12-boundaries](12-boundaries.xtl) | the similarity matrix and the paper's boundary contrast for each story, then phases from the published fit and how often they change where a scene starts |
 
 Every demo uses this repository's libraries ([libs/](../libs/)) and
 the pinned X_eTaL-tensors libraries; `just demos` puts them on the
@@ -60,6 +63,17 @@ Some measured points, from the recorded output:
 - 10: every temperature probe of the trained encoders scores between
   -0.151 and 0.109 on test.
 
-These are demo sizes, a few trajectories and short training, and the
-numbers are the demos' own, not the recorded experiments'
-([docs/experiments.md](../docs/experiments.md)).
+- 11: two tokens of the first story have hidden-state norms above 5
+  times the median (17.8; the largest 340.9), the first token and the
+  first full stop; consecutive tokens' similarity is 0.253 for the
+  hidden states, 0.854 for the depth-1 macrostates, 0.421 at depth 0.
+- 12: the boundary contrast averages 0.092 for the hidden states,
+  0.705 at depth 1 and 0.195 at depth 0; a phase group changes at
+  41.7% of scene starts against 4.2% of other tokens.
+
+Demos 07 to 10 use demo sizes, a few trajectories and short training,
+and their numbers are the demos' own, not the recorded experiments'
+([docs/experiments.md](../docs/experiments.md)). Demos 11 and 12 read
+the published traces and phase fit (site/data/), and their numbers
+equal the native tools' records ([docs/results.md](../docs/results.md)
+sections 7 and 8).

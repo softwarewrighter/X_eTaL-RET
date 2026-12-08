@@ -1,0 +1,2 @@
+command = "cd .. && ../scripts/xt run 12-boundaries.xtl"
+exit_code = 0

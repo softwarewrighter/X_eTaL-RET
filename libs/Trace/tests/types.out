@@ -6,3 +6,6 @@ l:w_riteAll : Num a => Char -> (Box Char, Box a) -> Int
 l:r_eadAll : Char -> Box Char -> Box Float
 l:m_eta : Box Char -> Char
 l:m_etaGet : Char -> Char -> Char
+l:p_arseBrowser : Char -> (Int, Int, Box Int, Box Char, Box Float)
+l:r_eadBrowser : Char -> (Int, Int, Box Int, Box Char, Box Float)
+l:r_eadPhases : Char -> (Float, Float, Int)

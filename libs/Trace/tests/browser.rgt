@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run browser.xtl"
+exit_code = 0

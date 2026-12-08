@@ -1,4 +1,4 @@
-## Trace: trace files in text form: arrays with a name and a shape, metadata as key-value lines
+## Trace: trace files in text form: arrays with a name and a shape, metadata as key-value lines; the browser form read
 ## Import it with an alias of your choice: "tr:" u_se< "Trace".
 ## Put libs/Trace/src on XETAL_PATH ("just path"); the reference is libs/Trace/docs.
 ## Names with l: are exported; those under h: are private to this file.
@@ -106,3 +106,153 @@ l:m_etaGet := { k m ->
   0 = '+ r_/ hits ? "format" []S_IGNAL "no metadata key \"" c_at k c_at "\""
   (t_ally p) d_rop d_isclose f_irst hits r_eplicate ls
 }
+
+### The browser form
+
+## The browser form of a trace (docs/trace-format.md, crates/ret-pack)
+## is one binary file: the line "ret-trace-browser 1", a little-endian
+## u32 giving the header's length in bytes, the header (JSON: meta,
+## dtype, dim, layer, then one entry per trajectory with its id,
+## length, source, token ids, boundaries and tokens), then each
+## trajectory's [length, dim] values, row-major, little-endian f16 or
+## f32. X_eTaL reads it as Latin-1 text, a character per byte. The
+## header is read by key, not by a JSON parser: its writer (serde)
+## puts every key after a comma or an opening brace, and inside a JSON
+## string a quote is always escaped, so ,"key": and {"key": occur only
+## as keys.
+
+## The bytes b (Ints 0 to 255) of little-endian unsigned numbers of w
+## bytes each, as Ints.
+h:u_nsigned := { w b -> (((f_loor (t_ally b) / w) c_at w) r_eshape b) '+ '* i_nner w t_ake 1 256 65536 16777216 }
+
+## IEEE 754 half-precision values from their 16-bit patterns v (Ints):
+## sign, 5 exponent bits, 10 fraction bits; subnormals included. An
+## infinity or NaN (exponent 31) is an error of kind format.
+h:h_alf := { v ->
+  e := (f_loor v / 1024) m_od 32
+  '| r_/ e = 31 ? "format" []S_IGNAL "an f16 infinity or NaN in a browser trace"
+  s := 1.0 - 2.0 * f_loat v >= 32768
+  m := f_loat v m_od 1024
+  s * (m + 1024.0 * f_loat e > 0) * 2.0 ^ f_loat (e m_ax 1) - 25
+}
+
+## IEEE 754 single-precision values from their 32-bit patterns v
+## (Ints): sign, 8 exponent bits, 23 fraction bits; subnormals
+## included. An infinity or NaN (exponent 255) is an error of kind
+## format.
+h:s_ingle := { v ->
+  e := (f_loor v / 8388608) m_od 256
+  '| r_/ e = 255 ? "format" []S_IGNAL "an f32 infinity or NaN in a browser trace"
+  s := 1.0 - 2.0 * f_loat v >= 2147483648
+  m := f_loat v m_od 8388608
+  s * (m + 8388608.0 * f_loat e > 0) * 2.0 ^ f_loat (e m_ax 1) - 150
+}
+
+## The starts c of p's first character in t narrowed, from the k-th
+## character on, to those where all of p matches.
+h:n_arrow := { (p, t, k) c ->
+  k > t_ally p ? c
+  ok := (k s_elect p) = (c + k - 1) s_elect t
+  (p, t, k + 1) h:n_arrow ok r_eplicate c
+}
+
+## p f_ind t: where the pattern p starts in t (as Strings' f_ind, which
+## tabulates every position against every character of p: too slow for
+## the 100 KB files here). Candidates are the places of p's first
+## character, narrowed one character at a time.
+h:f_ind := { p t ->
+  c := w_here t = f_irst p
+  (p, t, 2) h:n_arrow (c <= 1 + (t_ally t) - t_ally p) r_eplicate c
+}
+
+## t with each character in cs made a space.
+h:s_paced := { cs t -> m := t m_ember? cs; []U_CHAR (([]U_CS t) * n_ot m) + 32 * m }
+
+## The text after the first ,"key": in t; an error of kind format when
+## there is none.
+h:a_fter := { key t ->
+  p := (",\"" c_at key c_at "\":") h:f_ind t
+  0 = t_ally p ? "format" []S_IGNAL "a browser trace's header has no \"" c_at key c_at "\""
+  ((f_irst p) + 3 + t_ally key) d_rop t
+}
+
+## The whole number at the start of t.
+h:w_hole := { t -> f_loor f_irst n_umbers ((f_irst w_here n_ot t m_ember? []D) - 1) t_ake t }
+
+## The text of t before the first character c.
+h:b_efore := { c t -> ((f_irst (w_here t = f_irst c) c_at 1 + t_ally t) - 1) t_ake t }
+
+## The boundaries of a header entry's text e, empty when it has none.
+h:b_oundaries := { e ->
+  0 = t_ally ",\"boundaries\":[" h:f_ind e ? 0 t_ake 0
+  f_loor n_umbers "," h:s_paced "]" h:b_efore 1 d_rop "boundaries" h:a_fter e
+}
+
+## The bytes a value takes in a header hdr: 2 for f16, else 4 (f32).
+h:w_idth := { hdr -> 0 < t_ally ",\"dtype\":\"f16\"" h:f_ind hdr ? 2; 4 }
+
+## The values of bytes b, w bytes each (2: f16, 4: f32).
+h:v_alues := { w b -> w = 2 ? h:h_alf 2 h:u_nsigned b; h:s_ingle 4 h:u_nsigned b }
+
+## The text of entry i of a header hdr whose entries start at ss (the
+## last item the header's end, plus 1).
+h:e_ntry := { (hdr, ss) i -> (((i + 1) s_elect ss) - i s_elect ss) t_ake ((i s_elect ss) - 1) d_rop hdr }
+
+## The source of a header entry's text e. A source holding a JSON
+## escape is an error of kind format (it is not unescaped).
+h:s_ource := { e ->
+  s := "\"" h:b_efore 1 d_rop "source" h:a_fter e
+  '| r_/ s m_ember? "\\" ? "format" []S_IGNAL "a browser trace's source holds an escape: " c_at s
+  s
+}
+
+## p_arseBrowser t: a trace in the browser form, as Latin-1 text (a
+## character per byte): (dim, the trajectories' lengths, each one's
+## planted-scene boundaries (boxed, counted from 0 as the native index
+## writes them, empty when none), each one's source (boxed), each
+## one's values (boxed, [length, dim] Float)). Anything that is not
+## such a file is an error of kind format naming what is wrong.
+l:p_arseBrowser := { t ->
+  k := f_irst (w_here t = f_irst "\n") c_at 1 + t_ally t
+  n_ot "ret-trace-browser 1" m_atch (k - 1) t_ake t ? "format" []S_IGNAL "not a browser trace: the first line is not \"ret-trace-browser 1\""
+  (k + 4) > t_ally t ? "format" []S_IGNAL "a browser trace ends before its header's length"
+  n := f_irst 4 h:u_nsigned []U_CS 4 t_ake k d_rop t
+  hdr := n t_ake (k + 4) d_rop t
+  w := h:w_idth hdr
+  d := h:w_hole "dim" h:a_fter hdr
+  ss := ("{\"id\":" h:f_ind hdr) c_at 1 + t_ally hdr
+  is := r_ange (t_ally ss) - 1
+  ls := '{ i -> h:w_hole "length" h:a_fter (hdr, ss) h:e_ntry i } e_ach is
+  b := []U_CS (k + 4 + n) d_rop t
+  (t_ally b) != w * d * '+ r_/ ls ? "format" []S_IGNAL "a browser trace's values are " c_at (f_ormat t_ally b) c_at " bytes; its header asks for " c_at f_ormat w * d * '+ r_/ ls
+  v := w h:v_alues b
+  o := 0 c_at -1 d_rop '+ s_\ d * ls
+  (d, ls, '{ i -> h:b_oundaries (hdr, ss) h:e_ntry i } m_ap is, '{ i -> h:s_ource (hdr, ss) h:e_ntry i } m_ap is, '{ i -> ((i s_elect ls) c_at d) r_eshape (d * i s_elect ls) t_ake (i s_elect o) d_rop v } m_ap r_ange t_ally ls)
+}
+
+## r_eadBrowser path: the browser-form trace in the file at path
+## (p_arseBrowser), read as Latin-1.
+l:r_eadBrowser := { path -> l:p_arseBrowser []N_GETE (path, "latin-1") }
+
+### The phase fit
+
+## The numbers of a JSON array's text t (its brackets and commas read
+## as spaces).
+h:j_sonNumbers := { t -> n_umbers ",[]" h:s_paced t }
+
+## r_eadPhases path: the phase fit the site publishes beside the
+## traces (site/data/phases, written by `ret phases fit`; docs/phases.md):
+## (the training mean subtracted before assignment, K values; the
+## cluster centers, C by K; each cluster's group, C Ints from 0). Read
+## by key, as the browser form's header is (the file is JSON written by
+## serde). The tree and the metadata are not read.
+l:r_eadPhases := { path ->
+  t := []N_GET path
+  mu := h:j_sonNumbers "]" h:b_efore 1 d_rop "mean" h:a_fter t
+  c := h:j_sonNumbers "]]" h:u_pTo 1 d_rop "centers" h:a_fter t
+  g := f_loor h:j_sonNumbers "]" h:b_efore 1 d_rop "groups" h:a_fter t
+  (mu, ((t_ally g) c_at t_ally mu) r_eshape c, g)
+}
+
+## The text of t up to and including the first occurrence of p.
+h:u_pTo := { p t -> ((f_irst (p h:f_ind t) c_at t_ally t) + (t_ally p) - 1) t_ake t }

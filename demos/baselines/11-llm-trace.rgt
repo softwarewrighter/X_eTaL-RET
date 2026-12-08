@@ -1,0 +1,2 @@
+command = "cd .. && ../scripts/xt run 11-llm-trace.xtl"
+exit_code = 0

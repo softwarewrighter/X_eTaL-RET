@@ -1,2 +1,2 @@
-command = "../../scripts/xt run ../04-encoder.xtl"
+command = "cd .. && ../scripts/xt run 04-encoder.xtl"
 exit_code = 0

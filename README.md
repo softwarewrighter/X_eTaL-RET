@@ -223,7 +223,7 @@ just pins          # clone and build X_eTaL, X_eTaL-libraries and X_eTaL-tensors
 just check-pins    # the pinned X_eTaL and tensor libraries answer
 just libs          # this repository's libraries
 just test          # every library's baselines
-just demos         # the numbered demos, from a gas's microstate to a trained macrostate (demos/README.md); just demos 03 runs one
+just demos         # the numbered demos, from a gas's microstate to an LLM's macrostates (demos/README.md); just demos 03 runs one
 just test-demos    # their recorded outputs
 just gate          # everything: pins, tooling self-tests, baselines, spelling, CHANGES, markdown
 ```

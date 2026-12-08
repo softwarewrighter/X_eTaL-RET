@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Trace: an error, as it should be. Run with "just run Trace panic-bad-pack".
+"tr:" u_se< "Trace"
+tr:p_arseBrowser "ret-trace-array 1\nname hidden\n"

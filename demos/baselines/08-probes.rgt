@@ -1,2 +1,2 @@
-command = "../../scripts/xt run ../08-probes.xtl"
+command = "cd .. && ../scripts/xt run 08-probes.xtl"
 exit_code = 0

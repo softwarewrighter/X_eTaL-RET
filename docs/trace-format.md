@@ -192,6 +192,12 @@ planted-scene stories against the Hugging Face decode behind the static
 explorer. The explorer's traces are exported by `just site-traces`
 into `site/data/traces/`.
 
+X_eTaL reads the browser form too, with Trace's `tr:r_eadBrowser`
+(libs/Trace/docs): the file read as Latin-1, a character per byte,
+the values rebuilt from their bytes, the header read by key (dim, and
+each trajectory's length, source and boundaries; not the tokens'
+text). Demos 11 and 12 read the site's traces that way.
+
 ## In the explorer
 
 The live explorer opens a trace of your own and saves its own, in the

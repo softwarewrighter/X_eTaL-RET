@@ -206,6 +206,11 @@ stories.
   baselines 0.07 to 0.09 higher, a linear check 0.04 higher); RET's
   validation and test agree to 0.01 everywhere.
 
+- **Recomputed in X_eTaL** (demos/12-boundaries.xtl, from the
+  published site/data/traces read by Trace's `r_eadBrowser`): this
+  project's six stories' contrasts equal the native ones to the 3
+  places shown (means 0.092 raw, 0.705 depth 1, 0.195 depth 0).
+
 ## 8. Phases of Pythia-160M's RET macrostates
 
 Source: `just phases` (scripts/phases.sh): `ret phases fit` on the
@@ -247,6 +252,13 @@ against the reference's 16).
   data).
 - Not measured: re-fit stability (the paper's NMI 0.637, ARI 0.614),
   other cluster counts, group names (none written).
+
+- **Recomputed in X_eTaL** (demos/12-boundaries.xtl, from the
+  published fit read by Trace's `r_eadPhases` and the planted-scene
+  macrostates): the same group for every token of the first story as
+  `ret phases assign` (compared once with work/phases), and the
+  change rates of this project's stories as above (cluster 50% and
+  22.7%, group 41.7% and 4.2%).
 
 ## 9. The trained predictors rolled out on the planted stories
 
@@ -433,7 +445,7 @@ full tables and every revisited number beside its old value in
 | The collision experiment (`just collisions`: 2 systems of 100 by 120 by 64, 23 representations each, 3 closure widths per representation; CPU, f64) | 3,016 s and 3,023 s, 1 h 41 min in all; about 2 minutes per representation; its data written by X_eTaL in 7.6 s |
 | The MLP encoder experiment (`just mlp-encoder`: 18 RET runs and every baseline on section 1's gas, 9 RET runs on each of the disks and their control; CPU, f64) | 436 s, 1,405 s and 1,405 s by the records, about 155 s per RET run on the 64-dimensional gases; 1 h 18 min from start to end |
 | The validated-probes experiment: part 1 in X_eTaL (experiments/gas/probes.xtl, chain/probes.xtl, every section 1 representation retrained and probed twice); part 2 (`just probes`: 6 sweeps of 100 trajectories, 23 or 16 representations each; CPU, f64) | 126 s and 92 s (native `xetal`, alone on the machine); 946 s and 939 s (gas, 100 by 30 by 24), 812 s and 813 s (chain, 100 by 40 by 8), 3,004 s and 3,006 s (disks and control at split seed 2), 2 h 39 min in all, matching the records' sum (the first few minutes shared the machine with part 1's first run) |
-| The numbered demos 01 to 10 (`just demos`, native `xetal`) | 0.22 s, 0.22 s, 0.50 s, 0.22 s, 0.26 s, 18 s (06 trains RET for 150 steps), 35 s (07: RET and the autoencoder trained), 0.6 s, 1.0 s, 46 s (10: the depth-0 and MLP encoders trained); a network predictor in demo 03 (two fits of width 16, 200 steps) took 48 s, so the demo rolls out a linear one instead |
+| The numbered demos 01 to 12 (`just demos`, native `xetal`) | 0.22 s, 0.22 s, 0.50 s, 0.22 s, 0.26 s, 18 s (06 trains RET for 150 steps), 35 s (07: RET and the autoencoder trained), 0.6 s, 1.0 s, 46 s (10: the depth-0 and MLP encoders trained), 9.7 s, 12 s (11 and 12 read the 1 MB published traces; 11's participation ratio by each story's Gram matrix, since the 768 by 768 covariance took 48 s); a network predictor in demo 03 (two fits of width 16, 200 steps) took 48 s, so the demo rolls out a linear one instead |
 | The Pythia run, 3,000 steps on Metal (runs/pythia160m-l6) | 15,792 s; 6,225 tokens/s; 3.50 s Pythia forward and 1.71 s RET per step; 1.4 GiB peak |
 | The same run at depth 0 (runs/pythia160m-l6-d0), sharing the GPU with closure fits | 12,106 s; 8,120 tokens/s; 3.88 s Pythia forward and 0.15 s RET per step; 983 MiB peak |
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |

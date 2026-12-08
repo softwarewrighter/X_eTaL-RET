@@ -1,0 +1,28 @@
+#!/usr/bin/env xetal
+# Trace: the browser form of a trace (docs/trace-format.md), read by
+# p_arseBrowser and r_eadBrowser: packs built here byte by byte (f16
+# and f32, with normal, negative, subnormal and largest values), then
+# the site's published planted-scene traces against values read by
+# Python's struct module (the first values exactly; whole-trajectory
+# sums within Check's tolerance, the order of summation differing).
+# Run with "just run Trace browser".
+"tr:" u_se< "Trace"
+"ch:" u_se< "Check"
+u:l_e32 := { n -> (n m_od 256) c_at ((f_loor n / 256) m_od 256) c_at ((f_loor n / 65536) m_od 256) c_at f_loor n / 16777216 }
+u:p_ack := { (hdr, bytes) -> "ret-trace-browser 1\n" c_at ([]U_CHAR u:l_e32 t_ally hdr) c_at hdr c_at []U_CHAR bytes }
+### f16: 1, -2, 0.5, 2^-24 (the smallest subnormal), 65504 (the largest), 0, as 3 steps of 2
+h16 := "{\"meta\":[[\"what\",\"a test\"]],\"dtype\":\"f16\",\"dim\":2,\"layer\":\"6\",\"trajectories\":[{\"id\":1,\"length\":3,\"source\":\"a-b\",\"boundaries\":[0,2],\"tokens\":[\"x\",\"\\\"length\\\":9\",\"q,\\\"length\\\":7\"]}]}"
+(d16, l16, b16, s16, a16) := tr:p_arseBrowser u:p_ack (h16, 0 60 0 192 0 56 1 0 255 123 0 0)
+ch:r_eport ("f16 dim" ch:t_est 2 ch:i_s d16) ch:a_nd ("f16 lengths, a key quoted inside a token not counted" ch:t_est (1 r_eshape 3) ch:i_s l16) ch:a_nd ("f16 boundaries" ch:t_est 0 2 ch:i_s d_isclose f_irst b16) ch:a_nd ("f16 sources" ch:t_est "a-b" ch:i_s d_isclose f_irst s16) ch:a_nd ("f16 values" ch:t_est (3 2 r_eshape (1.0 -2.0 0.5) c_at (2.0 ^ -24.0) c_at 65504.0 0.0) ch:i_s d_isclose f_irst a16)
+### f32: 1, -0.15625, 2^-149 (the smallest subnormal), then two trajectories of 1 step of 1 and 2 steps of 1
+h32 := "{\"meta\":[],\"dtype\":\"f32\",\"dim\":1,\"layer\":\"z\",\"trajectories\":[{\"id\":1,\"length\":1,\"source\":\"p\"},{\"id\":2,\"length\":2,\"source\":\"q\",\"boundaries\":[0]}]}"
+(d32, l32, b32, s32, a32) := tr:p_arseBrowser u:p_ack (h32, 0 0 128 63 0 0 32 190 1 0 0 0)
+ch:r_eport ("f32 lengths" ch:t_est 1 2 ch:i_s l32) ch:a_nd ("f32 sources" ch:t_est "q" ch:i_s d_isclose 2 s_elect s32) ch:a_nd ("f32 boundaries, none for the first" ch:t_est 0 ch:i_s t_ally d_isclose f_irst b32) ch:a_nd ("f32 boundaries of the second" ch:t_est (1 r_eshape 0) ch:i_s d_isclose 2 s_elect b32) ch:a_nd ("f32 values" ch:t_est (1 1 r_eshape 1.0) ch:i_s d_isclose f_irst a32) ch:a_nd ("f32 values, second trajectory" ch:t_est (2 1 r_eshape -0.15625 c_at 2.0 ^ -149.0) ch:i_s d_isclose 2 s_elect a32)
+### The published traces: Pythia-160M's hidden states (f16, 768) and RET's macrostates of them (f32, 128)
+(dh, lh, bh, sh, ah) := tr:r_eadBrowser "../../../site/data/traces/planted-scenes.rtb"
+(dz, lz, bz, sz, az) := tr:r_eadBrowser "../../../site/data/traces/planted-scenes-pythia160m-l6.rtb"
+ch:r_eport ("hidden dim" ch:t_est 768 ch:i_s dh) ch:a_nd ("lengths" ch:t_est 108 107 102 98 111 104 ch:i_s lh) ch:a_nd ("boundaries" ch:t_est (0 35 69) ch:i_s d_isclose f_irst bh) ch:a_nd ("sources" ch:t_est "trial-snow-factory" ch:i_s d_isclose 6 s_elect sh) ch:a_nd ("shape" ch:t_est 108 768 ch:i_s s_hape d_isclose f_irst ah) ch:a_nd ("first values" ch:t_est 1.3291015625 -2.4296875 1.4326171875 -1.22265625 ch:i_s 4 t_ake r_avel d_isclose f_irst ah) ch:a_nd ("sum of the first" ch:t_est -873.0260391235352 ch:n_ear '+ r_/ r_avel d_isclose f_irst ah) ch:a_nd ("last of the sixth" ch:t_est 0.015869140625 ch:i_s f_irst -1 t_ake r_avel d_isclose 6 s_elect ah) ch:a_nd ("sum of the sixth" ch:t_est -900.8289184570312 ch:n_ear '+ r_/ r_avel d_isclose 6 s_elect ah)
+ch:r_eport ("macrostate dim" ch:t_est 128 ch:i_s dz) ch:a_nd ("the same trajectories" ch:t_est lh ch:i_s lz) ch:a_nd ("first values" ch:t_est 0.5010818839073181 -1.8574237823486328 1.1180235147476196 0.01406486239284277 ch:i_s 4 t_ake r_avel d_isclose f_irst az) ch:a_nd ("sum of the first" ch:t_est 14.250916614953894 ch:n_ear '+ r_/ r_avel d_isclose f_irst az) ch:a_nd ("sum of the sixth" ch:t_est 14.063247631769627 ch:n_ear '+ r_/ r_avel d_isclose 6 s_elect az)
+### The hidden states' dim and the trajectories' lengths, as the reference page shows them
+dh
+lh

@@ -2,7 +2,8 @@
 # Test the numbered educational demos (demos/NN-name.xtl) with reg-rs, as
 # scripts/test-libs.sh tests a library's: demos/baselines/ is the reg-rs
 # data directory (REG_RS_DATA_DIR), with NN-name.rgt for each demo
-# (scripts/xt run, from demos/) and expand-NN-name.rgt for each that
+# (scripts/xt run, from demos/, as "just demos" runs it, so a demo
+# reads files by paths from demos/) and expand-NN-name.rgt for each that
 # calls a library's macro. A baseline missing, or left over from a demo
 # that is gone, fails. XETAL_BLESS=1 creates missing baselines and
 # rebases the rest (review the diff!). Adapted from X_eTaL-tensors' script.
@@ -20,7 +21,7 @@ macro='[a-z][a-z0-9]*:[a-z]_[A-Za-z0-9]*<'
 wanted=()
 for p in "$root"/demos/[0-9][0-9]-*.xtl; do
   [ -e "$p" ] || continue; b="$(basename "$p" .xtl)"
-  wanted+=("$b|../../scripts/xt run ../$b.xtl")
+  wanted+=("$b|cd .. && ../scripts/xt run $b.xtl")
   grep -qE "$macro" "$p" && wanted+=("expand-$b|../../scripts/xt expand ../$b.xtl")
 done
 export REG_RS_DATA_DIR="$d"

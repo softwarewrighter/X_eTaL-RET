@@ -1,0 +1,8 @@
+ok: mean: 128 values
+ok: mean: first and last
+ok: mean: sum
+ok: centers: 64 by 128
+ok: centers: first and last
+ok: centers: sum
+ok: groups
+7 checks, all passed

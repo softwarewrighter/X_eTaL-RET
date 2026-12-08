@@ -1,0 +1,81 @@
+#!/usr/bin/env xetal
+# 12. Boundaries: does a representation know where a scene ends? Each
+# of the six stories of demo 11 has three planted scenes. Within a
+# scene the tokens should look alike, across scenes less so: the
+# paper's boundary contrast measures that from each story's similarity
+# matrix (every token's cosine similarity with every other, the rows
+# first centered on their per-feature median). Then phases: each
+# token's macrostate is given the nearest of 64 cluster centers, and
+# the clusters form 12 groups, as fitted natively on TinyStories and
+# NuminaMath (site/data/phases, docs/phases.md); a phase that changes
+# where a scene starts has found the boundary.
+# The traces and the fit are the site's, read with Trace; every number
+# below is computed here and agrees with the native tools' records
+# (docs/results.md sections 7 and 8).
+# Run with "just demos 12".
+"tr:" u_se< "Trace"
+(_, ls, bs, _, hs) := tr:r_eadBrowser "../site/data/traces/planted-scenes.rtb"
+(_, _, _, _, z1) := tr:r_eadBrowser "../site/data/traces/planted-scenes-pythia160m-l6.rtb"
+(_, _, _, _, z0) := tr:r_eadBrowser "../site/data/traces/planted-scenes-pythia160m-l6-d0.rtb"
+(mu, cs, gs) := tr:r_eadPhases "../site/data/phases/pythia160m-l6.json"
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:n_orms := { x -> s_qrt '+ r_/_2 x * x }
+u:m_edian := { v -> s := (g_rade v) s_elect v; n := t_ally v; 0.5 * ((f_loor (n + 1) / 2) s_elect s) + (f_loor (n + 2) / 2) s_elect s }
+### A story's similarity matrix: its rows centered on their per-feature median, each made length 1, and every pair's dot product
+u:u_nit := { x ->
+  xt := o_\ x
+  c := x - (s_hape x) r_eshape '{ j -> u:m_edian j s_elect xt } e_ach r_ange f_irst s_hape xt
+  c / o_\ (r_ev s_hape c) r_eshape 0.00000001 m_ax u:n_orms c
+}
+u:s_im := { x -> u := u:u_nit x; u '+ '* i_nner o_\ u }
+### The mean similarity between scenes i and j of a story whose scenes start after b tokens (b from 0: 0 35 69) and which has n tokens; within a scene (i = j) the diagonal, 1, is left out
+u:b_lock := { (s, b, n) (i, j) ->
+  e := (1 d_rop b) c_at n
+  ri := (i s_elect b) + r_ange (i s_elect e) - i s_elect b
+  rj := (j s_elect b) + r_ange (j s_elect e) - j s_elect b
+  t := '+ r_/ r_avel rj s_elect_2 ri s_elect s
+  i = j ? (t - f_loat t_ally ri) / f_loat (t_ally ri) * (t_ally ri) - 1
+  t / f_loat (t_ally ri) * t_ally rj
+}
+u:b_locks := { (x, b, n) -> s := u:s_im x; u:r_ound (3 3 r_eshape '{ k -> (s, b, n) u:b_lock (1 + f_loor (k - 1) / 3, 1 + (k - 1) m_od 3) } e_ach r_ange 9) }
+### The first story's 3 by 3 scene means: the hidden states, then the depth-1 macrostates. The raw states' within-scene means (the diagonal) stand about 0.1 above the rest; depth 1's stand far higher in the first and last scenes, which are far apart (-0.504), with the middle scene less distinct
+b1 := d_isclose f_irst bs
+n1 := f_irst ls
+u:b_locks (d_isclose f_irst hs, b1, n1)
+u:b_locks (d_isclose f_irst z1, b1, n1)
+### The boundary contrast: the mean within-scene similarity (over scenes) minus the mean cross-scene similarity (over pairs of scenes), for each story. Hidden states, depth 1, depth 0
+u:c_ontrast := { (x, b, n) ->
+  s := u:s_im x
+  w := ('+ r_/ '{ i -> (s, b, n) u:b_lock (i, i) } e_ach 1 2 3) / 3.0
+  c := ('+ r_/ '{ k -> (s, b, n) u:b_lock (k s_elect 1 1 2, k s_elect 2 3 3) } e_ach 1 2 3) / 3.0
+  w - c
+}
+u:c_ontrasts := { r -> '{ k -> u:c_ontrast (d_isclose k s_elect r, d_isclose k s_elect bs, k s_elect ls) } e_ach r_ange 6 }
+ch := u:c_ontrasts hs
+c1 := u:c_ontrasts z1
+c0 := u:c_ontrasts z0
+u:r_ound ch
+u:r_ound c1
+u:r_ound c0
+### Their means over the six stories
+u:r_ound (('+ r_/ ch) / 6.0) c_at (('+ r_/ c1) / 6.0) c_at ('+ r_/ c0) / 6.0
+### Phases: a token's depth-1 macrostate less the fit's training mean, made length 1, given the cluster (1 to 64) whose center, also made length 1, is nearest in angle; each cluster belongs to a group (0 to 11)
+cn := cs / o_\ (r_ev s_hape cs) r_eshape u:n_orms cs
+u:c_lusters := { z ->
+  c := z - (s_hape z) r_eshape mu
+  sc := (c / o_\ (r_ev s_hape c) r_eshape u:n_orms c) '+ '* i_nner o_\ cn
+  '{ i -> f_irst g_rade n_eg i s_elect sc } e_ach r_ange f_irst s_hape sc
+}
+k1 := u:c_lusters d_isclose f_irst z1
+### The first story's groups, token by token (the scenes start at tokens 1, 36 and 70): group 2 for its first 9 tokens and at token 35, the first full stop just before the second scene, group 0 elsewhere
+k1 s_elect gs
+### How often the phase changes at a scene start (the 12 starts after a story's first token) and at every other token: for clusters, then for groups
+u:c_hanges := { f_ ->
+  at := '{ k -> l := f_ d_isclose k s_elect z1; b := 1 d_rop d_isclose k s_elect bs; '+ r_/ b s_elect (1 d_rop l) != -1 d_rop l } e_ach r_ange 6
+  all := '{ k -> l := f_ d_isclose k s_elect z1; '+ r_/ (1 d_rop l) != -1 d_rop l } e_ach r_ange 6
+  na := f_loat '+ r_/ at
+  u:r_ound (na / 12.0) c_at ((f_loat '+ r_/ all) - na) / f_loat ('+ r_/ ls) - 18
+}
+u:c_hanges '{ z -> u:c_lusters z }
+u:c_hanges '{ z -> (u:c_lusters z) s_elect gs }
+### A cluster changes at half the scene starts against 23% of other tokens, a group at 42% against 4%: about 10 times as often. The boundary contrast and these rates are the native records' (docs/results.md sections 7 and 8), recomputed here from the published files

@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Trace: the phase fit the site publishes (site/data/phases, written by
+# `ret phases fit`), read by r_eadPhases: its training mean, its 64
+# cluster centers and each cluster's group, against values read by
+# Python's json module (single values exactly; sums within Check's
+# tolerance, the order of summation differing).
+# Run with "just run Trace phases".
+"tr:" u_se< "Trace"
+"ch:" u_se< "Check"
+(mu, cs, gs) := tr:r_eadPhases "../../../site/data/phases/pythia160m-l6.json"
+ch:r_eport ("mean: 128 values" ch:t_est 128 ch:i_s t_ally mu) ch:a_nd ("mean: first and last" ch:t_est 0.2151816 0.07071717 ch:i_s (f_irst mu) c_at f_irst -1 t_ake mu) ch:a_nd ("mean: sum" ch:t_est 0.15875230929999995 ch:n_ear '+ r_/ mu) ch:a_nd ("centers: 64 by 128" ch:t_est 64 128 ch:i_s s_hape cs) ch:a_nd ("centers: first and last" ch:t_est 0.07470736 -0.05252897 ch:i_s (f_irst r_avel cs) c_at f_irst -1 t_ake r_avel cs) ch:a_nd ("centers: sum" ch:t_est -0.03667816467200025 ch:n_ear '+ r_/ r_avel cs) ch:a_nd ("groups" ch:t_est 0 1 2 0 0 3 4 0 0 5 0 2 1 6 1 0 1 0 0 6 0 2 0 0 7 4 0 0 0 7 0 0 1 0 0 0 4 7 0 4 0 0 0 0 7 0 0 0 0 2 8 9 0 1 8 0 0 10 0 10 0 11 0 0 ch:i_s gs)

@@ -1,2 +1,2 @@
-command = "../../scripts/xt run ../05-predictor-ema.xtl"
+command = "cd .. && ../scripts/xt run 05-predictor-ema.xtl"
 exit_code = 0

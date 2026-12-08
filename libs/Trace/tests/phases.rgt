@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run phases.xtl"
+exit_code = 0

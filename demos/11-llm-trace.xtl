@@ -1,0 +1,57 @@
+#!/usr/bin/env xetal
+# 11. An LLM's trace: the microstate of a language model is its hidden
+# state, one vector per token. Here are Pythia-160M's hidden states
+# after layer 6 (768 numbers per token) on six short stories written
+# for this project, each of three planted scenes (a soccer match, then
+# rain, then a library, and so on), beside RET's macrostates of them
+# (128 numbers per token) from two trained encoders: depth 1 (the
+# paper's: one causal transformer layer before the output map and its
+# LayerNorm) and depth 0 (demo 04's encoder). The traces are the ones the site
+# publishes (site/data/traces), read with Trace's r_eadBrowser; the
+# encoders were trained natively (docs/results.md section 6), not here.
+# Run with "just demos 11".
+"tr:" u_se< "Trace"
+"cl:" u_se< "Closure"
+### The three traces: the dim, then the six stories' lengths (tokens)
+(dh, ls, bs, ss, hs) := tr:r_eadBrowser "../site/data/traces/planted-scenes.rtb"
+(dz, _, _, _, z1) := tr:r_eadBrowser "../site/data/traces/planted-scenes-pythia160m-l6.rtb"
+(_, _, _, _, z0) := tr:r_eadBrowser "../site/data/traces/planted-scenes-pythia160m-l6-d0.rtb"
+dh
+dz
+ls
+### The first story, and where its three scenes begin (counted from 0, as the file stores them)
+d_isclose f_irst ss
+d_isclose f_irst bs
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:n_orms := { x -> s_qrt '+ r_/_2 x * x }
+### Each token's length (norm) in the first story, hidden states: the median, the largest, and the positions (from 1) above 5 times the median: here the first token, "The", and the first full stop (the file holds each token's text; Trace does not read it). A few tokens carry huge values, as GPT-style models are known to
+nh := u:n_orms d_isclose f_irst hs
+u:m_edian := { v -> s := (g_rade v) s_elect v; n := t_ally v; 0.5 * ((f_loor (n + 1) / 2) s_elect s) + (f_loor (n + 2) / 2) s_elect s }
+u:r_ound (u:m_edian nh) c_at 'm_ax r_/ nh
+w_here nh > 5.0 * u:m_edian nh
+### The same for the depth-1 macrostates: smallest and largest norms. The encoder ends in a LayerNorm, so no token stands out
+n1 := u:n_orms d_isclose f_irst z1
+u:r_ound ('m_in r_/ n1) c_at 'm_ax r_/ n1
+### How much each moves from one token to the next: the mean cosine similarity of consecutive tokens, each story's rows centered on their per-feature median first (as the paper's boundary measure does, demo 12), over all six stories. Hidden states, depth 1, depth 0
+u:c_entered := { x -> xt := o_\ x; x - (s_hape x) r_eshape '{ j -> u:m_edian j s_elect xt } e_ach r_ange f_irst s_hape xt }
+u:u_nit := { x -> c := u:c_entered x; c / o_\ (r_ev s_hape c) r_eshape u:n_orms c }
+u:s_teps := { b ->
+  v := e_nlist '{ x -> u := u:u_nit d_isclose x; '+ r_/_2 (-1 d_rop u) * 1 d_rop u } m_ap b
+  u:r_ound ('+ r_/ v) / f_loat t_ally v
+}
+u:s_teps hs
+u:s_teps z1
+u:s_teps z0
+### How many directions the variance uses: the participation ratio (trace C)^2 / trace(C^2) of the covariance C over a story's tokens, from 1 (one direction) to the number of tokens or the dim (all equal), the mean over the six stories. Computed from the tokens' Gram matrix, whose traces are C's times the number of tokens (the 768 by 768 covariance takes a minute here). The hidden states' variance sits in about one direction, the huge tokens'; depth 1 uses about 3, depth 0 about 19
+u:p_ratio := { b ->
+  v := '{ x ->
+    c := (d_isclose x) - (s_hape d_isclose x) r_eshape ('+ r_/ d_isclose x) / f_loat f_irst s_hape d_isclose x
+    g := c '+ '* i_nner o_\ c
+    n := f_irst s_hape g
+    (('+ r_/ (1 + (n + 1) * (r_ange n) - 1) s_elect r_avel g) ^ 2.0) / '+ r_/ r_avel g * g
+  } e_ach b
+  u:r_ound ('+ r_/ v) / f_loat t_ally v
+}
+u:p_ratio hs
+u:p_ratio z1
+u:p_ratio z0

@@ -1,2 +1,2 @@
-command = "../../scripts/xt run ../01-micro-macro.xtl"
+command = "cd .. && ../scripts/xt run 01-micro-macro.xtl"
 exit_code = 0

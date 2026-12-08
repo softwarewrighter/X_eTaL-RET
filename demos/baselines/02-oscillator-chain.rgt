@@ -1,2 +1,2 @@
-command = "../../scripts/xt run ../02-oscillator-chain.xtl"
+command = "cd .. && ../scripts/xt run 02-oscillator-chain.xtl"
 exit_code = 0

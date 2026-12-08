@@ -1,0 +1,31 @@
+ok: f16 dim
+ok: f16 lengths, a key quoted inside a token not counted
+ok: f16 boundaries
+ok: f16 sources
+ok: f16 values
+5 checks, all passed
+ok: f32 lengths
+ok: f32 sources
+ok: f32 boundaries, none for the first
+ok: f32 boundaries of the second
+ok: f32 values
+ok: f32 values, second trajectory
+6 checks, all passed
+ok: hidden dim
+ok: lengths
+ok: boundaries
+ok: sources
+ok: shape
+ok: first values
+ok: sum of the first
+ok: last of the sixth
+ok: sum of the sixth
+9 checks, all passed
+ok: macrostate dim
+ok: the same trajectories
+ok: first values
+ok: sum of the first
+ok: sum of the sixth
+5 checks, all passed
+768
+108 107 102 98 111 104

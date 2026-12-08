@@ -1,2 +1,2 @@
-command = "../../scripts/xt run ../07-baselines.xtl"
+command = "cd .. && ../scripts/xt run 07-baselines.xtl"
 exit_code = 0

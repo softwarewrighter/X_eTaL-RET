@@ -1,0 +1,9 @@
+error[format]: not a browser trace: the first line is not "ret-trace-browser 1"
+   --> ../src/Trace.xtl:217:55
+    |
+217 |   n_ot "ret-trace-browser 1" m_atch (k - 1) t_ake t ? "format" []S_IGNAL "not a browser trace: the first line is not \"ret-trace-browser 1\""
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-bad-pack.xtl:4:1
+    |
+  4 | tr:p_arseBrowser "ret-trace-array 1\nname hidden\n"
+    | --------------------------------------------------- called from the program here

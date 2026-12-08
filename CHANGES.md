@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-07
 
+- 19:15 `demo` demos 11 llm-trace and 12 boundaries (Saga 5 step 4) on the site's published planted-scene traces and phase fit: Pythia-160M's hidden states beside RET's macrostates (huge tokens, per-token movement, participation ratio); the similarity matrix, the boundary contrast and phases, equal to the native records. `lib` Trace reads the browser form (`p_arseBrowser`, `r_eadBrowser`: f16 and f32 from bytes, the header by key) and the phase fit (`r_eadPhases`), by TDD (tests browser, phases, panic-bad-pack). `test` test-demos runs each demo from demos/; every demo .rgt command rewritten, outputs unchanged. Docs: Trace page and README, trace-format.md, demos/README.md, README, results.md (sections 7, 8 and the speed row), plan row
 - 16:36 `chore` complete Saga 5 step 3 (demos-comparison)
 - 16:35 `demo` demos 07 baselines, 08 probes, 09 collisions, 10 mlp-encoder (Saga 5 step 3): RET beside PCA, a random projection, averaging and a linear autoencoder; a probe overfitting on 2 trajectories and its ridge chosen on validation; colliding disks against the same gas without collisions (what persists); the MLP encoder trained beside the depth-0 encoder, still no temperature; numbers at demo sizes, labeled so; baselines recorded after review; demos/README.md, results.md speed row, plan row
 - 14:22 `chore` complete Saga 5 step 2 (demos-ret)
