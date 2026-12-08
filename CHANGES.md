@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-08
 
+- 08:51 `docs` Saga 5 retro (docs/plan.md); the site's home page says the demos run in the browser and what comes next; Saga 6 (closure and geometry) planned with the user: pins, the attention encoder in Tier A, long rollouts, the vector field and fixed points, divergence and recurrence, intrinsic dimension
 - 08:38 `docs` CHANGES: the Run button's entry timed as committed (08:38, not 08:40)
 - 08:38 `chore` complete Saga 5 step 6 (demos-run)
 - 08:38 `feat` The demo pages' Run button: web/ret-run runs a numbered demo in the page with X_eTaL's engine in WebAssembly (01 to 05, 08, 09 and 11, those under 10 s in a browser) and compares its output with the baseline; ret-play embeds the demos and keeps bytes for the published traces (ask X2); `just demo-times` times all twelve in headless Chrome; the page check, the native tests and web-smoke hold the buttons to the recorded times and outputs

@@ -579,7 +579,7 @@ split seeds at 20 test trajectories (the disks, K 16): report the
 spread, not one split. The first experiment's 20-trajectory numbers are kept
 as recorded, with the revisited ones beside them (section 7).
 
-## Saga 5 -- the numbered demos  [ACTIVE: the user chose it, 2026-12-04; reviewed 2026-12-07]
+## Saga 5 -- the numbered demos  [DONE 2026-12-08]
 
 Saga 1's deferred educational demos (the user, 2026-12-01 and
 2026-12-04): a numbered series of X_eTaL programs that teaches RET from
@@ -622,15 +622,93 @@ talk. Host: super for every step.
 | 4 | demos-llm | (done) Trace gained `p_arseBrowser`/`r_eadBrowser` (the .rtb read as Latin-1 through `[]N_GETE`, f16 and f32 rebuilt from bytes, subnormals included; the JSON header read by key, sound because `,"key":` cannot occur inside a JSON string; tested on packs built byte by byte and on the site's traces against Python's struct, two mutations caught) and `r_eadPhases` (the published phase fit); a private narrowing find replaced Strings' `f_ind` there (12 s to 0.04 s on the 105 KB fit). Demo 11 llm-trace (9.7 s: norms, first token and first full stop above 5 times the median; consecutive similarity 0.253 raw, 0.854 depth 1, 0.421 depth 0; participation ratio 1.19, 3.26, 19.0 per story by the Gram matrix, the 768 covariance taking 48 s), demo 12 boundaries (12 s: scene-block similarity means; contrasts per story equal to the native records, means 0.092, 0.705, 0.195; phases assigned from the published fit, change rates 50%/22.7% cluster and 41.7%/4.2% group, the native ones). test-demos now runs each demo from demos/ as `just demos` does (every .rgt command rewritten, outputs unchanged). Corrected before recording: a scene-row offset in 12 (contrasts 0.730 for 0.705) found against the records. Was: demos 11 and 12, on the published planted-scene traces |
 | 5 | demos-site | (done) scripts/pages.py builds pages/demos/: a page per demo (its header, then each ### note, statements, and the output each printed, split from demos/baselines/NN-name.out by NN-name.lines) and an index from demos/README.md's table; scripts/demo_lines.py records the .lines by running each demo as a notebook (`xetal run --echo`) and refuses unless the notebook's output is the baseline and its statements the source's; `just demo-lines`; the page check (gate) compares each page's outputs with its baseline and the statement counts with the source; web-smoke (headless Chrome, 127.0.0.1) checks the index lists every demo and demo 12's page shows its baseline; site nav Demos and a home card. Was: a page per demo on the site, each statement then its recorded output (generated from the baselines; the page check compares them) |
 | 6 | demos-run | (done) web/ret-play embeds the numbered demos with their baselines (`numbered`, `files`, `RUNNABLE`, `compare`: same, close to 12 significant digits, different) and installs a store that keeps bytes (the published traces; X_eTaL's memory store keeps only text, ask X2); web/ret-run, built by trunk into pages/run/ unhashed, is the demo pages' Run button: the files a demo names fetched into the store, the program run, the output shown with its time and verdict; `?run` presses it, run/?demo=NN-name runs any. scripts/demo_times.py (`just demo-times`) times all twelve in headless Chrome through the DevTools protocol (--dump-dom's virtual time stops the page's clock) into demos/baselines/browser-times.txt; the rule fixed before the first number: a button under 10 s, so 01 to 05, 08, 09 and 11; the others' pages give their time and `just demos NN`. The page check holds RUNNABLE to the recorded times and the buttons to RUNNABLE; the native tests run the runnable demos through the engine; web-smoke runs each from its page (8, as recorded); mutations caught in both. Found: 05 is close, not same, in the browser (one last digit) and 06 differs (training carries it); results.md section 15. Was: a Run button on each demo page fast enough in the browser, running it in the explorer's engine (ret-play, WebAssembly) with the libraries embedded; web-smoke checks its output equals the baseline; slow demos say why they are static |
-| 7 | demos-retro | retro; Saga 6 (closure and geometry) reviewed with the user and initialized |
+| 7 | demos-retro | (done) the retro below; the site's home page (the demos card and where it stands) and README; Saga 6 reviewed with the user (2026-12-08: all four parts, the dynamics' geometry, intrinsic dimension, longer rollouts and the attention encoder in Tier A; the local Pythia checkpoints and traces measured, only derived numbers and images published; the pins moved first) and initialized. Was: retro; Saga 6 (closure and geometry) reviewed with the user and initialized |
 
-## Saga 6 -- closure and geometry
+### Retro
 
-Approximate closure measured properly: multi-step rollout horizons,
-local Jacobians of the predictor, the vector field `v(z) = F(z) - z`,
-fixed points, recurrence and divergence of nearby rollouts; intrinsic
-dimension of the macrostate cloud; whether Tier A needs an attention
-encoder (R4). Links to X_eTaL-manifolds.
+*Delivered.* Twelve numbered demos (demos/, `just demos`, `just
+test-demos` in the gate), from a gas's microstate to Pythia-160M's
+macrostates, every number printed by the program and recorded as a
+baseline. Trace reads the site's binary traces and the phase fit. A
+page per demo on the site, each statement beside the output it printed
+(split by `xetal run --echo`, checked against the baseline). A Run
+button on the eight demos under 10 seconds in a browser (01 to 05, 08,
+09, 11), X_eTaL's own engine in WebAssembly with the libraries
+embedded, its output compared with the baseline; `just demo-times`
+times all twelve.
+
+*What worked.* Checking every comment against the printed output before
+recording: about ten claims were corrected that way (a mode-energy
+exchange that a linear chain cannot have, a probe predicted at 1.0 that
+scores -0.90, a capacity claim not shown). Recomputing the LLM demos'
+numbers from the published files and comparing them with the native
+records, which caught a scene-row offset (0.730 for 0.705). Generating
+the pages from the baselines and refusing a split that does not
+reproduce them. Mutation checks on every new check (the page check,
+the Run-button rules, web-smoke's verdicts). Fixing the browser rule
+(under 10 s) before timing anything.
+
+*What cost the most.* X_eTaL's speed (ask X1) again: three demos train
+for 18 to 46 seconds, and a network predictor (48 s) and a 768 by 768
+covariance (48 s) were replaced by a linear rollout and the Gram
+matrix; Strings' general `f_ind` took 12 s on the phase fit, so Trace
+has a narrowing find of its own (0.04 s). Headless Chrome's virtual
+time stops the page's clock, so the browser timings needed the
+DevTools protocol. Own errors, each caught before or right after a
+push: claims in comments, the scene-row offset, demo baselines first
+run from the wrong directory, a relative build path that built into
+web/, a variable clobbered in web-smoke's summary, and a CHANGES time
+guessed ahead of the commit (fixed forward).
+
+*Asks.* X2, new: X_eTaL's memory store keeps only text, so the site's
+engine installs a store that keeps bytes for the published traces. X1
+(speed) and R1 (exact GELU in Neural) stay open.
+
+*What moved.* Demo 02 teaches that a linear chain's mode energies are
+each conserved (the plan said exchanged). Demo 03 rolls out a linear
+predictor, and demo 11 computes the participation ratio by the Gram
+matrix, for speed. Eight demos run in the browser, not all twelve.
+Demo 11 is at the border (9.98 s recorded, 10.52 s in the first run).
+In WebAssembly, demo 05's output equals the baseline only to 12
+significant digits and demo 06's differs in its last digits; natively
+through the same engine all twelve equal their baselines.
+
+*What to watch.* After changing a demo: `just bless-demos` (review the
+diff), `just demo-lines NN`, and, when its time could cross 10 s,
+`just demo-times NN` and RUNNABLE in web/ret-play, which the page check
+holds to the times. Results that train are reproducible only to the
+last digits across native and WebAssembly builds: compare them to 12
+significant digits, as the Run button does, and say so.
+
+## Saga 6 -- closure and geometry  [ACTIVE: the user chose it, 2026-12-04; reviewed 2026-12-08]
+
+Approximate closure measured properly, and the geometry of the
+dynamics a trained predictor defines. The user chose all four parts
+(2026-12-08): longer rollouts, the dynamics' geometry (local Jacobians
+of the predictor, the vector field `v(z) = F(z) - z`, fixed points,
+divergence and recurrence of nearby rollouts), the intrinsic dimension
+of the macrostate cloud, and the paper's attention encoder in Tier A
+(R4). Each is measured first on the simulated systems, where the
+answer is known (the chain is linear, so its Jacobian is its
+propagator; the gas's walls are not), then on Pythia-160M: the local
+depth-1 and depth-0 checkpoints and the captured traces in work/, only
+derived numbers and images published (no predictor in the browser, no
+weights, no Pile-derived data; the user, 2026-12-02 and 2026-12-08).
+Tier A is the oracle and Tier B the runner, equal in f64 at a size
+both can run (R10's hygiene: every setting and reading rule committed
+before its first number, no change beside every rollout, negative
+results kept). Links to X_eTaL-manifolds, which does not exist yet
+(none of its functions are assumed). Host: super for every step.
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | pins | move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit; every library baseline, the demos, the experiments, the Rust workspaces, the site's engine with the runnable demos, and web-smoke re-run; whatever changed, explained); X1 and X2 status recorded |
+| 2 | attention-encoder | Ret's depth-1 encoder (the paper's: one causal transformer layer, full-head rotary, before the output map and its LayerNorm) in Tier A, forward and hand-derived backward, against finite differences, causality tested, equal to Tier B's in f64; whether any Tier A finding changes with it on the simulated systems (settings fixed first) |
+| 3 | long-rollouts | closure over many steps: R^2 against horizon with no change beside it, the horizon where each representation falls below no change, on the gas, chain and disks (Tier A at a small size, Tier B at the experiments' sizes) and on Pythia's planted and held-out stories with both checkpoints; results.md, experiments.md, the site's charts |
+| 4 | vector-field | the predictor's local Jacobian (Tier A by hand, Tier B by autodiff, equal in f64), the field `v(z) = F(z) - z` along trajectories, fixed points found by Newton's method from many starts with their Jacobians' eigenvalues (attracting, repelling, saddle); checked on the chain (linear, known) before the gas, the disks and Pythia; images drawn from the records |
+| 5 | divergence | nearby rollouts: the growth of a small perturbation over horizons (a finite-time Lyapunov estimate, beside the Jacobians' product), and recurrence (returns within a distance, by horizon); on the simulated systems and Pythia's stories, with matched baselines where one exists |
+| 6 | intrinsic-dimension | the dimension the macrostate cloud uses (TwoNN and the participation ratio, each checked on clouds of known dimension) against K, for RET and every baseline, on the simulated systems and Pythia's macrostates (raw states beside them) |
+| 7 | geometry-retro | retro; the site led by what the saga found; the next saga reviewed with the user and initialized |
 
 ## Saga 7 -- behavior prediction
 
