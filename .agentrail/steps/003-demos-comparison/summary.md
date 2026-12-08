@@ -1,0 +1,1 @@
+Demos 07 baselines (35 s), 08 probes, 09 collisions, 10 mlp-encoder (46 s) with reviewed baselines; numbers at demo sizes and labeled; five comments corrected against the output; demos/README.md, results speed row, plan row, CHANGES; gate and warnings pass

@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-07
 
+- 16:36 `chore` complete Saga 5 step 3 (demos-comparison)
 - 16:35 `demo` demos 07 baselines, 08 probes, 09 collisions, 10 mlp-encoder (Saga 5 step 3): RET beside PCA, a random projection, averaging and a linear autoencoder; a probe overfitting on 2 trajectories and its ridge chosen on validation; colliding disks against the same gas without collisions (what persists); the MLP encoder trained beside the depth-0 encoder, still no temperature; numbers at demo sizes, labeled so; baselines recorded after review; demos/README.md, results.md speed row, plan row
 - 14:22 `chore` complete Saga 5 step 2 (demos-ret)
 - 14:19 `demo` demos 04 encoder, 05 predictor-ema, 06 training (Saga 5 step 2): the depth-0 encoder by hand, causality and why K is at least 3; the loss, one gradient step and one EMA update by hand; RET trained on the gas with the loss beside a constant predictor's and the collapse watch; baselines recorded after review; demos/README.md, README, results.md speed row, plan row
