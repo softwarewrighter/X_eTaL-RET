@@ -1,0 +1,11 @@
+{
+  "task_type": "demos",
+  "state": {
+    "number": 6,
+    "step": "demos-run"
+  },
+  "action": "Read ret-play/ret-web and the store API, wrote failing tests, a byte-keeping store, a trunk-built runner, a CDP timing script after virtual time froze the clock, page generation and checks, web-smoke runs, mutation checks, screenshot review, gate and warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-08T08:38:03"
+}

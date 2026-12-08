@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-08
 
+- 08:38 `chore` complete Saga 5 step 6 (demos-run)
 - 08:40 `feat` The demo pages' Run button: web/ret-run runs a numbered demo in the page with X_eTaL's engine in WebAssembly (01 to 05, 08, 09 and 11, those under 10 s in a browser) and compares its output with the baseline; ret-play embeds the demos and keeps bytes for the published traces (ask X2); `just demo-times` times all twelve in headless Chrome; the page check, the native tests and web-smoke hold the buttons to the recorded times and outputs
 
 ## 2026-12-07
