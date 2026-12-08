@@ -1,0 +1,1 @@
+Saga 5 retro in docs/plan.md; the site's home page updated (demos run in the browser, next saga); Saga 6 (closure and geometry) reviewed with the user: all four parts, local Pythia checkpoints with derived numbers only, pins first; seven steps planned

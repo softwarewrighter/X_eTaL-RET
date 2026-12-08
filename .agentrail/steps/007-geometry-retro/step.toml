@@ -1,0 +1,9 @@
+number = 7
+slug = "geometry-retro"
+status = "pending"
+description = "Saga 6 step 7 (geometry): geometry-retro. Host: super. Saga 6 (closure and ge..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:56:31"
+task_type = "geometry"
+commits = []

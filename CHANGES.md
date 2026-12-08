@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-08
 
+- 08:56 `chore` complete and archive Saga 5 (demos); initialize Saga 6 (geometry), seven steps
 - 08:51 `docs` Saga 5 retro (docs/plan.md); the site's home page says the demos run in the browser and what comes next; Saga 6 (closure and geometry) planned with the user: pins, the attention encoder in Tier A, long rollouts, the vector field and fixed points, divergence and recurrence, intrinsic dimension
 - 08:38 `docs` CHANGES: the Run button's entry timed as committed (08:38, not 08:40)
 - 08:38 `chore` complete Saga 5 step 6 (demos-run)

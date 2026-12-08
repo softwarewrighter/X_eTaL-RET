@@ -1,0 +1,1 @@
+Saga 6 step 7 (geometry): geometry-retro. Host: super. Saga 6 (closure and geometry), see docs/plan.md's Saga 6 section. A retro in docs/plan.md (delivered, what worked, what cost, asks, what moved, what to watch); the site and README led by what the saga found; the next saga reviewed with the user and initialized. Complete with --done, archive the saga, push.
