@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Ret: an error, as it should be. Run with "just run Ret panic-attn-heads".
+"rt:" u_se< "Ret"
+(6, 4, 3, 8) rt:i_nitAttn 1

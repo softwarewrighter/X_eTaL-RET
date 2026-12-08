@@ -247,3 +247,49 @@ fn the_mlp_encoder_is_rt_m_lp_train_s_and_the_baselines_can_be_left_out() {
     // Different from the linear encoder's.
     assert_ne!(records[1].probes[0].test, p.test);
 }
+
+#[test]
+fn the_attention_encoder_is_rt_a_ttn_train_s() {
+    let (h, targets) = gas();
+    let s = Settings::gas();
+    let train = ret_model::Config {
+        steps: 10,
+        ..s.train
+    };
+    let plan = Plan {
+        ks: vec![4],
+        seeds: vec![1],
+        widths: vec![8],
+        horizons: vec![1],
+        ridges: vec![1e-6, 1.0],
+        encoders: vec![Encoder::Attention(4)],
+        baselines: false,
+        settings: Settings { train, ..s },
+    };
+    let records = sweep::run(&h, &targets, &plan, &CPU, DType::F64).unwrap();
+    let names: Vec<&str> = records.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(names, ["RET attention 4 (K 4, seed 1)"]);
+    assert_eq!(records[0].kind, "RET attention");
+    // The record's model is Tier A's: the (D, 4 heads, 4, width) model of
+    // its seed, trained on the training trajectories.
+    let (tr, va, te) = xetal::split(20, 0.2, 0.2, 1).unwrap();
+    let init = xetal::init_attn(24, 4, 4, s.width, 1, &CPU, DType::F64).unwrap();
+    let t = |x: &Stack| Tensor::from_vec(x.data.clone(), (x.n, x.t, x.k), &CPU).unwrap();
+    let (model, _, log) = ret_model::train(&init, &train, &t(&h.select(&tr))).unwrap();
+    let ret = records[0].ret.unwrap();
+    assert_eq!((ret.first_loss, ret.last_loss), (log[0][0], log[9][0]));
+    let z = Stack::new(
+        20,
+        30,
+        4,
+        ret_model::forward::encode(&model, &t(&h))
+            .unwrap()
+            .flatten_all()
+            .unwrap()
+            .to_vec1()
+            .unwrap(),
+    )
+    .unwrap();
+    let p = sweep::probe(&plan.ridges, (&z, &targets[0].1), (&tr, &va, &te)).unwrap();
+    assert_eq!(records[0].probes[0].test, p.test);
+}

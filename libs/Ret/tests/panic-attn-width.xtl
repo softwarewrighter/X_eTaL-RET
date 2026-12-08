@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Ret: an error, as it should be. Run with "just run Ret panic-attn-width".
+"rt:" u_se< "Ret"
+(6, 2, 3, 8) rt:i_nitAttn 1

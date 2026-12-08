@@ -7,7 +7,7 @@
 use anyhow::{Result, bail};
 use candle_core::{DType, Device, Tensor};
 
-use crate::params::{HIDDEN, NAMES, Params};
+use crate::params::{HIDDEN, LAYER, NAMES, Params};
 
 /// The generator's modulus, 2^31 - 1.
 const M: i64 = 2_147_483_647;
@@ -102,6 +102,78 @@ pub fn init_mlp(
     build(Some(e), d, k, h, seed, dev, dtype)
 }
 
+/// `(d, heads, k, h) rt:i_nitAttn seed`: a model with the attention
+/// encoder (the paper's depth 1: one pre-norm causal transformer layer
+/// at width `d` with `heads` heads before the output projection) as
+/// Tier A starts it: from one stream, the layer's unbiased `qkv`
+/// `[3 d, d]` and `out_proj` `[d, d]` weights, `ff.0` and `ff.2` (weight
+/// then bias, widths `4 d`), then the output layer, then the predictor's
+/// three; every LayerNorm scale 1 and shift 0.
+pub fn init_attn(
+    d: usize,
+    heads: usize,
+    k: usize,
+    h: usize,
+    seed: i64,
+    dev: &Device,
+    dtype: DType,
+) -> Result<Params> {
+    if d < 1 || heads < 1 || k < 1 || h < 1 {
+        bail!("sizes must be at least 1, got {d} {heads} {k} {h}");
+    }
+    if !d.is_multiple_of(heads) || !(d / heads).is_multiple_of(2) {
+        bail!("{heads} heads of a width of {d}: each head's width must be whole and even");
+    }
+    let layer = 3 * d * d + d * d + 4 * d * d + 4 * d + 4 * d * d + d;
+    let u = uniform(layer, seed)?;
+    let mut at = 0;
+    let mut draw = |n: usize, i: usize| {
+        let a = 1.0 / (i as f64).sqrt();
+        let v: Vec<f64> = u[at..at + n].iter().map(|x| a * (2.0 * x - 1.0)).collect();
+        at += n;
+        v
+    };
+    let qkv = draw(3 * d * d, d);
+    let out = draw(d * d, d);
+    let f0w = draw(4 * d * d, d);
+    let f0b = draw(4 * d, d);
+    let f2w = draw(4 * d * d, 4 * d);
+    let f2b = draw(d, 4 * d);
+    let arrays: Vec<(Vec<f64>, Vec<usize>)> = vec![
+        (vec![1.0; d], vec![d]),
+        (vec![0.0; d], vec![d]),
+        (qkv, vec![3 * d, d]),
+        (out, vec![d, d]),
+        (vec![1.0; d], vec![d]),
+        (vec![0.0; d], vec![d]),
+        (f0w, vec![4 * d, d]),
+        (f0b, vec![4 * d]),
+        (f2w, vec![d, 4 * d]),
+        (f2b, vec![d]),
+    ];
+    // The rest of the stream starts the depth-0 model's draws.
+    let rest = build_from(None, (d, k, h), seed, layer, dev, dtype)?;
+    let mut names: Vec<String> = LAYER
+        .iter()
+        .map(|n| format!("encoder.layers.0.{n}"))
+        .collect();
+    names.extend(rest.names);
+    let mut tensors = arrays
+        .into_iter()
+        .map(|(v, s)| {
+            Ok(Tensor::from_vec(v, s, &Device::Cpu)?
+                .to_dtype(dtype)?
+                .to_device(dev)?)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    tensors.extend(rest.tensors);
+    Ok(Params {
+        names,
+        tensors,
+        heads,
+    })
+}
+
 /// The model of [`init`] (`hidden` None) or [`init_mlp`].
 fn build(
     hidden: Option<usize>,
@@ -112,15 +184,28 @@ fn build(
     dev: &Device,
     dtype: DType,
 ) -> Result<Params> {
+    build_from(hidden, (d, k, h), seed, 0, dev, dtype)
+}
+
+/// [`build`] from the stream's value `skip` on (the attention layer's
+/// draws come first); `sizes` is (d, k, h).
+fn build_from(
+    hidden: Option<usize>,
+    (d, k, h): (usize, usize, usize),
+    seed: i64,
+    skip: usize,
+    dev: &Device,
+    dtype: DType,
+) -> Result<Params> {
     let (first, ein) = match hidden {
         Some(e) => (e * d + e, e),
         None => (0, d),
     };
     let u = uniform(
-        first + k * ein + k + h * k + h + h * h + h + k * h + k,
+        skip + first + k * ein + k + h * k + h + h * h + h + k * h + k,
         seed,
     )?;
-    let mut at = 0;
+    let mut at = skip;
     let mut dense = |o: usize, i: usize| {
         let a = 1.0 / (i as f64).sqrt();
         let mut draw = |n: usize| {

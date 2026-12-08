@@ -15,8 +15,9 @@
 //!   effective rank on training trajectories, and for RET its last
 //!   training loss beside the loss of a constant predictor.
 //!
-//! RET runs with each encoder of the plan: the depth-0 encoder and the
-//! MLP encoder (Tier A's `rt:i_nitMlp`, a hidden layer before it); the
+//! RET runs with each encoder of the plan: the depth-0 encoder, the
+//! MLP encoder (Tier A's `rt:i_nitMlp`, a hidden layer before it) and
+//! the attention encoder (`rt:i_nitAttn`, the paper's depth 1); the
 //! baselines can be left out when a run only adds encoders to an
 //! earlier one with the same settings (the sweep is deterministic).
 //!
@@ -44,6 +45,9 @@ pub enum Encoder {
     /// The MLP encoder with a hidden layer of this width
     /// (`rt:i_nitMlp`).
     Mlp(usize),
+    /// The attention encoder (the paper's depth 1) with this many heads
+    /// (`rt:i_nitAttn`).
+    Attention(usize),
 }
 
 /// What to run: [`Settings`] for everything one run shares, and the
@@ -349,6 +353,11 @@ pub fn run(
                     xetal::init_mlp(h.k, e, k, s.width, seed, dev, dtype)?,
                     "RET MLP",
                     format!("RET MLP {e}"),
+                ),
+                Encoder::Attention(heads) => (
+                    xetal::init_attn(h.k, heads, k, s.width, seed, dev, dtype)?,
+                    "RET attention",
+                    format!("RET attention {heads}"),
                 ),
             };
             let (model, teacher, log) = train(&init, &s.train, &htr.tensor(dev, dtype)?)?;

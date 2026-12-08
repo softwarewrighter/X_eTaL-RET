@@ -1,0 +1,52 @@
+#!/usr/bin/env xetal
+# Fixtures: the attention encoder (rt:i_nitAttn, the paper's depth 1)
+# on the gas of fixtures/gas (the same data and split), for the native
+# trainer's parity test (crates/ret-model/tests/attention.rs). Writes
+# fixtures/attention/gas/: init/ (the model (24, 4, 8, 16) seed 1, 4
+# heads of width 6, before training), grad/ (Tier A's loss and gradient
+# of every parameter on the training trajectories, for that model
+# against the teacher of seed 2), steps3/ and steps3_teacher/ (after 3
+# steps), and model/, teacher/, macrostates (every trajectory) and
+# training_log after 150 steps of the gas experiment's settings. The
+# layer's arrays are named encoder.layers.0.* as the reference's
+# state_dict names them; the rest as in fixtures/make.xtl. Run from the
+# repository's root with "just fixtures-attention"; deterministic, so
+# running it again changes nothing.
+"tr:" u_se< "Trace"
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+lnames := "encoder.layers.0.norm1.weight" "encoder.layers.0.norm1.bias" "encoder.layers.0.attn.qkv.weight" "encoder.layers.0.attn.out_proj.weight" "encoder.layers.0.norm2.weight" "encoder.layers.0.norm2.bias" "encoder.layers.0.ff.0.weight" "encoder.layers.0.ff.0.bias" "encoder.layers.0.ff.2.weight" "encoder.layers.0.ff.2.bias"
+enames := lnames c_at "encoder.output_proj.weight" "encoder.output_proj.bias" "encoder.output_norm.weight" "encoder.output_norm.bias"
+names := enames c_at "predictor.net.0.weight" "predictor.net.0.bias" "predictor.net.1.weight" "predictor.net.1.bias" "predictor.net.3.block.0.weight" "predictor.net.3.block.0.bias" "predictor.net.3.block.1.weight" "predictor.net.3.block.1.bias" "predictor.net.4.weight" "predictor.net.4.bias"
+u:e_ncoder := { (_, (a1, a2, a3, a4, a5, a6, a7, a8, a9, a0), (we, be, ge, ce)) ->
+  (e_nclose a1) c_at (e_nclose a2) c_at (e_nclose a3) c_at (e_nclose a4) c_at (e_nclose a5) c_at (e_nclose a6) c_at (e_nclose a7) c_at (e_nclose a8) c_at (e_nclose a9) c_at (e_nclose a0) c_at (e_nclose we) c_at (e_nclose be) c_at (e_nclose ge) c_at e_nclose ce
+}
+u:b_oxes := { (enc, (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3)) ->
+  (u:e_ncoder enc) c_at (e_nclose w1) c_at (e_nclose b1) c_at (e_nclose g1) c_at (e_nclose c1) c_at (e_nclose w2) c_at (e_nclose b2) c_at (e_nclose g2) c_at (e_nclose c2) c_at (e_nclose w3) c_at e_nclose b3
+}
+### The gas (as fixtures/make.xtl)
+rates := 0.98 + 0.04 * 20 sy:u_niform 500
+heats := o_\ (30 c_at 20) r_eshape rates
+(hs, _) := sy:g_asBatch (6, 30, 0.02, 1.0, heats, 1000 + r_ange 20)
+(tr, _, _) := (20, 0.2, 0.2) cl:s_plit 1
+x := tr s_elect hs
+model := (24, 4, 8, 16) rt:i_nitAttn 1
+(enc0, pred0) := model
+(other, _) := (24, 4, 8, 16) rt:i_nitAttn 2
+d := "fixtures/attention/gas"
+n1 := (d c_at "/init") tr:w_riteAll (names, u:b_oxes model)
+(loss, ge, gp, _) := (enc0, pred0, other) rt:a_ttnGrad x
+n2 := (d c_at "/grad") tr:w_riteAll (((e_nclose "loss") c_at names), (e_nclose loss) c_at u:b_oxes (ge, gp))
+cfg := (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)
+((e3, p3), t3, _) := (model, (3, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:a_ttnTrain x
+n3 := (d c_at "/steps3") tr:w_riteAll (names, u:b_oxes (e3, p3))
+n4 := (d c_at "/steps3_teacher") tr:w_riteAll (enames, u:e_ncoder t3)
+((enc, pred), teacher, log) := (model, cfg) rt:a_ttnTrain x
+n5 := (d c_at "/model") tr:w_riteAll (names, u:b_oxes (enc, pred))
+n6 := (d c_at "/teacher") tr:w_riteAll (enames, u:e_ncoder teacher)
+n7 := d tr:w_riteAll ("macrostates" "training_log", (e_nclose enc rt:a_ttnMacrostates hs) c_at e_nclose log)
+"attention: " c_at (f_ormat n1 + n2 + n3 + n4 + n5 + n6 + n7) c_at " characters"
+"loss, first and last: " c_at f_ormat 1 150 s_elect 1 s_elect_2 log
+"smallest variance, last: " c_at f_ormat 150 s_elect 4 s_elect_2 log
+"meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET fixtures/attention.xtl" "system systems/gas (fixtures/gas)" "split cl:s_plit (20, 0.2, 0.2) seed 1" "encoder attention, depth 1, heads 4" "z_dim 8" "predictor_hidden 16" "predictor_layers 2" "train steps 150, lr 0.003, wd 0.01, warmup 15, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100" "init rt:i_nitAttn (24, 4, 8, 16) seed 1" "grad teacher: the encoder of rt:i_nitAttn (24, 4, 8, 16) seed 2" "precision float64") []N_PUT d c_at "/meta.txt"

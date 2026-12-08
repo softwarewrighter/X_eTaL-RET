@@ -1,0 +1,63 @@
+ok: 0.1
+ok: 1/3
+ok: exact values kept
+ok: a tie to the even 1
+ok: a tie to the even 1 + 2^-22
+ok: negative
+ok: huge
+7 checks, all passed
+ok: head dim 4
+ok: head dim 6
+ok: head dim 12
+3 checks, all passed
+ok: cos and sin, [T, hd]
+ok: position 0: angle 0
+ok: position 3, the frequencies twice
+ok: sin likewise
+4 checks, all passed
+ok: 2 heads
+ok: qkv 12 by 4
+ok: out 4 by 4
+ok: MLP 16 by 4 and 4 by 16
+ok: encoder 3 by 4
+ok: within 1/sqrt 4
+ok: within 1/sqrt 16
+ok: LayerNorms 1 and 0
+ok: the first values of the stream
+ok: parameters: the layer's 228, the encoder's 21, the predictor's 163
+ok: deterministic
+11 checks, all passed
+ok: a trajectory
+ok: a batch
+ok: the batch's second is the second alone
+ok: the output LayerNorm: mean 0 per step
+ok: the loss is a number
+5 checks, all passed
+ok: z_1 to z_4 unchanged
+ok: z_5 changed
+ok: z_6 changed
+3 checks, all passed
+ok: one step by hand
+1 check, all passed
+ok: m 1: the teacher
+ok: m 0: the student
+ok: m 0.5: the mean
+ok: the heads
+4 checks, all passed
+ok: the loss is rt:a_ttnLoss
+ok: no residual near the kink
+ok: every parameter's gradient
+ok: the layer's 228, the encoder's 21, the predictor's 67
+ok: flatten and unflatten
+ok: dh, through the student only (the stop-gradient)
+6 checks, all passed
+ok: same loss
+ok: same gradients
+ok: dh keeps the input's shape
+3 checks, all passed
+ok: a log row per step
+ok: the first loss is the initial model's
+ok: the loss falls below a fifth
+ok: held-out trajectories too
+ok: no collapse: every dimension's variance above 0.05
+5 checks, all passed

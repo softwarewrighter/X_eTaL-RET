@@ -1,0 +1,5 @@
+ret-trace-array 1
+name encoder.layers.0.norm2.weight
+shape 24
+data
+1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0

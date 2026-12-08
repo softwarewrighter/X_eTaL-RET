@@ -119,6 +119,10 @@ fixtures-scores:
 fixtures-mlp:
     scripts/xt run fixtures/mlp.xtl
 
+# Write Tier A's attention-encoder model, gradients and training on the gas into fixtures/attention/gas (deterministic; minutes)
+fixtures-attention:
+    scripts/xt run fixtures/attention.xtl
+
 # Write Tier A's probes with the ridge chosen on validation into fixtures/probes/ (seconds; deterministic)
 fixtures-probes:
     scripts/xt run fixtures/probes.xtl
@@ -135,6 +139,11 @@ collisions:
 mlp-encoder:
     cargo run --quiet --release -p ret-cli -- sweep experiments/mlp-encoder/gas.json
     cargo run --quiet --release -p ret-cli -- sweep experiments/mlp-encoder/collisions.json
+
+# The attention encoder experiment (experiments/attention-encoder): RET with the paper's depth-1 encoder on the first gas, the disks and their control (CPU, f64; needs just collisions-data)
+attention-encoder:
+    cargo run --quiet --release -p ret-cli -- sweep experiments/attention-encoder/gas.json
+    cargo run --quiet --release -p ret-cli -- sweep experiments/attention-encoder/collisions.json
 
 # The validated-probes experiment's data (the first experiment's gas and chain, 100 trajectories) into work/systems/ (Tier A; deterministic)
 probes-data:

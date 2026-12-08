@@ -67,13 +67,14 @@ struct ClosureSettings {
     seed: i64,
 }
 
-/// One of RET's encoders: `{"kind": "linear"}` or `{"kind": "mlp",
-/// "width": E}`.
+/// One of RET's encoders: `{"kind": "linear"}`, `{"kind": "mlp",
+/// "width": E}` or `{"kind": "attention", "heads": H}`.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
 enum EncoderSettings {
     Linear,
     Mlp { width: usize },
+    Attention { heads: usize },
 }
 
 fn linear() -> Vec<EncoderSettings> {
@@ -130,6 +131,7 @@ fn plan(f: &File) -> Result<Plan> {
             .map(|e| match e {
                 EncoderSettings::Linear => Encoder::Linear,
                 EncoderSettings::Mlp { width } => Encoder::Mlp(*width),
+                EncoderSettings::Attention { heads } => Encoder::Attention(*heads),
             })
             .collect(),
         baselines: f.baselines,

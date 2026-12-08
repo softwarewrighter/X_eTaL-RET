@@ -1,7 +1,8 @@
 # Ret
 
-The RET model (Tier A): the depth-0 encoder and an MLP encoder, the
-residual-MLP predictor, the EMA teacher and the L1 loss.
+The RET model (Tier A): the depth-0 encoder, an MLP encoder and the
+attention encoder (the paper's depth 1), the residual-MLP predictor,
+the EMA teacher and the L1 loss.
 
 ```
 "rt:" u_se< "Ret"
@@ -137,6 +138,52 @@ that show results from it say "RET, MLP encoder".
 | `(encoder, predictor) rt:m_lpLossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:m_lpLoss` with the model as one argument |
 | `(model, config) rt:m_lpTrain hs` | `(...) -> Float -> (model, teacher, log)` | `rt:t_rain` with the MLP encoder: the same steps, config and log |
 
+### The attention encoder (the paper's depth 1)
+
+The paper's encoder: one pre-norm causal transformer layer at the
+hidden states' width `D` before the depth-0 encoder's map,
+
+```
+x1 = h + Attn(LayerNorm_1 h)
+x2 = x1 + W_f2 GELU(W_f1 LayerNorm_2 x1 + b_f1) + b_f2    (width 4 D)
+z  = LayerNorm(W_e x2 + b_e)
+```
+
+`Attn` is the reference's causal multi-head self-attention: Q, K and V
+from one unbiased projection `W_qkv` (`[3 D, D]`, three blocks), heads
+of width `D / heads` (which must be even), rotary embeddings on Q and K
+over the whole head width (rotate-half), scores scaled by
+`(D / heads)^-0.5`, a causal softmax (step t attends to steps 1 .. t),
+and an unbiased output projection `W_o`. The reference computes the
+rotary frequencies in float32, so this does too (`rt:s_ingle`): with
+that, Tier B's encoder (checked against the paper's own at depth 1)
+gives the same loss to 3.2e-15, every gradient to 2.5e-15 and, after
+150 training steps on the gas, the same macrostates to 2.4e-12
+(crates/ret-model/tests/attention.rs, from fixtures/attention.xtl).
+Each trajectory attends within itself; z_t depends on h_1 .. h_t
+(`tests/attention.xtl` checks it). The encoder is `(heads, layer,
+output)`: `layer` is `(g_1, c_1, W_qkv, W_o, g_2, c_2, W_f1, b_f1,
+W_f2, b_f2)` in the reference's state_dict order, `output` the depth-0
+encoder's four arrays; its gradients come back in the same form. The
+predictor, the loss, the teacher and the training steps are the
+depth-0 model's. Pages that show results from it say "RET, attention
+encoder".
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `rt:s_ingle x` | `Num a => a -> Float` | every value rounded to the nearest float32 (ties to even), as Floats; float32's normal range and 0 |
+| `rt:f_requencies hd` | `Int -> Float` | the rotary inverse frequencies `1 / 10000^(i / hd)`, `i = 0, 2, ..`, each step in float32 as the reference's buffer |
+| `rt:r_otary (t, hd)` | `(Int, Int) -> (Float, Float)` | cos and sin `[t, hd]` for positions 0 to `t - 1`: angle `p` times each frequency, the frequencies twice |
+| `(d, heads, k, h) rt:i_nitAttn seed` | `(Int, Int, Int, Int) -> Int -> (encoder, predictor)` | a model for `d` hidden features in `heads` heads, `k` macrostate dimensions and predictor width `h`, initialized as `rt:i_nit` does from one stream: `W_qkv` and `W_o` (no biases), the MLP's two layers, then the output layer, then the predictor; LayerNorms 1 and 0 |
+| `encoder rt:a_ttnMacrostates hs` | `(...) -> Float -> Float` | every hidden state's macrostate, `[T, D]` to `[T, K]`, `[N, T, D]` to `[N, T, K]` |
+| `m rt:a_ttnEma (student, teacher)` | `Float -> (encoder, encoder) -> encoder` | `rt:e_ma` for the fourteen arrays, the student's heads kept |
+| `(encoder, predictor, teacher) rt:a_ttnLoss hs` | `(...) -> Float -> Float` | `rt:l_oss` with the attention encoder |
+| `(encoder, predictor, teacher) rt:a_ttnGrad hs` | `(...) -> Float -> (Float, encoder, predictor, Float)` | `rt:g_rad` with the attention encoder: (loss, the encoder's gradients as an encoder, the predictor's, `dh`), derived by hand (the softmax, the rotary embedding and the head split each have their backward) and checked by finite differences |
+| `rt:a_ttnFlatten (encoder, predictor)` | `(...) -> Float` | every parameter in one vector, the layer's ten arrays first, then as `rt:f_latten` (the heads are not a parameter) |
+| `model rt:a_ttnUnflatten v` | `(...) -> Float -> (...)` | the inverse, shaped like the template |
+| `(encoder, predictor) rt:a_ttnLossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:a_ttnLoss` with the model as one argument |
+| `(model, config) rt:a_ttnTrain hs` | `(...) -> Float -> (model, teacher, log)` | `rt:t_rain` with the attention encoder: the same steps, config and log |
+
 ## Training on the rotator: what happened
 
 The rotator (Systems) is a hidden point turning by 0.3 radians a step,
@@ -214,6 +261,18 @@ predictor of width 8, and the macrostates of a batch:
   other; a batch of one equal to the trajectory alone. Reintroducing
   a right-to-left grouping error into LayerNorm's backward makes three
   of these checks fail.
+- **The attention encoder** (`tests/attention.xtl`): float32 rounding
+  (ties to even both ways, negative values, 1e30); the rotary
+  frequencies equal to numpy's float32 ones for head widths 4, 6 and 12;
+  cos and sin by position; the initialization's shapes, bounds, stream
+  and parameter count; a batch equal to its trajectories alone;
+  **causality** (changing `h_5` leaves `z_1 .. z_4` and changes `z_5`
+  and `z_6`); one step by hand (attention to itself alone gives `V`);
+  the EMA; **every gradient and `dh` against finite differences**; a
+  batch of one equal to the trajectory; training on the rotator. A
+  sign error in the rotary backward, the softmax's scale left out of
+  the backward, and the mask turned the wrong way are each caught.
+  Errors: heads that do not divide the width, an odd head width.
 - **Training** (`tests/training.xtl`, 100 steps on the rotator): the
   loss falls below a fifth of its start, on held-out trajectories too;
   the warmup's first rate is 0; no dimension's variance falls below
@@ -239,7 +298,11 @@ predictor of width 8, and the macrostates of a batch:
 
 A training step at the rotator's size (160 rows, 478 parameters) takes
 about 26 milliseconds in the interpreter: 100 steps in under 3
-seconds, 300 in about 8.
+seconds, 300 in about 8. With the attention encoder a step on the
+first experiment's gas (12 trajectories of 30 steps, D 24, 4 heads,
+7,960 parameters) takes about 4.5 seconds (`just fixtures-attention`:
+two runs of 150 and 3 steps and a gradient in 11 min 27 s), so the
+experiments with it train in Tier B.
 
 ## Provenance
 

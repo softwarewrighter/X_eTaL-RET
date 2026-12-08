@@ -1,4 +1,4 @@
-## Ret: the RET model (Tier A): the depth-0 encoder and an MLP encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their gradients and training
+## Ret: the RET model (Tier A): the depth-0 encoder, an MLP encoder and the attention encoder (the paper's depth 1), the residual-MLP predictor, the EMA teacher, the L1 loss, their gradients and training
 ## Import it with an alias of your choice: "rt:" u_se< "Ret".
 ## Put libs/Ret/src on XETAL_PATH ("just path"); the reference is libs/Ret/docs.
 ## Names with l: are exported; those under h: are private to this file.
@@ -22,6 +22,7 @@
 "sy:" u_se< "Systems"
 "ct:" u_se< "Contract"
 "op:" u_se< "Optim"
+"tn:" u_se< "Tensor"
 
 ### Messages
 
@@ -505,4 +506,293 @@ h:m_lpStep := { (template, (steps, lr, wd, warmup, floor, clip, m0, m, u), b, st
   v := l:v_ariances e l:m_lpMacrostates b
   mom := (m0, m, u) op:m_omentum k
   (st1, mom l:m_lpEma (e1, te), k + 1, log c_at loss c_at rate c_at (('+ r_/ v) / f_loat t_ally v) c_at 'm_in r_/ v)
+}
+
+### The attention encoder (the paper's depth 1)
+
+## The paper's encoder at depth 1: one pre-norm causal transformer
+## layer at the hidden states' width D before the depth-0 encoder's
+## output map and LayerNorm (docs/paper-analysis.md):
+##   x1 = h + Attn(LayerNorm_1 h)
+##   x2 = x1 + W_f2 GELU(W_f1 LayerNorm_2 x1 + b_f1) + b_f2   (width 4 D)
+##   z  = LayerNorm(W_e x2 + b_e)
+## Attn is the reference's causal multi-head self-attention: Q, K and V
+## from one unbiased projection (three blocks of D rows), split into
+## heads of width D / heads, rotary embeddings on Q and K over the whole
+## head width (rotate-half, frequencies computed in float32 as the
+## reference's buffer is), scaled dot products (scale (D / heads)^-0.5),
+## a causal softmax (step t attends to steps 1 .. t), and an unbiased
+## output projection. Each trajectory attends within itself. An encoder
+## is (heads, layer, output): layer is (g_1, c_1, W_qkv, W_o, g_2, c_2,
+## W_f1, b_f1, W_f2, b_f2) in the reference's state_dict order, output
+## the depth-0 encoder's (W_e, b_e, g_e, c_e). The predictor, loss,
+## teacher and training are the depth-0 model's.
+
+## The nearest float32 to one Float v, ties to even (normal values).
+h:o_neSingle := { v ->
+  v = 0.0 ? 0.0
+  a := a_bs v
+  e := h:e_xponent (a, f_loor (l_og a) / l_og 2.0)
+  q := a * 2.0 ^ f_loat 23 - e
+  i := f_loor q
+  d := q - f_loat i
+  up := (d > 0.5) | (d = 0.5) & 1 = i m_od 2
+  ((f_loat v > 0.0) - f_loat v < 0.0) * ((f_loat i) + f_loat up) * 2.0 ^ f_loat e - 23
+}
+
+## The exponent e with 2^e <= a < 2^(e + 1), from an estimate e off by
+## at most one.
+h:e_xponent := { (a, e) ->
+  a < 2.0 ^ f_loat e ? e - 1
+  a >= 2.0 ^ f_loat e + 1 ? e + 1
+  e
+}
+
+## s_ingle x: every value of x rounded to the nearest single-precision
+## (float32) value, ties to even, as Floats (for values in float32's
+## normal range and 0): the reference computes its rotary frequencies
+## in float32.
+l:s_ingle := { x -> (s_hape x) r_eshape '{ v -> h:o_neSingle v } e_ach r_avel f_loat x }
+
+## f_requencies hd: the rotary embedding's inverse frequencies for a
+## head of width hd (even), 1 / 10000^(i / hd) for i = 0, 2, .., hd - 2,
+## each step rounded to float32 as the reference's float buffer is.
+l:f_requencies := { hd ->
+  (hd < 2) | 1 = hd m_od 2 ? "domain" []S_IGNAL "a head's width must be even and at least 2, got " c_at f_ormat hd
+  i := 2.0 * (f_loat r_ange f_loor hd / 2) - 1.0
+  l:s_ingle 1.0 / l:s_ingle 10000.0 ^ l:s_ingle i / f_loat hd
+}
+
+## r_otary (t, hd): the rotary embedding's cos and sin for positions 0
+## to t - 1 and a head of width hd, each [t, hd]: the angle of position
+## p and pair i is p times frequency i, the hd / 2 frequencies twice.
+l:r_otary := { (t, hd) ->
+  f := l:f_requencies hd
+  a := ((f_loat r_ange t) - 1.0) '* t_able f
+  e := a c_at_2 a
+  (c_os e, s_in e)
+}
+
+## Rotate-half: [-x2, x1] along the last axis of a rank-3 x.
+h:h_alf := { x ->
+  m := f_loor (f_irst -1 t_ake s_hape x) / 2
+  (n_eg m d_rop_3 x) c_at_3 m t_ake_3 x
+}
+
+## Its transpose, for the backward: [u2, -u1].
+h:h_alfBack := { u ->
+  m := f_loor (f_irst -1 t_ake s_hape u) / 2
+  (m d_rop_3 u) c_at_3 n_eg m t_ake_3 u
+}
+
+## The rotary embedding of x [B, T, hd]: x cos + rotate-half(x) sin.
+h:r_ope := { (cs, sn) x ->
+  (x * (s_hape x) r_eshape cs) + (h:h_alf x) * (s_hape x) r_eshape sn
+}
+
+## Its backward: dx = dy cos + rotate-half^T(dy sin).
+h:r_opeBack := { (cs, sn) dy ->
+  (dy * (s_hape dy) r_eshape cs) + h:h_alfBack dy * (s_hape dy) r_eshape sn
+}
+
+## Rows [N T, D] (or [N, T, D]) as heads [N heads, T, D / heads].
+h:s_plit := { (heads, n, t) x ->
+  d := f_irst -1 t_ake s_hape x
+  hd := f_loor d / heads
+  ((n * heads) c_at t c_at hd) r_eshape 1 3 2 4 tn:p_ermute (n c_at t c_at heads c_at hd) r_eshape x
+}
+
+## Heads [N heads, T, hd] as rows [N T, heads hd].
+h:m_erge := { (heads, n, t) x ->
+  hd := f_irst -1 t_ake s_hape x
+  ((n * t) c_at heads * hd) r_eshape 1 3 2 4 tn:p_ermute (n c_at heads c_at t c_at hd) r_eshape x
+}
+
+## A rank-3 array's last-axis values v [B, T] repeated along a last
+## axis of t: [B, T, t].
+h:a_long := { v t -> v '* t_able t r_eshape 1.0 }
+
+## The causal softmax of scores s [B, T, T]: step i over steps 1 .. i,
+## the row's largest allowed score subtracted first.
+h:c_ausal := { t s ->
+  m := (s_hape s) r_eshape f_loat (r_ange t) '>= t_able r_ange t
+  sm := (s * m) + (1.0 - m) * -1e300
+  e := m * e_xp sm - ('m_ax r_/_3 sm) h:a_long t
+  e / ('+ r_/_3 e) h:a_long t
+}
+
+## The layer on a batch b [N, T, D], keeping what the backward needs:
+## (x2 as rows [N T, D], (rows of b, xhat_1, s_1, the normed rows a,
+## V, the rotated Q and K, the attention p, the heads' output as rows,
+## x1, xhat_2, s_2, the normed rows u, the MLP's pre-activation f1 and
+## its GELU)).
+h:a_ttnForward := { ((heads, (g1, c1, wq, wo, g2, c2, wf1, bf1, wf2, bf2), _), b) ->
+  (n, t, d) := (1 s_elect s_hape b, 2 s_elect s_hape b, 3 s_elect s_hape b)
+  hd := f_loor d / heads
+  xr := h:r_ows b
+  (a, xh1, s1) := (g1, c1) h:l_nForward xr
+  qkv := a ct:m_atmul o_\ wq
+  q := (heads, n, t) h:s_plit d t_ake_2 qkv
+  k := (heads, n, t) h:s_plit d t_ake_2 d d_rop_2 qkv
+  v := (heads, n, t) h:s_plit (2 * d) d_rop_2 qkv
+  rot := l:r_otary (t, hd)
+  qr := rot h:r_ope q
+  kr := rot h:r_ope k
+  p := t h:c_ausal ((f_loat hd) ^ -0.5) * qr ct:b_atchMatmul 1 3 2 tn:p_ermute kr
+  o := (heads, n, t) h:m_erge p ct:b_atchMatmul v
+  x1 := xr + o ct:m_atmul o_\ wo
+  (u, xh2, s2) := (g2, c2) h:l_nForward x1
+  f1 := l:l_inear (u, wf1, bf1)
+  gf := l:g_eluExact f1
+  (x1 + l:l_inear (gf, wf2, bf2), (xr, xh1, s1, a, v, qr, kr, p, o, x1, xh2, s2, u, f1, gf))
+}
+
+## The layer's backward from dx2 (rows): (dh as rows, the layer's
+## gradient tuple, in its order).
+h:a_ttnBack := { ((heads, (g1, c1, wq, wo, g2, c2, wf1, bf1, wf2, bf2), _), (n, t), (xr, xh1, s1, a, v, qr, kr, p, o, x1, xh2, s2, u, f1, gf), dx2) ->
+  hd := f_irst -1 t_ake s_hape v
+  (dgf, dwf2, dbf2) := l:l_inearBack (gf, wf2, dx2)
+  (du, dwf1, dbf1) := l:l_inearBack (u, wf1, dgf * l:g_eluGrad f1)
+  (dx1b, dg2, dc2) := h:l_nBack (g2, xh2, s2, du)
+  dx1 := dx2 + dx1b
+  (dor, dwo, _) := l:l_inearBack (o, wo, dx1)
+  dout := (heads, n, t) h:s_plit dor
+  dp := dout ct:b_atchMatmul 1 3 2 tn:p_ermute v
+  dv := (1 3 2 tn:p_ermute p) ct:b_atchMatmul dout
+  ds := ((f_loat hd) ^ -0.5) * p * dp - ('+ r_/_3 dp * p) h:a_long t
+  rot := l:r_otary (t, hd)
+  dq := rot h:r_opeBack ds ct:b_atchMatmul kr
+  dk := rot h:r_opeBack (1 3 2 tn:p_ermute ds) ct:b_atchMatmul qr
+  dqkv := ((heads, n, t) h:m_erge dq) c_at_2 ((heads, n, t) h:m_erge dk) c_at_2 (heads, n, t) h:m_erge dv
+  (da, dwq, _) := l:l_inearBack (a, wq, dqkv)
+  (dxa, dg1, dc1) := h:l_nBack (g1, xh1, s1, da)
+  (dx1 + dxa, (dg1, dc1, dwq, dwo, dg2, dc2, dwf1, dbf1, dwf2, dbf2))
+}
+
+## (d, heads, k, h) i_nitAttn seed: a fresh model with the attention
+## encoder for hidden states of d features (heads dividing d, the head
+## width d / heads even), macrostates of k and a predictor of width h,
+## initialized as rt:i_nit does from one stream of Systems' generator:
+## the layer's W_qkv [3 d, d] and W_o [d, d] (no biases), W_f1 [4 d, d]
+## and b_f1, W_f2 [d, 4 d] and b_f2, then the output layer, then the
+## predictor's three; every LayerNorm scale 1 and shift 0.
+l:i_nitAttn := { (d, heads, k, h) seed ->
+  (d < 1) | (heads < 1) | (k < 1) | h < 1 ? "domain" []S_IGNAL "sizes must be at least 1, got " c_at f_ormat d c_at heads c_at k c_at h
+  0 != d m_od heads ? "domain" []S_IGNAL (f_ormat heads) c_at " heads do not divide a width of " c_at f_ormat d
+  1 = (f_loor d / heads) m_od 2 ? "domain" []S_IGNAL "a head's width must be even for the rotary embedding, got " c_at f_ormat f_loor d / heads
+  u0 := ((3 * d * d) + (d * d) + (4 * d * d) + (4 * d) + (4 * d * d) + d + (k * d) + k + (h * k) + h + (h * h) + h + (k * h) + k) sy:u_niform seed
+  (u1, wq) := (3 * d * d, 1.0 / s_qrt f_loat d) h:d_raw u0
+  (u2, wo) := (d * d, 1.0 / s_qrt f_loat d) h:d_raw u1
+  (u3, wf1, bf1) := (4 * d, d) h:d_enseInit u2
+  (u4, wf2, bf2) := (d, 4 * d) h:d_enseInit u3
+  (u5, we, be) := (k, d) h:d_enseInit u4
+  (u6, w1, b1) := (h, k) h:d_enseInit u5
+  (u7, w2, b2) := (h, h) h:d_enseInit u6
+  (_, w3, b3) := (k, h) h:d_enseInit u7
+  f := d r_eshape 1.0
+  g := k r_eshape 1.0
+  o := h r_eshape 1.0
+  layer := (f, 0.0 * f, ((3 * d) c_at d) r_eshape wq, (d c_at d) r_eshape wo, f, 0.0 * f, wf1, bf1, wf2, bf2)
+  ((heads, layer, (we, be, g, 0.0 * g)), (w1, b1, o, 0.0 * o, w2, b2, o, 0.0 * o, w3, b3))
+}
+
+## encoder a_ttnMacrostates hs: every hidden state's macrostate under
+## the attention encoder, [T, D] to [T, K] and [N, T, D] to [N, T, K],
+## each trajectory attending within itself.
+l:a_ttnMacrostates := { enc hs ->
+  (_, _, (we, be, ge, ce)) := enc
+  b := h:b_atched hs
+  (x2, _) := h:a_ttnForward (enc, b)
+  ((-1 d_rop s_hape hs) c_at f_irst s_hape be) r_eshape (we, be, ge, ce) l:m_acrostates x2
+}
+
+## m a_ttnEma (student, teacher): rt:e_ma for the attention encoder's
+## fourteen arrays; the heads are the student's.
+l:a_ttnEma := { m ((heads, (a1, a2, a3, a4, a5, a6, a7, a8, a9, a0), out), (_, (t1, t2, t3, t4, t5, t6, t7, t8, t9, t0), tout)) ->
+  (heads, (m h:a_vg (a1, t1), m h:a_vg (a2, t2), m h:a_vg (a3, t3), m h:a_vg (a4, t4), m h:a_vg (a5, t5), m h:a_vg (a6, t6), m h:a_vg (a7, t7), m h:a_vg (a8, t8), m h:a_vg (a9, t9), m h:a_vg (a0, t0)), m l:e_ma (out, tout))
+}
+
+## (encoder, predictor, teacher) a_ttnLoss hs: rt:l_oss with the
+## attention encoder (student and teacher).
+l:a_ttnLoss := { (enc, pred, teacher) hs ->
+  b := h:b_atched hs
+  2 > f_irst 1 d_rop s_hape b ? "domain" []S_IGNAL "the loss needs at least 2 time steps, got shape " c_at h:s_hown s_hape hs
+  p := pred l:p_redict -1 d_rop_2 enc l:a_ttnMacrostates b
+  y := 1 d_rop_2 teacher l:a_ttnMacrostates b
+  d := r_avel a_bs p - y
+  ('+ r_/ d) / f_loat t_ally d
+}
+
+## (encoder, predictor, teacher) a_ttnGrad hs: rt:g_rad with the
+## attention encoder: (loss, the encoder's gradients as an encoder
+## (heads, layer, output), the predictor's, dh with hs's shape).
+l:a_ttnGrad := { (enc, pred, teacher) hs ->
+  (heads, _, (we, be, ge, ce)) := enc
+  b := h:b_atched hs
+  (n, t) := (1 s_elect s_hape b, 2 s_elect s_hape b)
+  k := f_irst s_hape be
+  (x2, im) := h:a_ttnForward (enc, b)
+  (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (x2, we, be)
+  y := h:r_ows 1 d_rop_2 teacher l:a_ttnMacrostates b
+  (loss, dz, gp) := h:h_ead (pred, (n, t, k), z, y)
+  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz)
+  (dx2, dwe, dbe) := l:l_inearBack (x2, we, da)
+  (dhr, gl) := h:a_ttnBack (enc, (n, t), im, dx2)
+  (loss, (heads, gl, (dwe, dbe, dge, dce)), gp, (s_hape hs) r_eshape dhr)
+}
+
+## a_ttnFlatten (encoder, predictor): every parameter in one vector:
+## the layer's ten arrays in order, then as rt:f_latten (the heads are
+## not parameters).
+l:a_ttnFlatten := { ((_, (a1, a2, a3, a4, a5, a6, a7, a8, a9, a0), out), pred) ->
+  a1 c_at a2 c_at (r_avel a3) c_at (r_avel a4) c_at a5 c_at a6 c_at (r_avel a7) c_at a8 c_at (r_avel a9) c_at a0 c_at l:f_latten (out, pred)
+}
+
+## model a_ttnUnflatten v: a model with the attention encoder shaped
+## like the template, its values taken in order from v (the inverse of
+## a_ttnFlatten).
+l:a_ttnUnflatten := { ((heads, (a1, a2, a3, a4, a5, a6, a7, a8, a9, a0), out), pred) v ->
+  n := t_ally l:a_ttnFlatten ((heads, (a1, a2, a3, a4, a5, a6, a7, a8, a9, a0), out), pred)
+  n != t_ally v ? "length-mismatch" []S_IGNAL "a vector of " c_at (f_ormat t_ally v) c_at " values for a model of " c_at f_ormat n
+  (x1, v1) := a1 h:l_ike v
+  (x2, v2) := a2 h:l_ike v1
+  (x3, v3) := a3 h:l_ike v2
+  (x4, v4) := a4 h:l_ike v3
+  (x5, v5) := a5 h:l_ike v4
+  (x6, v6) := a6 h:l_ike v5
+  (x7, v7) := a7 h:l_ike v6
+  (x8, v8) := a8 h:l_ike v7
+  (x9, v9) := a9 h:l_ike v8
+  (x0, w0) := a0 h:l_ike v9
+  (o, q) := (out, pred) l:u_nflatten w0
+  ((heads, (x1, x2, x3, x4, x5, x6, x7, x8, x9, x0), o), q)
+}
+
+## (encoder, predictor) a_ttnLossOf (teacher, hs): rt:a_ttnLoss with the
+## model as one argument (for finite differences over a flat vector).
+l:a_ttnLossOf := { (enc, pred) (teacher, hs) -> (enc, pred, teacher) l:a_ttnLoss hs }
+
+## (model, config) a_ttnTrain hs: rt:t_rain with the attention encoder,
+## the same steps and log.
+l:a_ttnTrain := { ((enc, pred), cfg) hs ->
+  (steps, lr, wd, warmup, floor, clip, m0, m, u) := cfg
+  b := h:b_atched hs
+  s0 := op:a_damInit l:a_ttnFlatten (enc, pred)
+  (st, teacher, _, log) := steps '{ (st, te, k, log) -> h:a_ttnStep ((enc, pred), cfg, b, st, te, k, log) } p_ower (s0, enc, 0, 0 t_ake 0.0)
+  (w, _, _, _) := st
+  ((enc, pred) l:a_ttnUnflatten w, teacher, (steps c_at 4) r_eshape log)
+}
+
+## One training step of a_ttnTrain (k counted from 0).
+h:a_ttnStep := { (template, (steps, lr, wd, warmup, floor, clip, m0, m, u), b, st, te, k, log) ->
+  (w, _, _, _) := st
+  (e, q) := template l:a_ttnUnflatten w
+  (loss, ge, gq, _) := (e, q, te) l:a_ttnGrad b
+  rate := lr * (warmup, steps, floor) op:s_chedule k
+  st1 := (rate, wd) op:a_damW (st, clip op:c_lip l:a_ttnFlatten (ge, gq))
+  (w1, _, _, _) := st1
+  (e1, _) := template l:a_ttnUnflatten w1
+  v := l:v_ariances e l:a_ttnMacrostates b
+  mom := (m0, m, u) op:m_omentum k
+  (st1, mom l:a_ttnEma (e1, te), k + 1, log c_at loss c_at rate c_at (('+ r_/ v) / f_loat t_ally v) c_at 'm_in r_/ v)
 }

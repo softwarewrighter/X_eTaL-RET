@@ -1,0 +1,73 @@
+#!/usr/bin/env xetal
+# Ret: the attention encoder (the paper's depth 1): one pre-norm causal
+# transformer layer (multi-head self-attention with rotary embeddings,
+# then a GELU MLP of width 4 D, each added back) before the depth-0
+# encoder's output map and LayerNorm -- the single-precision rounding
+# and the rotary frequencies the reference computes in float32,
+# initialization, shapes, causality, the EMA teacher, every gradient
+# against central finite differences (the criterion of gradients.xtl),
+# training on the rotator. Run with "just run Ret attention".
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u:e_rr := { g fd -> 'm_ax r_/ r_avel (a_bs g - fd) / 0.001 m_ax (a_bs g) + a_bs fd }
+### Single precision: the nearest float32, ties to even (1 + 2^-24 is halfway between 1 and the next float32 up, 1 + 3 2^-24 halfway between two whose last bits are 1 and 0)
+ch:r_eport ("0.1" ch:t_est 0.10000000149011612 ch:i_s rt:s_ingle 0.1) ch:a_nd ("1/3" ch:t_est 0.3333333432674408 ch:i_s rt:s_ingle 1.0 / 3.0) ch:a_nd ("exact values kept" ch:t_est 1.0 0.5 3.0 -2.0 0.0 ch:i_s rt:s_ingle 1.0 0.5 3.0 -2.0 0.0) ch:a_nd ("a tie to the even 1" ch:t_est 1.0 ch:i_s rt:s_ingle 1.0 + 2.0 ^ -24.0) ch:a_nd ("a tie to the even 1 + 2^-22" ch:t_est (1.0 + 2.0 ^ -22.0) ch:i_s rt:s_ingle 1.0 + 3.0 * 2.0 ^ -24.0) ch:a_nd ("negative" ch:t_est -0.10000000149011612 ch:i_s rt:s_ingle -0.1) ch:a_nd ("huge" ch:t_est 1.0000000150474662e30 ch:i_s rt:s_ingle 1e30)
+### The rotary frequencies 1 / 10000^(i / hd), i = 0, 2, ..: the reference computes them in float32 (the values numpy's float32 gives)
+ch:r_eport ("head dim 4" ch:t_est 1.0 0.009999999776482582 ch:i_s rt:f_requencies 4) ch:a_nd ("head dim 6" ch:t_est 1.0 0.04641588404774666 0.002154434332624078 ch:i_s rt:f_requencies 6) ch:a_nd ("head dim 12" ch:t_est 1.0 0.2154434472322464 0.04641588404774666 0.009999999776482582 0.002154434332624078 0.00046415894757956266 ch:i_s rt:f_requencies 12)
+(cs, sn) := rt:r_otary (5, 6)
+f := rt:f_requencies 6
+ch:r_eport ("cos and sin, [T, hd]" ch:t_est 5 6 ch:i_s s_hape cs) ch:a_nd ("position 0: angle 0" ch:t_est ((6 r_eshape 1.0) c_at 6 r_eshape 0.0) ch:i_s (1 s_elect cs) c_at 1 s_elect sn) ch:a_nd ("position 3, the frequencies twice" ch:t_est (c_os 3.0 * f c_at f) ch:i_s 4 s_elect cs) ch:a_nd ("sin likewise" ch:t_est (s_in 3.0 * f c_at f) ch:i_s 4 s_elect sn)
+### Initialization: the layer's arrays (norm1, qkv without bias, the output projection without bias, norm2, the MLP's two), then the depth-0 encoder's and the predictor's, from one stream
+(enc, pred) := (4, 2, 3, 8) rt:i_nitAttn 7
+(heads, layer, out) := enc
+(g1, c1, wqkv, wo, g2, c2, wf1, bf1, wf2, bf2) := layer
+(we, be, ge, ce) := out
+ch:r_eport ("2 heads" ch:t_est 2 ch:i_s heads) ch:a_nd ("qkv 12 by 4" ch:t_est 12 4 ch:i_s s_hape wqkv) ch:a_nd ("out 4 by 4" ch:t_est 4 4 ch:i_s s_hape wo) ch:a_nd ("MLP 16 by 4 and 4 by 16" ch:t_est 16 4 4 16 ch:i_s (s_hape wf1) c_at s_hape wf2) ch:a_nd ("encoder 3 by 4" ch:t_est 3 4 ch:i_s s_hape we) ch:a_nd ("within 1/sqrt 4" ch:t_est ch:t_rue 0.5 > a_bs (r_avel wqkv) c_at (r_avel wo) c_at (r_avel wf1) c_at bf1 c_at r_avel we) ch:a_nd ("within 1/sqrt 16" ch:t_est ch:t_rue 0.25 > a_bs (r_avel wf2) c_at bf2) ch:a_nd ("LayerNorms 1 and 0" ch:t_est ((8 r_eshape 1.0) c_at (8 r_eshape 0.0) c_at 3 r_eshape 1.0) ch:i_s (g1 c_at g2) c_at c1 c_at c2 c_at ge) ch:a_nd ("the first values of the stream" ch:t_est (r_avel wqkv) ch:n_ear 0.5 * (2.0 * 48 sy:u_niform 7) - 1.0) ch:a_nd ("parameters: the layer's 228, the encoder's 21, the predictor's 163" ch:t_est 412 ch:i_s t_ally rt:a_ttnFlatten (enc, pred)) ch:a_nd ("deterministic" ch:t_est (rt:a_ttnFlatten (enc, pred)) ch:i_s rt:a_ttnFlatten (4, 2, 3, 8) rt:i_nitAttn 7)
+### Shapes: [T, D] -> [T, K]; [N, T, D] -> [N, T, K]; each trajectory on its own
+h := 3 6 4 r_eshape 72 sy:u_niform 3
+z := enc rt:a_ttnMacrostates h
+ch:r_eport ("a trajectory" ch:t_est 6 3 ch:i_s s_hape enc rt:a_ttnMacrostates 2 s_elect h) ch:a_nd ("a batch" ch:t_est 3 6 3 ch:i_s s_hape z) ch:a_nd ("the batch's second is the second alone" ch:t_est (2 s_elect z) ch:n_ear enc rt:a_ttnMacrostates 2 s_elect h) ch:a_nd ("the output LayerNorm: mean 0 per step" ch:t_est ch:t_rue 1e-12 > a_bs r_avel ('+ r_/_3 z) / 3.0) ch:a_nd ("the loss is a number" ch:t_est ch:t_rue 0.0 < (enc, pred, enc) rt:a_ttnLoss h)
+### Causality: z_t sees h_1 .. h_t, so changing h_5 leaves z_1 .. z_4 and changes z_5 and z_6
+h1 := 1 s_elect h
+h2 := h1 a_mend (5, 1 4 r_eshape 9.0)
+z1 := enc rt:a_ttnMacrostates h1
+z2 := enc rt:a_ttnMacrostates h2
+ch:r_eport ("z_1 to z_4 unchanged" ch:t_est (4 t_ake z1) ch:i_s 4 t_ake z2) ch:a_nd ("z_5 changed" ch:t_est 0 ch:i_s (5 s_elect z1) m_atch 5 s_elect z2) ch:a_nd ("z_6 changed" ch:t_est 0 ch:i_s (6 s_elect z1) m_atch 6 s_elect z2)
+### With one step there is nothing to attend to but itself: the layer is h + out(v) then its MLP, whatever the queries and keys
+(_, (g1b, c1b, wq2, wo2, g2b, c2b, wf1b, bf1b, wf2b, bf2b), outb) := enc
+x := 1 4 r_eshape 4 t_ake 1 s_elect h1
+a := (g1b, c1b) rt:l_ayerNorm x
+v := a '+ '* i_nner o_\ 8 d_rop wq2
+x1 := x + v '+ '* i_nner o_\ wo2
+x2 := x1 + rt:l_inear (rt:g_eluExact rt:l_inear ((g2b, c2b) rt:l_ayerNorm x1, wf1b, bf1b), wf2b, bf2b)
+ch:r_eport ("one step by hand" ch:t_est (outb rt:m_acrostates x2) ch:n_ear enc rt:a_ttnMacrostates x)
+### The EMA teacher: m 1 keeps it, m 0 copies the student, m 0.5 averages, every array; the heads kept
+(other, _) := (4, 2, 3, 8) rt:i_nitAttn 99
+u:a_ll := { e -> rt:a_ttnFlatten (e, pred) }
+(s, t) := (u:a_ll enc, u:a_ll other)
+(hm, _, _) := 0.5 rt:a_ttnEma (enc, other)
+ch:r_eport ("m 1: the teacher" ch:t_est t ch:i_s u:a_ll 1.0 rt:a_ttnEma (enc, other)) ch:a_nd ("m 0: the student" ch:t_est s ch:i_s u:a_ll 0.0 rt:a_ttnEma (enc, other)) ch:a_nd ("m 0.5: the mean" ch:t_est (0.5 * s + t) ch:n_ear u:a_ll 0.5 rt:a_ttnEma (enc, other)) ch:a_nd ("the heads" ch:t_est 2 ch:i_s hm)
+### Gradients: D 4, 2 heads, K 3, H 4, 2 trajectories of 3 steps, a teacher different from the student
+(me, mp) := (4, 2, 3, 4) rt:i_nitAttn 31
+(mt, _) := (4, 2, 3, 4) rt:i_nitAttn 32
+hs := 2 3 4 r_eshape (2.0 * 24 sy:u_niform 33) - 1.0
+(loss, ge1, gp1, dh) := (me, mp, mt) rt:a_ttnGrad hs
+x0 := rt:a_ttnFlatten (me, mp)
+fd := '{ w -> ((me, mp) rt:a_ttnUnflatten w) rt:a_ttnLossOf (mt, hs) } op:f_initeDiff x0
+p := mp rt:p_redict -1 d_rop_2 me rt:a_ttnMacrostates hs
+y := 1 d_rop_2 mt rt:a_ttnMacrostates hs
+ch:r_eport ("the loss is rt:a_ttnLoss" ch:t_est ((me, mp, mt) rt:a_ttnLoss hs) ch:n_ear loss) ch:a_nd ("no residual near the kink" ch:t_est ch:t_rue 0.0001 < 'm_in r_/ r_avel a_bs p - y) ch:a_nd ("every parameter's gradient" ch:t_est ch:t_rue 1e-5 > (rt:a_ttnFlatten (ge1, gp1)) u:e_rr fd) ch:a_nd ("the layer's 228, the encoder's 21, the predictor's 67" ch:t_est 316 ch:i_s t_ally x0) ch:a_nd ("flatten and unflatten" ch:t_est x0 ch:i_s rt:a_ttnFlatten (me, mp) rt:a_ttnUnflatten x0) ch:a_nd ("dh, through the student only (the stop-gradient)" ch:t_est ch:t_rue 1e-5 > dh u:e_rr (s_hape hs) r_eshape '{ w -> ('+ r_/ r_avel a_bs (mp rt:p_redict -1 d_rop_2 me rt:a_ttnMacrostates (s_hape hs) r_eshape w) - y) / f_loat t_ally r_avel y } op:f_initeDiff r_avel hs)
+### A batch of one equals the trajectory alone
+(l1, e1, q1, d1) := (me, mp, mt) rt:a_ttnGrad 1 s_elect hs
+(l2, e2, q2, d2) := (me, mp, mt) rt:a_ttnGrad (1 3 4) r_eshape 1 s_elect hs
+ch:r_eport ("same loss" ch:t_est l1 ch:n_ear l2) ch:a_nd ("same gradients" ch:t_est (rt:a_ttnFlatten (e1, q1)) ch:n_ear rt:a_ttnFlatten (e2, q2)) ch:a_nd ("dh keeps the input's shape" ch:t_est 3 4 ch:i_s s_hape d1)
+### Training on the rotator (as training.xtl), 3 heads of 2: the loss falls, on held-out trajectories too, no collapse
+(hr, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, r_ange 8)
+(ht, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, 101 102 103 104)
+(re, rp) := (6, 3, 3, 16) rt:i_nitAttn 1
+cfg := (100, 0.003, 0.01, 20, 0.1, 1.0, 0.99, 0.996, 100)
+((fe, fp), ft, log) := ((re, rp), cfg) rt:a_ttnTrain hr
+first := f_irst 1 s_elect_2 log
+ch:r_eport ("a log row per step" ch:t_est 100 4 ch:i_s s_hape log) ch:a_nd ("the first loss is the initial model's" ch:t_est ((re, rp, re) rt:a_ttnLoss hr) ch:n_ear first) ch:a_nd ("the loss falls below a fifth" ch:t_est ch:t_rue (0.2 * first) > (fe, fp, ft) rt:a_ttnLoss hr) ch:a_nd ("held-out trajectories too" ch:t_est ch:t_rue (0.2 * (re, rp, re) rt:a_ttnLoss ht) > (fe, fp, ft) rt:a_ttnLoss ht) ch:a_nd ("no collapse: every dimension's variance above 0.05" ch:t_est ch:t_rue 0.05 < 'm_in r_/ rt:v_ariances fe rt:a_ttnMacrostates hr)

@@ -1,0 +1,20 @@
+{
+  "what": "The attention encoder (the paper's depth 1, 4 heads) on the first experiment's gas (fixtures/gas, experiments/attention-encoder/README.md), the collision experiment's protocol and settings; the depth-0 encoder's, the MLP encoder's and the baselines' rows are runs/mlp-encoder/gas-first.json's. Fixed before the first number.",
+  "systems": [
+    {"name": "gas-first", "dir": "fixtures/gas", "out": "runs/attention-encoder/gas-first.json"}
+  ],
+  "targets": ["temperature", "momentum", "wall_impulse"],
+  "split": {"validation": 0.2, "test": 0.2, "seed": 1},
+  "ks": [4, 8, 16],
+  "ret": {"seeds": [1, 2, 3], "predictor_width": 64, "steps": 600, "lr": 0.003, "wd": 0.01, "warmup": 60, "floor": 0.1, "clip": 1.0, "m0": 0.99, "m": 0.996, "u": 400},
+  "projection_seed": 5,
+  "window": 4,
+  "autoencoder": {"steps": 300, "lr": 0.02, "seed": 1},
+  "reference": "squares",
+  "closure": {"widths": [16, 64, 256], "steps": 1000, "lr": 0.003, "every": 25, "seed": 1},
+  "horizons": [1, 5, 20],
+  "ridges": [0.000001, 0.0001, 0.01, 1.0, 100.0],
+  "device": "cpu",
+  "encoders": [{"kind": "attention", "heads": 4}],
+  "baselines": false
+}

@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run attention.xtl"
+exit_code = 0

@@ -1,0 +1,5 @@
+ret-trace-array 1
+name predictor.net.1.bias
+shape 16
+data
+0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0

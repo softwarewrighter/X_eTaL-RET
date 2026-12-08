@@ -1,0 +1,5 @@
+ret-trace-array 1
+name encoder.layers.0.norm1.bias
+shape 24
+data
+0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
