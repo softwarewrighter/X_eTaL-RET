@@ -1,0 +1,11 @@
+{
+  "task_type": "geometry",
+  "state": {
+    "number": 2,
+    "step": "attention-encoder"
+  },
+  "action": "TDD in X_eTaL (Ret) with reg-rs baselines; Tier B parity tests against Tier A fixtures; ret sweep experiment with pre-committed reading rules; scripts/encoder_reading.py; docs and site data",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-08T11:59:07"
+}
