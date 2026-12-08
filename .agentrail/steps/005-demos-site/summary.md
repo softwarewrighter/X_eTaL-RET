@@ -1,0 +1,1 @@
+Demo pages on the site from demos/ and baselines (split by .lines recorded by demo_lines.py from notebook runs checked against the baselines), index, nav, home card; page check in the gate; web-smoke checks index and demo 12 in headless Chrome; gate, warnings, web-smoke pass

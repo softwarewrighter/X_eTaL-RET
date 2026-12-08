@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-07
 
+- 19:44 `chore` complete Saga 5 step 5 (demos-site)
 - 19:40 `feat` the site's demo pages (Saga 5 step 5): pages/demos/, a page per numbered demo (its header, each ### note, its statements and the output each printed) and an index, built by scripts/pages.py from demos/ and the recorded baselines; scripts/demo_lines.py and `just demo-lines` record which lines each statement prints (demos/baselines/*.lines, from a notebook run checked against the baseline); the page check compares every page with its baseline; web-smoke checks the index and demo 12's page in headless Chrome; Demos in the nav and a home card; README, demos/README.md, plan row
 - 19:19 `chore` complete Saga 5 step 4 (demos-llm)
 - 19:15 `demo` demos 11 llm-trace and 12 boundaries (Saga 5 step 4) on the site's published planted-scene traces and phase fit: Pythia-160M's hidden states beside RET's macrostates (huge tokens, per-token movement, participation ratio); the similarity matrix, the boundary contrast and phases, equal to the native records. `lib` Trace reads the browser form (`p_arseBrowser`, `r_eadBrowser`: f16 and f32 from bytes, the header by key) and the phase fit (`r_eadPhases`), by TDD (tests browser, phases, panic-bad-pack). `test` test-demos runs each demo from demos/; every demo .rgt command rewritten, outputs unchanged. Docs: Trace page and README, trace-format.md, demos/README.md, README, results.md (sections 7, 8 and the speed row), plan row
