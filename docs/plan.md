@@ -117,6 +117,8 @@ of a distance to a chosen macrostate (attractors and repulsors).
   saga start or when an ask lands, in its own commit with every
   baseline re-run. Moved at Saga 4's start (2026-12-04) to their mains:
   X_eTaL dec771e, X_eTaL-libraries 98e174e, X_eTaL-tensors 61eeeaa.
+  Moved at Saga 6's start (2026-12-08) to their mains: X_eTaL 15bfe83,
+  X_eTaL-libraries 1f4cb9d, X_eTaL-tensors 61eeeaa (unchanged).
 - **R9 Asks.** A missing X_eTaL feature or bug goes in
   `docs/xetal-asks.md`; a need from X_eTaL-tensors in
   `docs/tensors-asks.md`; from X_eTaL-libraries in
@@ -697,12 +699,19 @@ weights, no Pile-derived data; the user, 2026-12-02 and 2026-12-08).
 Tier A is the oracle and Tier B the runner, equal in f64 at a size
 both can run (R10's hygiene: every setting and reading rule committed
 before its first number, no change beside every rollout, negative
-results kept). Links to X_eTaL-manifolds, which does not exist yet
-(none of its functions are assumed). Host: super for every step.
+results kept). Links to X_eTaL-manifolds (`../X_eTaL-manifolds`,
+cloned 2026-12-08 and under active development; libraries Kit,
+Manifold, Mixing): its Manifold's points on the sphere, the torus and
+the Swiss roll, and Kit's data of known structure, are candidates for
+step 6's clouds of known dimension. It is used only at a pinned commit
+(R8: a MANIFOLDS_COMMIT, a clone in work/ and a script, as for the
+other siblings), added in its own commit when a step first needs it;
+nothing is assumed from its unpinned state. Host: super for every
+step.
 
 | Step | Slug | What |
 | ---- | ---- | ---- |
-| 1 | pins | move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit; every library baseline, the demos, the experiments, the Rust workspaces, the site's engine with the runnable demos, and web-smoke re-run; whatever changed, explained); X1 and X2 status recorded |
+| 1 | pins | (done) X_eTaL dec771e to 15bfe83 (50 commits: arrays with one owner changed in place, built-ins reading stored arrays without copying, t_hen, the Combinators' birds reordered, two new lints), X_eTaL-libraries 98e174e to 1f4cb9d (1, plan only), X_eTaL-tensors 61eeeaa (its main, unchanged); just gate (every library baseline, the demos, Rust on CPU and Metal, the site's engine with the runnable demos, wasm32, pages), just test-experiments, just pages, just demo-times and just web-smoke pass with outputs unchanged, nothing reblessed; the runner's build 1.7 to 1.8 MB; browser times 0.74 to 1.06 times the last (09 the fastest change, 1.00 to 0.74 s), verdicts and runnable set unchanged. Found and fixed: test-experiments had failed since Saga 4 step 4 (collisions/write.xtl, a data writer run from the root, had no baseline, and a directory with no programs stopped the loop under bash 3.2), now skipping data writers and empty directories. X1 not landed (0.245 s against 0.265 s, medians of 8 interleaved runs); X2 not landed; xetal lint: the same 23 unused-binding and 1 redundant-lambda warnings at both pins, the new lints find nothing. X_eTaL-manifolds cloned by the user: noted for step 6, not pinned. Was: move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit; every library baseline, the demos, the experiments, the Rust workspaces, the site's engine with the runnable demos, and web-smoke re-run; whatever changed, explained); X1 and X2 status recorded |
 | 2 | attention-encoder | Ret's depth-1 encoder (the paper's: one causal transformer layer, full-head rotary, before the output map and its LayerNorm) in Tier A, forward and hand-derived backward, against finite differences, causality tested, equal to Tier B's in f64; whether any Tier A finding changes with it on the simulated systems (settings fixed first) |
 | 3 | long-rollouts | closure over many steps: R^2 against horizon with no change beside it, the horizon where each representation falls below no change, on the gas, chain and disks (Tier A at a small size, Tier B at the experiments' sizes) and on Pythia's planted and held-out stories with both checkpoints; results.md, experiments.md, the site's charts |
 | 4 | vector-field | the predictor's local Jacobian (Tier A by hand, Tier B by autodiff, equal in f64), the field `v(z) = F(z) - z` along trajectories, fixed points found by Newton's method from many starts with their Jacobians' eigenvalues (attracting, repelling, saddle); checked on the chain (linear, known) before the gas, the disks and Pythia; images drawn from the records |

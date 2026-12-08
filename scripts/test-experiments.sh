@@ -9,6 +9,10 @@
 # program that is gone, fails. XETAL_BLESS=1 creates missing baselines
 # and rebases the rest (review the diff!). Not part of the default gate
 # (minutes, not seconds): run before closing a step that changes them.
+# A system's write.xtl only writes an experiment's data into work/systems/
+# from the repository's root (just collisions-data, just probes-data;
+# deterministic, the data rewritten identically) and is not tested here;
+# a directory with no programs (settings and records only) is skipped.
 #   scripts/test-experiments.sh [system...]
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -28,8 +32,13 @@ for s in "${systems[@]}"; do
   wanted=()
   for p in "$d"/*.xtl; do
     [ -e "$p" ] || continue; b="$(basename "$p" .xtl)"
+    [ "$b" = write ] && continue
     wanted+=("$b|../../../scripts/xt run ../$b.xtl")
   done
+  if [ ${#wanted[@]} = 0 ]; then
+    ls "$d"/baselines/*.rgt >/dev/null 2>&1 && { echo "FAIL: $s: baselines with no program"; fail=1; }
+    echo "skip: experiments/$s (no programs)"; continue
+  fi
   export REG_RS_DATA_DIR="$d/baselines"
   cd "$d/baselines"
   for w in "${wanted[@]}"; do
