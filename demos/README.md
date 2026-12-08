@@ -41,6 +41,22 @@ its output is the baseline); the page check in `just gate` fails when
 a page's outputs, put together, are not the baseline. After changing a
 demo, `just bless-demos` (review the diff), then `just demo-lines NN`.
 
+The pages of the demos that take under 10 seconds in a browser (01 to
+05, 08, 09 and 11, which reads the published traces and is at the
+border) have a Run button: the program runs in the page with
+X_eTaL's own engine compiled to WebAssembly, this repository's libraries
+and the pinned ones embedded, and its output is shown and compared with
+the recorded one. The others' pages say how long they take there and
+stay as recorded; run them with `just demos NN`. `just demo-times`
+(after `just pages`) times every demo in headless Chrome and records
+the times and how each output compared in
+`baselines/browser-times.txt`, which the page check holds the Run
+buttons to. In the browser, a few full-precision numbers can differ in
+their last digit, most likely because the WebAssembly build computes
+functions such as exp with a different math library: demo 05's output
+equals the recorded one to 12 significant digits rather than character
+for character, and the page says so.
+
 Some measured points, from the recorded output:
 
 - 01: without heating the temperature is exactly constant (0.2593 for

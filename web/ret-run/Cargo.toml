@@ -1,0 +1,17 @@
+[package]
+name = "ret-run"
+description = "The Run button of X_eTaL-RET's demo pages: a numbered demo run in the browser by X_eTaL's own engine (ret-play, WebAssembly), its output shown beside the recorded one"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+ret-play.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+web-sys.workspace = true
+gloo-timers.workspace = true
+console_error_panic_hook.workspace = true

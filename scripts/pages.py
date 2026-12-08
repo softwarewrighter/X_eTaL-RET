@@ -8,8 +8,9 @@ files only: site/ (pages, scripts, styles, data exported by
 scripts/site_data.py) and the docs, rendered from markdown. GitHub
 Actions runs it (.github/workflows/pages.yml) and deploys pages/; `just
 pages` runs it here. Then the live explorer (web/ret-web, Yew and
-WebAssembly) is built into pages/explore/ by scripts/web-build.sh
-(trunk), unless --no-web.
+WebAssembly) is built into pages/explore/ and the demo pages' runner
+(web/ret-run) into pages/run/ by scripts/web-build.sh (trunk), unless
+--no-web.
 
   scripts/pages.py            build pages/
   scripts/pages.py --check    build into a temporary directory and check
@@ -194,6 +195,40 @@ def demo_parts(path: Path) -> dict:
             "statements": len(statements(src)), "counts": counts, "lines": len(outs)}
 
 
+# A demo the page runs in the browser takes at most this long there
+# (fixed before any was timed; demos/baselines/browser-times.txt).
+RUN_LIMIT = 10.0
+
+
+def runnable() -> list[str]:
+    """The numbered demos web/ret-play's RUNNABLE lists (the Run button)."""
+    src = (ROOT / "web" / "ret-play" / "src" / "lib.rs").read_text()
+    block = re.search(r"pub const RUNNABLE: &\[&str\] = &\[(.*?)\];", src, re.S)
+    return re.findall(r'"([0-9][0-9]-[a-z0-9-]+)"', block.group(1)) if block else []
+
+
+def browser_times() -> dict[str, tuple[float, str]]:
+    """Each demo's seconds in headless Chrome and how its output compared
+    with the baseline (scripts/demo_times.py)."""
+    f = ROOT / "demos" / "baselines" / "browser-times.txt"
+    rows = [l.split() for l in f.read_text().splitlines() if l] if f.exists() else []
+    return {r[0]: (float(r[1]), r[2]) for r in rows if len(r) == 3}
+
+
+def run_block(p: Path, number: str, times: dict[str, tuple[float, str]]) -> list[str]:
+    """The Run button (web/ret-run, built into run/), or why there is none."""
+    secs, verdict = times.get(p.stem, (0.0, ""))
+    if p.stem in runnable():
+        note = " (here equal to 12 significant digits, not character for character: the browser rounds the last digit of a full-precision number otherwise, most likely because the WebAssembly build computes functions such as exp with a different math library)" if verdict == "close" else ""
+        return ["<h2 id=\"run\">Run it in your browser</h2>",
+                f"<div id=\"demo-run\" class=\"demo-run\" data-demo=\"{p.stem}\"><button disabled>Run</button> <span id=\"demo-run-status\">Runs the program above with X_eTaL's own engine compiled to WebAssembly, the libraries included (about {secs:.1} s in headless Chrome when this page was made); its output appears here, compared with the recorded output{note}. Nothing leaves the page.</span>",
+                "<pre id=\"demo-run-out\" class=\"demo-out\" hidden></pre></div>",
+                "<script type=\"module\">import init from \"../run/ret-run.js\"; init({ module_or_path: \"../run/ret-run_bg.wasm\" });</script>"]
+    differ = " Run there, its output also differs from this one: most numbers in their last two or three digits, and one that is zero but for rounding (about 1e-28) outright, most likely because the WebAssembly build computes functions such as exp with a different math library, and training carries each last-digit difference forward." if verdict == "different" else ""
+    return ["<h2 id=\"run\">Run it yourself</h2>",
+            f"<p class=\"demo-static\">This demo is shown as recorded: in a browser it takes about {secs:.0f} seconds (headless Chrome, when this page was made), too long to hold a page that cannot respond meanwhile.{differ} Run it with <code>just demos {number}</code>.</p>"]
+
+
 def demo_pages(out: Path) -> None:
     """A page per numbered demo, each statement then its recorded output,
     and an index from demos/README.md's table."""
@@ -202,6 +237,7 @@ def demo_pages(out: Path) -> None:
     progs = sorted((ROOT / "demos").glob("[0-9][0-9]-*.xtl"))
     rows = dict(re.findall(r"^\| \[(\d\d-[a-z0-9-]+)\]\(\S+\) \| (.*) \|$", (ROOT / "demos" / "README.md").read_text(), re.M))
     items = []
+    times = browser_times()
     for i, p in enumerate(progs):
         parts = demo_parts(p)
         body = [f"<p class=\"muted\"><a href=\"index.html\">The demos</a> / {parts['number']}</p>",
@@ -215,6 +251,7 @@ def demo_pages(out: Path) -> None:
                 body.append(f"<pre class=\"demo-code\">{html.escape(text)}</pre>")
             else:
                 body.append(f"<pre class=\"demo-out\">{html.escape(text)}</pre>")
+        body.extend(run_block(p, parts["number"], times))
         nav = []
         if i > 0:
             nav.append(f"<a href=\"{progs[i - 1].stem}.html\">Previous: {progs[i - 1].stem}</a>")
@@ -235,6 +272,10 @@ def check_demos(out: Path) -> list[str]:
     split records, as many lines as the baseline, and the outputs the page
     shows, put together, the baseline exactly."""
     problems = []
+    times = browser_times()
+    runs = runnable()
+    if not runs:
+        problems.append("demos: cannot read RUNNABLE from web/ret-play/src/lib.rs")
     for p in sorted((ROOT / "demos").glob("[0-9][0-9]-*.xtl")):
         page = out / "demos" / f"{p.stem}.html"
         lines = p.parent / "baselines" / f"{p.stem}.lines"
@@ -249,10 +290,25 @@ def check_demos(out: Path) -> list[str]:
         if not page.exists():
             problems.append(f"demos/{p.stem}.html was not built")
             continue
-        shown = [html.unescape(t) for t in re.findall(r'<pre class="demo-out">(.*?)</pre>', page.read_text(), re.S)]
+        text = page.read_text()
+        shown = [html.unescape(t) for t in re.findall(r'<pre class="demo-out">(.*?)</pre>', text, re.S)]
         want = (p.parent / "baselines" / f"{p.stem}.out").read_text()
         if "".join(t + "\n" for t in shown) != want:
             problems.append(f"demos/{p.stem}.html: the outputs shown are not demos/baselines/{p.stem}.out")
+        # The Run button on the demos fast in the browser, and only there.
+        secs, verdict = times.get(p.stem, (None, None))
+        if secs is None:
+            problems.append(f"demos/{p.stem}: not timed in the browser (scripts/demo_times.py {parts['number']})")
+            continue
+        fast = secs < RUN_LIMIT and verdict in ("same", "close")
+        if fast != (p.stem in runs):
+            problems.append(f"demos/{p.stem}: {secs} s in the browser ({verdict}), but RUNNABLE in web/ret-play {'lists' if p.stem in runs else 'omits'} it")
+        if (f'data-demo="{p.stem}"' in text) != (p.stem in runs):
+            problems.append(f"demos/{p.stem}.html: {'no' if p.stem in runs else 'a'} Run button")
+        if p.stem not in runs and "demo-static" not in text:
+            problems.append(f"demos/{p.stem}.html: does not say why it is not run")
+    if runs and (out / "run").exists() and not (out / "run" / "ret-run.js").exists():
+        problems.append("run/: no ret-run.js, which the demo pages load")
     for f in sorted((ROOT / "demos" / "baselines").glob("*.lines")):
         if not (ROOT / "demos" / f"{f.stem}.xtl").exists():
             problems.append(f"demos/baselines/{f.name} has no demo")
@@ -327,7 +383,8 @@ def check(out: Path) -> list[str]:
 
 
 def web(out: Path) -> None:
-    """The live explorer, into out/explore/ (scripts/web-build.sh)."""
+    """The live explorer, into out/explore/, and the demo pages' runner,
+    into out/run/ (scripts/web-build.sh)."""
     if "--no-web" not in sys.argv:
         subprocess.run([str(ROOT / "scripts" / "web-build.sh"), str(out / "explore")], check=True)
 

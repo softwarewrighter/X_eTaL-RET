@@ -65,6 +65,12 @@ infinity or NaN is an error.
 108 107 102 98 111 104
 ```
 
+In the browser (the demo pages' Run button), `r_eadBrowser` reads the
+file from the engine's store, where the page puts the bytes it fetched.
+X_eTaL's memory store keeps only text, so the site's engine
+(web/ret-play) installs a store of its own that also keeps bytes as they
+are (docs/xetal-asks.md X2).
+
 ## Examples
 
 From `../tests/examples.xtl`:

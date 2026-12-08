@@ -11,7 +11,10 @@
 # canvases must be there; a story saved in text form and opened again
 # (?roundtrip) must give the same numbers; and the old explorer page
 # must redirect here; and the demo pages list every demo and show demo
-# 12's recorded output.
+# 12's recorded output, each demo with a Run button runs in the browser
+# from its page (?run) to the output recorded (the same, or every number
+# to 12 significant digits where demos/baselines/browser-times.txt says
+# close), and a demo without one says why.
 # Serves pages/ locally under /X_eTaL-RET/, the base it is built for.
 # Needs Google Chrome (CHROME overrides); not in the gate.
 #   scripts/web-smoke.sh
@@ -99,6 +102,24 @@ uv run --no-project python3 -c '
 import html, re, sys
 shown = [html.unescape(t) for t in re.findall(r"<pre class=\"demo-out\">(.*?)</pre>", sys.stdin.read(), re.S)]
 sys.exit(0 if "".join(t + "\n" for t in shown) == open(sys.argv[1]).read() else 1)' "$root/demos/baselines/12-boundaries.out" <<<"$demo" || { echo "FAIL: demo 12's page does not show its recorded output"; fail=1; }
+# The Run button: each demo it is on, run from its own page as a reader
+# would press it, gives the verdict browser-times.txt recorded, which is
+# same or close; a slow demo has no button and says why.
+runs="$(sed -n '/pub const RUNNABLE/,/];/p' "$root/web/ret-play/src/lib.rs" | grep -o '"[0-9][0-9]-[a-z0-9-]*"' | tr -d '"')"
+[ -n "$runs" ] || { echo "FAIL: cannot read RUNNABLE"; fail=1; }
+nrun=0
+for name in $runs; do
+  rec="$(awk -v n="$name" '$1 == n { print $3 }' "$root/demos/baselines/browser-times.txt")"
+  page="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome-$name" \
+    --virtual-time-budget=120000 --dump-dom "http://localhost:$port/X_eTaL-RET/demos/$name.html?run" 2>/dev/null || true)"
+  got="$(grep -o 'data-result="[a-z]*"' <<<"$page" | head -1 | cut -d'"' -f2)"
+  case "$rec" in same|close) ;; *) echo "FAIL: $name is runnable but recorded as '${rec:-untimed}'"; fail=1 ;; esac
+  [ "$got" = "$rec" ] || { echo "FAIL: $name run from its page: '${got:-nothing}', recorded '$rec'"; fail=1; }
+  nrun=$((nrun + 1))
+done
+static="$("$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/chrome7" \
+  --virtual-time-budget=5000 --dump-dom "http://localhost:$port/X_eTaL-RET/demos/07-baselines.html" 2>/dev/null || true)"
+grep -q 'class="demo-static"' <<<"$static" && ! grep -q 'id="demo-run"' <<<"$static" || { echo "FAIL: demo 07's page does not say why it is not run, or has a Run button"; fail=1; }
 grep -q 'http-equiv="refresh" content="0; url=explore/"' "$root/pages/explorer.html" || { echo "FAIL: explorer.html does not redirect"; fail=1; }
-echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step, a pair of responses compared as ret compare recorded it, a story saved in text form and opened again unchanged, the demo pages)"
+echo "web-smoke: $([ $fail = 0 ] && echo ok || echo FAILED) (the traces loaded, a story shown, its first step's norm $want run in the browser, its phase $phase, the recorded contrasts, the views, the rollout image, Play to the last step, a pair of responses compared as ret compare recorded it, a story saved in text form and opened again unchanged, the demo pages, $nrun demos run from their pages as recorded)"
 exit $fail

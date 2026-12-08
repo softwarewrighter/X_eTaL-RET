@@ -91,6 +91,10 @@ bless-demos:
 demo-lines *nums:
     scripts/demo_lines.py {{nums}}
 
+# Time the numbered demos in headless Chrome, run by the demo pages' engine, and compare their output (needs just pages): just demo-times [03 11]
+demo-times *nums:
+    scripts/demo_times.py {{nums}}
+
 # Run an experiment program and show its output: just experiment gas main
 experiment system name:
     cd experiments/{{system}} && ../../scripts/xt run {{name}}.xtl

@@ -5,7 +5,9 @@
 //! and the X_eTaL-libraries ones (scripts/libraries.sh: Check, Strings,
 //! Parsing, Format, Lists) from work/libraries (LIBRARIES_COMMIT); and
 //! each library's demos (libs/<Name>/demos/D.xtl) with the outputs their
-//! tests recorded (libs/<Name>/tests/demo-D.out).
+//! tests recorded (libs/<Name>/tests/demo-D.out); and the numbered
+//! demos (demos/NN-name.xtl) with their baselines
+//! (demos/baselines/NN-name.out).
 
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
@@ -73,8 +75,28 @@ fn main() {
         )
         .unwrap();
     }
+    out.push_str(
+        "];\n/// The numbered demos: (NN-name, program, recorded output).\npub static NUMBERED: &[(&str, &str, &str)] = &[\n",
+    );
+    for p in sorted(&root.join("demos")) {
+        let stem = stem(&p);
+        if p.extension().is_some_and(|e| e == "xtl")
+            && stem.starts_with(|c: char| c.is_ascii_digit())
+        {
+            let rec = root.join("demos/baselines").join(format!("{stem}.out"));
+            println!("cargo:rerun-if-changed={}", p.display());
+            println!("cargo:rerun-if-changed={}", rec.display());
+            let (s, r) = (p.canonicalize().unwrap(), rec.canonicalize().unwrap());
+            writeln!(
+                out,
+                "    ({stem:?}, include_str!({s:?}), include_str!({r:?})),"
+            )
+            .unwrap();
+        }
+    }
     out.push_str("];\n");
     println!("cargo:rerun-if-changed={}", root.join("libs").display());
+    println!("cargo:rerun-if-changed={}", root.join("demos").display());
     let target = Path::new(&std::env::var("OUT_DIR").unwrap()).join("collection.rs");
     std::fs::write(target, out).unwrap();
 }

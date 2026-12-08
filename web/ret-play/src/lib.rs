@@ -6,10 +6,13 @@
 //! Programs run as the tests run them: seed 1, nested arrays drawn in
 //! ASCII. Trace files in text form are read and written here by the
 //! Trace library (`read_array`, `write_array`, `read_meta`,
-//! `write_meta`), through the engine's in-memory store. Everything here
-//! also runs natively, so it is tested without a browser.
+//! `write_meta`), through the engine's in-memory store. The numbered
+//! demos (demos/) are embedded too, with the files they read named, for
+//! the demo pages' Run button. Everything here also runs natively, so it
+//! is tested without a browser.
 
-use std::sync::{Arc, OnceLock};
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, OnceLock};
 
 include!(concat!(env!("OUT_DIR"), "/collection.rs"));
 
@@ -42,13 +45,165 @@ pub fn demos() -> Vec<&'static str> {
     DEMOS.iter().map(|(n, _, _)| *n).collect()
 }
 
+/// A numbered demo by name (`03-closure`): its program and its
+/// baseline (demos/baselines/NN-name.out).
+pub fn numbered(name: &str) -> Option<(&'static str, &'static str)> {
+    NUMBERED
+        .iter()
+        .find(|(n, _, _)| *n == name)
+        .map(|(_, s, o)| (*s, *o))
+}
+
+/// The numbered demos' names, in order.
+pub fn numbered_demos() -> Vec<&'static str> {
+    NUMBERED.iter().map(|(n, _, _)| *n).collect()
+}
+
+/// The numbered demos the demo pages run in the browser (the rest take
+/// too long there and stay static; docs/results.md has the timings).
+pub const RUNNABLE: &[&str] = &[
+    "01-micro-macro",
+    "02-oscillator-chain",
+    "03-closure",
+    "04-encoder",
+    "05-predictor-ema",
+    "08-probes",
+    "09-collisions",
+    "11-llm-trace",
+];
+
+/// How a run's output compares with the recorded one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Verdict {
+    /// Character for character.
+    Same,
+    /// The same lines and words, every number equal to 12 significant
+    /// digits: the browser's math library (WebAssembly's) may round the
+    /// last digit of a full-precision number otherwise than the native
+    /// one does.
+    Close,
+    /// Anything else.
+    Different,
+}
+
+impl Verdict {
+    /// The word for it, as the demo pages and their checks write it.
+    pub fn word(self) -> &'static str {
+        match self {
+            Verdict::Same => "same",
+            Verdict::Close => "close",
+            Verdict::Different => "different",
+        }
+    }
+}
+
+/// Compare a run's output with the recorded output.
+pub fn compare(got: &str, recorded: &str) -> Verdict {
+    if got == recorded {
+        return Verdict::Same;
+    }
+    let near = |a: &str, b: &str| {
+        a == b
+            || match (a.parse::<f64>(), b.parse::<f64>()) {
+                (Ok(x), Ok(y)) => (x - y).abs() <= 1e-12 * x.abs().max(y.abs()),
+                _ => false,
+            }
+    };
+    let (g, r): (Vec<&str>, Vec<&str>) = (got.lines().collect(), recorded.lines().collect());
+    let close = got.ends_with('\n') == recorded.ends_with('\n')
+        && g.len() == r.len()
+        && g.iter().zip(&r).all(|(a, b)| {
+            let (x, y): (Vec<&str>, Vec<&str>) = (a.split(' ').collect(), b.split(' ').collect());
+            x.len() == y.len() && x.iter().zip(&y).all(|(p, q)| near(p, q))
+        });
+    if close {
+        Verdict::Close
+    } else {
+        Verdict::Different
+    }
+}
+
+/// The site's files a numbered demo reads: each string in its program
+/// naming a path under `../site/data/` (relative to demos/, where the
+/// demos run), in order. The page fetches them into the store first.
+pub fn files(name: &str) -> Vec<&'static str> {
+    let Some((src, _)) = numbered(name) else {
+        return Vec::new();
+    };
+    src.split('"')
+        .skip(1)
+        .step_by(2)
+        .filter(|s| s.starts_with("../site/data/"))
+        .collect()
+}
+
+/// The engine's store: files kept in memory as text, as X_eTaL's own
+/// memory store keeps them, and files put as bytes (a published trace,
+/// read with `[]N_GETE (path, "latin-1")`) kept as bytes, which a store
+/// of text cannot hold (docs/xetal-asks.md).
+#[derive(Default)]
+struct Site {
+    text: xetal_store::Memory,
+    bytes: Mutex<BTreeMap<String, Vec<u8>>>,
+}
+
+impl Site {
+    fn forget_bytes(&self, path: &str) -> Result<(), String> {
+        let mut b = self.bytes.lock().map_err(|_| "the store is unusable")?;
+        b.remove(path);
+        Ok(())
+    }
+}
+
+impl xetal_store::Store for Site {
+    fn get(&self, path: &str) -> Result<String, String> {
+        let b = self.bytes.lock().map_err(|_| "the store is unusable")?;
+        match b.get(path) {
+            Some(v) => String::from_utf8(v.clone())
+                .map_err(|_| format!("{path}: not UTF-8; read it with []N_GETE")),
+            None => self.text.get(path),
+        }
+    }
+
+    fn put(&self, path: &str, text: &str) -> Result<(), String> {
+        self.forget_bytes(path)?;
+        self.text.put(path, text)
+    }
+
+    fn get_bytes(&self, path: &str) -> Result<Vec<u8>, String> {
+        let b = self.bytes.lock().map_err(|_| "the store is unusable")?;
+        match b.get(path) {
+            Some(v) => Ok(v.clone()),
+            None => self.text.get(path).map(String::into_bytes),
+        }
+    }
+
+    fn put_bytes(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
+        let mut b = self.bytes.lock().map_err(|_| "the store is unusable")?;
+        b.insert(path.into(), bytes.to_vec());
+        Ok(())
+    }
+
+    fn line(&self) -> Result<String, String> {
+        self.text.line()
+    }
+
+    fn show(&self, svg: &str) -> Result<(), String> {
+        self.text.show(svg)
+    }
+
+    fn take_shown(&self) -> Vec<String> {
+        self.text.take_shown()
+    }
+}
+
 /// Make the engine ready: an empty store for files, the embedded
 /// libraries found after it and the standard ones, and ASCII pictures.
 /// Safe to call again.
 pub fn install() {
     static ONCE: OnceLock<()> = OnceLock::new();
     ONCE.get_or_init(|| {
-        xetal_store::install(Arc::new(xetal_store::Memory::default()));
+        xetal_store::install(Arc::new(Site::default()));
         xetal_macro::add_collection(library);
     });
     xetal_grid::set_ascii(true);
@@ -96,6 +251,13 @@ pub fn program(what: &str, rows: &[f32], dim: usize, expr: &str) -> String {
 pub fn put(path: &str, text: &str) -> Result<(), String> {
     install();
     xetal_store::write(path, text)
+}
+
+/// Put `bytes` in the store at `path`, as they are (a binary file,
+/// such as a published trace).
+pub fn put_bytes(path: &str, bytes: &[u8]) -> Result<(), String> {
+    install();
+    xetal_store::write_bytes(path, bytes)
 }
 
 /// The text a program wrote to `path` in the store (`[]N_PUT`).

@@ -13,7 +13,8 @@ compared, and traces of your own opened (never uploaded) and saved.
 The rest of the [live site](https://softwarewrighter.github.io/X_eTaL-RET/):
 the replication of the paper's Pythia-160M numbers, charts of every
 experiment, [the numbered demos](https://softwarewrighter.github.io/X_eTaL-RET/demos/index.html)
-(each statement beside its recorded output), and all results so far.
+(each statement beside its recorded output; the ones quick enough run
+in your browser with a Run button), and all results so far.
 
 **Blog series: [Deep Learning](https://blog.softwarewrighter.com/series/#deep-learning)** -- research papers
 reproduced and analyzed in X_eTaL.
@@ -151,6 +152,12 @@ for `wasm32-unknown-unknown`. A conformance test runs every library
 demo through it and requires the output its baseline recorded, so the
 browser computes what the gate checks.
 
+`web/ret-run` is the demo pages' Run button (served at `run/`): the
+numbered demos that take under 10 seconds in a browser (01 to 05, 08,
+09 and 11) run in their page and their output is compared with the
+baseline; the native tests run the same demos through the engine, and
+`just web-smoke` runs each from its page in headless Chrome.
+
 `web/ret-web` is the live explorer built on it (Yew, WebAssembly, served
 at `explore/`). It fetches the planted-scene traces from
 `site/data/traces/`, in the browser form `ret trace to-browser` writes:
@@ -205,9 +212,10 @@ token ids and scene starts. The shown set saves as `.rtb`.
 ```sh
 just test-web              # fmt, no warnings, clippy, the tests, the wasm32 build
 just site-traces           # export the explorer's traces, raw and RET at depth 1 and 0 (needs work/traces and Pythia's tokenizer)
-just pages                 # the site into pages/ (with a page per numbered demo), the live explorer (trunk) into pages/explore/
+just pages                 # the site into pages/ (with a page per numbered demo), the live explorer and the demo runner (trunk) into pages/explore/ and pages/run/
 just demo-lines            # record which output lines each demo statement prints, for its page (after bless-demos)
-just web-smoke             # the built explorer in headless Chrome: a run, a phase, the contrasts and Play against native numbers
+just demo-times            # time every numbered demo in headless Chrome, as its page runs it (demos/baselines/browser-times.txt)
+just web-smoke             # the built explorer in headless Chrome: a run, a phase, the contrasts and Play against native numbers; the demos' Run buttons
 just serve-pages           # serve it at http://localhost:4148/X_eTaL-RET/
 ```
 

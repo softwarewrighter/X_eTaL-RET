@@ -940,6 +940,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ret-run"
+version = "0.1.0"
+dependencies = [
+ "console_error_panic_hook",
+ "gloo-timers 0.3.0",
+ "js-sys",
+ "ret-play",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "ret-views"
 version = "0.1.0"
 

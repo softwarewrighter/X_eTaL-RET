@@ -1,0 +1,12 @@
+01-micro-macro 0.04 same
+02-oscillator-chain 0.03 same
+03-closure 0.33 same
+04-encoder 0.04 same
+05-predictor-ema 0.07 close
+06-training 19.51 different
+07-baselines 38.85 same
+08-probes 0.61 same
+09-collisions 1.00 same
+10-mlp-encoder 51.36 same
+11-llm-trace 9.98 same
+12-boundaries 13.77 same
