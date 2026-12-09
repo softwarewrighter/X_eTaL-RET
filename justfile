@@ -221,6 +221,10 @@ two-responses:
 long-rollouts what="all":
     scripts/long-rollouts.sh {{what}}
 
+# Draw site/images/long-rollouts/ from the recorded long rollouts (runs/long-rollouts/) alone
+long-rollout-images:
+    scripts/long_rollout_images.py
+
 # Rollouts (docs/experiments.md section 3): the trained predictors rolled out on the planted-scene stories into runs/rollout/, drawn into site/images/rollout/
 rollout:
     scripts/rollout.sh

@@ -456,6 +456,8 @@ full tables and every revisited number beside its old value in
 | One closure fit (4,000 steps, runs/replicate) | 3 to 58 minutes, depending on width and on other jobs sharing the GPU |
 | `ret phases fit`, 64 clusters on 1,344,677 macrostates of 128 (CPU, one thread) | 15 s |
 | `ret rollout`, 12 stories, 16 horizons, one checkpoint (CPU) | about 2 s |
+| The long-rollouts experiment (`just long-rollouts`: 4 sweeps with every horizon, RET with the depth-0 and attention encoders and every baseline; CPU, f64) | 491 s (section 1's gas), 1,428 s (the chain, 100 by 40 by 8), 5,827 s and 5,504 s (the disks and their control) by the records; a depth-0 RET run 12 to 15 s, 54 to 98 s and 136 to 154 s, an attention run 19 to 21 s, 64 to 93 s and 272 to 350 s; 3 h 33 min for the last three in one run |
+| `ret rollout --horizons 64`, both checkpoints on the planted and 250 held-out stories (CPU) | 5 min 33 s for all four |
 | Systems' disk gas: 8 disks, 200 steps, native `xetal` | about 0.2 s; experiments/disks/relax.xtl (500 runs of 300 to 1,500 steps) about 66 s |
 | X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
 
@@ -487,6 +489,38 @@ prints every reading.
 | Rollout gain, attention against depth-0 | not told apart | lower at K 8 and 16 | not told apart |
 | Attention encoder's last training loss; a constant predictor's | 0.04 to 0.05; 0.54 to 0.67 | 0.05 to 0.10; 0.36 to 0.84 | 0.02 to 0.04; 0.42 to 0.82 |
 | Attention encoder's effective rank at K 4, 8, 16 | 2.6, 5.0, 8.1 | 2.7, 5.6, 9.3 | 2.8, 5.6, 9.8 |
+
+## 17. Closure over many steps (simulated and Pythia-160M)
+
+Source: `runs/long-rollouts/*.json` (`just long-rollouts`: `ret sweep
+experiments/long-rollouts/gas-first.json`, `chain.json` and
+`collisions.json`, and `ret rollout --horizons 64` on both Pythia
+checkpoints; settings and reading rules committed before the run),
+and, for Tier A, `experiments/gas/baselines/rollouts.out` and
+`experiments/chain/baselines/rollouts.out`, equal line for line to
+`ret systems --horizons`. Each predictor rolled out to every horizon
+the data allow beside no change; `H_nc` is the first horizon at which
+it falls below no change, `H_0` the first below 0 ("never": not within
+the horizons). Details, every seed's values and the images in
+[experiments.md](experiments.md) section 9; `scripts/rollout_reading.py`
+prints every reading.
+
+| Measurement | Value |
+| ----------- | ----- |
+| Pythia-160M depth 1: `H_nc`, `H_0` on the 12 planted stories; on 250 held-out TinyStories | 1, 4; 1, 4 |
+| Pythia-160M depth 1: R^2 at k = 1, 4, 16 (no change), held-out | 0.779 (0.851), -0.100 (0.720), -8.511 (0.253) |
+| Pythia-160M depth 0: `H_nc`, `H_0`, planted; held-out | 34, 3; 38, 4 (its no change is below 0 from k = 1 or 2) |
+| Planted stories, horizons 1 to 16, against section 9's records | equal (difference 0.0) |
+| Tier A (20 trajectories): `H_nc` of every representation, gas and chain | 1 |
+| Tier A `H_0`, RET; the best baseline (gas K 8; chain K 4) | 9; 4 (gas). 8; 13 (chain) |
+| Section 1's gas, RET `H_0` (depth 0; attention seeds) against the best baseline, K 4, 8, 16 | 11 to never, 10 to 23 against 10; 10 to 12, 8 to 21 against 5; 5 to 8, 6 to 9 against 5 |
+| Chain (100), RET `H_0` against the best baseline, K 4, 6 | 8 to 10, 9 to 10 against 10; 12 to 14, 14 to 17 against 18 (shorter) |
+| Chain (100), raw states `H_nc`, `H_0` | never, never (the predictor learns the propagator) |
+| Disks, RET `H_0` against the best baseline, K 4, 8, 16 | 12 to 23, 19 to 67 against 20; 14 to 17, 18 to 26 against 27 (shorter); 12 to 14, 17 to 19 against 10 (longer) |
+| Control, RET `H_0` against the best baseline, K 4, 8, 16 | 26 to 41, 30 to 43 against 38; 29 to 33, 34 to 46 against 28 (longer); 21 to 25, 26 to 27 against 18 (longer) |
+| Attention against depth 0 | longer `H_0` on the disks and the control at K 8 and 16, longer `H_nc` on the control at K 4; never shorter |
+| `H_nc` of the gases' representations | 1 nearly everywhere (one-step gains near 0); on the disks "never" nearly everywhere, since no change falls below 0 within 9 to 17 steps |
+| Collapsed runs | none |
 
 ## Not yet measured
 

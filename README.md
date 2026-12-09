@@ -94,7 +94,10 @@ Metal reproduces the paper's numbers: the planted-boundary contrast
 0.621 against the paper's 0.643 (raw hidden states 0.082), and closure
 0.92 to 0.94 on the Pile, TinyStories and NuminaMath against 0.26 to
 0.60 for PCA and the raw states. With its attention layer removed, the
-encoder loses most of both. The traces behind the boundary result (the
+encoder loses most of both. Its closure is one step deep: rolled out
+without re-observing, the trained predictor falls below no change at
+once and below 0 by the fourth token, on held-out stories as on the
+planted ones (docs/experiments.md section 9). The traces behind the boundary result (the
 twelve planted-scene stories: Pythia-160M's layer-6 states and RET's
 macrostates) are downloadable from the
 [planted-traces-1 release](https://github.com/softwarewrighter/X_eTaL-RET/releases/tag/planted-traces-1). Every number this project publishes

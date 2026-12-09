@@ -8,7 +8,15 @@
   <li><b>An encoder that can compute squares</b> (an MLP): no more temperature on any system. What RET keeps is set by its objective, not by what its encoder can compute.</li>
   <li><b>Probes that cannot overfit</b> (the ridge chosen on validation data): the first experiment's far-negative scores were overfitting and come up to near 0, and its conclusions hold; with 100 trajectories, RET at K 16 carries the first gas's momentum. The largest ridge in the grid is chosen in two thirds of the probes, so the grid was probably too narrow.</li>
   <li><b>The paper's encoder</b> (one causal attention layer before the output map): the disks' temperature at K 16 is gone (-0.14 to 0.13 against 0.24 to 0.28), and no system's temperature is carried. Its macrostate is more self-predictable on the disks, but only because it moves more slowly: one step ahead it gains almost nothing over no change.</li>
+  <li><b>Closure over many steps</b> (every horizon, beside no change): Pythia-160M's trained predictor is below no change from the first step and below 0 from the fourth, on 250 held-out stories as on the planted ones. On the simulated gases without collisions RET's rollout stays above 0 longer than every baseline's; on the chain (K 6) and the colliding disks (K 8) it falls below 0 sooner. The attention encoder is never shorter than the depth-0 encoder.</li>
 </ul>
+<h2>Closure over many steps</h2>
+<p class="muted">Each predictor rolled out without re-observing, to every horizon the data allow (write-up section 9). Source: runs/long-rollouts/*.json (Tier B, equal to Tier A line for line), drawn by scripts/long_rollout_images.py.</p>
+<figure><img src="images/long-rollouts/pythia.svg" alt="Pythia-160M: R^2 by horizon of each checkpoint's predictor beside no change, on the planted and held-out stories; the depth-1 predictor falls below no change at once and below 0 at horizon 4" style="max-width:100%"></figure>
+<figure><img src="images/long-rollouts/disks.svg" alt="16 colliding disks: each representation's rollout R^2 minus no change's, by horizon, at K 4, 8 and 16" style="max-width:100%"></figure>
+<figure><img src="images/long-rollouts/gas.svg" alt="The same gas without collisions: rollout R^2 minus no change's, by horizon, at K 4, 8 and 16" style="max-width:100%"></figure>
+<figure><img src="images/long-rollouts/gas-first.svg" alt="The first gas: rollout R^2 minus no change's, by horizon, at K 4, 8 and 16" style="max-width:100%"></figure>
+<figure><img src="images/long-rollouts/chain-100.svg" alt="The chain with 100 trajectories: rollout R^2 minus no change's, by horizon, at K 4 and 6; the raw states stay above no change throughout" style="max-width:100%"></figure>
 <p class="muted">Every number below is copied from a recorded run; the tables that follow are in the order of the write-up's sections 1, 5, 6, 7 and 8.</p>
 <p class="muted">R<sup>2</sup>: 1 is perfect, 0 is predicting the mean, negative is worse. Bars show -1 to 1; values beyond are drawn at the edge and labeled with their true value.</p>
 <div id="tables"></div>

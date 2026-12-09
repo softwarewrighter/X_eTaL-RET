@@ -1296,3 +1296,203 @@ smallest 0.15 to 0.63), and every run's last training loss (0.02 to
   the three seeds give the spread shown. Section 7 found the disks'
   depth-0 temperature moving by half between split seeds, so the
   finding that changed was already a fragile one.
+
+## 9. Closure over many steps: how long does a predictor stay useful?
+
+Every rollout so far was scored at a few horizons: 3 steps (section
+1), 5 and 20 (sections 5 to 8), 1 to 16 on Pythia-160M (section 3).
+Here each representation's closure predictor is rolled out to every
+horizon the data allow, without re-observing, beside no change (`r_t`
+as the prediction of `r_(t+k)`) on the same representation, and two
+horizons are read off each curve: `H_nc`, the first at which the
+rollout's test R^2 falls below no change's, and `H_0`, the first at
+which it falls below 0 (worse than the targets' mean).
+
+### Setup (fixed before the first Tier B number was computed)
+
+All of it is in `experiments/long-rollouts/` (`gas-first.json`,
+`chain.json`, `collisions.json`, its README's reading rules) and
+`scripts/long-rollouts.sh`, committed (ad95a4a) before the run.
+
+- **Tier A at a small size**: `experiments/gas/rollouts.xtl` and
+  `experiments/chain/rollouts.xtl`, section 1's data, split and
+  predictors, rolled 1 to 29 (gas) or 1 to 39 (chain) steps with
+  Closure's `r_ollout` beside `n_oChange`, the crossings by
+  `f_irstBelow`. `ret systems --horizons` prints the same lines
+  (crates/ret-cli/tests/systems.rs holds them equal, line for line).
+  These two ran as the parity fixtures before the settings were
+  committed; their results are below and nothing was changed after
+  seeing them.
+- **Tier B at the experiments' sizes**: section 5's protocol, unchanged
+  (seeds 1 to 3, a predictor of width 64, 600 steps, closure by a
+  width sweep chosen on validation, the collapse watch), with every
+  horizon, on section 1's gas (20 trajectories of 30 steps; K 4, 8,
+  16; horizons 1 to 29), the chain with 100 trajectories of 40 steps
+  (section 7's; K 4 and 6; 1 to 39), and the disks and their control
+  (100 trajectories of 120 steps; K 4, 8, 16; 1 to 119). RET with the
+  depth-0 and attention encoders (section 8's), every baseline, the raw
+  states and the reference. The rollout applies the chosen predictor
+  once per step to every start at once (`ret_model::systems::rollouts`;
+  tests/sweep.rs holds it equal to rolling each horizon from scratch).
+- **Pythia-160M**: `ret rollout --horizons 64 --summary`, each
+  checkpoint's trained predictor (step 3,000 of the depth-1 run and of
+  the depth-0 ablation) rolled 1 to 64 steps from every step of the
+  twelve planted-scene stories (section 3's) and of 250 held-out
+  TinyStories stories (never trained on), scored against the
+  checkpoint's own macrostates. Only scores are recorded.
+- **Reading rules**: per system and K, RET (each encoder) holds longer
+  than the best baseline (the largest `H_nc`, or `H_0`, of PCA, random
+  projection, average then PCA and the autoencoder) only if all three
+  seeds exceed it, shorter only if all three are below it, otherwise
+  not told apart; the attention encoder against the depth-0 encoder
+  only if the seeds lie wholly above or below. "Never" counts as longer
+  than every horizon. The chain's raw states check the predictor
+  itself: an early fall there is the predictor's limit, not the
+  representation's.
+
+### Results: Tier A at a small size
+
+From `experiments/gas/baselines/rollouts.out` and
+`experiments/chain/baselines/rollouts.out` (one RET run per K, as in
+section 1). Every representation falls below no change at horizon 1
+on both systems: no predictor fitted to 12 trajectories beats
+persistence one step ahead. `H_0`:
+
+| Representation | Gas (K 8) | Chain (K 4) |
+| - | - | - |
+| RET | 9 | 8 |
+| PCA | 2 | 11 |
+| Random projection | 4 | 8 |
+| Average, then PCA | 3 | 13 |
+| Linear autoencoder | 3 | 9 |
+| Raw states | 3 | 12 |
+| Squared states (gas) or pairwise products (chain) | 1 | 4 |
+
+On the chain even the raw states fall below no change at horizon 1, so
+at this size the chain's crossings measure the predictor, not the
+representations.
+
+### Results: Tier B
+
+From `runs/long-rollouts/gas-first.json`, `chain-100.json`,
+`disks.json` and `gas.json` (`just long-rollouts`; CPU, f64);
+`scripts/rollout_reading.py` prints every reading. Each cell gives
+`H_nc; H_0`, the three seeds' values for RET; the readings are "longer",
+"shorter" or "not told apart", for `H_nc; H_0`.
+
+| System, K | Best baseline | RET, depth 0 | RET, attention | Depth 0 against best | Attention against best | Attention against depth 0 |
+| - | - | - | - | - | - | - |
+| Section 1's gas, K 4 | 1; 10 | 1 1 1; 12 11 never | 1 1 1; 23 10 10 | n.t.a.; longer | n.t.a.; n.t.a. | n.t.a.; n.t.a. |
+| Section 1's gas, K 8 | 1; 5 | 1 1 1; 10 12 11 | 1 1 1; 9 8 21 | n.t.a.; longer | n.t.a.; longer | n.t.a.; n.t.a. |
+| Section 1's gas, K 16 | 1; 5 | 1 1 1; 6 5 8 | 1 1 1; 6 6 9 | n.t.a.; n.t.a. | n.t.a.; longer | n.t.a.; n.t.a. |
+| Chain (100), K 4 | 33; 10 | 33 32 31; 9 8 10 | never 31 25; 10 9 9 | n.t.a.; n.t.a. | n.t.a.; n.t.a. | n.t.a.; n.t.a. |
+| Chain (100), K 6 | never; 18 | never 30 32; 14 12 14 | never 36 28; 15 17 14 | n.t.a.; shorter | n.t.a.; shorter | n.t.a.; n.t.a. |
+| Disks, K 4 | never; 20 | never never never; 23 12 18 | never never never; 67 19 29 | n.t.a.; n.t.a. | n.t.a.; n.t.a. | n.t.a.; n.t.a. |
+| Disks, K 8 | never; 27 | never never never; 14 17 16 | never never never; 18 21 26 | n.t.a.; shorter | n.t.a.; shorter | n.t.a.; longer |
+| Disks, K 16 | 31; 10 | never 1 75; 14 12 14 | 57 never 59; 17 17 19 | n.t.a.; longer | longer; longer | n.t.a.; longer |
+| Control, K 4 | 1; 38 | 1 1 1; 29 26 41 | never 4 never; 43 43 30 | n.t.a.; n.t.a. | longer; n.t.a. | longer; n.t.a. |
+| Control, K 8 | 1; 28 | 1 1 1; 31 29 33 | 1 1 1; 42 46 34 | n.t.a.; longer | n.t.a.; longer | n.t.a.; longer |
+| Control, K 16 | 1; 18 | 1 1 1; 22 21 25 | 1 1 1; 26 27 26 | n.t.a.; longer | n.t.a.; longer | n.t.a.; longer |
+
+(n.t.a.: not told apart.) The references: section 1's gas, raw 1; 4
+and squared 1; 3; the chain, raw never; never and pairwise products
+29; 18; the disks, raw 1; 7 and squared 1; 6; the control, raw 1; 8
+and squared 1; 5. No run collapsed.
+
+How far above or below no change each curve runs (rollout R^2 minus no
+change's; below 0, no change predicts better):
+
+![The disks](../site/images/long-rollouts/disks.svg)
+
+![The control](../site/images/long-rollouts/gas.svg)
+
+![Section 1's gas](../site/images/long-rollouts/gas-first.svg)
+
+![The chain](../site/images/long-rollouts/chain-100.svg)
+
+### Results: Pythia-160M
+
+From `runs/long-rollouts/pythia160m-l6-planted.json`,
+`-heldout.json`, `pythia160m-l6-d0-planted.json` and `-heldout.json`
+(`just long-rollouts pythia`). R^2 against the checkpoint's own
+macrostates, pooled over every start (1,126 pairs at horizon 1 to 370
+at 64 on the planted stories; 62,999 to 47,249 on the held-out ones).
+The planted stories' horizons 1 to 16 equal section 3's records
+exactly (difference 0.0).
+
+| Checkpoint | Stories | Prediction | k = 1 | 2 | 4 | 8 | 16 | 32 | 64 | `H_nc` | `H_0` |
+| - | - | - | - | - | - | - | - | - | - | - | - |
+| Depth 1 | 12 planted | the predictor | 0.686 | 0.449 | -0.126 | -1.828 | -5.043 | -8.168 | -11.836 | 1 | 4 |
+| Depth 1 | 12 planted | no change | 0.730 | 0.636 | 0.506 | 0.282 | -0.160 | -0.794 | -3.159 | | |
+| Depth 1 | 250 held-out | the predictor | 0.779 | 0.557 | -0.100 | -2.228 | -8.511 | -17.208 | -25.382 | 1 | 4 |
+| Depth 1 | 250 held-out | no change | 0.851 | 0.800 | 0.720 | 0.575 | 0.253 | -0.331 | -1.409 | | |
+| Depth 0 | 12 planted | the predictor | 0.284 | 0.093 | -0.082 | -0.280 | -0.557 | -0.948 | -1.281 | 34 | 3 |
+| Depth 0 | 12 planted | no change | -0.051 | -0.372 | -0.508 | -0.670 | -0.830 | -0.973 | -1.194 | | |
+| Depth 0 | 250 held-out | the predictor | 0.361 | 0.154 | -0.059 | -0.332 | -0.608 | -0.785 | -0.862 | 38 | 4 |
+| Depth 0 | 250 held-out | no change | 0.055 | -0.249 | -0.465 | -0.604 | -0.721 | -0.802 | -0.857 | | |
+
+![R^2 by horizon, Pythia-160M](../site/images/long-rollouts/pythia.svg)
+
+### What the results say
+
+- **Pythia-160M's trained predictor is a one-step predictor.** On the
+  depth-1 checkpoint it is below no change from the first step, on the
+  planted stories and on 250 stories it never saw, and below 0 from
+  the fourth; by 16 steps it is far worse than the mean (-8.5 on the
+  held-out stories, where no change still gives 0.25). Rolled out, it
+  diverges rather than settling. The depth-0 checkpoint's predictor
+  stays above no change for 33 or 37 steps, but only because its
+  macrostate moves so much that no change is already below 0 at one or
+  two steps; the predictor itself is below 0 from the third or fourth.
+  So neither checkpoint's macrostate is closed beyond a few tokens in
+  the sense of a usable rollout, and the held-out stories agree with
+  the planted ones.
+- **On the simulated systems, RET's rollout stays above 0 longer than
+  the baselines' on the gases without collisions, and not on the
+  others.** On section 1's gas and the control, RET (one encoder or
+  both) holds above 0 longer than every baseline at five of the six
+  K (the control: 29 to 46 steps against 28 at K 8, 21 to 27 against
+  18 at K 16). On the chain at K 6 and the disks
+  at K 8 it falls below 0 sooner (the chain: 12 to 17 against 18; the
+  disks: 14 to 26 against 27); elsewhere it is not told apart. The
+  disks at K 16 are the exception among the colliding systems, where
+  RET holds longer (12 to 19 against 10).
+- **`H_nc` says little on these systems.** On both gases almost every
+  representation, RET and baselines, is below no change at horizon 1:
+  one step is too short for anything to move, so persistence wins by
+  small margins (RET's one-step gain is -0.004 to 0.0002 on the
+  control). On the disks the opposite: no change falls below 0 within
+  9 to 17 steps, and the predictors, which regress toward the mean,
+  stay above it for good, so "never" is the common reading. Only on
+  the disks at K 16 (the attention encoder) and the control at K 4
+  (the attention encoder's two seeds that never fall below) is `H_nc`
+  told apart, and the second rests on margins near 0.001.
+- **The attention encoder holds at least as long as the depth-0
+  encoder wherever they are told apart**: above 0 longer on the disks
+  at K 8 and 16 and on the control at K 8 and 16, above no change
+  longer on the control at K 4, consistent with
+  section 8's finding that its macrostate moves more slowly. Nowhere
+  is it shorter.
+- **With 100 trajectories the chain's predictor learns the
+  propagator**: the raw states never fall below no change or below 0
+  in 39 steps, so the chain's readings above measure the
+  representations. With section 1's 20 trajectories (Tier A) they fall
+  below no change at once.
+
+### Caveats
+
+- **`H_nc` and `H_0` are the first crossings**: a curve that dips
+  below and comes back (the chain's, whose no change is periodic; the
+  late rises in the images) is read by its first dip. Where no change
+  itself is below 0, a rollout above no change can still be useless.
+- **One data set and one split per system**, three seeds, nothing
+  tuned for rollouts: the predictors are fitted for one step and
+  rolled out as they are. A predictor trained on multi-step losses
+  could hold longer.
+- **Pythia's predictors are scored against their own macrostates**, as
+  in section 3: this measures the macrostate's closure, not the
+  prediction of Pythia's hidden states or tokens.
+- **The Tier A small-size results were seen before the Tier B
+  settings were committed** (they were the parity fixtures); the
+  settings repeat section 5's protocol, so nothing in them was
+  chosen after seeing those.
