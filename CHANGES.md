@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-08
 
+- 18:04 `chore` complete Saga 6 step 3 (long-rollouts)
 - 18:04 `docs` The long-rollouts experiment recorded (runs/long-rollouts: 4 sweeps, 3 h 41 min, CPU f64; Pythia's two checkpoints on the planted and 250 held-out stories, 5 min 33 s) and read by its fixed rules (`scripts/rollout_reading.py`): Pythia-160M's depth-1 predictor is below no change from step 1 and below 0 from step 4, on held-out stories too; on the gases without collisions RET stays above 0 longer than every baseline, on the chain (K 6) and the disks (K 8) shorter; the attention encoder is never shorter than the depth-0 one; with 100 trajectories the chain's raw states never fall below no change; no collapse; experiments.md section 9, results.md section 17 and speed rows, images (`just long-rollout-images`) on the site
 - 13:47 `feat` Long rollouts: Closure's `n_oChange` and `f_irstBelow` (tested by hand, two mutations caught); experiments/gas/rollouts.xtl and chain/rollouts.xtl (every representation's predictor to every horizon beside no change, Tier A); `ret systems --horizons` prints the same lines (held equal line for line); a single-pass `systems::rollouts` (equal to each horizon's rollout, a mutation caught) now behind `ret sweep`; `ret rollout --summary` and each curve's first horizon below no change and below 0; experiments/long-rollouts' settings and reading rules before the first Tier B number
 - 11:59 `chore` complete Saga 6 step 2 (attention-encoder)

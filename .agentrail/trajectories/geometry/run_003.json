@@ -1,0 +1,11 @@
+{
+  "task_type": "geometry",
+  "state": {
+    "number": 3,
+    "step": "long-rollouts"
+  },
+  "action": "TDD in X_eTaL (rollouts.xtl, Closure tests) and Rust (systems, sweep, rollout tests); settings committed before the run; 3 h 41 min CPU sweeps resumed in a new terminal; scripts/rollout_reading.py and long_rollout_images.py; gate, warnings, test-experiments gas chain",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-08T18:04:46"
+}
