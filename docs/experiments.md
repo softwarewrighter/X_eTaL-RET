@@ -1496,3 +1496,255 @@ exactly (difference 0.0).
   settings were committed** (they were the parity fixtures); the
   settings repeat section 5's protocol, so nothing in them was
   chosen after seeing those.
+
+## 10. The dynamics a trained predictor defines
+
+A trained predictor F maps a state of the representation to the next,
+so it defines dynamics of its own. Here they are measured directly:
+the Jacobian of F at a state (how a small change grows or shrinks in
+one step; its spectral radius, the largest eigenvalue's size, above 1
+means nearby states move apart), the field `v(z) = F(z) - z` against
+the step the data actually took, and the fixed points `F(z) = z`,
+found by Newton's method from many starts, with their Jacobians'
+eigenvalues (attracting: every size below 1; repelling: every size
+above 1; saddle: otherwise). The spectral radius and the eigenvalues
+do not change under a linear change of coordinates, so they compare
+representations of different scales.
+
+### Setup (fixed before the first Tier B number was computed)
+
+All of it is in `experiments/vector-field/` (`gas-first.json`,
+`chain.json`, `collisions.json`, its README's reading rules),
+`scripts/vector-field.sh` and the reading script
+`scripts/field_reading.py`, committed (dab7e9a, f3033e4) before the
+run.
+
+- **The method**: Ret's `j_acobian` (the hand-derived backward pass
+  once per output, checked against finite differences) in Tier A,
+  autodiff in Tier B, equal to 1e-12 (crates/ret-model/tests/
+  dynamics.rs). The eigenvalues by the QR iteration with Francis double
+  shifts after a reduction to Hessenberg form (Dynamics'
+  `e_igenvalues`; the pinned Matrix library has symmetric eigenvalues
+  only, ask L1). Newton's step damped (halved until the residual
+  falls, at most 10 times), at most 50 steps, converged at
+  `|F(z) - z| <= 1e-10 (1 + |z|)`, points within `1e-6 (1 + |z|)`
+  merged; a fixed point's distance to the training states is divided
+  by their radius (the root mean square distance from their mean).
+- **Tier A at a small size**: `experiments/gas/field.xtl` and
+  `experiments/chain/field.xtl`, section 1's data, split and predictors,
+  24 test states; `ret systems --geometry 24` prints the same lines
+  (crates/ret-cli/tests/systems.rs). These ran as the parity fixtures
+  before the settings were committed.
+- **Tier B at the experiments' sizes**: section 5's protocol, unchanged,
+  with rollouts at 1, 5 and 20 steps, RET with the depth-0 encoder,
+  every baseline, the raw states and the reference; on section 1's gas
+  (K 4, 8, 16), the chain with 100 trajectories (K 4, 6) and the disks
+  and their control (K 4, 8, 16). Each chosen predictor's dynamics at
+  200 test states spread evenly over the test trajectories (all 120 on
+  section 1's gas), the field along every test trajectory, Newton from
+  the same states.
+- **The check**: the chain is linear, so its true one-step map is a
+  matrix M (the leapfrog propagator; every eigenvalue of size 1) whose
+  only fixed point is the chain at rest. The raw states' predictor has
+  learned it if the median of `|J - M| / |M|` over the states is below
+  0.1; then a fixed point within 0.1 of the origin is the chain at rest.
+- **Pythia-160M**: `ret rollout --geometry 256`, each checkpoint's
+  trained predictor (step 3,000 of the depth-1 run and of the depth-0
+  ablation), in f64 on the CPU, on its own macrostates of the twelve
+  planted-scene stories and of 250 held-out TinyStories stories: the
+  same measures at 256 states, distances to the stories' own states.
+- **Reading rules**: per system and K, RET's median spectral radius is
+  "smaller" only if all three seeds are below the smallest baseline's,
+  "larger" only if all are above the largest's; its field cosine
+  "higher" or "lower" only if all three seeds lie beyond the best
+  baseline's; otherwise not told apart. Fixed points are reported, not
+  ranked; one farther than 1 from the data is the predictor
+  extrapolating.
+- **Two stops before the run that counts.** The first run stopped on
+  section 1's gas (RET, K 16) and the second on the disks (RET, K 4,
+  seed 2): the eigenvalue iteration, as first written, did not converge
+  on two Jacobians (on the full matrix its shifts stalled; with
+  exceptional shifts only at steps 10 and 20 they cycled on two complex
+  pairs). The reduction to Hessenberg form and LAPACK's exceptional
+  shifts at every 10th step were put in both tiers (the two matrices
+  are kept in libs/Dynamics/tests/stall.xtl), the parity fixtures'
+  lines did not change, and the run was started again with the
+  settings unchanged. The records the second run had written were
+  replaced unread.
+
+### Results: Tier A at a small size
+
+From `experiments/gas/baselines/field.out` and
+`experiments/chain/baselines/field.out` (one RET run, 24 test states).
+Median spectral radius; the field's mean cosine against the steps
+taken; fixed points converged of 24, distinct:
+
+| Representation | Gas (K 8) | Chain (K 4) |
+| - | - | - |
+| RET | 1.205; 0.221; 10, 6 | 1.054; 0.206; 6, 1 |
+| PCA | 2.124; 0.005; 5, 4 | 1.086; 0.340; 17, 7 |
+| Random projection | 1.198; -0.089; 14, 11 | 1.169; 0.260; 15, 9 |
+| Average, then PCA | 1.759; -0.131; 6, 4 | 1.058; 0.363; 9, 2 |
+| Linear autoencoder | 1.500; -0.170; 6, 4 | 1.132; 0.365; 13, 3 |
+| Raw states | 1.398; -0.109; 7, 7 | 1.143; 0.657; 15, 3 |
+| Squared states (gas) or pairwise products (chain) | 1.346; -0.081; 20, 10 | 2.265; 0.151; 6, 5 |
+
+With 12 training trajectories the chain's raw predictor has not
+learned the propagator: `|J - M| / |M|` has median 0.242 (largest
+0.394), above the 0.1 of the check, as section 9 found its rollouts
+fall below no change at once.
+
+### Results: Tier B
+
+From `runs/vector-field/gas-first.json`, `chain-100.json`, `disks.json`
+and `gas.json` (`just vector-field`; CPU, f64);
+`scripts/field_reading.py` prints every reading, `--markdown` these
+tables. RET's three seeds; the fixed points as converged of the starts,
+distinct (attracting, saddles, repelling), the nearest's distance.
+
+**The check passes.** On the chain with 100 trajectories the raw
+states' predictor has learned the propagator: `|J - M| / |M|` has
+median 0.055 (largest 0.218). From 153 of the 200 starts Newton reaches
+one fixed point, 0.059 from the origin in units of the data's radius:
+the chain at rest. Its eigenvalues are four complex pairs of sizes
+1.022, 0.996, 0.995 and 0.986, within 0.022 of the propagator's 1 (so
+its kind, "saddle", is a rounding of a center, not a finding). The
+field agrees with the steps taken (mean cosine 0.975, length ratio
+1.025).
+
+| System, K | RET median radius | Baselines' | Radius | RET field cosine | Best baseline's | Cosine | RET fixed points |
+| - | - | - | - | - | - | - | - |
+| Section 1's gas, K 4 | 1.011 0.999 0.978 | 1.076 to 1.172 | smaller | -0.077 -0.141 -0.120 | 0.188 | lower | 17/120, 1 (0, 1, 0), 0.164; 112/120, 3 (2, 1, 0), 0.065; 65/120, 1 (1, 0, 0), 0.118 |
+| Section 1's gas, K 8 | 1.028 1.039 1.034 | 1.204 to 1.501 | smaller | 0.084 0.212 -0.020 | 0.054 | n.t.a. | 48/120, 7 (0, 7, 0), 0.222; 33/120, 6 (1, 5, 0), 0.425; 91/120, 10 (1, 9, 0), 0.201 |
+| Section 1's gas, K 16 | 1.113 1.099 1.135 | 1.238 to 1.441 | smaller | -0.081 0.011 -0.093 | -0.062 | n.t.a. | 55/120, 17 (2, 15, 0), 0.263; 56/120, 11 (1, 10, 0), 0.299; 23/120, 8 (0, 8, 0), 0.280 |
+| Chain (100), K 4 | 0.990 0.981 0.999 | 1.035 to 1.050 | smaller | 0.333 0.419 0.377 | 0.579 | lower | 166/200, 2 (2, 0, 0), 0.028; 158/200, 2 (1, 1, 0), 0.011; 163/200, 2 (1, 1, 0), 0.025 |
+| Chain (100), K 6 | 1.025 1.022 1.038 | 1.031 to 1.054 | n.t.a. | 0.667 0.674 0.536 | 0.839 | lower | 136/200, 2 (0, 2, 0), 0.046; 153/200, 2 (0, 2, 0), 0.090; 100/200, 4 (1, 3, 0), 0.135 |
+| Disks, K 4 | 0.940 0.948 0.935 | 0.974 to 1.014 | smaller | 0.125 0.129 0.132 | 0.133 | lower | 193/200, 1 (1, 0, 0), 0.040; 161/200, 4 (2, 2, 0), 0.084; 200/200, 1 (1, 0, 0), 0.044 |
+| Disks, K 8 | 0.983 0.977 0.979 | 1.002 to 1.034 | smaller | 0.137 0.113 0.130 | 0.128 | n.t.a. | 164/200, 1 (1, 0, 0), 0.165; 64/200, 2 (1, 1, 0), 0.357; 173/200, 4 (2, 2, 0), 0.197 |
+| Disks, K 16 | 1.027 1.021 1.023 | 1.060 to 1.082 | smaller | 0.135 0.115 0.115 | 0.098 | higher | 82/200, 12 (3, 9, 0), 0.305; 80/200, 14 (2, 12, 0), 0.324; 38/200, 16 (4, 12, 0), 0.448 |
+| Control, K 4 | 0.994 1.005 0.995 | 1.008 to 1.022 | smaller | 0.017 0.026 0.148 | 0.133 | n.t.a. | 160/200, 7 (2, 5, 0), 0.013; 99/200, 9 (4, 5, 0), 0.019; 126/200, 4 (2, 2, 0), 0.016 |
+| Control, K 8 | 1.010 1.015 1.021 | 1.027 to 1.048 | smaller | 0.153 0.023 0.063 | 0.072 | n.t.a. | 97/200, 17 (1, 16, 0), 0.168; 63/200, 22 (5, 17, 0), 0.165; 56/200, 20 (1, 19, 0), 0.148 |
+| Control, K 16 | 1.049 1.053 1.040 | 1.079 to 1.119 | smaller | 0.134 0.056 0.100 | 0.005 | higher | 26/200, 25 (0, 25, 0), 0.403; 21/200, 17 (2, 15, 0), 0.419; 22/200, 16 (0, 16, 0), 0.351 |
+
+(n.t.a.: not told apart.) The baselines' fixed points, for comparison:
+on the disks at K 4, 1 to 17 distinct points, at K 16, 28 to 35 (all but
+at most four of them saddles); on the control at K 16, 35 to 58.
+The references: the raw states' median radius is 1.21 to 1.23 on the
+three gases, with 4 to 23 of the starts converging and the nearest
+point 0.39 to 1.00 from the data; the squared states' field is 16 to
+21 times as long as the steps taken. No run collapsed.
+
+The spectral radius at every test state (a dot each, the bar the
+median; the dashed line at 1):
+
+![The disks](../site/images/vector-field/disks-radii.svg)
+
+![The control](../site/images/vector-field/gas-radii.svg)
+
+![Section 1's gas](../site/images/vector-field/gas-first-radii.svg)
+
+![The chain](../site/images/vector-field/chain-100-radii.svg)
+
+The chain's fixed points: the raw states' predictor has one, whose
+eigenvalues sit on the unit circle as the propagator's do. RET's
+predictors (K 4) have one or two fixed points each, inside the data
+(0.01 to 0.09 from the training states), and every one has the same
+pattern: one complex pair of size 0.94 to 1.09 (a slow rotation kept)
+and two eigenvalues below 0.35 (directions that settle within a step
+or two):
+
+![The chain's eigenvalues](../site/images/vector-field/chain-eigenvalues.svg)
+
+### Results: Pythia-160M
+
+From `runs/vector-field/pythia160m-l6-planted.json`, `-heldout.json`,
+`pythia160m-l6-d0-planted.json` and `-heldout.json` (`just
+vector-field pythia`), 256 states each, the macrostates of 128
+dimensions.
+
+| Checkpoint | Stories | Median radius (fraction above 1) | Field cosine, length ratio | Fixed points: converged of 256, distinct (attracting, saddles, repelling) | Nearest's distance |
+| - | - | - | - | - | - |
+| Depth 1 | 12 planted | 1.280 (1.00) | 0.181, 0.832 | 9, 7 (1, 6, 0) | 1.348 |
+| Depth 1 | 250 held-out | 1.341 (1.00) | 0.141, 1.045 | 10, 10 (1, 9, 0) | 1.738 |
+| Depth 0 | 12 planted | 1.034 (0.82) | 0.562, 0.660 | 208, 9 (5, 4, 0) | 0.978 |
+| Depth 0 | 250 held-out | 1.057 (0.91) | 0.565, 0.638 | 207, 10 (5, 5, 0) | 0.782 |
+
+On the depth-0 checkpoint two attracting points take most of the
+starts (61 and 116 of the planted stories' 208; 47 and 128 of the
+held-out stories' 207), and the same points (the same eigenvalue sizes,
+0.979 and 0.922 at the largest) are found from both sets of stories:
+fixed points belong to the predictor, not to the data they start from.
+The saddles of either checkpoint have one to twelve sizes above 1 of
+128.
+
+![Pythia-160M's planted stories and the field](../site/images/vector-field/pythia-plane.svg)
+
+![The eigenvalues at Pythia's fixed points](../site/images/vector-field/pythia-eigenvalues.svg)
+
+### What the results say
+
+- **The method recovers a known answer.** On the chain, where the
+  true map is a matrix, the raw states' predictor's Jacobian is within
+  6% of it at the median state, its one fixed point is the chain at
+  rest, and that point's eigenvalues have the propagator's sizes to
+  within 0.022. With 12 training trajectories (Tier A) the predictor
+  has not learned it (24%), as its rollouts showed in section 9.
+- **RET's predictor expands less than every baseline's.** Its median
+  spectral radius is below the smallest baseline's at 10 of the 11
+  system and K cells, on every system (not told apart on the chain at
+  K 6), and lies between 0.94 and 1.14 where the baselines' lie between
+  0.97 and 1.50. It is not below 1 everywhere: at K 16 most states
+  still have a radius above 1. The spectral radius ignores the
+  coordinates, so this is a property of the learned map, not of the
+  representation's scale; it fits section 9's finding that RET's
+  rollouts stay above 0 longest on the gases without collisions.
+- **RET's field does not point along the motion better.** Its mean
+  cosine with the steps taken is lower than the best baseline's at 4
+  of the 11 cells (section 1's gas at K 4, the chain at both K, the
+  disks at K 4), higher at 2 (the disks and the control at K 16) and
+  not told apart at 5. The cosines are small on the gases (below 0.22
+  for every representation): one step of a gas's macrostate is mostly
+  what no predictor can know. RET's field is also shorter than the
+  steps (length ratio 0.14 to 0.43 on the disks and the control): its
+  predictor moves less than the states do, toward the middle.
+- **RET's predictors have few fixed points, near the data.** On the
+  disks and the control at K 4 and 8, one to 22 distinct points (one
+  to four on the disks), reached from 56 to 200 of the 200 starts, the
+  nearest within 0.01 to 0.36 of the training states; the baselines'
+  predictors have more (up to 58 distinct at K 16 on the control), most
+  of them saddles. The raw and squared states' predictors converge from
+  few starts, to points 0.14 to 1.00 from the data.
+- **Pythia's depth-1 predictor is expanding everywhere; the depth-0
+  one flows into a few attractors.** At every one of the depth-1
+  checkpoint's sampled states the radius is above 1 (median 1.28 to
+  1.34): nearby macrostates move apart at every step, which is the
+  local reason section 9 found its rollouts diverge (below 0 by the
+  fourth step). Newton converges from only 9 or 10 of 256 starts, to
+  points 1.3 to 3.1 from every story's states: the predictor
+  extrapolating, not dynamics of the text. The depth-0 predictor's
+  radius is near 1 (median 1.03 to 1.06), its field points along the
+  motion (cosine 0.56), and 81% of the starts flow to 9 or 10 points
+  of which two attractors take most; those points lie at 0.8 to 1.6
+  of the stories' radius, at the edge of the data. That is section 9's
+  slow decline toward the mean seen as a flow. The planted and
+  held-out stories agree on every number.
+
+### Caveats
+
+- **Eigenvalues at sampled states.** The radius describes one step
+  locally; a radius above 1 at a state does not mean the rollout from
+  it diverges (the map is nonlinear, and the expanding directions may
+  turn). Kinds near a size of 1 (the chain's rest point) are fragile.
+- **Fixed points are those Newton finds** from the sampled states,
+  with a damped step and 50 steps: a map can have others, and
+  "converged from 9 of 256" says the search failed elsewhere, not that
+  no point exists. Counts of distinct points depend on the merging
+  tolerance.
+- **One data set and one split per system**, three seeds; the
+  predictors are fitted for one step, as in every section here.
+- **The Tier A small-size results were seen before the Tier B
+  settings were committed** (they were the parity fixtures), and
+  Newton's damping was chosen on them (the plain step's counts
+  depended on the step cap); the eigenvalue method was changed twice
+  after the settings were committed (above), each time on a matrix the
+  run could not finish, before any record was read.

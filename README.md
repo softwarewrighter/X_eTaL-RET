@@ -98,7 +98,13 @@ Metal reproduces the paper's numbers: the planted-boundary contrast
 encoder loses most of both. Its closure is one step deep: rolled out
 without re-observing, the trained predictor falls below no change at
 once and below 0 by the fourth token, on held-out stories as on the
-planted ones (docs/experiments.md section 9). The traces behind the boundary result (the
+planted ones (docs/experiments.md section 9). The predictor's
+Jacobian has a spectral radius above 1 at every sampled macrostate:
+nearby states move apart at every step, the local reason its rollouts
+diverge; the depth-0 checkpoint's predictor instead flows into a few
+attracting fixed points at the edge of the data (section 10). On the
+simulated systems the same measures recover a chain's known one-step
+map, and RET's predictor expands less than every baseline's. The traces behind the boundary result (the
 twelve planted-scene stories: Pythia-160M's layer-6 states and RET's
 macrostates) are downloadable from the
 [planted-traces-1 release](https://github.com/softwarewrighter/X_eTaL-RET/releases/tag/planted-traces-1). Every number this project publishes

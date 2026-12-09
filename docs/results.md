@@ -457,6 +457,7 @@ full tables and every revisited number beside its old value in
 | `ret phases fit`, 64 clusters on 1,344,677 macrostates of 128 (CPU, one thread) | 15 s |
 | `ret rollout`, 12 stories, 16 horizons, one checkpoint (CPU) | about 2 s |
 | The long-rollouts experiment (`just long-rollouts`: 4 sweeps with every horizon, RET with the depth-0 and attention encoders and every baseline; CPU, f64) | 491 s (section 1's gas), 1,428 s (the chain, 100 by 40 by 8), 5,827 s and 5,504 s (the disks and their control) by the records; a depth-0 RET run 12 to 15 s, 54 to 98 s and 136 to 154 s, an attention run 19 to 21 s, 64 to 93 s and 272 to 350 s; 3 h 33 min for the last three in one run |
+| The vector-field experiment (`just vector-field`: 4 sweeps, RET with the depth-0 encoder and every baseline, each chosen predictor's Jacobians, field and fixed points at up to 200 test states; then the dynamics of Pythia's two checkpoints at 256 states of the planted and held-out stories; CPU, f64) | 370 s (section 1's gas), 861 s (the chain, 100 by 40 by 8), 3,319 s and 4,018 s (the disks and their control) by the records; a RET run with its dynamics 14 to 18 s, 56 to 61 s and 151 to 165 s; the four Pythia runs about 1,070 s together; 2 h 41 min in all |
 | `ret rollout --horizons 64`, both checkpoints on the planted and 250 held-out stories (CPU) | 5 min 33 s for all four |
 | Systems' disk gas: 8 disks, 200 steps, native `xetal` | about 0.2 s; experiments/disks/relax.xtl (500 runs of 300 to 1,500 steps) about 66 s |
 | X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
@@ -520,6 +521,40 @@ prints every reading.
 | Control, RET `H_0` against the best baseline, K 4, 8, 16 | 26 to 41, 30 to 43 against 38; 29 to 33, 34 to 46 against 28 (longer); 21 to 25, 26 to 27 against 18 (longer) |
 | Attention against depth 0 | longer `H_0` on the disks and the control at K 8 and 16, longer `H_nc` on the control at K 4; never shorter |
 | `H_nc` of the gases' representations | 1 nearly everywhere (one-step gains near 0); on the disks "never" nearly everywhere, since no change falls below 0 within 9 to 17 steps |
+| Collapsed runs | none |
+
+## 18. The dynamics a trained predictor defines (simulated and Pythia-160M)
+
+Source: `runs/vector-field/*.json` (`just vector-field`: `ret sweep
+experiments/vector-field/gas-first.json`, `chain.json` and
+`collisions.json`, and `ret rollout --geometry 256` on both Pythia
+checkpoints; settings and reading rules committed before the run),
+and, for Tier A, `experiments/gas/baselines/field.out` and
+`experiments/chain/baselines/field.out`, equal line for line to `ret
+systems --geometry 24`. The spectral radius is the largest eigenvalue
+size of the predictor's Jacobian at a test state (above 1: nearby
+states move apart in one step); the field's cosine is its mean cosine
+with the step taken; fixed points come from damped Newton from the
+same states. Details, every seed's values and the images in
+[experiments.md](experiments.md) section 10;
+`scripts/field_reading.py` prints every reading.
+
+| Measurement | Value |
+| ----------- | ----- |
+| The check: the chain's (100) raw states' Jacobian against the true propagator, median and largest `\|J - M\| / \|M\|` | 0.055, 0.218 (learned: below 0.1) |
+| The check: its fixed point (from 153 of 200 starts), distance to the origin over the data's radius; eigenvalue sizes against the propagator's 1 | 0.059 (the chain at rest); 0.986 to 1.022 |
+| Tier A (12 training trajectories): the chain's raw Jacobian against the propagator, median and largest | 0.242, 0.394 (not learned) |
+| RET's median spectral radius against the baselines', 11 system and K cells | smaller at 10 (every system), not told apart at 1 (the chain, K 6) |
+| RET's median radius; the baselines' | 0.935 to 1.135; 0.974 to 1.501 |
+| RET's field cosine against the best baseline's | lower at 4 (section 1's gas K 4, the chain K 4 and 6, the disks K 4), higher at 2 (the disks and the control at K 16), not told apart at 5 |
+| RET's field length over the steps', disks and control | 0.14 to 0.43 |
+| RET's fixed points on the disks and the control at K 4 and 8: distinct; starts converged of 200; nearest's distance | 1 to 22 (1 to 4 on the disks); 56 to 200; 0.01 to 0.36 |
+| The baselines' distinct fixed points at K 16, disks; control | 28 to 35; 35 to 58 (nearly all saddles) |
+| Pythia-160M depth 1: median radius (fraction above 1), planted; held-out | 1.280 (1.00); 1.341 (1.00) |
+| Pythia-160M depth 1: field cosine; starts converged of 256; nearest fixed point's distance | 0.181 and 0.141; 9 and 10; 1.35 and 1.74 (extrapolation) |
+| Pythia-160M depth 0: median radius (fraction above 1), planted; held-out | 1.034 (0.82); 1.057 (0.91) |
+| Pythia-160M depth 0: field cosine; starts converged of 256; distinct (attracting); nearest's distance | 0.562 and 0.565; 208 and 207; 9 (5) and 10 (5); 0.98 and 0.78 |
+| Pythia-160M depth 0: the two attractors' share of the converged starts, planted; held-out | 177 of 208; 175 of 207 (the same two points from both sets) |
 | Collapsed runs | none |
 
 ## Not yet measured

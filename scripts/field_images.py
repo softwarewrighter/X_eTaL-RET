@@ -2,7 +2,8 @@
 """Draw the vector-field images (site/images/vector-field/*.svg,
 committed) from the recorded runs alone (runs/vector-field/*.json,
 `just vector-field`); run with `just field-images`. Nothing is computed
-here but the drawing and each eigenvalue's size.
+here but the drawing and each eigenvalue's size. The dense layers (the
+dots and arrows) are embedded as images at 150 dpi, the rest drawn.
 
 - <system>-radii.svg (gas-first, chain-100, disks, gas): a panel per K,
   each representation's Jacobian spectral radius at the sampled test
@@ -57,7 +58,7 @@ plt.rcParams.update({
 
 
 def save(fig, name):
-    fig.savefig(OUT / name, metadata={"Date": None, "Creator": "scripts/field_images.py"}, bbox_inches="tight")
+    fig.savefig(OUT / name, dpi=150, metadata={"Date": None, "Creator": "scripts/field_images.py"}, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -77,16 +78,16 @@ def radii(system):
     recs = json.loads((RUNS / f"{system}.json").read_text())["records"]
     ks = sorted({r["k"] for r in recs if r["kind"] == "PCA"})
     fig, axes = plt.subplots(1, len(ks), figsize=(3.4 * len(ks), 3.2), sharey=True, squeeze=False)
-    top = 1.0
+    top, bottom = 1.0, 1.0
     for ax, k in zip(axes[0], ks):
         x, ticks, labels = 0, [], []
         for kind, label, color in KINDS:
             rs = sorted((r for r in recs if r["kind"] == kind and r["k"] == k), key=lambda r: r.get("seed") or 0)
             for i, r in enumerate(rs):
                 v = r["geometry"]["radii"]
-                top = max(top, max(v))
+                top, bottom = max(top, max(v)), min(bottom, min(v))
                 n = len(v)
-                ax.scatter([x + 0.6 * ((j % 7) / 6 - 0.5) * 0.5 for j in range(n)], v, s=6, color=color, alpha=0.5, lw=0)
+                ax.scatter([x + 0.6 * ((j % 7) / 6 - 0.5) * 0.5 for j in range(n)], v, s=6, color=color, alpha=0.5, lw=0, rasterized=True)
                 m = sorted(v)
                 ax.plot([x - 0.25, x + 0.25], [0.5 * (m[(n - 1) // 2] + m[n // 2])] * 2, color=INK, lw=1.5)
                 ticks.append(x)
@@ -99,7 +100,8 @@ def radii(system):
         ax.set_title(f"K {k}", fontsize=9, loc="left")
         ax.grid(axis="y", color=GRID, lw=0.5)
     axes[0][0].set_ylabel("spectral radius of the predictor's\nJacobian (a dot per test state;\nbar: median)")
-    axes[0][0].set_ylim(0, top * 1.05)
+    pad = 0.05 * (top - bottom)
+    axes[0][0].set_ylim(bottom - pad, top + pad)
     fig.suptitle(TITLES[system], fontsize=10, x=0.02, ha="left", y=1.04)
     save(fig, f"{system}-radii.svg")
 
@@ -126,7 +128,7 @@ def chain_eigenvalues():
         ax.set_xlabel("real part")
     axes[0].set_ylabel("imaginary part")
     for kind, m in MARKERS.items():
-        axes[1].scatter([], [], marker=m, color=INK, s=16, label=f"at a {kind} point" if kind != "saddle" else "at a saddle")
+        axes[1].scatter([], [], marker=m, color=INK, s=16, label={"attracting": "at an attracting point", "saddle": "at a saddle", "repelling": "at a repelling point"}[kind])
     axes[1].legend(frameon=False, fontsize=8, loc="upper right", bbox_to_anchor=(1.45, 1))
     fig.suptitle("Eigenvalues at the fixed points, and the unit circle (the true propagator's eigenvalues lie on it)",
                  fontsize=10, x=0.02, ha="left", y=1.02)
@@ -140,10 +142,10 @@ def pythia_plane():
         pl = g["plane"]
         for s in pl["stories"]:
             xs, ys = [p[0] for p in s["states"]], [p[1] for p in s["states"]]
-            ax.plot(xs, ys, color=GRID, lw=0.8)
+            ax.scatter(xs, ys, s=3, color=MUTED, alpha=0.5, lw=0, rasterized=True)
             ax.quiver(xs, ys, [q[0] - p[0] for p, q in zip(s["states"], s["next"])],
                       [q[1] - p[1] for p, q in zip(s["states"], s["next"])],
-                      angles="xy", scale_units="xy", scale=1, color=color, alpha=0.45, width=0.003)
+                      angles="xy", scale_units="xy", scale=1, color=color, alpha=0.45, width=0.003, rasterized=True)
         kinds = [p["kind"] for p in g["points"]]
         for (x, y), kind in zip(pl["fixed_points"], kinds):
             ax.scatter([x], [y], marker=MARKERS[kind], s=40, color=INK, zorder=3)
@@ -153,7 +155,7 @@ def pythia_plane():
     for kind, m in MARKERS.items():
         axes[1].scatter([], [], marker=m, color=INK, s=30, label=kind)
     axes[1].legend(frameon=False, fontsize=8, loc="upper right", bbox_to_anchor=(1.3, 1))
-    fig.suptitle("Pythia-160M's macrostates of the 12 planted stories (lines), the predictor's step from each (arrows), its fixed points",
+    fig.suptitle("Pythia-160M's macrostates of the 12 planted stories (dots), the predictor's step from each (arrows), its fixed points",
                  fontsize=10, x=0.02, ha="left", y=1.02)
     save(fig, "pythia-plane.svg")
 
@@ -167,7 +169,7 @@ def pythia_eigenvalues():
             first = True
             for p in g["points"]:
                 ax.scatter([e[0] for e in p["eigenvalues"]], [e[1] for e in p["eigenvalues"]], s=8,
-                           color=color, alpha=0.6, lw=0, label=label if first else None)
+                           color=color, alpha=0.6, lw=0, rasterized=True, label=label if first else None)
                 first = False
         ax.set_title(title, fontsize=9, loc="left")
         ax.set_xlabel("real part")
