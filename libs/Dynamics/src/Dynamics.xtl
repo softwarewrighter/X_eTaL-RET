@@ -63,6 +63,29 @@ h:q_r := { m ->
   q
 }
 
+## One Householder step of the reduction to Hessenberg form, at column
+## k of a: (P a P, k + 1), with P the reflection that zeroes column k
+## below its subdiagonal. A column already 0 there is left.
+h:h_ess := { (a, k) ->
+  n := t_ally a
+  x := (k s_elect_2 a) * f_loat (r_ange n) > k
+  nx := h:n_orm x
+  nx < 1e-300 ? (a, k + 1)
+  x1 := (k + 1) s_elect x
+  sg := 1.0 - 2.0 * f_loat x1 < 0.0
+  v := x a_mend (k + 1, x1 + sg * nx)
+  f := 2.0 / '+ r_/ v * v
+  b := a - f * v '* t_able v h:m_ul a
+  (b - f * (b h:m_ul v) '* t_able v, k + 1)
+}
+
+## a reduced to upper Hessenberg form (zero below the subdiagonal) by
+## Householder similarities: the same eigenvalues.
+h:h_essenberg := { a ->
+  (h, _) := (0 m_ax (t_ally a) - 2) 'h:h_ess p_ower (a, 1)
+  h
+}
+
 ## The largest size of any item of a (0 for none).
 h:b_ig := { a -> 'm_ax r_/ 0.0 c_at r_avel a_bs a }
 
@@ -99,14 +122,16 @@ h:e_ig := { (a, out, its, tol) ->
 ## necessarily symmetric), one row each, (real part, imaginary part),
 ## the largest in size first (then by real part, then imaginary part,
 ## both descending, so a complex pair's positive part comes first). By
-## the QR iteration with Francis double shifts, done explicitly on the
-## whole matrix (no Hessenberg reduction, so O(n^3) a step: enough for
-## the sizes here), an item counted as 0 below 1e-13 times a's length.
+## the QR iteration with Francis double shifts, done explicitly (O(n^3) a
+## step: enough for the sizes here) after a reduction to Hessenberg form
+## (without it the corner's shifts can stall on a full matrix), an item
+## counted as 0 below 1e-13 times a's length; 60 steps without a
+## deflation are an error.
 l:e_igenvalues := { a ->
   (2 != t_ally s_hape a) | (f_irst s_hape a) != f_irst -1 t_ake s_hape a ? "shape-mismatch" []S_IGNAL "e_igenvalues takes a square matrix, got shape " c_at h:s_hown s_hape a
   n := t_ally a
   af := f_loat a
-  e := (n c_at 2) r_eshape h:e_ig (af, 0 t_ake 0.0, 0, 1e-13 * h:n_orm af)
+  e := (n c_at 2) r_eshape h:e_ig (h:h_essenberg af, 0 t_ake 0.0, 0, 1e-13 * h:n_orm af)
   e1 := (g_rade n_eg 1 s_elect_2 e) s_elect e
   e2 := (g_rade n_eg 2 s_elect_2 e1) s_elect e1
   (g_rade n_eg l:m_oduli e2) s_elect e2

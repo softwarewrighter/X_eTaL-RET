@@ -113,12 +113,47 @@ fn qr(mut a: Vec<f64>, n: usize) -> Vec<f64> {
     q
 }
 
+/// `a` reduced to upper Hessenberg form by Householder similarities
+/// (Dynamics' `h:h_essenberg`): the same eigenvalues.
+fn hessenberg(mut a: Vec<f64>, n: usize) -> Vec<f64> {
+    for k in 0..n.saturating_sub(2) {
+        let x: Vec<f64> = (0..n)
+            .map(|i| if i > k { a[i * n + k] } else { 0.0 })
+            .collect();
+        let nx = norm(&x);
+        if nx < 1e-300 {
+            continue;
+        }
+        let sg = if x[k + 1] < 0.0 { -1.0 } else { 1.0 };
+        let mut v = x;
+        v[k + 1] += sg * nx;
+        let f = 2.0 / v.iter().map(|x| x * x).sum::<f64>();
+        let va: Vec<f64> = (0..n)
+            .map(|c| (0..n).map(|r| v[r] * a[r * n + c]).sum())
+            .collect();
+        for r in 0..n {
+            for c in 0..n {
+                a[r * n + c] -= f * v[r] * va[c];
+            }
+        }
+        let av: Vec<f64> = (0..n)
+            .map(|r| (0..n).map(|c| a[r * n + c] * v[c]).sum())
+            .collect();
+        for r in 0..n {
+            for c in 0..n {
+                a[r * n + c] -= f * av[r] * v[c];
+            }
+        }
+    }
+    a
+}
+
 /// `dy:e_igenvalues a`: the eigenvalues of the real `n` by `n` matrix
 /// `a` (row-major), the largest in size first, then by imaginary part,
 /// then real part, both descending. The QR iteration with Francis
-/// double shifts, done explicitly on the whole leading block, an item
-/// counted as 0 below 1e-13 times `a`'s length; 60 steps without a
-/// deflation are an error.
+/// double shifts, done explicitly on the whole leading block after a
+/// reduction to Hessenberg form, an item counted as 0 below 1e-13 times
+/// `a`'s length; 60 steps without a deflation are an error.
 pub fn eigenvalues(a: &[f64], n: usize) -> Result<Vec<Eigen>> {
     if a.len() != n * n {
         bail!(
@@ -127,7 +162,7 @@ pub fn eigenvalues(a: &[f64], n: usize) -> Result<Vec<Eigen>> {
         );
     }
     let tol = 1e-13 * norm(a);
-    let mut h = a.to_vec();
+    let mut h = hessenberg(a.to_vec(), n);
     let mut m = n;
     let mut its = 0;
     let mut out = Vec::with_capacity(n);

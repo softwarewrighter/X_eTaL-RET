@@ -29,7 +29,8 @@ representations and predictors (`main.xtl`'s data, split and
 settings), each predictor's Jacobian (Ret's `j_acobian`, by the
 hand-derived backward pass, checked by finite differences) at 24 test
 states, its spectral radius there (Dynamics' `e_igenvalues`: the QR
-iteration with Francis double shifts), the field along the test
+iteration with Francis double shifts after a reduction to Hessenberg
+form), the field along the test
 trajectories, and fixed points by Newton's method from the same 24
 states, their kinds and the nearest's distance to the training states;
 on the chain, the propagator's eigenvalues and the raw states'
@@ -42,6 +43,15 @@ they showed is in docs/experiments.md. Newton's step is damped (halved
 until the residual falls) because the plain step's converged counts
 depended on the step cap and differed between the tiers: that choice
 was made on the parity fixtures, before any Tier B number.
+
+The first Tier B run stopped before writing any record: on gas-first's
+RET at K 16 (seed 1), a Jacobian's eigenvalues did not converge (the
+QR iteration then ran on the full matrix, and its shifts stalled with
+11 of 16 rows left). The reduction to Hessenberg form was added to
+both tiers (the matrix is kept in libs/Dynamics/tests/stall.xtl), the
+parity fixtures' lines did not change, and the run was started again
+with the settings unchanged. No number of the first run was read: it
+wrote none.
 
 ## Tier B at the experiments' sizes
 

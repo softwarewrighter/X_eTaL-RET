@@ -225,6 +225,14 @@ long-rollouts what="all":
 vector-field what="all":
     scripts/vector-field.sh {{what}}
 
+# Draw site/images/vector-field/ from the recorded vector-field runs (runs/vector-field/) alone
+field-images:
+    scripts/field_images.py
+
+# Read the vector-field runs by the experiment's fixed rules (runs/vector-field/); --markdown for tables
+field-reading *args:
+    scripts/field_reading.py {{args}}
+
 # Draw site/images/long-rollouts/ from the recorded long rollouts (runs/long-rollouts/) alone
 long-rollout-images:
     scripts/long_rollout_images.py
