@@ -1,8 +1,11 @@
 ok: 16 rows: the sum is the trace
 ok: 16 rows: imaginary parts sum to 0
 ok: 16 rows: the squares sum to the trace of a^2
-3 checks, all passed
-its eigenvalues (re, im), the largest in size first:
+ok: 4 rows: the sum is the trace
+ok: 4 rows: imaginary parts sum to 0
+ok: 4 rows: the squares sum to the trace of a^2
+6 checks, all passed
+the 16 by 16's eigenvalues (re, im), the largest in size first:
      1.07668323220487  0.027205331448953082
      1.07668323220487 -0.027205331448953082
    0.9331927038453085                   0.0
@@ -19,3 +22,8 @@ its eigenvalues (re, im), the largest in size first:
   0.16227070315381315  -0.09758976507608791
   0.03500720309235321                   0.0
 -0.024591260474567528                   0.0
+the 4 by 4's eigenvalues (re, im), the largest in size first:
+0.8250792351306899  0.043882438782235196
+0.8250792351306899 -0.043882438782235196
+0.0735394183326151  0.035024011427069436
+0.0735394183326151 -0.035024011427069436

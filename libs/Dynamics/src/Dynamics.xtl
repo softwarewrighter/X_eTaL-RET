@@ -96,8 +96,11 @@ h:b_ig := { a -> 'm_ax r_/ 0.0 c_at r_avel a_bs a }
 ## eigenvalue and the block shrinks by 1; the last two rows (but their
 ## 2 by 2 corner) at most tol: the corner's two, and it shrinks by 2.
 ## Else one Francis double-shift step, done explicitly: the shifts are
-## the corner's eigenvalues (an exceptional pair at steps 10 and 20),
-## m = a^2 - s a + t I, a becomes Q' a Q for m's Q.
+## the corner's eigenvalues, or at every 10th step without a deflation
+## LAPACK's exceptional pair (from w = |a(n,n-1)| + |a(n-1,n-2)|, the
+## eigenvalues of [[b, -0.4375 w], [w, b]] with b = 0.75 w + a(n,n)),
+## m = a^2 - s a + t I, a becomes Q' a Q for m's Q; 300 steps without
+## a deflation are an error.
 h:e_ig := { (a, out, its, tol) ->
   n := t_ally a
   0 = n ? out
@@ -107,12 +110,13 @@ h:e_ig := { (a, out, its, tol) ->
   off1 <= tol ? h:e_ig ((n - 1) t_ake_2 (n - 1) t_ake a, out c_at (n s_elect n s_elect a) c_at 0.0, 0, tol)
   off2 := h:b_ig (n - 2) t_ake_2 -2 t_ake a
   off2 <= tol ? h:e_ig ((n - 2) t_ake_2 (n - 2) t_ake a, out c_at h:t_wo -2 t_ake_2 -2 t_ake a, 0, tol)
-  its >= 60 ? "domain" []S_IGNAL "e_igenvalues: the QR iteration did not converge in 60 steps"
+  its >= 300 ? "domain" []S_IGNAL "e_igenvalues: the QR iteration did not converge in 300 steps"
   c := -2 t_ake_2 -2 t_ake a
-  ex := f_loat (its = 10) | its = 20
-  x := off1 + off2
-  s := (ex * 1.5 * x) + (1.0 - ex) * (1 s_elect 1 s_elect c) + 2 s_elect 2 s_elect c
-  t := (ex * x * x) + (1.0 - ex) * ((1 s_elect 1 s_elect c) * 2 s_elect 2 s_elect c) - (2 s_elect 1 s_elect c) * 1 s_elect 2 s_elect c
+  ex := f_loat (its > 0) & 0 = its m_od 10
+  w := (a_bs (n - 1) s_elect n s_elect a) + a_bs (n - 2) s_elect (n - 1) s_elect a
+  b := (0.75 * w) + n s_elect n s_elect a
+  s := (ex * 2.0 * b) + (1.0 - ex) * (1 s_elect 1 s_elect c) + 2 s_elect 2 s_elect c
+  t := (ex * (b * b) + 0.4375 * w * w) + (1.0 - ex) * ((1 s_elect 1 s_elect c) * 2 s_elect 2 s_elect c) - (2 s_elect 1 s_elect c) * 1 s_elect 2 s_elect c
   m := (a h:m_ul a) - (s * a) - t * h:e_ye n
   q := h:q_r m
   h:e_ig ((o_\ q) h:m_ul a h:m_ul q, out, its + 1, tol)
@@ -125,7 +129,7 @@ h:e_ig := { (a, out, its, tol) ->
 ## the QR iteration with Francis double shifts, done explicitly (O(n^3) a
 ## step: enough for the sizes here) after a reduction to Hessenberg form
 ## (without it the corner's shifts can stall on a full matrix), an item
-## counted as 0 below 1e-13 times a's length; 60 steps without a
+## counted as 0 below 1e-13 times a's length; 300 steps without a
 ## deflation are an error.
 l:e_igenvalues := { a ->
   (2 != t_ally s_hape a) | (f_irst s_hape a) != f_irst -1 t_ake s_hape a ? "shape-mismatch" []S_IGNAL "e_igenvalues takes a square matrix, got shape " c_at h:s_hown s_hape a

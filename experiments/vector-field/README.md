@@ -51,7 +51,14 @@ QR iteration then ran on the full matrix, and its shifts stalled with
 both tiers (the matrix is kept in libs/Dynamics/tests/stall.xtl), the
 parity fixtures' lines did not change, and the run was started again
 with the settings unchanged. No number of the first run was read: it
-wrote none.
+wrote none. The second run wrote gas-first's and chain-100's records
+and stopped on the disks' RET at K 4 (seed 2): with exceptional shifts
+only at steps 10 and 20 (EISPACK's), the shifts cycled on a 4 by 4
+Jacobian with two complex pairs. LAPACK's exceptional shifts at every
+10th step (and 300 steps allowed, not 60) were put in both tiers (the
+matrix is kept beside the first), the parity fixtures' lines again did
+not change, and the whole run was started again; the two records it
+wrote were replaced unread.
 
 ## Tier B at the experiments' sizes
 

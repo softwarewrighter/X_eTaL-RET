@@ -61,38 +61,39 @@ fn the_jacobian_is_tier_a_s() {
     }
 }
 
-/// The matrix on which the QR iteration stalled without a reduction to
-/// Hessenberg form (libs/Dynamics/tests/stall.xtl): Tier B's
-/// eigenvalues equal Tier A's recorded ones (stall.out).
+/// The matrices on which the QR iteration stalled as first written
+/// (libs/Dynamics/tests/stall.xtl): Tier B's eigenvalues equal Tier A's
+/// recorded ones (stall.out).
 #[test]
-fn the_stalled_matrix_s_eigenvalues_are_tier_a_s() {
+fn the_stalled_matrices_eigenvalues_are_tier_a_s() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../libs/Dynamics/tests");
     let src = std::fs::read_to_string(dir.join("stall.xtl")).unwrap();
-    let line = src
-        .lines()
-        .find_map(|l| l.strip_prefix("a := 16 16 r_eshape "))
-        .unwrap();
-    let a: Vec<f64> = line
-        .split_whitespace()
-        .map(|x| x.parse().unwrap())
-        .collect();
-    assert_eq!(a.len(), 256);
     let out = std::fs::read_to_string(dir.join("stall.out")).unwrap();
-    let want: Vec<(f64, f64)> = out
-        .lines()
-        .skip_while(|l| !l.starts_with("its eigenvalues"))
-        .skip(1)
-        .map(|l| {
-            let v: Vec<f64> = l.split_whitespace().map(|x| x.parse().unwrap()).collect();
-            (v[0], v[1])
-        })
-        .collect();
-    assert_eq!(want.len(), 16);
-    let got = ret_model::dynamics::eigenvalues(&a, 16).unwrap();
-    for (g, w) in got.iter().zip(&want) {
-        assert!(
-            (g.0 - w.0).abs() < 1e-12 && (g.1 - w.1).abs() < 1e-12,
-            "{g:?} against {w:?}"
-        );
+    for (name, n, heading) in [("a", 16, "the 16 by 16's"), ("b", 4, "the 4 by 4's")] {
+        let prefix = format!("{name} := {n} {n} r_eshape ");
+        let line = src.lines().find_map(|l| l.strip_prefix(&prefix)).unwrap();
+        let a: Vec<f64> = line
+            .split_whitespace()
+            .map(|x| x.parse().unwrap())
+            .collect();
+        assert_eq!(a.len(), n * n);
+        let want: Vec<(f64, f64)> = out
+            .lines()
+            .skip_while(|l| !l.starts_with(heading))
+            .skip(1)
+            .take(n)
+            .map(|l| {
+                let v: Vec<f64> = l.split_whitespace().map(|x| x.parse().unwrap()).collect();
+                (v[0], v[1])
+            })
+            .collect();
+        assert_eq!(want.len(), n);
+        let got = ret_model::dynamics::eigenvalues(&a, n).unwrap();
+        for (g, w) in got.iter().zip(&want) {
+            assert!(
+                (g.0 - w.0).abs() < 1e-12 && (g.1 - w.1).abs() < 1e-12,
+                "{name}: {g:?} against {w:?}"
+            );
+        }
     }
 }

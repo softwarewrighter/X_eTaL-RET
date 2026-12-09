@@ -30,7 +30,7 @@ does) for `f_ield` and `a_long`. Pass both quoted (`'f`).
 
 | Function | Type | What |
 | -------- | ---- | ---- |
-| `dy:e_igenvalues a` | `Num a => a -> Float` | the eigenvalues of a real square matrix (symmetric or not), one row each, (real part, imaginary part): the largest in size first, then by real part, then by imaginary part (a complex pair's positive part first). The QR iteration with Francis double shifts, done explicitly after a reduction to Hessenberg form (Householder); an item counts as 0 below 1e-13 times the matrix's length; 60 steps without a deflation stop with an error |
+| `dy:e_igenvalues a` | `Num a => a -> Float` | the eigenvalues of a real square matrix (symmetric or not), one row each, (real part, imaginary part): the largest in size first, then by real part, then by imaginary part (a complex pair's positive part first). The QR iteration with Francis double shifts, done explicitly after a reduction to Hessenberg form (Householder), LAPACK's exceptional shifts at every 10th step without a deflation; an item counts as 0 below 1e-13 times the matrix's length; 300 steps without a deflation stop with an error |
 | `dy:m_oduli e` | `Float -> Float` | each eigenvalue's size |
 | `dy:s_pectralRadius a` | `Num a => a -> Float` | the largest size of a's eigenvalues |
 | `dy:c_lassify e` | `Float -> (Char, Int)` | a fixed point's kind from its Jacobian's eigenvalues: "attracting" when every size is below 1, "repelling" when every one is above 1, else "saddle" (a size of exactly 1 counts as neither); and how many are above 1 |
@@ -74,11 +74,14 @@ two attracting (eigenvalues 0 and 0.5) and the middle a saddle (1.5 and
 
 Written for X_eTaL-RET. The eigenvalues are the textbook QR algorithm
 (a Householder reduction to Hessenberg form, then Francis's double
-shift and the exceptional shifts of EISPACK's hqr, each step done
+shift and the exceptional shifts of LAPACK's dlahqr, each step done
 explicitly as Q' A Q), written here because the pinned Matrix library
 has eigenvalues of symmetric matrices only (docs/libraries-asks.md);
 Tier B (`ret_model::dynamics`) runs the same steps. Run on the full
 matrix without the reduction, the corner's shifts stalled on a trained
 predictor's 16 by 16 Jacobian (60 steps with 11 rows left); with it
-that matrix needs at most 4 steps a deflation. `../tests/stall.xtl`
-keeps that matrix.
+that matrix needs at most 4 steps a deflation. With exceptional
+shifts only at steps 10 and 20 (EISPACK's, as first written), the
+shifts cycled on another trained predictor's 4 by 4 Jacobian (two
+complex pairs, the corner's shifts real); LAPACK's, at every 10th
+step, resolve it in 23. `../tests/stall.xtl` keeps both matrices.

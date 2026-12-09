@@ -153,7 +153,8 @@ fn hessenberg(mut a: Vec<f64>, n: usize) -> Vec<f64> {
 /// then real part, both descending. The QR iteration with Francis
 /// double shifts, done explicitly on the whole leading block after a
 /// reduction to Hessenberg form, an item counted as 0 below 1e-13 times
-/// `a`'s length; 60 steps without a deflation are an error.
+/// `a`'s length; LAPACK's exceptional shifts at every 10th step without
+/// a deflation, 300 such steps an error.
 pub fn eigenvalues(a: &[f64], n: usize) -> Result<Vec<Eigen>> {
     if a.len() != n * n {
         bail!(
@@ -209,8 +210,8 @@ pub fn eigenvalues(a: &[f64], n: usize) -> Result<Vec<Eigen>> {
             its = 0;
             continue;
         }
-        if its >= 60 {
-            bail!("e_igenvalues: the QR iteration did not converge in 60 steps");
+        if its >= 300 {
+            bail!("e_igenvalues: the QR iteration did not converge in 300 steps");
         }
         let (c11, c12, c21, c22) = (
             at(m - 2, m - 2),
@@ -218,10 +219,11 @@ pub fn eigenvalues(a: &[f64], n: usize) -> Result<Vec<Eigen>> {
             at(m - 1, m - 2),
             at(m - 1, m - 1),
         );
-        let ex = if its == 10 || its == 20 { 1.0 } else { 0.0 };
-        let x = off1 + off2;
-        let s = ex * 1.5 * x + (1.0 - ex) * (c11 + c22);
-        let t = ex * x * x + (1.0 - ex) * (c11 * c22 - c21 * c12);
+        let ex = if its > 0 && its % 10 == 0 { 1.0 } else { 0.0 };
+        let w = at(m - 1, m - 2).abs() + at(m - 2, m - 3).abs();
+        let b = 0.75 * w + at(m - 1, m - 1);
+        let s = ex * (2.0 * b) + (1.0 - ex) * (c11 + c22);
+        let t = ex * (b * b + 0.4375 * w * w) + (1.0 - ex) * (c11 * c22 - c21 * c12);
         let hh = mul(&h, &h, m);
         let mm: Vec<f64> = (0..m * m)
             .map(|i| {
