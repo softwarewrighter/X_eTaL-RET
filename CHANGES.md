@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-08
 
+- 23:54 `chore` Complete Saga 6 step 4 (vector-field) in the saga record
 - 23:54 `docs` The vector-field experiment recorded and read by its fixed rules: runs/vector-field (four sweeps and Pythia's two checkpoints), experiments.md section 10, results.md section 18 and a speed row, the site's images (site/images/vector-field, the dense layers embedded at 150 dpi); the chain check passes, RET's predictor expands less than every baseline's at 10 of 11 cells, Pythia's depth-1 predictor expands at every state and the depth-0 one flows into a few attractors
 - 21:04 `fix` Dynamics' `e_igenvalues` (and Tier B's): LAPACK's exceptional shifts at every 10th step without a deflation, 300 steps allowed; EISPACK's at steps 10 and 20 only cycled on a trained predictor's 4 by 4 Jacobian, which stopped the second vector-field run; the matrix kept in tests/stall.xtl in both tiers; the parity fixtures unchanged
 - 20:15 `fix` Dynamics' `e_igenvalues` (and Tier B's) reduce to Hessenberg form first: on the full matrix the corner's shifts stalled on a trained predictor's 16 by 16 Jacobian, which stopped the first vector-field run before it wrote any record; the matrix kept as tests/stall.xtl in both tiers; the parity fixtures unchanged. scripts/field_reading.py and field_images.py (`just field-reading`, `just field-images`) committed before the first number

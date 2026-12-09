@@ -1,0 +1,11 @@
+{
+  "task_type": "geometry",
+  "state": {
+    "number": 4,
+    "step": "vector-field"
+  },
+  "action": "TDD in X_eTaL (reg-rs baselines, mutation checks) and Rust (parity tests against Tier A outputs); numpy prototypes in scratch to diagnose QR stalls; background runs; reading/image scripts committed before reading; just gate, just warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-08T23:54:38"
+}
