@@ -1,0 +1,9 @@
+error[shape-mismatch]: e_igenvalues takes a square matrix, got shape 2 3
+   --> ../src/Dynamics.xtl:106:76
+    |
+106 |   (2 != t_ally s_hape a) | (f_irst s_hape a) != f_irst -1 t_ake s_hape a ? "shape-mismatch" []S_IGNAL "e_igenvalues takes a square matrix, got shape " c_at h:s_hown s_hape a
+    |                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-eigen-nonsquare.xtl:4:1
+    |
+  4 | dy:e_igenvalues 2 3 r_eshape 1.0
+    | -------------------------------- called from the program here

@@ -13,4 +13,4 @@ named on the page of the library that uses it.
 
 | # | Status | Kind | Ask | Libraries | Workaround |
 | - | ------ | ---- | --- | --------- | ---------- |
-| - | | | (none yet) | | |
+| L1 | open | feature | Eigenvalues of a general (non-symmetric) real matrix in Matrix: its `e_igenvalues` and `e_igenvectors` are for symmetric matrices only (Jacobi). A predictor's Jacobian is not symmetric, and its eigenvalues (complex pairs included) classify the fixed points of the dynamics it defines. Example: `mx:e_igenvalues 2 2 r_eshape 0.0 -1.0 1.0 0.0` stops ("not symmetric"); wanted: 0 +- 1i | Dynamics | Dynamics' `e_igenvalues`: the QR iteration with Francis double shifts, explicit on whole matrices (named on libs/Dynamics/docs/README.md) |

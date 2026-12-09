@@ -1,0 +1,29 @@
+ok: affine: the fixed point
+ok: affine: converged
+ok: affine: one step, then the check
+ok: the cube root of 2
+ok: the cube root: converged
+5 checks, all passed
+ok: the plane: three distinct fixed points
+ok: at x = -1, 0 and 1 (within 1e-9)
+ok: y = 0 at each
+ok: every start converged
+ok: the counts add up
+ok: x = 0: a saddle
+ok: x = 0: one size above 1
+ok: x = 1: attracting
+ok: x = 1: none above 1
+ok: all above 1: repelling
+ok: all above 1: two
+11 checks, all passed
+ok: no fixed point: not converged
+ok: no fixed point: stuck before the 40 steps (no shorter step lowers the residual)
+2 checks, all passed
+ok: the field: f(z) - z
+ok: along a ramp it follows: cosine 1, ratio 1
+ok: a map that stays: cosine 0, ratio 0
+3 checks, all passed
+ok: 10 starts of 4: all
+ok: 3 of 10
+ok: 4 of 10
+3 checks, all passed

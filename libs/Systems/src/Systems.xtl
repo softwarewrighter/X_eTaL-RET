@@ -311,6 +311,16 @@ h:l_eapfrog := { dt (x, v) ->
   (x1, vh + 0.5 * dt * l:c_hainForce x1)
 }
 
+## dt c_hainStep s: one leapfrog step of a chain from the state row s
+## (m displacements, then m velocities): the next row, as c_hainRun
+## records it. Linear in s, so applied to the rows of the identity it
+## gives the chain's one-step propagator.
+l:c_hainStep := { dt s ->
+  m := (t_ally s) d_iv 2
+  (x1, v1) := dt h:l_eapfrog (m t_ake f_loat s, m d_rop f_loat s)
+  x1 c_at v1
+}
+
 ## c_hainInit (m, amp, seed): displacements and velocities uniform in
 ## (-amp, amp), as (x, v).
 l:c_hainInit := { (m, amp, seed) ->

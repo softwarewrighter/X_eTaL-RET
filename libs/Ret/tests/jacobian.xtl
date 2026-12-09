@@ -1,0 +1,22 @@
+#!/usr/bin/env xetal
+# Ret: the predictor's Jacobian (j_acobian, from the hand-derived
+# backward pass, one output at a time) against central finite
+# differences of each output (Optim), at several macrostates of two
+# sizes; and its shape. Passes when max |J - fd| / max(1e-3, |J| +
+# |fd|) < 1e-5 over every element. Then the K 6 Jacobian itself, for
+# Tier B's autodiff to equal (crates/ret-model/tests/dynamics.rs).
+# Run with "just run Ret jacobian".
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u:e_rr := { g fd -> 'm_ax r_/ r_avel (a_bs g - fd) / 0.001 m_ax (a_bs g) + a_bs fd }
+u:f_d := { (pred, z) -> m_ix '{ i -> '{ v -> i s_elect pred rt:p_redict v } op:f_initeDiff z } m_ap r_ange t_ally z }
+(_, p3) := (3, 3, 5) rt:i_nit 41
+(_, p6) := (6, 6, 8) rt:i_nit 42
+z3 := (2.0 * 3 sy:u_niform 43) - 1.0
+z6 := (2.0 * 6 sy:u_niform 44) - 1.0
+z6b := 3.0 * (2.0 * 6 sy:u_niform 45) - 1.0
+ch:r_eport ("K 3: shape 3 by 3" ch:t_est 3 3 ch:i_s s_hape p3 rt:j_acobian z3) ch:a_nd ("K 3: against finite differences" ch:t_est ch:t_rue 1e-5 > (p3 rt:j_acobian z3) u:e_rr u:f_d (p3, z3)) ch:a_nd ("K 6: against finite differences" ch:t_est ch:t_rue 1e-5 > (p6 rt:j_acobian z6) u:e_rr u:f_d (p6, z6)) ch:a_nd ("K 6, a larger state: against finite differences" ch:t_est ch:t_rue 1e-5 > (p6 rt:j_acobian z6b) u:e_rr u:f_d (p6, z6b)) ch:a_nd ("row i is output i: not its transpose" ch:t_est ch:t_rue 1e-5 <= (o_\ p6 rt:j_acobian z6) u:e_rr u:f_d (p6, z6))
+"the K 6 Jacobian at z6, (6, 6, 8) rt:i_nit 42:"
+p6 rt:j_acobian z6

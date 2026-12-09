@@ -1,0 +1,33 @@
+#!/usr/bin/env xetal
+# Dynamics in use: a map of the plane that turns by 0.4 radians and
+# shrinks by 0.9 about the point (1, -0.5), plus a small cubic term.
+# Newton's method finds the fixed point from four starts, the
+# Jacobian's eigenvalues there (0.9 at +-0.4) say it attracts, and a
+# trajectory of the map agrees with its own field everywhere.
+# Run with "just demo Dynamics spiral".
+"dy:" u_se< "Dynamics"
+c := 1.0 -0.5
+m := 0.9 * 2 2 r_eshape (c_os 0.4) c_at (n_eg s_in 0.4) c_at (s_in 0.4) c_at c_os 0.4
+u:m_ap := { z ->
+  cs := (s_hape z) r_eshape c
+  d := z - cs
+  cs + (d '+ '* i_nner o_\ m) + 0.01 * d * d * d
+}
+u:j_ac := { z ->
+  d := z - c
+  m + 0.03 * (2 2 r_eshape 1.0 0.0 0.0 1.0) * (2 2 r_eshape d c_at d) * o_\ 2 2 r_eshape d c_at d
+}
+(pts, counts, conv) := ('u:m_ap, 'u:j_ac, 50, 1e-12, 1e-6) dy:f_ixedPoints 4 2 r_eshape 0.0 0.0 2.0 1.0 1.5 -1.0 0.5 0.5
+"fixed points found: " c_at f_ormat t_ally pts
+pts
+"starts reaching each, and converged: " c_at (f_ormat counts) c_at ", " c_at f_ormat conv
+e := dy:e_igenvalues u:j_ac f_irst pts
+"eigenvalues there (re, im):"
+e
+"sizes: " c_at f_ormat dy:m_oduli e
+(kind, up) := dy:c_lassify e
+"kind: " c_at kind c_at ", sizes above 1: " c_at f_ormat up
+(_, steps) := 11 '{ (z, acc) -> (u:m_ap z, acc c_at u:m_ap z) } p_ower (2.0 1.0, 2.0 1.0)
+traj := (1 12 2) r_eshape steps
+(cs, ratio) := 'u:m_ap dy:a_long traj
+"along a trajectory of the map: mean cosine " c_at (f_ormat cs) c_at ", length ratio " c_at f_ormat ratio

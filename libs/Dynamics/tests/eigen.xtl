@@ -1,0 +1,37 @@
+#!/usr/bin/env xetal
+# Dynamics: eigenvalues of general real matrices, on answers known by
+# hand: a diagonal matrix; a scaled rotation (r cos t +- i r sin t); a
+# block matrix (2 and 0.5, and 0.9 at angles +-0.3) hidden by a
+# non-orthogonal change of basis; a companion matrix whose polynomial
+# is (x - 1)(x - 2)(x - 3)(x + 4); zeros; and on random matrices of 8
+# and 20 rows, the sums of the eigenvalues and of their squares against
+# the traces of a and a^2 (the imaginary parts summing to 0). Run with
+# "just run Dynamics eigen".
+"dy:" u_se< "Dynamics"
+"cl:" u_se< "Closure"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u:m_ul := { a b -> a '+ '* i_nner b }
+u:t_r := { a -> '+ r_/ '{ i -> i s_elect i s_elect a } e_ach r_ange t_ally a }
+u:e_ye := { n -> (n c_at n) r_eshape 1.0 c_at n r_eshape 0.0 }
+u:s_ums := { (a, e) ->
+  re := 1 s_elect_2 e
+  im := 2 s_elect_2 e
+  (u:t_r a) c_at ('+ r_/ re) c_at ('+ r_/ im) c_at (u:t_r a u:m_ul a) c_at '+ r_/ (re * re) - im * im
+}
+d := 3 3 r_eshape 0.5 0.0 0.0 0.0 3.0 0.0 0.0 0.0 -1.0
+(c7, s7) := (c_os 0.7, s_in 0.7)
+rot := 0.8 * 2 2 r_eshape c7 c_at (n_eg s7) c_at s7 c_at c7
+(c3, s3) := (0.9 * c_os 0.3, 0.9 * s_in 0.3)
+blk := 4 4 r_eshape 2.0 1.0 0.0 0.0 0.0 0.5 0.0 0.0 0.0 0.0 c_at c3 c_at (n_eg s3) c_at 0.0 0.0 c_at s3 c_at c3
+p := 4 4 r_eshape 1.0 2.0 0.0 1.0 0.0 1.0 3.0 0.0 1.0 0.0 1.0 2.0 2.0 1.0 0.0 1.0
+hid := p u:m_ul blk u:m_ul p cl:s_olve u:e_ye 4
+comp := 4 4 r_eshape 2.0 13.0 -38.0 24.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0
+r8 := 8 8 r_eshape (2.0 * 64 sy:u_niform 7) - 1.0
+r20 := 20 20 r_eshape (2.0 * 400 sy:u_niform 8) - 1.0
+(s8, s20) := (u:s_ums (r8, dy:e_igenvalues r8), u:s_ums (r20, dy:e_igenvalues r20))
+ch:r_eport ("diagonal: by size" ch:t_est (3 2 r_eshape 3.0 0.0 -1.0 0.0 0.5 0.0) ch:n_ear dy:e_igenvalues d) ch:a_nd ("a scaled rotation: 0.8 at +-0.7" ch:t_est (2 2 r_eshape (0.8 * c7) c_at (0.8 * s7) c_at (0.8 * c7) c_at n_eg 0.8 * s7) ch:n_ear dy:e_igenvalues rot) ch:a_nd ("a block matrix in another basis" ch:t_est (4 2 r_eshape 2.0 0.0 c_at c3 c_at s3 c_at c3 c_at (n_eg s3) c_at 0.5 0.0) ch:n_ear dy:e_igenvalues hid) ch:a_nd ("a companion matrix: -4, 3, 2, 1" ch:t_est (4 2 r_eshape -4.0 0.0 3.0 0.0 2.0 0.0 1.0 0.0) ch:n_ear dy:e_igenvalues comp) ch:a_nd ("zeros" ch:t_est (3 2 r_eshape 0.0) ch:n_ear dy:e_igenvalues 3 3 r_eshape 0.0) ch:a_nd ("8 rows: the sum is the trace" ch:t_est (f_irst s8) ch:n_ear 2 s_elect s8) ch:a_nd ("8 rows: imaginary parts sum to 0" ch:t_est 0.0 ch:n_ear 3 s_elect s8) ch:a_nd ("8 rows: the squares sum to the trace of a^2" ch:t_est (4 s_elect s8) ch:n_ear 5 s_elect s8) ch:a_nd ("20 rows: the sum is the trace" ch:t_est (f_irst s20) ch:n_ear 2 s_elect s20) ch:a_nd ("20 rows: the squares sum to the trace of a^2 (within 1e-9)" ch:t_est ch:t_rue 1e-9 > a_bs (4 s_elect s20) - 5 s_elect s20) ch:a_nd ("the spectral radius" ch:t_est 3.0 ch:n_ear dy:s_pectralRadius d)
+"the random 8 by 8's eigenvalues (re, im):"
+dy:e_igenvalues r8
+dy:e_igenvalues 3 3 r_eshape 0.5 0.0 0.0 0.0 3.0 0.0 0.0 0.0 -1.0
+dy:s_ample (10, 4)

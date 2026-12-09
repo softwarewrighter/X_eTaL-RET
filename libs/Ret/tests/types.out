@@ -11,6 +11,7 @@ l:l_inearBack : Num a => (a, a, a) -> (a, a, a)
 l:l_ayerNormBack : ((Float, Float), Float, Float) -> (Float, Float, Float)
 l:g_eluGrad : Float -> Float
 l:l_1Grad : (Float, Float) -> Float
+l:j_acobian : Num a => (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -> a -> Float
 l:g_rad : ((Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), (Float, Float, Float, Float)) -> Float -> (Float, (Float, Float, Float, Float), (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float), Float)
 l:f_latten : ((a, a, a, a), (a, a, a, a, a, a, a, a, a, a)) -> a
 l:p_latten : (a, a, a, a, a, a, a, a, a, a) -> a

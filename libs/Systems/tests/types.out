@@ -15,6 +15,7 @@ l:k_urtosis : Float -> Float
 l:s_hellKurtosis : Num a => a -> Float
 l:c_hainForce : Float -> Float
 l:m_odes : Int -> (Float, Float)
+l:c_hainStep : Num a => Float -> a -> Float
 l:c_hainInit : (Int, Float, Int) -> (Float, Float)
 l:c_hainRun : (Int, Int, Float, Float, Int) -> Float
 l:c_hainBatch : (Int, Int, Float, Float, Int) -> Float

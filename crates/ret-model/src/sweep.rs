@@ -28,6 +28,7 @@ use std::time::Instant;
 use anyhow::{Result, bail};
 use candle_core::{DType, Device};
 
+use crate::dynamics::{self, Geometry};
 use crate::forward::encode;
 use crate::params::Params;
 use crate::systems::{
@@ -156,6 +157,8 @@ pub struct Record {
     pub probes: Vec<Probe>,
     pub collapse: Collapse,
     pub ret: Option<RetRun>,
+    /// The chosen predictor's dynamics, when the settings ask.
+    pub geometry: Option<Geometry>,
     pub seconds: f64,
 }
 
@@ -211,11 +214,24 @@ pub fn closure(
     c: &Closure,
     widths: &[usize],
     r: &Stack,
-    (tr, va, te): Split,
+    split: Split,
     horizons: &[usize],
     dev: &Device,
     dtype: DType,
 ) -> Result<ClosureScore> {
+    Ok(closure_and_predictor(c, widths, r, split, horizons, dev, dtype)?.0)
+}
+
+/// [`closure`], and the chosen width's predictor.
+fn closure_and_predictor(
+    c: &Closure,
+    widths: &[usize],
+    r: &Stack,
+    (tr, va, te): Split,
+    horizons: &[usize],
+    dev: &Device,
+    dtype: DType,
+) -> Result<(ClosureScore, Params)> {
     let (rtr, rva, rte) = (r.select(tr), r.select(va), r.select(te));
     let (x, y) = rte.pairs();
     let xt = systems::tensor(&x, &[x.len() / r.k, r.k], dev, dtype)?;
@@ -250,12 +266,13 @@ pub fn closure(
             })
         })
         .collect::<Result<Vec<_>>>()?;
-    Ok(ClosureScore {
+    let score = ClosureScore {
         test: fits[chosen].test,
         widths: fits,
         chosen,
         rollout,
-    })
+    };
+    Ok((score, kept.swap_remove(chosen)))
 }
 
 /// The collapse watch of `r` on the training trajectories.
@@ -297,6 +314,9 @@ pub fn run(
     let (tr, va, te) = xetal::split(h.n, s.split.0, s.split.1, s.split.2)?;
     let split = (tr.as_slice(), va.as_slice(), te.as_slice());
     let mut out = Vec::new();
+    let m = s
+        .propagator
+        .map(|(masses, dt)| dynamics::chain_propagator(masses, dt));
     let mut score = |name: String,
                      kind: &str,
                      seed: Option<i64>,
@@ -304,7 +324,7 @@ pub fn run(
                      ret: Option<RetRun>,
                      t0: Instant|
      -> Result<()> {
-        let closure = closure(
+        let (closure, predictor) = closure_and_predictor(
             &s.closure,
             &plan.widths,
             r,
@@ -313,6 +333,21 @@ pub fn run(
             dev,
             dtype,
         )?;
+        let geometry = match &s.geometry {
+            Some(g) => {
+                let known = if kind == "raw" { m.as_deref() } else { None };
+                Some(dynamics::geometry(
+                    &predictor,
+                    &r.select(&te),
+                    &r.select(&tr),
+                    g,
+                    known,
+                    dev,
+                    dtype,
+                )?)
+            }
+            None => None,
+        };
         let probes = targets
             .iter()
             .map(|(n, y)| {
@@ -332,6 +367,7 @@ pub fn run(
             probes,
             collapse: collapse(r, &tr)?,
             ret,
+            geometry,
             seconds: t0.elapsed().as_secs_f64(),
         });
         Ok(())

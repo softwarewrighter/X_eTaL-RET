@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-eigen-nonsquare.xtl"
+exit_code = 1

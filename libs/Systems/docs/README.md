@@ -134,6 +134,7 @@ the velocities, `2m` values a step.
 | `sy:m_odes m` | `Int -> (Float, Float)` | (mode shapes, m by m with mode k in row k, orthonormal; frequencies, lowest first) |
 | `sy:c_hainInit (m, amp, seed)` | `(Int, Float, Int) -> (Float, Float)` | displacements and velocities uniform in (-amp, amp), as (x, v) |
 | `sy:c_hainRun (m, steps, dt, amp, seed)` | `(Int, Int, Float, Float, Int) -> Float` | a trajectory, steps by 2m; dt must be below 1 (leapfrog is unstable beyond) |
+| `dt sy:c_hainStep s` | `Float -> Float -> Float` | one leapfrog step from the state row s (m displacements, then m velocities), as `c_hainRun` records it; linear, so the identity's rows stepped give the one-step propagator (tests/chainstep.xtl) |
 | `sy:c_hainBatch (m, steps, dt, amps, seeds)` | `(Int, Int, Float, Float, Int) -> Float` | one run per seed, an amplitude per trajectory (or one for all): N by steps by 2m |
 | `sy:c_hainEnergy ms` | `Float -> Float` | the total energy at each step |
 | `sy:m_odeEnergies ms` | `Float -> Float` | the energy in each mode at each step, T by m; the rows sum to the total |

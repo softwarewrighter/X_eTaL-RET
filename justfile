@@ -221,6 +221,10 @@ two-responses:
 long-rollouts what="all":
     scripts/long-rollouts.sh {{what}}
 
+# The vector-field experiment (experiments/vector-field): each predictor's Jacobian, field and fixed points on the simulated systems (ret sweep) and on Pythia's checkpoints (ret rollout --geometry), into runs/vector-field/; `just vector-field sweep` or `pythia` for one part
+vector-field what="all":
+    scripts/vector-field.sh {{what}}
+
 # Draw site/images/long-rollouts/ from the recorded long rollouts (runs/long-rollouts/) alone
 long-rollout-images:
     scripts/long_rollout_images.py

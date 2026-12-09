@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Dynamics: an error, as it should be. Run with "just run Dynamics panic-eigen-nonsquare".
+"dy:" u_se< "Dynamics"
+dy:e_igenvalues 2 3 r_eshape 1.0

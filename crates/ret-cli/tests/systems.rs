@@ -194,3 +194,58 @@ fn a_horizon_as_long_as_the_trajectories_is_an_error() {
     assert!(!o.status.success());
     assert!(String::from_utf8_lossy(&o.stderr).contains("30"));
 }
+
+/// The dynamics lines: from the columns line on.
+fn geometry_rows(text: &str) -> Vec<String> {
+    text.lines()
+        .skip_while(|l| !l.starts_with("columns: spectral radius"))
+        .map(str::to_string)
+        .collect()
+}
+
+#[test]
+fn the_dynamics_are_tier_a_s() {
+    // experiments/gas/field.xtl: every representation's predictor's
+    // Jacobian at 24 test states, its field along the test trajectories
+    // and its fixed points by Newton's method, line for line.
+    let d = tempfile::tempdir().unwrap();
+    gas(d.path());
+    let o = ret(&[
+        "systems",
+        d.path().to_str().unwrap(),
+        "--targets",
+        "temperature,momentum,wall_impulse,density",
+        "--geometry",
+        "24",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = geometry_rows(&String::from_utf8(o.stdout).unwrap());
+    let want = geometry_rows(
+        &std::fs::read_to_string(root().join("experiments/gas/baselines/field.out")).unwrap(),
+    );
+    assert_eq!(want.len(), 8);
+    assert_eq!(got, want);
+}
+
+#[test]
+fn the_chain_s_dynamics_and_propagator_are_tier_a_s() {
+    // experiments/chain/field.xtl, and the raw states' Jacobian against
+    // the chain's propagator.
+    let o = ret(&[
+        "systems",
+        root().join("fixtures/chain").to_str().unwrap(),
+        "--preset",
+        "chain",
+        "--targets",
+        "mode_energies",
+        "--geometry",
+        "24",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = geometry_rows(&String::from_utf8(o.stdout).unwrap());
+    let want = geometry_rows(
+        &std::fs::read_to_string(root().join("experiments/chain/baselines/field.out")).unwrap(),
+    );
+    assert_eq!(want.len(), 10);
+    assert_eq!(got, want);
+}

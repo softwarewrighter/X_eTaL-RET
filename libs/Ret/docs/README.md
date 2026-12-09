@@ -91,6 +91,7 @@ the gradients of its input and parameters, summed over the rows
 | `rt:l_ayerNormBack ((g, c), x, dy)` | `((Float, Float), Float, Float) -> (Float, Float, Float)` | (dx, dg, dc), with `dx = (dxh - mean dxh - xhat mean(dxh xhat)) / s` and `dxh = dy g` |
 | `rt:g_eluGrad x` | `Float -> Float` | the exact GELU's derivative, `Phi(x) + x phi(x)` |
 | `rt:l_1Grad (p, y)` | `(Float, Float) -> Float` | the gradient of `mean |p - y|`: `sign(p - y) / P`, 0 where `p = y` (PyTorch's subgradient at the kink) |
+| `predictor rt:j_acobian z` | `(...) -> Float -> Float` | the predictor's Jacobian at the macrostate `z` (K values), K by K, row i the derivatives of output i: the hand-derived backward pass run once per output (checked by finite differences, tests/jacobian.xtl). For the dynamics the predictor defines (Dynamics) |
 | `(encoder, predictor, teacher) rt:g_rad hs` | `(...) -> Float -> (Float, encoder, predictor, Float)` | (loss, the encoder's gradient tuple, the predictor's, `dh` shaped like hs). The teacher gets none (the stop-gradient); `dh` flows through the student only, as steering needs it |
 
 ### Flat vectors and training

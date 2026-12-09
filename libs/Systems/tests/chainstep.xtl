@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Systems: one leapfrog step of the chain from a state row
+# (c_hainStep) gives c_hainRun's next row, exactly; it is linear (a
+# sum of states steps to the sum of their steps), so the identity's
+# rows stepped give the propagator, 8 by 8 for 4 masses.
+# Run with "just run Systems chainstep".
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"ch:" u_se< "Check"
+ms := sy:c_hainRun (4, 5, 0.1, 0.8, 3)
+nx := '{ i -> 0.1 sy:c_hainStep i s_elect ms } m_ap 1 2 3 4
+(a, b) := (2 s_elect ms, 4 s_elect ms)
+eye := 8 8 r_eshape 1.0 c_at 8 r_eshape 0.0
+p := m_ix '{ i -> 0.1 sy:c_hainStep i s_elect eye } m_ap r_ange 8
+ch:r_eport ("the run's next rows, exactly" ch:t_est (1 d_rop ms) ch:i_s 4 8 r_eshape r_avel m_ix nx) ch:a_nd ("linear" ch:t_est (0.1 sy:c_hainStep a + b) ch:n_ear (0.1 sy:c_hainStep a) + 0.1 sy:c_hainStep b) ch:a_nd ("the propagator: 8 by 8" ch:t_est 8 8 ch:i_s s_hape p)

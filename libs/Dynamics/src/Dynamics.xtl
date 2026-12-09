@@ -1,0 +1,234 @@
+## Dynamics: the dynamics a predictor defines: its field, fixed points by Newton's method, and the eigenvalues of a general real matrix
+## Import it with an alias of your choice: "dy:" u_se< "Dynamics".
+## Put libs/Dynamics/src on XETAL_PATH ("just path"); the reference is libs/Dynamics/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A map is a function f from a state (a vector) to the next, applied
+## to every row of a matrix of states; its Jacobian a function j from a
+## state to the K by K matrix of derivatives (row i: output i). For a
+## trained predictor they are '{ z -> pred rt:p_redict z } and
+## '{ z -> pred rt:j_acobian z } (Ret); nothing here knows the predictor.
+"cl:" u_se< "Closure"
+
+## The shape, as text (a scalar's "(scalar)").
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+## The n by n identity, Floats.
+h:e_ye := { n -> (n c_at n) r_eshape 1.0 c_at n r_eshape 0.0 }
+
+## The matrix product.
+h:m_ul := { a b -> a '+ '* i_nner b }
+
+## The length of a vector.
+h:n_orm := { v -> s_qrt '+ r_/ r_avel v * v }
+
+## A representation's states as rows (the last axis kept).
+h:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+
+### Eigenvalues
+
+## The eigenvalues of a 2 by 2 matrix b as (re, im, re, im): a real
+## pair larger first, a complex pair with the positive imaginary part
+## first.
+h:t_wo := { b ->
+  (a, c) := (1 s_elect 1 s_elect b, 2 s_elect 1 s_elect b)
+  (u, d) := (1 s_elect 2 s_elect b, 2 s_elect 2 s_elect b)
+  p := 0.5 * a + d
+  q := 0.5 * a - d
+  disc := (q * q) + c * u
+  disc >= 0.0 ? (p + s_qrt disc) c_at 0.0 c_at (p - s_qrt disc) c_at 0.0
+  w := s_qrt n_eg disc
+  p c_at w c_at p c_at n_eg w
+}
+
+## One Householder reflection of a QR factorization, at column j of a:
+## (a with column j zeroed below its diagonal, q times the reflection,
+## j + 1). A column already 0 there is left.
+h:h_ouse := { (a, q, j) ->
+  n := t_ally a
+  x := (j s_elect_2 a) * f_loat (r_ange n) >= j
+  nx := h:n_orm x
+  nx < 1e-300 ? (a, q, j + 1)
+  x1 := j s_elect x
+  sg := 1.0 - 2.0 * f_loat x1 < 0.0
+  v := x a_mend (j, x1 + sg * nx)
+  f := 2.0 / '+ r_/ v * v
+  (a - f * v '* t_able v h:m_ul a, q - f * (q h:m_ul v) '* t_able v, j + 1)
+}
+
+## The orthogonal factor Q of m = Q R (Householder).
+h:q_r := { m ->
+  n := t_ally m
+  (_, q, _) := (n - 1) 'h:h_ouse p_ower (m, h:e_ye n, 1)
+  q
+}
+
+## The largest size of any item of a (0 for none).
+h:b_ig := { a -> 'm_ax r_/ 0.0 c_at r_avel a_bs a }
+
+## The QR iteration on the leading n by n block a, out the eigenvalues
+## found so far (re, im pairs, one flat vector), its the steps since the
+## last deflation, tol the size below which an item counts as 0. The
+## last row (but its diagonal) at most tol: its diagonal is an
+## eigenvalue and the block shrinks by 1; the last two rows (but their
+## 2 by 2 corner) at most tol: the corner's two, and it shrinks by 2.
+## Else one Francis double-shift step, done explicitly: the shifts are
+## the corner's eigenvalues (an exceptional pair at steps 10 and 20),
+## m = a^2 - s a + t I, a becomes Q' a Q for m's Q.
+h:e_ig := { (a, out, its, tol) ->
+  n := t_ally a
+  0 = n ? out
+  1 = n ? out c_at (1 s_elect 1 s_elect a) c_at 0.0
+  2 = n ? out c_at h:t_wo a
+  off1 := h:b_ig (n - 1) t_ake n s_elect a
+  off1 <= tol ? h:e_ig ((n - 1) t_ake_2 (n - 1) t_ake a, out c_at (n s_elect n s_elect a) c_at 0.0, 0, tol)
+  off2 := h:b_ig (n - 2) t_ake_2 -2 t_ake a
+  off2 <= tol ? h:e_ig ((n - 2) t_ake_2 (n - 2) t_ake a, out c_at h:t_wo -2 t_ake_2 -2 t_ake a, 0, tol)
+  its >= 60 ? "domain" []S_IGNAL "e_igenvalues: the QR iteration did not converge in 60 steps"
+  c := -2 t_ake_2 -2 t_ake a
+  ex := f_loat (its = 10) | its = 20
+  x := off1 + off2
+  s := (ex * 1.5 * x) + (1.0 - ex) * (1 s_elect 1 s_elect c) + 2 s_elect 2 s_elect c
+  t := (ex * x * x) + (1.0 - ex) * ((1 s_elect 1 s_elect c) * 2 s_elect 2 s_elect c) - (2 s_elect 1 s_elect c) * 1 s_elect 2 s_elect c
+  m := (a h:m_ul a) - (s * a) - t * h:e_ye n
+  q := h:q_r m
+  h:e_ig ((o_\ q) h:m_ul a h:m_ul q, out, its + 1, tol)
+}
+
+## e_igenvalues a: the eigenvalues of a real square matrix a (not
+## necessarily symmetric), one row each, (real part, imaginary part),
+## the largest in size first (then by real part, then imaginary part,
+## both descending, so a complex pair's positive part comes first). By
+## the QR iteration with Francis double shifts, done explicitly on the
+## whole matrix (no Hessenberg reduction, so O(n^3) a step: enough for
+## the sizes here), an item counted as 0 below 1e-13 times a's length.
+l:e_igenvalues := { a ->
+  (2 != t_ally s_hape a) | (f_irst s_hape a) != f_irst -1 t_ake s_hape a ? "shape-mismatch" []S_IGNAL "e_igenvalues takes a square matrix, got shape " c_at h:s_hown s_hape a
+  n := t_ally a
+  af := f_loat a
+  e := (n c_at 2) r_eshape h:e_ig (af, 0 t_ake 0.0, 0, 1e-13 * h:n_orm af)
+  e1 := (g_rade n_eg 1 s_elect_2 e) s_elect e
+  e2 := (g_rade n_eg 2 s_elect_2 e1) s_elect e1
+  (g_rade n_eg l:m_oduli e2) s_elect e2
+}
+
+## m_oduli e: the size of each eigenvalue of e (rows of re, im).
+l:m_oduli := { e -> s_qrt '+ r_/_2 e * e }
+
+## s_pectralRadius a: the largest size of a's eigenvalues.
+l:s_pectralRadius := { a -> f_irst l:m_oduli l:e_igenvalues a }
+
+## c_lassify e: a fixed point's kind from its Jacobian's eigenvalues e
+## (rows of re, im): (the kind, the number of sizes above 1). "attracting"
+## when every size is below 1 (nearby states move in), "repelling" when
+## every one is above 1, "saddle" otherwise (a size of exactly 1 counts
+## as neither below nor above, so all 1 is a saddle too).
+l:c_lassify := { e ->
+  m := l:m_oduli e
+  up := '+ r_/ m > 1.0
+  down := '+ r_/ m < 1.0
+  down = t_ally m ? ("attracting", up)
+  up = t_ally m ? ("repelling", up)
+  ("saddle", up)
+}
+
+### The field
+
+## f f_ield zs: the field of the map f at the states zs (rows, or any
+## rank with the last axis the state), v(z) = f(z) - z.
+l:f_ield := { f_ zs -> (f_ zs) - zs }
+
+## f a_long r: how the field agrees with the steps actually taken along
+## trajectories r ([N, T, K]): over every t < T, v(z_t) against
+## d_t = z_(t+1) - z_t. Gives (the mean cosine of the angle between
+## them, 0 for a row where either is 0; the length ratio, the root of
+## sum |v|^2 over sum |d|^2).
+l:a_long := { f_ r ->
+  z := h:r_ows -1 d_rop_2 r
+  d := (h:r_ows 1 d_rop_2 r) - z
+  v := 'f_ l:f_ield z
+  nv := s_qrt '+ r_/_2 v * v
+  nd := s_qrt '+ r_/_2 d * d
+  ok := (nv > 0.0) & nd > 0.0
+  cs := (f_loat ok) * ('+ r_/_2 v * d) / (nv * nd) + f_loat n_ot ok
+  (('+ r_/ cs) / f_loat t_ally cs, s_qrt ('+ r_/ nv * nv) / '+ r_/ nd * nd)
+}
+
+### Fixed points
+
+## The step's length: z - a dz for a = 1, 1/2, 1/4 .. (at most 10
+## halvings), the first whose residual |f(z) - z| is below nr. Gives
+## (the new z, 1), or (z, 0) when none is.
+h:b_ack := { (f_, z, dz, nr) (a, n) ->
+  n > 10 ? (z, 0)
+  z1 := z - a * dz
+  (h:n_orm (f_ z1) - z1) < nr ? (z1, 1)
+  ('f_, z, dz, nr) h:b_ack (0.5 * a, n + 1)
+}
+
+## One Newton step on f(z) - z = 0 (state (z, residual, step, done)):
+## done when the residual's length is at most tol (1 + |z|); the step
+## shortened until the residual falls (h:b_ack); stopped as not
+## converged when no shortening makes it fall, or when |z| passes 1e8.
+h:n_ewton1 := { (f_, j_, tol) (z, res, k, done) ->
+  done != 0 ? (z, res, k, done)
+  r := (f_ z) - z
+  nr := h:n_orm r
+  nr <= tol * 1.0 + h:n_orm z ? (z, nr, k, 1)
+  (h:n_orm z) > 1e8 ? (z, nr, k, -1)
+  dz := r_avel ((j_ z) - h:e_ye t_ally z) cl:s_olve ((t_ally z) c_at 1) r_eshape r
+  (z1, ok) := ('f_, z, dz, nr) h:b_ack (1.0, 0)
+  0 = ok ? (z, nr, k, -1)
+  (z1, nr, k + 1, 0)
+}
+
+## (f, j, steps, tol) n_ewton z0: Newton's method for a fixed point of
+## the map f (Jacobian j) from z0: z becomes z - a (J(z) - I)^-1 (f(z) -
+## z), a the first of 1, 1/2, 1/4 .. (10 halvings at most) that lowers
+## |f(z) - z| (a start where none does is stuck, not converged), until
+## |f(z) - z| <= tol (1 + |z|), at most steps times. Gives (z,
+## |f(z) - z| there, the steps taken, 1 when it converged, else 0).
+l:n_ewton := { (f_, j_, steps, tol) z0 ->
+  (z, nr, k, done) := steps '{ s -> ('f_, 'j_, tol) h:n_ewton1 s } p_ower (f_loat z0, 0.0, 0, 0)
+  done = 0 ? h:f_inal ('f_, tol, z, k)
+  (z, nr, k, 1 = done)
+}
+
+## After the last step: whether it has converged now.
+h:f_inal := { (f_, tol, z, k) ->
+  nr := h:n_orm (f_ z) - z
+  (z, nr, k, nr <= tol * 1.0 + h:n_orm z)
+}
+
+## One start of f_ixedPoints: Newton from row i, the result merged into
+## the points so far (rows of z, and how many starts reached each).
+h:m_erge := { (cfg, merge, starts) (pts, counts, conv, i) ->
+  (z, _, _, ok) := cfg l:n_ewton i s_elect starts
+  0 = ok ? (pts, counts, conv, i + 1)
+  0 = t_ally counts ? ((1 c_at t_ally z) r_eshape z, 1, conv + 1, i + 1)
+  ds := s_qrt '+ r_/_2 (pts - ((t_ally pts) c_at t_ally z) r_eshape z) * pts - ((t_ally pts) c_at t_ally z) r_eshape z
+  near := w_here ds <= merge * 1.0 + h:n_orm z
+  0 < t_ally near ? (pts, counts a_mend (f_irst near, 1 + (f_irst near) s_elect counts), conv + 1, i + 1)
+  (pts c_at (1 c_at t_ally z) r_eshape z, counts c_at 1, conv + 1, i + 1)
+}
+
+## (f, j, steps, tol, merge) f_ixedPoints starts: Newton's method from
+## every row of starts; the converged ends, each merged into the first
+## found within merge (1 + |z|) of it. Gives (the distinct fixed points,
+## rows in the order found; how many starts reached each; how many
+## starts converged).
+l:f_ixedPoints := { (f_, j_, steps, tol, merge) starts ->
+  s := f_loat starts
+  k := f_irst -1 t_ake s_hape s
+  (pts, counts, conv, _) := (t_ally s) '{ st -> (('f_, 'j_, steps, tol), merge, s) h:m_erge st } p_ower ((0 c_at k) r_eshape 0.0, 0 t_ake 0, 0, 1)
+  (pts, counts, conv)
+}
+
+### Sampling
+
+## (n, s) s_ample: s indices spaced evenly over 1 to n (1 + floor(i n /
+## s) for i from 0), or all of 1 to n when n <= s.
+l:s_ample := { (n, s) ->
+  n <= s ? r_ange n
+  1 + (n * (r_ange s) - 1) d_iv s
+}

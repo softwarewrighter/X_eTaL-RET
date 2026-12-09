@@ -235,6 +235,19 @@ h:p_redBack := { ((w1, b1, g1, c1, w2, b2, g2, c2, w3, b3), z, (r, s, n1, xh1, s
   (dz, (dw1, db1, dg1, dc1, dw2, db2, dg2, dc2, dw3, db3))
 }
 
+## pred j_acobian z: the predictor's Jacobian at the macrostate z (a
+## vector of K values), K by K: row i holds the derivatives of output i
+## with respect to each input, by the hand-derived backward pass (the
+## state repeated K times, each row's output gradient one row of the
+## identity).
+l:j_acobian := { pred z ->
+  k := t_ally z
+  zs := (k c_at k) r_eshape f_loat z
+  (_, r, s, n1, xh1, s1, n2, xh2, s2) := pred h:p_redForward zs
+  (dz, _) := h:p_redBack (pred, zs, (r, s, n1, xh1, s1, n2, xh2, s2), (k c_at k) r_eshape 1.0 c_at k r_eshape 0.0)
+  dz
+}
+
 ## The predictor's half of the loss and its gradients, from the
 ## student's macrostates z ([n t, k] rows) and the teacher's targets y
 ## ([n (t - 1), k] rows): (loss, dz for every row of z, the predictor's

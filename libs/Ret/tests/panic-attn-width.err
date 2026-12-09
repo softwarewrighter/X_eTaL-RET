@@ -1,7 +1,7 @@
 error[domain]: a head's width must be even for the rotary embedding, got 3
-   --> ../src/Ret.xtl:682:35
+   --> ../src/Ret.xtl:695:35
     |
-682 |   1 = (f_loor d / heads) m_od 2 ? "domain" []S_IGNAL "a head's width must be even for the rotary embedding, got " c_at f_ormat f_loor d / heads
+695 |   1 = (f_loor d / heads) m_od 2 ? "domain" []S_IGNAL "a head's width must be even for the rotary embedding, got " c_at f_ormat f_loor d / heads
     |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-attn-width.xtl:4:1
     |

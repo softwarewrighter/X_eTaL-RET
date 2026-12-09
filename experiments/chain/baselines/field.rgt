@@ -1,0 +1,3 @@
+command = "../../../scripts/xt run ../field.xtl"
+timeout = 1200
+exit_code = 0

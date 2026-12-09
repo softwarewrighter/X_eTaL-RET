@@ -24,6 +24,7 @@ use anyhow::{Result, anyhow, bail};
 use candle_core::{DType, Device, Tensor, Var};
 use ret_trace::Array;
 
+use crate::dynamics::{Geometry, GeometrySettings, chain_propagator, geometry};
 use crate::forward::{encode, linear, predict};
 use crate::optim::AdamW;
 use crate::params::Params;
@@ -249,7 +250,7 @@ pub fn total_variance(x: &[f64], k: usize) -> f64 {
 
 /// `a cl:s_olve b`: `x` with `a x = b` (`a` is `n` by `n`, `b` `n` by
 /// `m`), Gauss-Jordan elimination with partial pivoting.
-fn solve(a: &[f64], b: &[f64], n: usize, m: usize) -> Result<Vec<f64>> {
+pub(crate) fn solve(a: &[f64], b: &[f64], n: usize, m: usize) -> Result<Vec<f64>> {
     let w = n + m;
     let mut g: Vec<f64> = (0..n)
         .flat_map(|i| {
@@ -663,20 +664,30 @@ pub fn evaluate(
     dev: &Device,
     dtype: DType,
 ) -> Result<Vec<f64>> {
-    Ok(evaluate_with_curve(c, r, targets, split, 0, dev, dtype)?.0)
+    Ok(evaluate_with_curve(c, r, targets, split, Extras::default(), dev, dtype)?.0)
 }
 
-/// [`evaluate`], and when `horizons` is above 0 the same predictor's
-/// [`curve`] to that horizon on the test trajectories.
+/// What [`evaluate_with_curve`] adds to the scores.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Extras<'a> {
+    /// The longest horizon of the predictor's [`Curve`] (0: none).
+    pub horizons: usize,
+    /// The predictor's [`Geometry`], when given its settings, with a
+    /// known propagator to hold its Jacobian against.
+    pub geometry: Option<(&'a GeometrySettings, Option<&'a [f64]>)>,
+}
+
+/// [`evaluate`], and what `extras` asks of the same predictor on the
+/// test trajectories: its [`curve`] and its [`Geometry`].
 pub fn evaluate_with_curve(
     c: &Closure,
     r: &Stack,
     targets: &[(String, Stack)],
     split: &(Vec<usize>, Vec<usize>, Vec<usize>),
-    horizons: usize,
+    extras: Extras,
     dev: &Device,
     dtype: DType,
-) -> Result<(Vec<f64>, Option<Curve>)> {
+) -> Result<(Vec<f64>, Option<Curve>, Option<Geometry>)> {
     let (tr, va, te) = split;
     let (rtr, rte) = (r.select(tr), r.select(te));
     let (p, _, _) = fit(c, &rtr, &r.select(va), dev, dtype)?;
@@ -691,12 +702,16 @@ pub fn evaluate_with_curve(
     }
     s.push(effective_rank(&covariance(&rtr.data, r.k), r.k)?);
     s.push(total_variance(&rtr.data, r.k));
-    let c = if horizons > 0 {
-        Some(curve(&p, &rte, horizons, dev, dtype)?)
+    let c = if extras.horizons > 0 {
+        Some(curve(&p, &rte, extras.horizons, dev, dtype)?)
     } else {
         None
     };
-    Ok((s, c))
+    let g = match extras.geometry {
+        Some((gs, m)) => Some(geometry(&p, &rte, &rtr, gs, m, dev, dtype)?),
+        None => None,
+    };
+    Ok((s, c, g))
 }
 
 // ------------------------------------------------------------------ run
@@ -726,6 +741,11 @@ pub struct Settings {
     pub reference: Reference,
     /// The longest horizon of each representation's [`Curve`] (0: none).
     pub horizons: usize,
+    /// Each representation's predictor's [`Geometry`], when asked.
+    pub geometry: Option<GeometrySettings>,
+    /// A chain's masses and step, whose known propagator the raw states'
+    /// Jacobian is held against.
+    pub propagator: Option<(usize, f64)>,
 }
 
 impl Settings {
@@ -761,6 +781,8 @@ impl Settings {
             },
             reference: Reference::Squares,
             horizons: 0,
+            geometry: None,
+            propagator: None,
         }
     }
 
@@ -785,6 +807,8 @@ pub struct Row {
     pub scores: Vec<f64>,
     /// Its predictor's long rollout, when [`Settings::horizons`] asks.
     pub curve: Option<Curve>,
+    /// Its predictor's dynamics, when [`Settings::geometry`] asks.
+    pub geometry: Option<Geometry>,
     /// Seconds to make and score it.
     pub seconds: f64,
 }
@@ -834,13 +858,26 @@ pub fn run(
     let tr = &split.0;
     let k = s.k;
     let mut rows = Vec::new();
+    let m = s
+        .propagator
+        .map(|(masses, dt)| chain_propagator(masses, dt));
     let mut score = |name: String, r: &Stack, started: Instant| -> Result<()> {
-        let (scores, curve) =
-            evaluate_with_curve(&s.closure, r, targets, &split, s.horizons, dev, dtype)?;
+        let known = if name.starts_with("raw states") {
+            m.as_deref()
+        } else {
+            None
+        };
+        let extras = Extras {
+            horizons: s.horizons,
+            geometry: s.geometry.as_ref().map(|g| (g, known)),
+        };
+        let (scores, curve, geometry) =
+            evaluate_with_curve(&s.closure, r, targets, &split, extras, dev, dtype)?;
         rows.push(Row {
             name,
             scores,
             curve,
+            geometry,
             seconds: started.elapsed().as_secs_f64(),
         });
         Ok(())

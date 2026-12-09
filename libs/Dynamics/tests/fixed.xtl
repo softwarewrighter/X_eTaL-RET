@@ -1,0 +1,45 @@
+#!/usr/bin/env xetal
+# Dynamics: the field, Newton's method and the classification, on maps
+# whose answers are known by hand. An affine map z -> A z + b (Newton
+# exact in one step: z* = (I - A)^-1 b = (0.3, -1.1) / 0.37); a map of
+# the line with the cube root of 2 as its fixed point; a map of the
+# plane, (x + 0.5 (x - x^3), 0.5 y), with fixed points at x = -1, 0 and
+# 1 (y 0): the outer two attracting (eigenvalues 0 and 0.5), the middle
+# a saddle (1.5 and 0.5); a map with no fixed point (z + 1 + z^2),
+# where Newton's method gets stuck (no shorter step lowers the
+# residual) and does not converge. The field along a ramp it follows
+# exactly (cosine 1, ratio 1) and along one it does not move (cosine
+# 0, ratio 0). The sampling of starts. Run with "just run Dynamics fixed".
+"dy:" u_se< "Dynamics"
+"ch:" u_se< "Check"
+a := 2 2 r_eshape 0.5 0.2 -0.1 0.3
+u:a_ff := { z -> (a '+ '* i_nner z) + 1.0 -2.0 }
+u:a_ffJ := { z -> a }
+(za, ra, ka, oka) := ('u:a_ff, 'u:a_ffJ, 20, 1e-12) dy:n_ewton 5.0 5.0
+u:c_ube := { z -> z - 0.1 * (z * z * z) - 2.0 }
+u:c_ubeJ := { z -> 1 1 r_eshape 1.0 - 0.3 * f_irst z * z }
+(zc, _, _, okc) := ('u:c_ube, 'u:c_ubeJ, 30, 1e-12) dy:n_ewton 1 r_eshape 1.0
+u:p_lane := { z ->
+  x := f_irst z
+  (x + 0.5 * x - x * x * x) c_at 0.5 * 2 s_elect z
+}
+u:p_laneJ := { z -> 2 2 r_eshape (1.0 + 0.5 * 1.0 - 3.0 * (f_irst z) * f_irst z) c_at 0.0 0.0 0.5 }
+starts := 7 2 r_eshape -2.0 1.0 -1.2 -0.5 -0.4 0.3 0.05 2.0 0.6 -1.0 1.3 0.2 2.0 -2.0
+(pts, counts, conv) := ('u:p_lane, 'u:p_laneJ, 50, 1e-12, 1e-6) dy:f_ixedPoints starts
+xs := 1 s_elect_2 pts
+(kind0, up0) := dy:c_lassify dy:e_igenvalues u:p_laneJ 0.0 0.0
+(kind1, up1) := dy:c_lassify dy:e_igenvalues u:p_laneJ 1.0 0.0
+(kr, ur) := dy:c_lassify 2 2 r_eshape 1.5 0.0 -2.0 0.0
+u:n_one := { z -> z + 1.0 + z * z }
+u:n_oneJ := { z -> 1 1 r_eshape 1.0 + 2.0 * f_irst z }
+(_, _, kn, okn) := ('u:n_one, 'u:n_oneJ, 40, 1e-12) dy:n_ewton 1 r_eshape 0.5
+u:s_tep := { z -> z + 0.5 }
+ramp3 := 2 4 3 r_eshape '{ i -> 0.5 * f_loat i } e_ach 24 r_eshape 1 1 1 2 2 2 3 3 3 4 4 4
+u:s_tay := { z -> z }
+(c1, q1) := 'u:s_tep dy:a_long ramp3
+(c0, q0) := 'u:s_tay dy:a_long ramp3
+ch:r_eport ("affine: the fixed point" ch:t_est ((0.3 c_at -1.1) / 0.37) ch:n_ear za) ch:a_nd ("affine: converged" ch:t_est 1 ch:i_s oka) ch:a_nd ("affine: one step, then the check" ch:t_est 1 ch:i_s ka) ch:a_nd ("the cube root of 2" ch:t_est (1 r_eshape e_xp (l_og 2.0) / 3.0) ch:n_ear zc) ch:a_nd ("the cube root: converged" ch:t_est 1 ch:i_s okc)
+ch:r_eport ("the plane: three distinct fixed points" ch:t_est 3 ch:i_s t_ally pts) ch:a_nd ("at x = -1, 0 and 1 (within 1e-9)" ch:t_est ch:t_rue 1e-9 > a_bs (s_ort xs) - -1.0 0.0 1.0) ch:a_nd ("y = 0 at each" ch:t_est 0.0 0.0 0.0 ch:n_ear 2 s_elect_2 pts) ch:a_nd ("every start converged" ch:t_est 7 ch:i_s conv) ch:a_nd ("the counts add up" ch:t_est 7 ch:i_s '+ r_/ counts) ch:a_nd ("x = 0: a saddle" ch:t_est "saddle" ch:i_s kind0) ch:a_nd ("x = 0: one size above 1" ch:t_est 1 ch:i_s up0) ch:a_nd ("x = 1: attracting" ch:t_est "attracting" ch:i_s kind1) ch:a_nd ("x = 1: none above 1" ch:t_est 0 ch:i_s up1) ch:a_nd ("all above 1: repelling" ch:t_est "repelling" ch:i_s kr) ch:a_nd ("all above 1: two" ch:t_est 2 ch:i_s ur)
+ch:r_eport ("no fixed point: not converged" ch:t_est 0 ch:i_s okn) ch:a_nd ("no fixed point: stuck before the 40 steps (no shorter step lowers the residual)" ch:t_est ch:t_rue kn < 40)
+ch:r_eport ("the field: f(z) - z" ch:t_est (2 2 r_eshape 0.5) ch:n_ear 'u:s_tep dy:f_ield 2 2 r_eshape 1.0 2.0 3.0 4.0) ch:a_nd ("along a ramp it follows: cosine 1, ratio 1" ch:t_est 1.0 1.0 ch:n_ear c1 c_at q1) ch:a_nd ("a map that stays: cosine 0, ratio 0" ch:t_est 0.0 0.0 ch:n_ear c0 c_at q0)
+ch:r_eport ("10 starts of 4: all" ch:t_est 1 2 3 4 ch:i_s dy:s_ample (4, 10)) ch:a_nd ("3 of 10" ch:t_est 1 4 7 ch:i_s dy:s_ample (10, 3)) ch:a_nd ("4 of 10" ch:t_est 1 3 6 8 ch:i_s dy:s_ample (10, 4))

@@ -1,0 +1,97 @@
+#!/usr/bin/env xetal
+# Experiment: the dynamics each representation's predictor defines.
+# Each representation of experiments/chain/main.xtl (the same data, split
+# and settings) gets the same fresh predictor (width 16, 200 steps,
+# stopped on validation), a map F of the representation's space. On
+# 24 test states spread evenly over the test trajectories: the
+# spectral radius of F's Jacobian (its largest eigenvalue's size: above
+# 1, nearby states move apart in one step), its smallest, median and
+# largest, and the fraction above 1. Along every test trajectory: the
+# field v(z) = F(z) - z against the step taken (the mean cosine, the
+# length ratio). From the same 24 states: Newton's method for fixed
+# points F(z) = z (50 steps, each shortened by halving until |F(z) - z|
+# falls, a start where none does being stuck; converged at |F(z) - z|
+# <= 1e-10 (1 + |z|); points within 1e-6 (1 + |z|) merged): how many
+# starts converged, how many
+# distinct points, how many attracting, saddles and repelling, and the
+# nearest one's distance to the training states over their radius (the
+# root mean square distance from their mean; -1: none). The chain is
+# linear, so its true one-step map is a matrix M (the propagator: the
+# identity's rows stepped by Systems' c_hainStep), whose eigenvalues all
+# have size 1 (leapfrog keeps energy); the raw states' Jacobian is
+# compared with it at the same 24 states (|J - M| / |M|, Frobenius:
+# median and largest), a check of the predictor itself.
+# Run with "just experiment chain field".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+"dy:" u_se< "Dynamics"
+### Data
+amps := 0.3 + 1.2 * 20 sy:u_niform 600
+hs := sy:c_hainBatch (4, 40, 0.1, amps, 2000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+"trajectories " c_at (f_ormat s_hape hs) c_at "; train " c_at (f_ormat tr) c_at "; validation " c_at (f_ormat va) c_at "; test " c_at f_ormat te
+### Representations
+((enc, pred), _, log) := (((8, 4, 16) rt:i_nit 1), (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain tr s_elect hs
+"RET training loss, first and last: " c_at f_ormat 1 150 s_elect 1 s_elect_2 log
+ret := enc rt:m_acrostates hs
+pca := (4 bl:p_ca tr s_elect hs) bl:p_roject hs
+rnd := ((8, 4) bl:r_andomProjection 5) bl:a_pply hs
+sm := 4 bl:s_mooth hs
+avg := (4 bl:p_ca tr s_elect sm) bl:p_roject sm
+((we, be), _) := (4, 300, 0.02, 1) bl:a_utoencoder tr s_elect hs
+ae := rt:l_inear (hs, we, be)
+mask := r_avel (r_ange 8) '<= t_able r_ange 8
+quad := 1 '{ v -> mask r_eplicate r_avel v '* t_able v } r_ank hs
+### The dynamics
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+u:m_edian := { v ->
+  s := s_ort v
+  n := t_ally s
+  0.5 * ((1 + (n - 1) d_iv 2) s_elect s) + (1 + n d_iv 2) s_elect s
+}
+u:n_earest := { (pts, xs) ->
+  0 = t_ally pts ? -1.0
+  c := ('+ r_/_1 xs) / f_loat t_ally xs
+  rad := s_qrt ('+ r_/ r_avel (xs - (s_hape xs) r_eshape c) * xs - (s_hape xs) r_eshape c) / f_loat t_ally xs
+  ds := '{ i -> s_qrt 'm_in r_/ '+ r_/_2 (xs - (s_hape xs) r_eshape i s_elect pts) * xs - (s_hape xs) r_eshape i s_elect pts } e_ach r_ange t_ally pts
+  ('m_in r_/ ds) / rad
+}
+u:k_ind := { (k, _) -> (k m_atch "attracting") + (2 * k m_atch "saddle") + 3 * k m_atch "repelling" }
+u:d_ynamics := { (name, r) ->
+  (p, _, _) := (16, 200, 0.01, 20, 1) cl:f_it (tr s_elect r, va s_elect r)
+  f_ := { z -> p rt:p_redict z }
+  j_ := { z -> p rt:j_acobian z }
+  rte := te s_elect r
+  rows := u:r_ows rte
+  st := (dy:s_ample (t_ally rows, 24)) s_elect rows
+  rho := '{ i -> dy:s_pectralRadius j_ i s_elect st } e_ach r_ange t_ally st
+  (cs, ratio) := 'f_ dy:a_long rte
+  (pts, _, conv) := ('f_, 'j_, 50, 1e-10, 1e-6) dy:f_ixedPoints st
+  kinds := '{ i -> u:k_ind dy:c_lassify dy:e_igenvalues j_ i s_elect pts } e_ach r_ange t_ally pts
+  na := '+ r_/ kinds = 1
+  ns := '+ r_/ kinds = 2
+  nr := '+ r_/ kinds = 3
+  near := u:n_earest (pts, u:r_ows tr s_elect r)
+  name c_at (f_ormat u:r_ound ('m_in r_/ rho) c_at (u:m_edian rho) c_at ('m_ax r_/ rho) c_at (f_loat '+ r_/ rho > 1.0) / f_loat t_ally rho) c_at " | " c_at (f_ormat u:r_ound cs c_at ratio) c_at " | " c_at (f_ormat conv c_at (t_ally pts) c_at na c_at ns c_at nr) c_at " " c_at f_ormat u:r_ound near
+}
+"columns: spectral radius of F's Jacobian at 24 test states (smallest, median, largest; fraction above 1) | the field against the steps taken (mean cosine, length ratio) | fixed points from the 24 states (converged, distinct, attracting, saddles, repelling) and the nearest's distance to the training states over their radius (-1: none)"
+u:d_ynamics ("RET (K 4)              ", ret)
+u:d_ynamics ("PCA (4)                ", pca)
+u:d_ynamics ("random projection (4)  ", rnd)
+u:d_ynamics ("average 4, PCA (4)     ", avg)
+u:d_ynamics ("linear autoencoder (4) ", ae)
+u:d_ynamics ("raw states (8)         ", hs)
+u:d_ynamics ("pairwise products (36) ", quad)
+### The check: the raw states' Jacobian against the propagator
+eye := 8 8 r_eshape 1.0 c_at 8 r_eshape 0.0
+m := o_\ m_ix '{ i -> 0.1 sy:c_hainStep i s_elect eye } m_ap r_ange 8
+(praw, _, _) := (16, 200, 0.01, 20, 1) cl:f_it (tr s_elect hs, va s_elect hs)
+rows := u:r_ows te s_elect hs
+st := (dy:s_ample (t_ally rows, 24)) s_elect rows
+nm := s_qrt '+ r_/ r_avel m * m
+gap := '{ i -> (s_qrt '+ r_/ r_avel ((praw rt:j_acobian i s_elect st) - m) * (praw rt:j_acobian i s_elect st) - m) / nm } e_ach r_ange 24
+"the propagator's eigenvalue sizes: " c_at f_ormat u:r_ound dy:m_oduli dy:e_igenvalues m
+"the raw states' Jacobian against it (median, largest): " c_at f_ormat u:r_ound (u:m_edian gap) c_at 'm_ax r_/ gap

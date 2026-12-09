@@ -18,9 +18,10 @@ use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device, Tensor};
 use ret_model::Params;
 use ret_model::boundary::{medians, unit_rows, unit_rows_about};
+use ret_model::dynamics::{self, GeometrySettings};
 use ret_model::forward::encode;
 use ret_model::rollout::{Horizons, rollout, row_errors, score, spread};
-use ret_model::systems::first_below;
+use ret_model::systems::{self, Stack, first_below};
 use ret_trace::native;
 use ret_trace::stream::Reader;
 use ret_views::Basis;
@@ -44,6 +45,10 @@ pub struct Args<'a> {
     pub out: Option<&'a Path>,
     /// Leave out each story's details (errors, paths, rollouts).
     pub summary: bool,
+    /// The dynamics at this many states (0: not).
+    pub geometry: usize,
+    /// And the stories in their principal plane.
+    pub plane: bool,
 }
 
 /// A checkpoint file's parameters, checked to be the `dir` it should be.
@@ -257,6 +262,10 @@ pub fn run(a: Args) -> Result<()> {
         "stories": out_stories,
     });
     let mut res = res;
+    if a.geometry > 0 {
+        let z: Vec<Vec<f64>> = zs.iter().map(host).collect::<Result<_>>()?;
+        res["geometry"] = dynamics_of(&m, &z, a.geometry, a.plane)?;
+    }
     if a.summary
         && let Some(o) = res.as_object_mut()
     {
@@ -274,4 +283,67 @@ pub fn run(a: Args) -> Result<()> {
         None => print!("{text}"),
     }
     Ok(())
+}
+
+fn host(t: &Tensor) -> Result<Vec<f64>> {
+    Ok(t.to_device(&Device::Cpu)?
+        .to_dtype(DType::F64)?
+        .flatten_all()?
+        .to_vec1()?)
+}
+
+/// The dynamics the predictor defines on the stories' macrostates `z`
+/// (each a story's rows), in f64 on the CPU: ret_model::dynamics with
+/// the experiments' Newton settings, distances to the stories' own
+/// states; with `plane`, every state, its field and the fixed points in
+/// the stories' first two principal components.
+fn dynamics_of(m: &Params, z: &[Vec<f64>], states: usize, plane: bool) -> Result<Value> {
+    let cpu = Device::Cpu;
+    let p = m.with(
+        m.tensors
+            .iter()
+            .map(|t| Ok(t.to_device(&cpu)?.to_dtype(DType::F64)?))
+            .collect::<Result<Vec<_>>>()?,
+    );
+    let k = m.get("predictor.net.4.bias")?.dim(0)?;
+    let stacks: Vec<Stack> = z
+        .iter()
+        .map(|r| Stack::new(1, r.len() / k, k, r.clone()))
+        .collect::<Result<_>>()?;
+    let data: Vec<f64> = z.iter().flatten().copied().collect();
+    let s = GeometrySettings::experiments(states);
+    let g = dynamics::geometry_of(&p, &stacks, &data, &s, None, &cpu, DType::F64)?;
+    let mut v = crate::systems::geometry_json(&g);
+    v["settings"] = json!(format!("{s:?}"));
+    v["distance_to"] = json!(
+        "the stories' own macrostates (their radius: the root mean square distance from their mean)"
+    );
+    if plane {
+        let all = Stack::new(1, data.len() / k, k, data.clone())?;
+        let (mean, comps) = systems::pca(2, &all)?;
+        let place = |rows: &[f64]| -> Result<Vec<[f64; 2]>> {
+            let q = systems::project(
+                &mean,
+                &comps,
+                &Stack::new(1, rows.len() / k, k, rows.to_vec())?,
+            );
+            Ok(q.data
+                .chunks(2)
+                .map(|c| [round(&[c[0]])[0], round(&[c[1]])[0]])
+                .collect())
+        };
+        let mut stories = Vec::new();
+        for r in z {
+            let f = dynamics::apply(&p, r, k, &cpu, DType::F64)?;
+            stories.push(json!({"states": place(r)?, "next": place(&f)?}));
+        }
+        let pts: Vec<f64> = g.points.iter().flat_map(|q| q.z.iter().copied()).collect();
+        let fixed = if pts.is_empty() { vec![] } else { place(&pts)? };
+        v["plane"] = json!({
+            "what": "each story's states and the predictor's next state from each (z + v(z)), and the fixed points, projected on the first two principal components of every state here",
+            "stories": stories,
+            "fixed_points": fixed,
+        });
+    }
+    Ok(v)
 }

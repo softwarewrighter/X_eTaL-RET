@@ -1,0 +1,12 @@
+trajectories 20 40 8; train 3 4 5 8 9 10 11 12 13 16 17 19; validation 1 7 14 18; test 2 6 15 20
+RET training loss, first and last: 1.1074894523653855 0.021579017873582167
+columns: spectral radius of F's Jacobian at 24 test states (smallest, median, largest; fraction above 1) | the field against the steps taken (mean cosine, length ratio) | fixed points from the 24 states (converged, distinct, attracting, saddles, repelling) and the nearest's distance to the training states over their radius (-1: none)
+RET (K 4)              0.899 1.054 1.275 0.875 | 0.206 0.847 | 6 1 0 1 0 0.081
+PCA (4)                0.992 1.086 1.321 0.958 | 0.34 1.239 | 17 7 1 4 2 0.07
+random projection (4)  0.988 1.169 1.24 0.958 | 0.26 1.345 | 15 9 1 6 2 0.128
+average 4, PCA (4)     0.926 1.058 1.169 0.917 | 0.363 1.424 | 9 2 0 0 2 0.124
+linear autoencoder (4) 0.906 1.132 1.271 0.917 | 0.365 0.857 | 13 3 0 2 1 0.205
+raw states (8)         0.898 1.143 1.291 0.875 | 0.657 1.632 | 15 3 0 2 1 0.238
+pairwise products (36) 0.822 2.265 2.986 0.958 | 0.151 4.058 | 6 5 1 4 0 0.121
+the propagator's eigenvalue sizes: 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+the raw states' Jacobian against it (median, largest): 0.242 0.394

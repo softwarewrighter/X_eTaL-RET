@@ -1,0 +1,2 @@
+command = "../../../scripts/xt type ../src/Dynamics.xtl"
+exit_code = 0

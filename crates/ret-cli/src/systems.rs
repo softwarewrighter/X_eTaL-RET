@@ -9,6 +9,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device};
+use ret_model::dynamics::{self, GeometrySettings};
 use ret_model::systems::{self, Reference, Settings, Stack};
 use ret_trace::Trace;
 use serde_json::json;
@@ -22,6 +23,7 @@ pub struct Options<'a> {
     pub reference: Option<&'a str>,
     pub train_steps: Option<usize>,
     pub horizons: usize,
+    pub geometry: usize,
     pub device: &'a str,
     pub out: Option<PathBuf>,
 }
@@ -48,6 +50,12 @@ fn settings(o: &Options) -> Result<Settings> {
         s.train.steps = n;
     }
     s.horizons = o.horizons;
+    if o.geometry > 0 {
+        s.geometry = Some(GeometrySettings::experiments(o.geometry));
+        if o.preset == "chain" {
+            s.propagator = Some((4, 0.1));
+        }
+    }
     Ok(s)
 }
 
@@ -135,6 +143,9 @@ pub fn run(o: &Options) -> Result<()> {
             }
         }
     }
+    if let Some(g) = &s.geometry {
+        print_geometry(&r.rows, g.states, s.propagator)?;
+    }
     let seconds = started.elapsed().as_secs_f64();
     eprintln!("{seconds:.2} s on {}", ret_backend::describe(&dev));
     if let Some(path) = &o.out {
@@ -148,6 +159,9 @@ pub fn run(o: &Options) -> Result<()> {
                     v["no_change"] = json!(c.no_change);
                     v["below_no_change"] = json!(c.below_no_change());
                     v["below_zero"] = json!(c.below_zero());
+                }
+                if let Some(g) = &row.geometry {
+                    v["geometry"] = geometry_json(g);
                 }
                 v
             })
@@ -167,4 +181,87 @@ pub fn run(o: &Options) -> Result<()> {
             .with_context(|| path.display().to_string())?;
     }
     Ok(())
+}
+
+fn rounded(v: &[f64]) -> String {
+    let s: Vec<String> = v
+        .iter()
+        .map(|x| format!("{:?}", systems::round3(*x)))
+        .collect();
+    s.join(" ")
+}
+
+/// The dynamics lines, as experiments/gas/field.xtl and
+/// experiments/chain/field.xtl print them.
+fn print_geometry(
+    rows: &[systems::Row],
+    states: usize,
+    propagator: Option<(usize, f64)>,
+) -> Result<()> {
+    println!(
+        "columns: spectral radius of F's Jacobian at {states} test states (smallest, median, largest; fraction above 1) | the field against the steps taken (mean cosine, length ratio) | fixed points from the {states} states (converged, distinct, attracting, saddles, repelling) and the nearest's distance to the training states over their radius (-1: none)"
+    );
+    for row in rows {
+        let Some(g) = &row.geometry else { continue };
+        let r = &g.radii;
+        let above = r.iter().filter(|x| **x > 1.0).count() as f64 / r.len() as f64;
+        let (na, ns, nr) = g.counts();
+        println!(
+            "{:<23}{} | {} | {} {} {} {} {} {:?}",
+            row.name,
+            rounded(&[
+                r.iter().copied().fold(f64::INFINITY, f64::min),
+                dynamics::median(r),
+                r.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+                above
+            ]),
+            rounded(&[g.cosine, g.ratio]),
+            g.converged,
+            g.points.len(),
+            na,
+            ns,
+            nr,
+            systems::round3(g.nearest())
+        );
+    }
+    if let Some((masses, dt)) = propagator {
+        let m = dynamics::chain_propagator(masses, dt);
+        let sizes: Vec<f64> = dynamics::eigenvalues(&m, 2 * masses)?
+            .into_iter()
+            .map(dynamics::modulus)
+            .collect();
+        println!("the propagator's eigenvalue sizes: {}", rounded(&sizes));
+        if let Some(gap) = rows
+            .iter()
+            .find(|r| r.name.starts_with("raw states"))
+            .and_then(|r| r.geometry.as_ref())
+            .and_then(|g| g.propagator_gap.as_ref())
+        {
+            let largest = gap.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            println!(
+                "the raw states' Jacobian against it (median, largest): {}",
+                rounded(&[dynamics::median(gap), largest])
+            );
+        }
+    }
+    Ok(())
+}
+
+/// A geometry as recorded: every number unrounded.
+pub fn geometry_json(g: &dynamics::Geometry) -> serde_json::Value {
+    json!({
+        "radii": g.radii,
+        "cosine": g.cosine,
+        "ratio": g.ratio,
+        "starts": g.starts,
+        "converged": g.converged,
+        "points": g.points.iter().map(|p| json!({
+            "z": p.z,
+            "count": p.count,
+            "eigenvalues": p.eigenvalues.iter().map(|e| [e.0, e.1]).collect::<Vec<_>>(),
+            "kind": p.kind.label(),
+            "distance": p.distance,
+        })).collect::<Vec<_>>(),
+        "propagator_gap": g.propagator_gap,
+    })
 }

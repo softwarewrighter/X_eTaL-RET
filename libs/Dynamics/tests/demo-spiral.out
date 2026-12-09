@@ -1,0 +1,9 @@
+fixed points found: 1
+1.0 -0.5000000000000002
+starts reaching each, and converged: 4, 4
+eigenvalues there (re, im):
+0.8289548946025966  0.35047650807778546
+0.8289548946025966 -0.35047650807778546
+sizes: 0.9000000000000001 0.9000000000000001
+kind: attracting, sizes above 1: 0
+along a trajectory of the map: mean cosine 1.0, length ratio 1.0

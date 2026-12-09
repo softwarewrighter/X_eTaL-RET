@@ -62,6 +62,7 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 | ------- | ----- | ---- |
 | [Baselines](libs/Baselines/docs/README.md) | `bl:` | the representations RET must beat: random projection, PCA, causal averaging, a linear autoencoder |
 | [Closure](libs/Closure/docs/README.md) | `cl:` | measuring a representation: closure as the paper measures it, rollout, variance, effective rank, collapse, splits by trajectory, probes |
+| [Dynamics](libs/Dynamics/docs/README.md) | `dy:` | the dynamics a predictor defines: its field, fixed points by Newton's method (damped) and their kinds, the eigenvalues of a general real matrix |
 | [Optim](libs/Optim/docs/README.md) | `op:` | optimization over a flat parameter vector: finite differences, SGD, AdamW, clipping, schedules, the teacher's momentum |
 | [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model (Tier A): the paper's encoder at depth 0 and an MLP encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their hand-derived gradients and training |
 | [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density), ideal or of colliding disks, a chain of oscillators (total and normal-mode energies) and a rotator, deterministic from a seed |
@@ -129,6 +130,7 @@ cargo run --release -p ret-cli -- trace to-browser work/traces/T site/data/trace
 just phases                # phases as the paper's code finds them: 64 clusters in 12 groups, fitted and assigned (docs/phases.md)
 just two-responses         # four responses to one question (written here) compared pair by pair, recorded in runs/two-responses/ (docs/experiments.md section 4)
 just long-rollouts         # closure over many steps: every horizon beside no change, simulated systems and Pythia's predictors, recorded in runs/long-rollouts/
+just vector-field          # the dynamics each predictor defines: Jacobians, field, fixed points, simulated systems and Pythia's predictors, recorded in runs/vector-field/
 just rollout               # the trained predictors rolled out on the planted stories, recorded in runs/rollout/ and drawn (docs/experiments.md section 3)
 ```
 

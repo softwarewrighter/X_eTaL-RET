@@ -1,0 +1,9 @@
+l:e_igenvalues : Num a => a -> Float
+l:m_oduli : Float -> Float
+l:s_pectralRadius : Num a => a -> Float
+l:c_lassify : Float -> (Char, Int)
+l:f_ield : Num a => (a -> a) -> a -> a
+l:a_long : (Float -> Float) -> Float -> (Float, Float)
+l:n_ewton : (Num a, Num b, Truthy c) => (Float -> Float, Float -> Float, Int, Float) -> a -> (Float, Float, b, c)
+l:f_ixedPoints : (Num a, Num b, Num c) => (Float -> Float, Float -> Float, Int, Float, Float) -> a -> (Float, b, c)
+l:s_ample : (Int, Int) -> Int

@@ -153,6 +153,13 @@ struct SystemsArgs {
     /// beside no change (experiments/gas/rollouts.xtl; 0: not).
     #[arg(long, default_value_t = 0)]
     horizons: usize,
+    /// Also the dynamics of each representation's predictor at this many
+    /// test states (experiments/gas/field.xtl; 0: not): its Jacobian's
+    /// spectral radius, its field along the test trajectories, fixed
+    /// points by Newton's method; with the chain preset, the raw states'
+    /// Jacobian against the chain's propagator.
+    #[arg(long, default_value_t = 0)]
+    geometry: usize,
     /// cpu (f64), metal or best (f32 on a GPU).
     #[arg(long, default_value = "cpu")]
     device: String,
@@ -197,6 +204,17 @@ struct RolloutArgs {
     /// Only the scores: leave out each story's errors, path and rollouts.
     #[arg(long)]
     summary: bool,
+    /// Also the dynamics the predictor defines (in f64 on the CPU), at
+    /// this many of the stories' states spread evenly (0: not): its
+    /// Jacobian's spectral radius there, its field along every story,
+    /// fixed points by Newton's method from the same states.
+    #[arg(long, default_value_t = 0)]
+    geometry: usize,
+    /// With --geometry, each story's states, their field and the fixed
+    /// points in the plane of the stories' first two principal
+    /// components (for the images).
+    #[arg(long)]
+    plane: bool,
 }
 
 #[derive(Subcommand)]
@@ -579,6 +597,8 @@ fn main() -> anyhow::Result<()> {
             device: &a.device,
             out: a.out.as_deref(),
             summary: a.summary,
+            geometry: a.geometry,
+            plane: a.plane,
         })?,
         Command::Compare { trace, phases, out } => {
             compare::run(&trace, phases.as_deref(), out.as_deref())?
@@ -592,6 +612,7 @@ fn main() -> anyhow::Result<()> {
             reference: a.reference.as_deref(),
             train_steps: a.train_steps,
             horizons: a.horizons,
+            geometry: a.geometry,
             device: &a.device,
             out: a.out,
         })?,

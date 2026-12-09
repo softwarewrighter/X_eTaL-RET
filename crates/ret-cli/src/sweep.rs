@@ -10,6 +10,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device};
+use ret_model::dynamics::{GeometrySettings, NewtonSettings};
 use ret_model::sweep::{self, Encoder, Plan, Record};
 use ret_model::systems::{Closure, Reference, Settings, Stack};
 use ret_model::train::Config;
@@ -77,6 +78,25 @@ enum EncoderSettings {
     Attention { heads: usize },
 }
 
+/// The dynamics of each chosen predictor (`ret_model::dynamics`): test
+/// states sampled, and Newton's steps, tolerance and merge distance.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GeometryFile {
+    states: usize,
+    newton_steps: usize,
+    tol: f64,
+    merge: f64,
+}
+
+/// A chain's masses and step: its known propagator, for the raw states.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PropagatorFile {
+    masses: usize,
+    dt: f64,
+}
+
 fn linear() -> Vec<EncoderSettings> {
     vec![EncoderSettings::Linear]
 }
@@ -108,6 +128,10 @@ struct File {
     encoders: Vec<EncoderSettings>,
     #[serde(default = "yes")]
     baselines: bool,
+    #[serde(default)]
+    geometry: Option<GeometryFile>,
+    #[serde(default)]
+    propagator: Option<PropagatorFile>,
 }
 
 fn plan(f: &File) -> Result<Plan> {
@@ -165,6 +189,15 @@ fn plan(f: &File) -> Result<Plan> {
             },
             reference,
             horizons: 0,
+            geometry: f.geometry.as_ref().map(|g| GeometrySettings {
+                states: g.states,
+                newton: NewtonSettings {
+                    steps: g.newton_steps,
+                    tol: g.tol,
+                    merge: g.merge,
+                },
+            }),
+            propagator: f.propagator.as_ref().map(|p| (p.masses, p.dt)),
         },
     })
 }
@@ -185,6 +218,7 @@ fn record(r: &Record) -> Value {
         "probes": r.probes.iter().map(|p| json!({"target": p.target, "ridge": p.ridge, "validation": p.validation, "test": p.test, "grid": p.grid.iter().map(|g| json!({"ridge": g.ridge, "validation": g.validation, "test": g.test})).collect::<Vec<_>>()})).collect::<Vec<_>>(),
         "collapse": {"min_variance": r.collapse.min_variance, "total_variance": r.collapse.total_variance, "effective_rank": r.collapse.effective_rank},
         "ret": r.ret.map(|x| json!({"first_loss": x.first_loss, "last_loss": x.last_loss, "constant_loss": x.constant_loss})),
+        "geometry": r.geometry.as_ref().map(crate::systems::geometry_json),
         "seconds": r.seconds,
     })
 }

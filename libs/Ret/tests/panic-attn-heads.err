@@ -1,7 +1,7 @@
 error[domain]: 4 heads do not divide a width of 6
-   --> ../src/Ret.xtl:681:23
+   --> ../src/Ret.xtl:694:23
     |
-681 |   0 != d m_od heads ? "domain" []S_IGNAL (f_ormat heads) c_at " heads do not divide a width of " c_at f_ormat d
+694 |   0 != d m_od heads ? "domain" []S_IGNAL (f_ormat heads) c_at " heads do not divide a width of " c_at f_ormat d
     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    ::: panic-attn-heads.xtl:4:1
     |
