@@ -77,8 +77,9 @@ def legend(fig, axes):
     seen = {}
     for h, lab in zip(handles, labels):
         seen.setdefault(lab, h)
-    fig.legend(seen.values(), seen.keys(), loc="lower center", ncol=min(len(seen), 4), frameon=False,
-               bbox_to_anchor=(0.5, -0.12))
+    fig.tight_layout()
+    fig.legend(seen.values(), seen.keys(), loc="upper center", ncol=min(len(seen), 4), frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
 
 
 def by_k(recs):
@@ -130,7 +131,7 @@ def returns(system):
                 if kind == "PCA":
                     data = (lags, rates(d, "data_returns"))
         if data:
-            ax.plot(*data, color=MUTED, lw=3, alpha=0.5, label="PCA's test trajectories")
+            ax.plot(*data, color=MUTED, lw=3, alpha=0.5, label="test trajectories (PCA's coordinates)")
         ax.set_xscale("log")
         ax.set_xticks([1, 2, 5, 10, 20], ["1", "2", "5", "10", "20"])
         ax.set_ylim(-0.03, 1.03)

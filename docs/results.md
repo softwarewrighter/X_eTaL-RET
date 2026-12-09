@@ -458,6 +458,7 @@ full tables and every revisited number beside its old value in
 | `ret rollout`, 12 stories, 16 horizons, one checkpoint (CPU) | about 2 s |
 | The long-rollouts experiment (`just long-rollouts`: 4 sweeps with every horizon, RET with the depth-0 and attention encoders and every baseline; CPU, f64) | 491 s (section 1's gas), 1,428 s (the chain, 100 by 40 by 8), 5,827 s and 5,504 s (the disks and their control) by the records; a depth-0 RET run 12 to 15 s, 54 to 98 s and 136 to 154 s, an attention run 19 to 21 s, 64 to 93 s and 272 to 350 s; 3 h 33 min for the last three in one run |
 | The vector-field experiment (`just vector-field`: 4 sweeps, RET with the depth-0 encoder and every baseline, each chosen predictor's Jacobians, field and fixed points at up to 200 test states; then the dynamics of Pythia's two checkpoints at 256 states of the planted and held-out stories; CPU, f64) | 370 s (section 1's gas), 861 s (the chain, 100 by 40 by 8), 3,319 s and 4,018 s (the disks and their control) by the records; a RET run with its dynamics 14 to 18 s, 56 to 61 s and 151 to 165 s; the four Pythia runs about 1,070 s together; 2 h 41 min in all |
+| The divergence experiment (`just divergence`: 4 sweeps, RET with the depth-0 encoder and every baseline, each chosen predictor's nearby rollouts from up to 200 test states at 5 horizons and its returns; then Pythia's two checkpoints from 256 states of the planted and held-out stories; CPU, f64) | 636 s (section 1's gas), 1,788 s (the chain, 100 by 40 by 8), 3,820 s and 3,753 s (the disks and their control) by the records; a RET run 20 to 38 s, 119 to 143 s and 136 to 343 s; the four Pythia runs about 16 minutes together; 3 h 2 min in all |
 | `ret rollout --horizons 64`, both checkpoints on the planted and 250 held-out stories (CPU) | 5 min 33 s for all four |
 | Systems' disk gas: 8 disks, 200 steps, native `xetal` | about 0.2 s; experiments/disks/relax.xtl (500 runs of 300 to 1,500 steps) about 66 s |
 | X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
@@ -555,6 +556,44 @@ same states. Details, every seed's values and the images in
 | Pythia-160M depth 0: median radius (fraction above 1), planted; held-out | 1.034 (0.82); 1.057 (0.91) |
 | Pythia-160M depth 0: field cosine; starts converged of 256; distinct (attracting); nearest's distance | 0.562 and 0.565; 208 and 207; 9 (5) and 10 (5); 0.98 and 0.78 |
 | Pythia-160M depth 0: the two attractors' share of the converged starts, planted; held-out | 177 of 208; 175 of 207 (the same two points from both sets) |
+| Collapsed runs | none |
+
+## 19. Nearby rollouts and returns (simulated and Pythia-160M)
+
+Source: `runs/divergence/*.json` (`just divergence`: `ret sweep
+experiments/divergence/gas-first.json`, `chain.json` and
+`collisions.json`, and `ret rollout --divergence 256` on both Pythia
+checkpoints; settings and reading rules committed before the run).
+For Tier A, `experiments/gas/baselines/divergence.out` and
+`experiments/chain/baselines/divergence.out`, equal line for line to
+`ret systems --divergence 24`. An exponent is the per-step growth of a
+small perturbation of a rollout (`ln(growth) / h`; above 0, nearby
+rollouts part). "Largest" is the Jacobians' product's largest growth
+over every direction. The returns are the fraction of states h steps
+apart within 0.1 of the radius, along the data and along the
+predictor's rollouts. Details, every seed's values and the images are
+in [experiments.md](experiments.md) section 11;
+`scripts/divergence_reading.py` prints every reading.
+
+| Measurement | Value |
+| ----------- | ----- |
+| The check: the chain's (100) raw states' median largest exponent at horizons 1, 2, 5, 10, 20 | 0.141 0.138 0.118 0.080 0.051 |
+| The check: the propagator's own, `ln sigma_max(M^h) / h`; the largest difference | 0.129 0.126 0.106 0.061 0.023; 0.028 (learned: within 0.05) |
+| Tier A (12 training trajectories): the chain's raw states' largest at horizons 1, 5, 20 | 0.229 0.192 0.09 (not learned) |
+| The perturbation's exponent against the tangent's at horizon 20, median gap, every representation | at most 0.0002 (the linear regime) |
+| RET's median perturbation exponent at horizon 20 against the baselines', 11 system and K cells | smaller at 8 (the disks and the control at every K, section 1's gas and the chain at K 4), not told apart at 3, never larger |
+| The same, RET's largest exponent | smaller at 7, not told apart at 4 |
+| Cells where RET's perturbation exponent at 20 is below 0 for every seed (nearby rollouts close) | 7 of 11 |
+| RET's returns gap against the best baseline's | farther at 7, closer at 2 (section 1's gas K 4, the control K 16), not told apart at 2 |
+| Rollout returns at lag 20 on the disks and the control at K 4, RET; the data's | 0.41 to 0.76; at most 0.07 |
+| Rollout returns at lag 20 on the disks at K 4 and 8, every representation; the data's | 0.07 to 0.70; at most 0.02 |
+| Pythia-160M depth 1: median perturbation exponent at horizons 1 and 20, planted; held-out | -0.472, 0.015; -0.427, 0.046 |
+| Pythia-160M depth 1: median largest exponent at horizons 1 and 20, planted; held-out | 0.499, 0.131; 0.558, 0.164 |
+| Pythia-160M depth 0: median perturbation exponent at horizons 1 and 20, planted; held-out | -0.549, -0.064; -0.518, -0.073 |
+| Pythia-160M depth 0: median largest exponent at horizons 1 and 20, planted; held-out | 0.216, 0.058; 0.247, 0.048 |
+| Pythia-160M: the stories' returns within 0.1 of the radius, every lag | 0 (0.001 at lag 1, held-out) |
+| Pythia-160M: rollout returns at lag 20, depth 1; depth 0 (planted, held-out) | 0.000, 0.060; 0.145, 0.745 |
+| Pythia-160M: median distance a step apart, stories against rollouts (units of the radius), depth 1; depth 0 | 0.23 to 0.30 against 0.03 to 0.06; 0.95 to 0.98 against 0.001 to 0.016 |
 | Collapsed runs | none |
 
 ## Not yet measured

@@ -1748,3 +1748,285 @@ The saddles of either checkpoint have one to twelve sizes above 1 of
   depended on the step cap); the eigenvalue method was changed twice
   after the settings were committed (above), each time on a matrix the
   run could not finish, before any record was read.
+
+## 11. Nearby rollouts and returns
+
+Section 10 measured a trained predictor F one step at a time. Here its
+orbits are followed. Two rollouts by F are started a small distance
+apart, and the distance is tracked. Its growth per step, as an
+exponent (`ln(growth) / h` after h steps: above 0, nearby rollouts
+part; below 0, they close), is a finite-time Lyapunov estimate. Three
+are measured at each horizon:
+
+- the perturbation's own;
+- the Jacobians' product along the rollout, applied to the same
+  direction (the perturbation made infinitely small);
+- that product's largest growth over every direction, the most any
+  perturbation could grow.
+
+Then the returns: the fraction of pairs of states h steps apart that
+lie within a distance of each other. They are measured along the test
+trajectories and along F's rollouts from their first states. A
+predictor that reproduces the system's recurrence has rollout returns
+like the data's. One whose rollouts settle has more; one whose
+rollouts wander off has fewer.
+
+### Setup (fixed before the first Tier B number was computed)
+
+All of it is in `experiments/divergence/` (`gas-first.json`,
+`chain.json`, `collisions.json` and its README's reading rules),
+`scripts/divergence.sh` and the reading script
+`scripts/divergence_reading.py`, committed (7579a4c) before the run.
+
+- **The method.** Dynamics' `d_iverge`, `o_rbit` and `r_ecurrence` in
+  Tier A (the Jacobians by Ret's hand-derived backward pass);
+  `ret_model::dynamics` in Tier B (the Jacobians of every start in one
+  backward pass, equal to one at a time to 1e-13).
+- **The perturbation.** Each start is perturbed by 1e-3 times the
+  training states' radius (the root mean square distance from their
+  mean). Its direction is `2 u - 1`, made unit length, for u the K
+  draws of Systems' `u_niform` with seed 1000 + i for the ith start.
+- **The returns.** Within 0.1 of the radius, at lags 1, 2, 5, 10 and
+  20 (1, 5 and 20 in Tier A). A distance is divided by the radius, so
+  representations of different scales compare.
+- **Tier A at a small size.** `experiments/gas/divergence.xtl` and
+  `experiments/chain/divergence.xtl`: section 1's data, split and
+  predictors, 24 test states, horizons 1, 5 and 20. On the chain, the
+  propagator's own largest exponents are printed beside them. `ret
+  systems --divergence 24` prints the same lines
+  (crates/ret-cli/tests/systems.rs). These ran as the parity fixtures
+  before the settings were committed.
+- **Tier B at the experiments' sizes.** Section 5's protocol,
+  unchanged, with RET's depth-0 encoder, every baseline, the raw states
+  and the reference, on the same systems as section 10. Each chosen
+  predictor runs from 200 test states (all 120 on section 1's gas) at
+  horizons 1, 2, 5, 10 and 20.
+- **The check.** The chain is linear, so a perturbation grows as the
+  powers of its propagator M do, from every state. Its true largest
+  exponent at horizon h is `ln sigma_max(M^h) / h`: 0.129, 0.126,
+  0.106, 0.061 and 0.023 at the five horizons. M's eigenvalues all
+  have size 1, but M is not orthogonal, so a perturbation first grows,
+  then turns. The raw states' predictor has learned the chain's growth
+  if its median largest exponent is within 0.05 of these at every
+  horizon.
+- **Pythia-160M.** `ret rollout --divergence 256` runs each
+  checkpoint's trained predictor (step 3,000 of the depth-1 run and of
+  the depth-0 ablation) in f64 on the CPU. It uses the checkpoint's own
+  macrostates of the twelve planted-scene stories and of 250 held-out
+  TinyStories stories. The same measures are taken from 256 states;
+  the radius is the stories' own; the rollouts start at each story's
+  first state and are as long as the story. There is no matched
+  baseline predictor; the stories' own returns are the reference.
+- **Reading rules.**
+  - The perturbation exponent and the largest exponent: RET's median
+    at horizon 20 is "smaller" only if all three seeds are below the
+    smallest baseline's, "larger" only if all three are above the
+    largest's.
+  - The returns: each representation's gap is the mean over the lags
+    of |rollout returns - data returns|. RET's is "closer" or
+    "farther" only if all three seeds lie on one side of the best
+    baseline's.
+  - Otherwise not told apart. Pythia is read without a verdict.
+
+### Results: Tier A at a small size
+
+From `experiments/gas/baselines/divergence.out` and
+`experiments/chain/baselines/divergence.out` (one RET run, 24 test
+states). The tangent's exponents equal the perturbation's to 0.002
+everywhere. The medians at horizons 1, 5 and 20:
+
+| Representation | Gas (K 8): perturbation | Largest | Rollout returns (data's: 0.888 0.58 0.0 for PCA) | Chain (K 4): perturbation | Largest |
+| - | - | - | - | - | - |
+| RET | -0.161 0.0 -0.017 | 0.373 0.233 0.054 | 0.724 0.07 0.0 | -0.304 -0.087 -0.038 | 0.11 0.063 0.044 |
+| PCA | 0.254 0.143 0.016 | 0.911 0.334 0.075 | 0.422 0.14 0.0 | 0.031 0.013 0.029 | 0.132 0.119 0.066 |
+| Random projection | -0.099 0.016 0.016 | 0.378 0.204 0.065 | 0.81 0.44 0.0 | 0.06 0.092 0.066 | 0.204 0.176 0.101 |
+| Average, then PCA | 0.174 0.121 0.025 | 0.739 0.334 0.111 | 0.802 0.29 0.0 | 0.016 0.012 0.01 | 0.123 0.105 0.038 |
+| Linear autoencoder | 0.122 0.098 -0.022 | 0.499 0.291 0.051 | 0.862 0.21 0.0 | -0.001 0.049 0.027 | 0.181 0.176 0.084 |
+| Raw states | -0.199 0.094 0.033 | 0.656 0.354 0.136 | 0.25 0.0 0.0 | 0.021 0.072 0.048 | 0.229 0.192 0.09 |
+| Squared states (gas) or pairwise products (chain) | 0.022 0.005 -0.007 | 0.829 0.335 0.09 | 0.664 0.25 0.0 | 0.091 0.278 0.063 | 1.234 0.614 0.175 |
+
+The chain's propagator: 0.129, 0.106 and 0.023. With 12 training
+trajectories the raw states' predictor gives 0.229, 0.192 and 0.09:
+not learned, as section 10 found its Jacobian.
+
+### Results: Tier B
+
+From `runs/divergence/gas-first.json`, `chain-100.json`, `disks.json`
+and `gas.json` (`just divergence`; CPU, f64).
+`scripts/divergence_reading.py` prints every reading, and `--markdown`
+these tables.
+
+**The check passes.** On the chain with 100 trajectories the raw
+states' predictor's median largest exponents are 0.141, 0.138, 0.118,
+0.080 and 0.051, against the propagator's 0.129, 0.126, 0.106, 0.061
+and 0.023. The largest difference is 0.028, within the 0.05 of the
+check. The predictor has the chain's fall from short horizons to long
+ones, a little high at each.
+
+**The perturbation stayed small.** At horizon 20 the median gap
+between the perturbation's exponent and the tangent's is at most
+0.0002 for every representation of every system. The finite
+perturbation measured the linearized growth.
+
+Medians at horizon 20, RET's three seeds and the baselines' range:
+
+| System, K | RET perturbation exponent | Baselines' | Reading | RET largest | Baselines' | Reading |
+| - | - | - | - | - | - | - |
+| Section 1's gas, K 4 | -0.041 -0.039 -0.071 | -0.016 to 0.003 | smaller | 0.004 0.007 -0.015 | 0.022 to 0.065 | smaller |
+| Section 1's gas, K 8 | 0.005 -0.015 0.006 | -0.044 to 0.025 | n.t.a. | 0.060 0.039 0.062 | 0.022 to 0.083 | n.t.a. |
+| Section 1's gas, K 16 | 0.021 0.008 0.009 | 0.006 to 0.028 | n.t.a. | 0.105 0.075 0.087 | 0.103 to 0.118 | n.t.a. |
+| Chain (100), K 4 | -0.015 -0.046 -0.026 | 0.013 to 0.029 | smaller | 0.030 -0.004 0.011 | 0.049 to 0.061 | smaller |
+| Chain (100), K 6 | 0.008 0.015 0.012 | 0.013 to 0.040 | n.t.a. | 0.062 0.069 0.067 | 0.045 to 0.093 | n.t.a. |
+| Disks, K 4 | -0.071 -0.053 -0.079 | -0.052 to -0.004 | smaller | -0.037 -0.010 -0.045 | -0.034 to 0.021 | n.t.a. |
+| Disks, K 8 | -0.045 -0.037 -0.042 | -0.032 to 0.007 | smaller | -0.004 0.004 -0.001 | 0.008 to 0.036 | smaller |
+| Disks, K 16 | -0.014 -0.018 -0.017 | 0.004 to 0.028 | smaller | 0.041 0.040 0.039 | 0.067 to 0.083 | smaller |
+| Control, K 4 | -0.019 -0.047 -0.034 | -0.009 to 0.000 | smaller | 0.004 0.001 0.004 | 0.015 to 0.025 | smaller |
+| Control, K 8 | -0.012 -0.008 -0.009 | 0.003 to 0.017 | smaller | 0.022 0.028 0.031 | 0.042 to 0.050 | smaller |
+| Control, K 16 | 0.012 0.011 0.002 | 0.026 to 0.046 | smaller | 0.064 0.065 0.052 | 0.081 to 0.108 | smaller |
+
+The returns gap (the mean over the lags of |rollout returns - data
+returns|), and the returns at lag 20 as data/rollouts per seed:
+
+| System, K | RET returns gap | Best baseline's | Reading | Returns at lag 20 |
+| - | - | - | - | - |
+| Section 1's gas, K 4 | 0.107 0.095 0.102 | 0.115 | closer | 0.05/0.00 0.00/0.00 0.00/0.00 |
+| Section 1's gas, K 8 | 0.104 0.135 0.165 | 0.095 | farther | 0.00/0.00 0.00/0.00 0.00/0.00 |
+| Section 1's gas, K 16 | 0.161 0.216 0.209 | 0.192 | n.t.a. | 0.00/0.00 0.00/0.00 0.00/0.00 |
+| Chain (100), K 4 | 0.164 0.177 0.207 | 0.043 | farther | 0.00/0.01 0.00/0.00 0.01/0.04 |
+| Chain (100), K 6 | 0.009 0.023 0.075 | 0.005 | farther | 0.00/0.00 0.00/0.00 0.00/0.00 |
+| Disks, K 4 | 0.631 0.567 0.640 | 0.578 | n.t.a. | 0.01/0.63 0.01/0.49 0.02/0.70 |
+| Disks, K 8 | 0.649 0.581 0.625 | 0.523 | farther | 0.00/0.55 0.00/0.26 0.00/0.47 |
+| Disks, K 16 | 0.528 0.466 0.497 | 0.238 | farther | 0.00/0.23 0.00/0.17 0.00/0.20 |
+| Control, K 4 | 0.414 0.448 0.321 | 0.300 | farther | 0.05/0.66 0.07/0.76 0.05/0.41 |
+| Control, K 8 | 0.250 0.295 0.203 | 0.076 | farther | 0.01/0.20 0.01/0.20 0.00/0.07 |
+| Control, K 16 | 0.092 0.100 0.085 | 0.123 | closer | 0.00/0.03 0.00/0.01 0.01/0.02 |
+
+(n.t.a.: not told apart.) The references at horizon 20: the raw
+states' perturbation exponent is -0.045 (section 1's gas), 0.017 (the
+chain), 0.054 (the disks) and 0.055 (the control); their largest is
+0.051 to 0.150. Their returns gaps are 0.174, 0.010, 0.090 and 0.249.
+On the disks at K 4 and 8 every representation's rollouts return far
+more often than the data do: at lag 20, 0.26 to 0.70 of RET's rollout
+pairs and 0.07 to 0.69 of the baselines' lie within 0.1 of each other,
+against at most 0.02 of the test trajectories' pairs. No run collapsed.
+
+The median perturbation exponent against the horizon (RET's seeds
+solid, the baselines dashed; on the chain, the raw states' largest
+exponent and the propagator's own):
+
+![The disks](../site/images/divergence/disks-exponents.svg)
+
+![The control](../site/images/divergence/gas-exponents.svg)
+
+![Section 1's gas](../site/images/divergence/gas-first-exponents.svg)
+
+![The chain](../site/images/divergence/chain-100-exponents.svg)
+
+The returns against the lag: each representation's rollouts, and the
+test trajectories in PCA's coordinates (each representation's data
+returns differ a little; the reading uses each one's own):
+
+![The disks' returns](../site/images/divergence/disks-returns.svg)
+
+![The control's returns](../site/images/divergence/gas-returns.svg)
+
+![Section 1's gas's returns](../site/images/divergence/gas-first-returns.svg)
+
+![The chain's returns](../site/images/divergence/chain-100-returns.svg)
+
+### Results: Pythia-160M
+
+From `runs/divergence/pythia160m-l6-planted.json`, `-heldout.json`,
+`pythia160m-l6-d0-planted.json` and `-heldout.json` (`just divergence
+pythia`), 256 starts each, the macrostates of 128 dimensions. The
+tangent's exponents equal the perturbation's to 0.0001. Medians at
+horizons 1, 2, 5, 10 and 20:
+
+| Checkpoint | Stories | Perturbation exponent | Largest exponent |
+| - | - | - | - |
+| Depth 1 | 12 planted | -0.472 -0.218 -0.038 0.011 0.015 | 0.499 0.399 0.289 0.214 0.131 |
+| Depth 1 | 250 held-out | -0.427 -0.185 -0.002 0.052 0.046 | 0.558 0.434 0.324 0.248 0.164 |
+| Depth 0 | 12 planted | -0.549 -0.367 -0.190 -0.110 -0.064 | 0.216 0.167 0.116 0.081 0.058 |
+| Depth 0 | 250 held-out | -0.518 -0.336 -0.172 -0.106 -0.073 | 0.247 0.202 0.135 0.088 0.048 |
+
+The returns at lags 1, 2, 5, 10 and 20, and the median distance
+between states a lag apart (in units of the stories' radius) at lags 1
+and 20:
+
+| Checkpoint | Stories | Stories' returns | Rollouts' returns | Stories' median distance | Rollouts' |
+| - | - | - | - | - | - |
+| Depth 1 | 12 planted | 0 at every lag | 0.810 0.333 0.032 0.000 0.000 | 0.30, 0.78 | 0.06, 1.06 |
+| Depth 1 | 250 held-out | 0.001 then 0 | 0.918 0.618 0.255 0.084 0.060 | 0.23, 0.49 | 0.03, 0.62 |
+| Depth 0 | 12 planted | 0 at every lag | 0.963 0.923 0.596 0.398 0.145 | 0.98, 1.33 | 0.016, 0.29 |
+| Depth 0 | 250 held-out | 0 at every lag | 0.988 0.978 0.954 0.885 0.745 | 0.95, 1.31 | 0.001, 0.02 |
+
+The stories' pairs: 1,126 at lag 1 and 898 at lag 20 (planted); 62,999
+and 58,249 (held-out).
+
+![Pythia-160M's nearby rollouts](../site/images/divergence/pythia-exponents.svg)
+
+![Pythia-160M's returns](../site/images/divergence/pythia-returns.svg)
+
+### What the results say
+
+- **The method recovers a known answer.** On the chain, the raw
+  states' predictor's largest exponents are within 0.028 of the
+  propagator's at every horizon, and fall with the horizon as the
+  propagator's do. With 12 training trajectories (Tier A) they are not
+  learned.
+- **RET's nearby rollouts part more slowly than every baseline's.**
+  The median perturbation exponent at horizon 20 is below every
+  baseline's at 8 of the 11 system and K cells. That holds at every K
+  on the disks and the control, and at K 4 on section 1's gas and on
+  the chain. It is not told apart at the other 3, and never larger.
+  The largest exponent reads the same way at 7 cells. At 7 cells
+  RET's exponent is below 0 for every seed: its nearby rollouts close.
+  This is section 10's smaller spectral radius followed over 20 steps.
+- **But RET's rollouts do not reproduce the data's returns better.**
+  Its returns gap is larger than the best baseline's at 7 of the 11
+  cells and smaller at 2 (section 1's gas at K 4, the control at
+  K 16). Where RET's rollouts close, they settle: on the disks and the
+  control at K 4, 0.41 to 0.76 of RET's rollout pairs 20 steps apart
+  lie within 0.1 of each other, against at most 0.07 of the data's.
+  They part slowly in part because they stop moving, which fits
+  section 10's shorter field, not because they follow the system.
+- **The disks' returns no predictor reproduces.** On the disks at K 4
+  and 8 every representation's rollouts return far more often than
+  the data (0.07 to 0.70 at lag 20 against at most 0.02): the colliding
+  gas keeps moving, and the one-step predictors settle.
+- **Pythia's predictors close nearby rollouts at first.** Both
+  checkpoints' perturbation exponents are below 0 at short horizons:
+  a random small change shrinks. Their largest exponents are above 0
+  at every horizon (some direction grows, as section 10's radius above
+  1 said). The depth-1 predictor's perturbation exponent crosses 0
+  by horizon 10 (0.011 to 0.052): over 10 to 20 tokens its nearby
+  rollouts part. The depth-0 one stays below 0 at every horizon
+  (-0.064 to -0.073 at 20): its rollouts converge, as section 10's
+  attractors predict.
+- **Neither reproduces the stories' recurrence.** No story's
+  macrostate comes within 0.1 of the radius of one a token or more
+  away (the median distance is 0.23 to 0.98 of the radius at lag 1 and
+  grows with the lag). The rollouts move far less per step: 5 to 7
+  times less at depth 1, 60 to 860 times less at depth 0. The depth-0
+  rollouts nearly stop (0.75 of their pairs 20 steps apart within 0.1
+  on the held-out stories). The planted and held-out stories agree in
+  sign and order everywhere.
+
+### Caveats
+
+- **The returns depend on the distance.** 0.1 of the radius was fixed
+  beforehand. On the gases and Pythia the data almost never return
+  within it, so a gap mostly measures how much the rollouts settle.
+  Returns read at another distance could rank otherwise.
+- **The data's returns are in each representation's own
+  coordinates,** so they differ a little between representations (on
+  section 1's gas at K 4, 0.05 at lag 20 for one RET seed, 0 for PCA).
+  The gap compares each representation with its own data.
+- **Finite-time exponents at 20 steps or fewer** are not the system's
+  Lyapunov exponents. They describe the trained predictor near the
+  data, over the horizons where its rollouts were measured, and medians
+  hide the spread over starts.
+- **One data set and one split per system**, three seeds; the
+  predictors are fitted for one step, as in every section here.
+- **The Tier A small-size results were seen before the Tier B
+  settings were committed** (they were the parity fixtures).

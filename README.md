@@ -104,7 +104,14 @@ nearby states move apart at every step, the local reason its rollouts
 diverge; the depth-0 checkpoint's predictor instead flows into a few
 attracting fixed points at the edge of the data (section 10). On the
 simulated systems the same measures recover a chain's known one-step
-map, and RET's predictor expands less than every baseline's. The traces behind the boundary result (the
+map, and RET's predictor expands less than every baseline's.
+Followed for 20 steps (section 11), a small change to Pythia's depth-1
+predictor's rollout first shrinks and then, after about ten tokens,
+grows; the depth-0 predictor's rollouts converge and nearly stop.
+Neither returns like the stories, whose macrostates never come back
+near an earlier one. On the simulated systems RET's nearby rollouts
+part more slowly than every baseline's, but because they settle, not
+because they follow the system. The traces behind the boundary result (the
 twelve planted-scene stories: Pythia-160M's layer-6 states and RET's
 macrostates) are downloadable from the
 [planted-traces-1 release](https://github.com/softwarewrighter/X_eTaL-RET/releases/tag/planted-traces-1). Every number this project publishes
@@ -137,6 +144,7 @@ just phases                # phases as the paper's code finds them: 64 clusters 
 just two-responses         # four responses to one question (written here) compared pair by pair, recorded in runs/two-responses/ (docs/experiments.md section 4)
 just long-rollouts         # closure over many steps: every horizon beside no change, simulated systems and Pythia's predictors, recorded in runs/long-rollouts/
 just vector-field          # the dynamics each predictor defines: Jacobians, field, fixed points, simulated systems and Pythia's predictors, recorded in runs/vector-field/
+just divergence            # nearby rollouts (finite-time Lyapunov estimates) and returns, simulated systems and Pythia's predictors, recorded in runs/divergence/
 just rollout               # the trained predictors rolled out on the planted stories, recorded in runs/rollout/ and drawn (docs/experiments.md section 3)
 ```
 

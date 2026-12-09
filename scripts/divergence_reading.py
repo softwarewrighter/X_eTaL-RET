@@ -133,7 +133,7 @@ def main():
                   f"the propagator's {nums(check['propagator'])}; largest difference {check['largest difference']:.4f}; "
                   f"learned {check['learned']}")
         if md:
-            print("\n| K | RET perturbation exponent at 20 (seeds) | Baselines' | Reading | RET largest at 20 | Baselines' | Reading | RET returns gap | Best baseline's | Reading | Returns at lag 20, data; RET rollouts |")
+            print("\n| K | RET perturbation exponent at 20 (seeds) | Baselines' | Reading | RET largest at 20 | Baselines' | Reading | RET returns gap | Best baseline's | Reading | Returns at lag 20, data/rollouts (seeds) |")
             print("| - | - | - | - | - | - | - | - | - | - | - |")
         for r in rows:
             if md:
@@ -143,10 +143,9 @@ def main():
                 gap = " ".join(f"{s['returns gap']:.3f}" for s in rs)
                 lo, hi = r["perturbation range"]
                 llo, lhi = r["largest range"]
-                d20 = rs[0]["data"][-1]
-                r20 = " ".join("-" if s["rollout"][-1] is None else f"{s['rollout'][-1]:.3f}" for s in rs)
+                r20 = " ".join(f"{s['data'][-1]:.2f}/{s['rollout'][-1]:.2f}" for s in rs)
                 print(f"| {r['k']} | {pert} | {lo:.3f} to {hi:.3f} | {r['perturbation']} | {large} | {llo:.3f} to {lhi:.3f} | {r['largest']} | "
-                      f"{gap} | {r['best gap']:.3f} | {r['returns']} | {d20:.3f}; {r20} |")
+                      f"{gap} | {r['best gap']:.3f} | {r['returns']} | {r20} |")
             else:
                 print(f"  K {r['k']}: perturbation {r['perturbation']}, largest {r['largest']}, returns {r['returns']} "
                       f"(best baseline gap {r['best gap']:.3f}); collapsed {r['collapsed']}")
