@@ -249,3 +249,59 @@ fn the_chain_s_dynamics_and_propagator_are_tier_a_s() {
     assert_eq!(want.len(), 10);
     assert_eq!(got, want);
 }
+
+/// The nearby-rollout lines: from their columns line on.
+fn divergence_rows(text: &str) -> Vec<String> {
+    text.lines()
+        .skip_while(|l| !l.starts_with("columns: per-step exponents"))
+        .map(str::to_string)
+        .collect()
+}
+
+#[test]
+fn nearby_rollouts_and_returns_are_tier_a_s() {
+    // experiments/gas/divergence.xtl: every representation's predictor's
+    // perturbation exponents from 24 test states and its returns, line
+    // for line.
+    let d = tempfile::tempdir().unwrap();
+    gas(d.path());
+    let o = ret(&[
+        "systems",
+        d.path().to_str().unwrap(),
+        "--targets",
+        "temperature,momentum,wall_impulse,density",
+        "--divergence",
+        "24",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = divergence_rows(&String::from_utf8(o.stdout).unwrap());
+    let want = divergence_rows(
+        &std::fs::read_to_string(root().join("experiments/gas/baselines/divergence.out")).unwrap(),
+    );
+    assert_eq!(want.len(), 8);
+    assert_eq!(got, want);
+}
+
+#[test]
+fn the_chain_s_nearby_rollouts_and_its_own_exponents_are_tier_a_s() {
+    // experiments/chain/divergence.xtl, and the propagator's largest
+    // exponents.
+    let o = ret(&[
+        "systems",
+        root().join("fixtures/chain").to_str().unwrap(),
+        "--preset",
+        "chain",
+        "--targets",
+        "mode_energies",
+        "--divergence",
+        "24",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = divergence_rows(&String::from_utf8(o.stdout).unwrap());
+    let want = divergence_rows(
+        &std::fs::read_to_string(root().join("experiments/chain/baselines/divergence.out"))
+            .unwrap(),
+    );
+    assert_eq!(want.len(), 9);
+    assert_eq!(got, want);
+}

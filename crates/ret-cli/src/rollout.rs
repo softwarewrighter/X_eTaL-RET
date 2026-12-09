@@ -18,7 +18,7 @@ use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device, Tensor};
 use ret_model::Params;
 use ret_model::boundary::{medians, unit_rows, unit_rows_about};
-use ret_model::dynamics::{self, GeometrySettings};
+use ret_model::dynamics::{self, DivergenceSettings, GeometrySettings};
 use ret_model::forward::encode;
 use ret_model::rollout::{Horizons, rollout, row_errors, score, spread};
 use ret_model::systems::{self, Stack, first_below};
@@ -49,6 +49,10 @@ pub struct Args<'a> {
     pub geometry: usize,
     /// And the stories in their principal plane.
     pub plane: bool,
+    /// Nearby rollouts and returns from this many states (0: not).
+    pub divergence: usize,
+    /// Their horizons, and the returns' lags.
+    pub divergence_horizons: &'a [usize],
 }
 
 /// A checkpoint file's parameters, checked to be the `dir` it should be.
@@ -266,6 +270,11 @@ pub fn run(a: Args) -> Result<()> {
         let z: Vec<Vec<f64>> = zs.iter().map(host).collect::<Result<_>>()?;
         res["geometry"] = dynamics_of(&m, &z, a.geometry, a.plane)?;
     }
+    if a.divergence > 0 {
+        let z: Vec<Vec<f64>> = zs.iter().map(host).collect::<Result<_>>()?;
+        let s = DivergenceSettings::experiments(a.divergence, a.divergence_horizons);
+        res["divergence"] = divergence_on(&m, &z, &s)?;
+    }
     if a.summary
         && let Some(o) = res.as_object_mut()
     {
@@ -299,17 +308,7 @@ fn host(t: &Tensor) -> Result<Vec<f64>> {
 /// the stories' first two principal components.
 fn dynamics_of(m: &Params, z: &[Vec<f64>], states: usize, plane: bool) -> Result<Value> {
     let cpu = Device::Cpu;
-    let p = m.with(
-        m.tensors
-            .iter()
-            .map(|t| Ok(t.to_device(&cpu)?.to_dtype(DType::F64)?))
-            .collect::<Result<Vec<_>>>()?,
-    );
-    let k = m.get("predictor.net.4.bias")?.dim(0)?;
-    let stacks: Vec<Stack> = z
-        .iter()
-        .map(|r| Stack::new(1, r.len() / k, k, r.clone()))
-        .collect::<Result<_>>()?;
+    let (p, k, stacks) = on_cpu(m, z)?;
     let data: Vec<f64> = z.iter().flatten().copied().collect();
     let s = GeometrySettings::experiments(states);
     let g = dynamics::geometry_of(&p, &stacks, &data, &s, None, &cpu, DType::F64)?;
@@ -345,5 +344,38 @@ fn dynamics_of(m: &Params, z: &[Vec<f64>], states: usize, plane: bool) -> Result
             "fixed_points": fixed,
         });
     }
+    Ok(v)
+}
+
+/// The predictor in f64 on the CPU, its K, and each story's macrostates
+/// as a stack of one trajectory.
+fn on_cpu(m: &Params, z: &[Vec<f64>]) -> Result<(Params, usize, Vec<Stack>)> {
+    let cpu = Device::Cpu;
+    let p = m.with(
+        m.tensors
+            .iter()
+            .map(|t| Ok(t.to_device(&cpu)?.to_dtype(DType::F64)?))
+            .collect::<Result<Vec<_>>>()?,
+    );
+    let k = m.get("predictor.net.4.bias")?.dim(0)?;
+    let stacks: Vec<Stack> = z
+        .iter()
+        .map(|r| Stack::new(1, r.len() / k, k, r.clone()))
+        .collect::<Result<_>>()?;
+    Ok((p, k, stacks))
+}
+
+/// Nearby rollouts and returns of the predictor on the stories'
+/// macrostates `z`, in f64 on the CPU (ret_model::dynamics::divergence_of):
+/// the radius and the returns those of the stories' own states, the
+/// rollouts from each story's first state as long as the story.
+fn divergence_on(m: &Params, z: &[Vec<f64>], s: &DivergenceSettings) -> Result<Value> {
+    let (p, _, stacks) = on_cpu(m, z)?;
+    let data: Vec<f64> = z.iter().flatten().copied().collect();
+    let d = dynamics::divergence_of(&p, &stacks, &data, s, None, &Device::Cpu, DType::F64)?;
+    let mut v = crate::systems::divergence_json(&d);
+    v["settings"] = json!(format!("{s:?}"));
+    v["radius_of"] =
+        json!("the stories' own macrostates (the root mean square distance from their mean)");
     Ok(v)
 }

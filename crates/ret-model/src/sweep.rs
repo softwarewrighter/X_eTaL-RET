@@ -28,7 +28,7 @@ use std::time::Instant;
 use anyhow::{Result, bail};
 use candle_core::{DType, Device};
 
-use crate::dynamics::{self, Geometry};
+use crate::dynamics::{self, Divergence, Geometry};
 use crate::forward::encode;
 use crate::params::Params;
 use crate::systems::{
@@ -159,6 +159,8 @@ pub struct Record {
     pub ret: Option<RetRun>,
     /// The chosen predictor's dynamics, when the settings ask.
     pub geometry: Option<Geometry>,
+    /// The chosen predictor's nearby rollouts and returns, when asked.
+    pub divergence: Option<Divergence>,
     pub seconds: f64,
 }
 
@@ -348,6 +350,21 @@ pub fn run(
             }
             None => None,
         };
+        let divergence = match &s.divergence {
+            Some(d) => {
+                let known = if kind == "raw" { m.as_deref() } else { None };
+                Some(dynamics::divergence(
+                    &predictor,
+                    &r.select(&te),
+                    &r.select(&tr),
+                    d,
+                    known,
+                    dev,
+                    dtype,
+                )?)
+            }
+            None => None,
+        };
         let probes = targets
             .iter()
             .map(|(n, y)| {
@@ -368,6 +385,7 @@ pub fn run(
             collapse: collapse(r, &tr)?,
             ret,
             geometry,
+            divergence,
             seconds: t0.elapsed().as_secs_f64(),
         });
         Ok(())

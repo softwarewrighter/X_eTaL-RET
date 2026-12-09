@@ -1,0 +1,18 @@
+ok: linear: three horizons, three exponents each
+ok: linear: the perturbation's growth
+ok: linear: the tangent's growth, the same
+ok: linear: the largest growth, ln 2
+4 checks, all passed
+ok: rotation: every exponent ln 0.9
+1 check, all passed
+ok: the orbit: 9 states
+ok: the orbit: a quarter turn a step
+ok: two starts: two orbits
+ok: the second orbit
+4 checks, all passed
+ok: returns: three lags, a rate and a distance each
+ok: returns: the rates
+ok: returns: the median distances
+3 checks, all passed
+ok: the radius of a unit cross
+1 check, all passed

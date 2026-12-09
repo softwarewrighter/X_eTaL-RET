@@ -1,0 +1,90 @@
+#!/usr/bin/env xetal
+# Experiment: nearby rollouts and returns of each representation's
+# predictor. Each representation of experiments/chain/main.xtl (the same
+# data, split and settings) gets the same fresh predictor (width 16,
+# 200 steps, stopped on validation), a map F of the representation's
+# space. From 24 test states spread evenly over the test trajectories,
+# each perturbed by 1e-3 times the training states' radius (the root
+# mean square distance from their mean) along a direction of its own
+# (2 u - 1 for u the K draws of Systems' u_niform with seed 1000 + i,
+# made unit length), both rolled out by F: the per-step exponents of
+# the growth at horizons 1, 5 and 20 (finite-time Lyapunov estimates),
+# the perturbation's (ln of its growth over h), the Jacobians'
+# product's on the same direction (the perturbation made infinitely
+# small), and the product's largest over every direction (ln of its
+# largest singular value over h), each the median over the 24 starts.
+# The returns: at lags 1, 5 and 20, the fraction of |z_(t+lag) - z_t|
+# within 0.1 of the radius, along the test trajectories themselves and
+# along F's rollouts from their first states (as long as they are).
+# The chain is linear, so a perturbation of it grows as the
+# propagator's powers M^h do, from any state: the true largest
+# exponent at each horizon is ln sigma_max(M^h) / h, printed last.
+# Run with "just experiment chain divergence".
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"cl:" u_se< "Closure"
+"bl:" u_se< "Baselines"
+"dy:" u_se< "Dynamics"
+### Data
+amps := 0.3 + 1.2 * 20 sy:u_niform 600
+hs := sy:c_hainBatch (4, 40, 0.1, amps, 2000 + r_ange 20)
+(tr, va, te) := (20, 0.2, 0.2) cl:s_plit 1
+"trajectories " c_at (f_ormat s_hape hs) c_at "; train " c_at (f_ormat tr) c_at "; validation " c_at (f_ormat va) c_at "; test " c_at f_ormat te
+### Representations
+((enc, pred), _, log) := (((8, 4, 16) rt:i_nit 1), (150, 0.003, 0.01, 15, 0.1, 1.0, 0.99, 0.996, 100)) rt:t_rain tr s_elect hs
+"RET training loss, first and last: " c_at f_ormat 1 150 s_elect 1 s_elect_2 log
+ret := enc rt:m_acrostates hs
+pca := (4 bl:p_ca tr s_elect hs) bl:p_roject hs
+rnd := ((8, 4) bl:r_andomProjection 5) bl:a_pply hs
+sm := 4 bl:s_mooth hs
+avg := (4 bl:p_ca tr s_elect sm) bl:p_roject sm
+((we, be), _) := (4, 300, 0.02, 1) bl:a_utoencoder tr s_elect hs
+ae := rt:l_inear (hs, we, be)
+mask := r_avel (r_ange 8) '<= t_able r_ange 8
+quad := 1 '{ v -> mask r_eplicate r_avel v '* t_able v } r_ank hs
+### Nearby rollouts and returns
+u:r_ound := { x -> (f_loat f_loor 0.5 + 1000.0 * x) / 1000.0 }
+u:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+u:m_edian := { v ->
+  s := s_ort v
+  n := t_ally s
+  0.5 * ((1 + (n - 1) d_iv 2) s_elect s) + (1 + n d_iv 2) s_elect s
+}
+u:s_tart := { (f_, j_, st, rad) (i, acc) ->
+  z := i s_elect st
+  u := (2.0 * (t_ally z) sy:u_niform 1000 + i) - 1.0
+  w := z + 0.001 * rad * u / s_qrt '+ r_/ u * u
+  (i + 1, acc c_at r_avel ('f_, 'j_, 1 5 20) dy:d_iverge (z, w))
+}
+u:d_ivergence := { (name, r) ->
+  (p, _, _) := (16, 200, 0.01, 20, 1) cl:f_it (tr s_elect r, va s_elect r)
+  f_ := { z -> p rt:p_redict z }
+  j_ := { z -> p rt:j_acobian z }
+  rte := te s_elect r
+  rows := u:r_ows rte
+  st := (dy:s_ample (t_ally rows, 24)) s_elect rows
+  rad := dy:r_adius tr s_elect r
+  (_, acc) := (t_ally st) '{ s -> ('f_, 'j_, st, rad) u:s_tart s } p_ower (1, 0 t_ake 0.0)
+  ex := ((t_ally st) c_at 9) r_eshape acc
+  med := '{ c -> u:m_edian c s_elect_2 ex } e_ach 1 4 7 2 5 8 3 6 9
+  back := (1 5 20, rad, 0.1) dy:r_ecurrence rte
+  ro := 'f_ dy:o_rbit (1 s_elect_2 rte, 2 s_elect s_hape rte)
+  again := (1 5 20, rad, 0.1) dy:r_ecurrence ro
+  name c_at (f_ormat u:r_ound 3 t_ake med) c_at " | " c_at (f_ormat u:r_ound 4 5 6 s_elect med) c_at " | " c_at (f_ormat u:r_ound -3 t_ake med) c_at " | " c_at (f_ormat u:r_ound 1 s_elect_2 back) c_at " | " c_at f_ormat u:r_ound 1 s_elect_2 again
+}
+"columns: per-step exponents at horizons 1, 5 and 20, medians over 24 test states: the perturbation's | the Jacobians' product's on its direction | the product's largest | returns within 0.1 of the radius at lags 1, 5 and 20: along the test trajectories | along F's rollouts from their first states"
+u:d_ivergence ("RET (K 4)              ", ret)
+u:d_ivergence ("PCA (4)                ", pca)
+u:d_ivergence ("random projection (4)  ", rnd)
+u:d_ivergence ("average 4, PCA (4)     ", avg)
+u:d_ivergence ("linear autoencoder (4) ", ae)
+u:d_ivergence ("raw states (8)         ", hs)
+u:d_ivergence ("pairwise products (36) ", quad)
+### The check: the chain's own largest exponents
+eye := 8 8 r_eshape 1.0 c_at 8 r_eshape 0.0
+m := o_\ m_ix '{ i -> 0.1 sy:c_hainStep i s_elect eye } m_ap r_ange 8
+u:l_argest := { h ->
+  p := h '{ q -> m '+ '* i_nner q } p_ower eye
+  (0.5 * l_og dy:s_pectralRadius (o_\ p) '+ '* i_nner p) / f_loat h
+}
+"the propagator's largest exponents at horizons 1, 5 and 20: " c_at f_ormat u:r_ound '{ h -> u:l_argest h } e_ach 1 5 20

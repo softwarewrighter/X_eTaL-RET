@@ -10,7 +10,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device};
-use ret_model::dynamics::{GeometrySettings, NewtonSettings};
+use ret_model::dynamics::{DivergenceSettings, GeometrySettings, NewtonSettings};
 use ret_model::sweep::{self, Encoder, Plan, Record};
 use ret_model::systems::{Closure, Reference, Settings, Stack};
 use ret_model::train::Config;
@@ -89,6 +89,19 @@ struct GeometryFile {
     merge: f64,
 }
 
+/// Nearby rollouts and returns of each chosen predictor
+/// (`ret_model::dynamics::divergence`): test states sampled as starts,
+/// the horizons (and lags), the perturbation's size and the return's
+/// distance, both over the training states' radius.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DivergenceFile {
+    starts: usize,
+    horizons: Vec<usize>,
+    eps: f64,
+    within: f64,
+}
+
 /// A chain's masses and step: its known propagator, for the raw states.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -132,6 +145,8 @@ struct File {
     geometry: Option<GeometryFile>,
     #[serde(default)]
     propagator: Option<PropagatorFile>,
+    #[serde(default)]
+    divergence: Option<DivergenceFile>,
 }
 
 fn plan(f: &File) -> Result<Plan> {
@@ -198,6 +213,12 @@ fn plan(f: &File) -> Result<Plan> {
                 },
             }),
             propagator: f.propagator.as_ref().map(|p| (p.masses, p.dt)),
+            divergence: f.divergence.as_ref().map(|d| DivergenceSettings {
+                starts: d.starts,
+                horizons: d.horizons.clone(),
+                eps: d.eps,
+                within: d.within,
+            }),
         },
     })
 }
@@ -219,6 +240,7 @@ fn record(r: &Record) -> Value {
         "collapse": {"min_variance": r.collapse.min_variance, "total_variance": r.collapse.total_variance, "effective_rank": r.collapse.effective_rank},
         "ret": r.ret.map(|x| json!({"first_loss": x.first_loss, "last_loss": x.last_loss, "constant_loss": x.constant_loss})),
         "geometry": r.geometry.as_ref().map(crate::systems::geometry_json),
+        "divergence": r.divergence.as_ref().map(crate::systems::divergence_json),
         "seconds": r.seconds,
     })
 }

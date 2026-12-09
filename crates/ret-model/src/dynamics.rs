@@ -696,12 +696,416 @@ pub fn chain_propagator(m: usize, dt: f64) -> Vec<f64> {
     out
 }
 
+// ------------------------------------------ nearby rollouts and returns
+
+/// `dy:r_adius xs`: the root mean square distance of the rows `xs` (`k`
+/// values each) from their mean.
+pub fn radius(xs: &[f64], k: usize) -> f64 {
+    let n = xs.len() / k;
+    let c: Vec<f64> = (0..k)
+        .map(|j| (0..n).map(|i| xs[i * k + j]).sum::<f64>() / n as f64)
+        .collect();
+    ((0..n * k).map(|i| (xs[i] - c[i % k]).powi(2)).sum::<f64>() / n as f64).sqrt()
+}
+
+/// The predictor's Jacobian at every row of `zs` (`k` values each), as
+/// [`jacobian`] gives one, in a single backward pass (the predictor
+/// acts on each row alone).
+pub fn jacobians(
+    p: &Params,
+    zs: &[f64],
+    k: usize,
+    dev: &Device,
+    dtype: DType,
+) -> Result<Vec<Vec<f64>>> {
+    let n = zs.len() / k;
+    let rep: Vec<f64> = zs
+        .chunks(k)
+        .flat_map(|z| (0..k).flat_map(move |_| z.iter().copied()))
+        .collect();
+    let v = Var::from_tensor(&tensor(&rep, &[n * k, k], dev, dtype)?)?;
+    let eye: Vec<f64> = (0..n).flat_map(|_| identity(k)).collect();
+    let eye = tensor(&eye, &[n * k, k], dev, dtype)?;
+    let loss = (predict(p, v.as_tensor())? * eye)?.sum_all()?;
+    let g = loss.backward()?;
+    match g.get(v.as_tensor()) {
+        Some(t) => Ok(host(t)?.chunks(k * k).map(<[f64]>::to_vec).collect()),
+        None => bail!("the predictor's output does not depend on its input"),
+    }
+}
+
+/// `f dy:o_rbit (z0, t)`: the map `f` (on rows of `k`) iterated from
+/// each row of `z0`, `t` states each, the starts first.
+pub fn orbit(
+    f: &impl Fn(&[f64]) -> Result<Vec<f64>>,
+    z0: &[f64],
+    t: usize,
+    k: usize,
+) -> Result<Stack> {
+    let n = z0.len() / k;
+    let mut steps = vec![z0.to_vec()];
+    for _ in 1..t {
+        let next = f(steps.last().map_or(&[][..], Vec::as_slice))?;
+        steps.push(next);
+    }
+    let data = (0..n)
+        .flat_map(|i| {
+            steps
+                .iter()
+                .flat_map(move |s| s[i * k..(i + 1) * k].to_vec())
+        })
+        .collect();
+    Stack::new(n, t, k, data)
+}
+
+/// The three per-step exponents of [`diverge`] at one horizon.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Exponents {
+    /// The finite perturbation's: `ln(|w_h - z_h| / |w_0 - z_0|) / h`.
+    pub perturbation: f64,
+    /// The Jacobians' product on the same direction: `ln |P_h u| / h`.
+    pub tangent: f64,
+    /// The product's largest growth: `ln sigma_max(P_h) / h`.
+    pub largest: f64,
+}
+
+/// `(f, j, hs) dy:d_iverge (z0, w0)` from every row of `z0` at once
+/// (`w0` its perturbed rows; `f` maps rows, `j` gives each row's
+/// Jacobian): for each start, one [`Exponents`] per horizon of `hs`
+/// (ascending, from 1).
+pub fn diverge(
+    f: &impl Fn(&[f64]) -> Result<Vec<f64>>,
+    j: &impl Fn(&[f64]) -> Result<Vec<Vec<f64>>>,
+    hs: &[usize],
+    z0: &[f64],
+    w0: &[f64],
+    k: usize,
+) -> Result<Vec<Vec<Exponents>>> {
+    let n = z0.len() / k;
+    let diff = |a: &[f64], b: &[f64], i: usize| -> f64 {
+        norm(
+            &(0..k)
+                .map(|c| a[i * k + c] - b[i * k + c])
+                .collect::<Vec<_>>(),
+        )
+    };
+    let e0: Vec<f64> = (0..n).map(|i| diff(w0, z0, i)).collect();
+    let u: Vec<Vec<f64>> = (0..n)
+        .map(|i| {
+            (0..k)
+                .map(|c| (w0[i * k + c] - z0[i * k + c]) / e0[i])
+                .collect()
+        })
+        .collect();
+    let (mut z, mut w) = (z0.to_vec(), w0.to_vec());
+    let mut p: Vec<Vec<f64>> = vec![identity(k); n];
+    let mut out = vec![Vec::with_capacity(hs.len()); n];
+    let last = hs.iter().copied().max().unwrap_or(0);
+    for t in 1..=last {
+        let js = j(&z)?;
+        for (pi, ji) in p.iter_mut().zip(&js) {
+            *pi = mul(ji, pi, k);
+        }
+        z = f(&z)?;
+        w = f(&w)?;
+        if !hs.contains(&t) {
+            continue;
+        }
+        let ft = t as f64;
+        for i in 0..n {
+            let pu: Vec<f64> = (0..k)
+                .map(|r| (0..k).map(|c| p[i][r * k + c] * u[i][c]).sum())
+                .collect();
+            let pt: Vec<f64> = (0..k * k).map(|x| p[i][(x % k) * k + x / k]).collect();
+            out[i].push(Exponents {
+                perturbation: (diff(&w, &z, i) / e0[i]).ln() / ft,
+                tangent: norm(&pu).ln() / ft,
+                largest: 0.5 * spectral_radius(&mul(&pt, &p[i], k), k)?.ln() / ft,
+            });
+        }
+    }
+    Ok(out)
+}
+
+/// The returns at one lag (Dynamics' `r_ecurrence`, one row).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Returns {
+    pub lag: usize,
+    /// The fraction of `|z_(t+lag) - z_t| / rad` within the distance.
+    pub rate: f64,
+    /// Their median.
+    pub median: f64,
+    /// How many pairs there were.
+    pub pairs: usize,
+}
+
+/// `(lags, rad, within) dy:r_ecurrence r`, pooled over several sets of
+/// trajectories (stories of different lengths); a lag with no pairs
+/// gives rate and median NaN.
+pub fn recurrence(rs: &[Stack], lags: &[usize], rad: f64, within: f64) -> Vec<Returns> {
+    lags.iter()
+        .map(|&h| {
+            let mut ds = Vec::new();
+            for r in rs.iter().filter(|r| r.t > h) {
+                let k = r.k;
+                for n in 0..r.n {
+                    for t in 0..r.t - h {
+                        let a = (n * r.t + t) * k;
+                        let b = (n * r.t + t + h) * k;
+                        let d: Vec<f64> = (0..k).map(|c| r.data[b + c] - r.data[a + c]).collect();
+                        ds.push(norm(&d) / rad);
+                    }
+                }
+            }
+            let pairs = ds.len();
+            if pairs == 0 {
+                return Returns {
+                    lag: h,
+                    rate: f64::NAN,
+                    median: f64::NAN,
+                    pairs,
+                };
+            }
+            Returns {
+                lag: h,
+                rate: ds.iter().filter(|d| **d <= within).count() as f64 / pairs as f64,
+                median: median(&ds),
+                pairs,
+            }
+        })
+        .collect()
+}
+
+/// How [`divergence`] samples and runs.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DivergenceSettings {
+    /// Test states sampled as the starts.
+    pub starts: usize,
+    /// The horizons of the exponents, and the lags of the returns.
+    pub horizons: Vec<usize>,
+    /// The perturbation's size, over the training states' radius.
+    pub eps: f64,
+    /// A return: within this distance, over the radius.
+    pub within: f64,
+}
+
+impl DivergenceSettings {
+    /// experiments/gas/divergence.xtl's: a perturbation of 1e-3, a
+    /// return within 0.1.
+    pub fn experiments(starts: usize, horizons: &[usize]) -> DivergenceSettings {
+        DivergenceSettings {
+            starts,
+            horizons: horizons.to_vec(),
+            eps: 1e-3,
+            within: 0.1,
+        }
+    }
+}
+
+/// Nearby rollouts and returns of one representation's predictor.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Divergence {
+    pub horizons: Vec<usize>,
+    /// The exponents at each sampled start, per horizon.
+    pub exponents: Vec<Vec<Exponents>>,
+    /// The returns along the test trajectories themselves.
+    pub data: Vec<Returns>,
+    /// The returns along the predictor's rollouts from each test
+    /// trajectory's first state, as long as it.
+    pub rollout: Vec<Returns>,
+    /// A known propagator's largest exponent at each horizon,
+    /// `ln sigma_max(M^h) / h`, when one is given.
+    pub propagator: Option<Vec<f64>>,
+}
+
+impl Divergence {
+    /// The median over the starts of one exponent at each horizon.
+    pub fn medians(&self, which: impl Fn(&Exponents) -> f64) -> Vec<f64> {
+        (0..self.horizons.len())
+            .map(|h| {
+                median(
+                    &self
+                        .exponents
+                        .iter()
+                        .map(|e| which(&e[h]))
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect()
+    }
+}
+
+/// A start's direction (the `i`th, from 0): `2 u - 1` for `u` the `k`
+/// draws of seed `1001 + i` (Systems' `u_niform`), made unit length.
+pub fn direction(k: usize, i: usize) -> Result<Vec<f64>> {
+    let u: Vec<f64> = crate::xetal::uniform(k, 1001 + i as i64)?
+        .iter()
+        .map(|x| 2.0 * x - 1.0)
+        .collect();
+    let n = norm(&u);
+    Ok(u.iter().map(|x| x / n).collect())
+}
+
+/// `ln sigma_max(M^h) / h` for the `n` by `n` matrix `m`, at each `h`.
+pub fn largest_exponents(m: &[f64], n: usize, hs: &[usize]) -> Result<Vec<f64>> {
+    let mut out = Vec::with_capacity(hs.len());
+    let mut p = identity(n);
+    let mut t = 0;
+    for &h in hs {
+        while t < h {
+            p = mul(m, &p, n);
+            t += 1;
+        }
+        let pt: Vec<f64> = (0..n * n).map(|x| p[(x % n) * n + x / n]).collect();
+        out.push(0.5 * spectral_radius(&mul(&pt, &p, n), n)?.ln() / h as f64);
+    }
+    Ok(out)
+}
+
+/// The nearby rollouts and returns of predictor `p` on the test
+/// trajectories `te` (several sets: stories of different lengths), the
+/// radius that of the rows `data`: from `s.starts` states sampled
+/// evenly over every row (as [`geometry_of`]), each perturbed by
+/// `s.eps` times the radius along [`direction`], the exponents to each
+/// horizon; the returns at the same lags along the trajectories and
+/// along the predictor's rollouts from their first states.
+pub fn divergence_of(
+    p: &Params,
+    te: &[Stack],
+    data: &[f64],
+    s: &DivergenceSettings,
+    propagator: Option<&[f64]>,
+    dev: &Device,
+    dtype: DType,
+) -> Result<Divergence> {
+    let Some(k) = te.first().map(|r| r.k) else {
+        bail!("no trajectories");
+    };
+    let f = |z: &[f64]| apply(p, z, k, dev, dtype);
+    let j = |z: &[f64]| jacobians(p, z, k, dev, dtype);
+    let rad = radius(data, k);
+    let all: Vec<f64> = te.iter().flat_map(|r| r.data.iter().copied()).collect();
+    let idx = sample(all.len() / k, s.starts);
+    let z0: Vec<f64> = idx
+        .iter()
+        .flat_map(|&i| all[i * k..(i + 1) * k].to_vec())
+        .collect();
+    let mut w0 = z0.clone();
+    for i in 0..idx.len() {
+        let u = direction(k, i)?;
+        for c in 0..k {
+            w0[i * k + c] += s.eps * rad * u[c];
+        }
+    }
+    let exponents = diverge(&f, &j, &s.horizons, &z0, &w0, k)?;
+    let rolled: Vec<Stack> = te
+        .iter()
+        .map(|r| {
+            let first: Vec<f64> = (0..r.n)
+                .flat_map(|n| r.data[n * r.t * k..(n * r.t + 1) * k].to_vec())
+                .collect();
+            orbit(&f, &first, r.t, k)
+        })
+        .collect::<Result<_>>()?;
+    let n = propagator.map(|m| (m.len() as f64).sqrt().round() as usize);
+    Ok(Divergence {
+        horizons: s.horizons.clone(),
+        exponents,
+        data: recurrence(te, &s.horizons, rad, s.within),
+        rollout: recurrence(&rolled, &s.horizons, rad, s.within),
+        propagator: match (propagator, n) {
+            (Some(m), Some(n)) => Some(largest_exponents(m, n, &s.horizons)?),
+            _ => None,
+        },
+    })
+}
+
+/// [`divergence_of`] on the test trajectories `te`, the radius that of
+/// the training trajectories `tr`.
+pub fn divergence(
+    p: &Params,
+    te: &Stack,
+    tr: &Stack,
+    s: &DivergenceSettings,
+    propagator: Option<&[f64]>,
+    dev: &Device,
+    dtype: DType,
+) -> Result<Divergence> {
+    divergence_of(
+        p,
+        std::slice::from_ref(te),
+        &tr.data,
+        s,
+        propagator,
+        dev,
+        dtype,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn near(a: f64, b: f64) -> bool {
         (a - b).abs() < 1e-9
+    }
+
+    fn linear(a: [f64; 4]) -> impl Fn(&[f64]) -> Result<Vec<f64>> {
+        move |z: &[f64]| {
+            Ok(z.chunks(2)
+                .flat_map(|r| [a[0] * r[0] + a[1] * r[1], a[2] * r[0] + a[3] * r[1]])
+                .collect())
+        }
+    }
+
+    #[test]
+    fn diverge_knows_a_linear_map_s_growth() {
+        // libs/Dynamics/tests/diverge.xtl: diag(2, 0.5) from (1, 1),
+        // perturbed along (1, 1); a rotation scaled by 0.9.
+        let a = [2.0, 0.0, 0.0, 0.5];
+        let ja = |z: &[f64]| -> Result<Vec<Vec<f64>>> { Ok(vec![a.to_vec(); z.len() / 2]) };
+        let e = diverge(&linear(a), &ja, &[1, 2, 5], &[1.0, 1.0], &[1.001, 1.001], 2).unwrap();
+        for (x, h) in e[0].iter().zip([1.0f64, 2.0, 5.0]) {
+            let grow = (0.5 * (4f64.powf(h) + 0.25f64.powf(h))).sqrt().ln() / h;
+            assert!((x.perturbation - grow).abs() < 1e-9, "{x:?}");
+            assert!((x.tangent - grow).abs() < 1e-9, "{x:?}");
+            assert!((x.largest - 2f64.ln()).abs() < 1e-9, "{x:?}");
+        }
+        let (c, s) = (0.7f64.cos(), 0.7f64.sin());
+        let b = [0.9 * c, -0.9 * s, 0.9 * s, 0.9 * c];
+        let jb = |z: &[f64]| -> Result<Vec<Vec<f64>>> { Ok(vec![b.to_vec(); z.len() / 2]) };
+        let z0 = [0.5, -2.0, 1.0, 1.0];
+        let w0 = [0.5, -1.99, 1.0, 1.002];
+        let e = diverge(&linear(b), &jb, &[1, 3, 10], &z0, &w0, 2).unwrap();
+        assert_eq!((e.len(), e[1].len()), (2, 3));
+        for x in e.iter().flatten() {
+            for v in [x.perturbation, x.tangent, x.largest] {
+                assert!((v - 0.9f64.ln()).abs() < 1e-9, "{x:?}");
+            }
+        }
+        let m = [2.0, 0.0, 0.0, 0.5];
+        let l = largest_exponents(&m, 2, &[1, 4]).unwrap();
+        assert!(l.iter().all(|x| (x - 2f64.ln()).abs() < 1e-9), "{l:?}");
+    }
+
+    #[test]
+    fn orbits_and_returns_of_a_quarter_turn() {
+        let q = linear([0.0, -1.0, 1.0, 0.0]);
+        let o = orbit(&q, &[1.0, 0.0], 9, 2).unwrap();
+        assert_eq!((o.n, o.t, o.k), (1, 9, 2));
+        assert_eq!(&o.data[..8], &[1.0, 0.0, 0.0, 1.0, -1.0, 0.0, 0.0, -1.0]);
+        let two = orbit(&q, &[1.0, 0.0, 0.0, 2.0], 3, 2).unwrap();
+        assert_eq!(&two.data[6..], &[0.0, 2.0, -2.0, 0.0, 0.0, -2.0]);
+        let r = recurrence(&[o], &[1, 2, 4, 9], 1.0, 0.1);
+        let got: Vec<(f64, f64)> = r[..3].iter().map(|x| (x.rate, x.median)).collect();
+        assert_eq!(got[1..], [(0.0, 2.0), (1.0, 0.0)]);
+        assert!((got[0].1 - 2f64.sqrt()).abs() < 1e-12 && got[0].0 == 0.0);
+        assert_eq!((r[2].pairs, r[3].pairs), (5, 0));
+        assert!(r[3].rate.is_nan());
+        let cross = [1.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, -1.0];
+        assert!((radius(&cross, 2) - 1.0).abs() < 1e-12);
+        let d = direction(5, 3).unwrap();
+        assert!((norm(&d) - 1.0).abs() < 1e-12);
     }
 
     #[test]

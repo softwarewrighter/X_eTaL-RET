@@ -1,7 +1,8 @@
 # Dynamics
 
 The dynamics a predictor defines: its field, fixed points by Newton's
-method, and the eigenvalues of a general real matrix.
+method, nearby rollouts and returns, and the eigenvalues of a general
+real matrix.
 
 ```
 "dy:" u_se< "Dynamics"

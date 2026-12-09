@@ -24,7 +24,10 @@ use anyhow::{Result, anyhow, bail};
 use candle_core::{DType, Device, Tensor, Var};
 use ret_trace::Array;
 
-use crate::dynamics::{Geometry, GeometrySettings, chain_propagator, geometry};
+use crate::dynamics::{
+    Divergence, DivergenceSettings, Geometry, GeometrySettings, chain_propagator, divergence,
+    geometry,
+};
 use crate::forward::{encode, linear, predict};
 use crate::optim::AdamW;
 use crate::params::Params;
@@ -664,7 +667,7 @@ pub fn evaluate(
     dev: &Device,
     dtype: DType,
 ) -> Result<Vec<f64>> {
-    Ok(evaluate_with_curve(c, r, targets, split, Extras::default(), dev, dtype)?.0)
+    Ok(evaluate_with_curve(c, r, targets, split, Extras::default(), dev, dtype)?.scores)
 }
 
 /// What [`evaluate_with_curve`] adds to the scores.
@@ -675,10 +678,24 @@ pub struct Extras<'a> {
     /// The predictor's [`Geometry`], when given its settings, with a
     /// known propagator to hold its Jacobian against.
     pub geometry: Option<(&'a GeometrySettings, Option<&'a [f64]>)>,
+    /// The predictor's [`Divergence`], when given its settings, with a
+    /// known propagator whose own exponents to give beside it.
+    pub divergence: Option<(&'a DivergenceSettings, Option<&'a [f64]>)>,
+}
+
+/// What [`evaluate_with_curve`] gives.
+#[derive(Clone, Debug)]
+pub struct Evaluation {
+    /// [`evaluate`]'s scores.
+    pub scores: Vec<f64>,
+    pub curve: Option<Curve>,
+    pub geometry: Option<Geometry>,
+    pub divergence: Option<Divergence>,
 }
 
 /// [`evaluate`], and what `extras` asks of the same predictor on the
-/// test trajectories: its [`curve`] and its [`Geometry`].
+/// test trajectories: its [`curve`], its [`Geometry`] and its
+/// [`Divergence`].
 pub fn evaluate_with_curve(
     c: &Closure,
     r: &Stack,
@@ -687,7 +704,7 @@ pub fn evaluate_with_curve(
     extras: Extras,
     dev: &Device,
     dtype: DType,
-) -> Result<(Vec<f64>, Option<Curve>, Option<Geometry>)> {
+) -> Result<Evaluation> {
     let (tr, va, te) = split;
     let (rtr, rte) = (r.select(tr), r.select(te));
     let (p, _, _) = fit(c, &rtr, &r.select(va), dev, dtype)?;
@@ -711,13 +728,22 @@ pub fn evaluate_with_curve(
         Some((gs, m)) => Some(geometry(&p, &rte, &rtr, gs, m, dev, dtype)?),
         None => None,
     };
-    Ok((s, c, g))
+    let d = match extras.divergence {
+        Some((ds, m)) => Some(divergence(&p, &rte, &rtr, ds, m, dev, dtype)?),
+        None => None,
+    };
+    Ok(Evaluation {
+        scores: s,
+        curve: c,
+        geometry: g,
+        divergence: d,
+    })
 }
 
 // ------------------------------------------------------------------ run
 
 /// The experiment's settings (Tier A's values in [`Settings::gas`]).
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
     /// Dimensions of every reduced representation.
     pub k: usize,
@@ -746,6 +772,8 @@ pub struct Settings {
     /// A chain's masses and step, whose known propagator the raw states'
     /// Jacobian is held against.
     pub propagator: Option<(usize, f64)>,
+    /// Each representation's predictor's [`Divergence`], when asked.
+    pub divergence: Option<DivergenceSettings>,
 }
 
 impl Settings {
@@ -783,6 +811,7 @@ impl Settings {
             horizons: 0,
             geometry: None,
             propagator: None,
+            divergence: None,
         }
     }
 
@@ -809,6 +838,9 @@ pub struct Row {
     pub curve: Option<Curve>,
     /// Its predictor's dynamics, when [`Settings::geometry`] asks.
     pub geometry: Option<Geometry>,
+    /// Its predictor's nearby rollouts and returns, when
+    /// [`Settings::divergence`] asks.
+    pub divergence: Option<Divergence>,
     /// Seconds to make and score it.
     pub seconds: f64,
 }
@@ -870,14 +902,15 @@ pub fn run(
         let extras = Extras {
             horizons: s.horizons,
             geometry: s.geometry.as_ref().map(|g| (g, known)),
+            divergence: s.divergence.as_ref().map(|d| (d, known)),
         };
-        let (scores, curve, geometry) =
-            evaluate_with_curve(&s.closure, r, targets, &split, extras, dev, dtype)?;
+        let e = evaluate_with_curve(&s.closure, r, targets, &split, extras, dev, dtype)?;
         rows.push(Row {
             name,
-            scores,
-            curve,
-            geometry,
+            scores: e.scores,
+            curve: e.curve,
+            geometry: e.geometry,
+            divergence: e.divergence,
             seconds: started.elapsed().as_secs_f64(),
         });
         Ok(())

@@ -1,0 +1,95 @@
+{
+  "what": "The divergence experiment (experiments/divergence/README.md): the first experiment's chain with 100 trajectories of 40 steps (work/systems/chain-100, split seed 1), the raw states' exponents held against the chain's propagator's own (4 masses, dt 0.1), the collision experiment's protocol (rollouts at 1, 5 and 20 steps); RET with the depth-0 encoder, every baseline; each chosen predictor's nearby rollouts from 200 test states (a perturbation of 1e-3 times the training states' radius, per-step exponents at horizons 1, 2, 5, 10 and 20 by the perturbation, the Jacobians' product on its direction and the product's largest) and its returns within 0.1 of the radius at the same lags, along the test trajectories and along its rollouts from their first states. Fixed before the first number.",
+  "systems": [
+    {
+      "name": "chain-100",
+      "dir": "work/systems/chain-100",
+      "out": "runs/divergence/chain-100.json"
+    }
+  ],
+  "targets": [
+    "mode_energies",
+    "total_energy",
+    "displacement_1"
+  ],
+  "split": {
+    "validation": 0.2,
+    "test": 0.2,
+    "seed": 1
+  },
+  "ks": [
+    4,
+    6
+  ],
+  "ret": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "predictor_width": 64,
+    "steps": 600,
+    "lr": 0.003,
+    "wd": 0.01,
+    "warmup": 60,
+    "floor": 0.1,
+    "clip": 1.0,
+    "m0": 0.99,
+    "m": 0.996,
+    "u": 400
+  },
+  "projection_seed": 5,
+  "window": 4,
+  "autoencoder": {
+    "steps": 300,
+    "lr": 0.02,
+    "seed": 1
+  },
+  "reference": "products",
+  "closure": {
+    "widths": [
+      16,
+      64,
+      256
+    ],
+    "steps": 1000,
+    "lr": 0.003,
+    "every": 25,
+    "seed": 1
+  },
+  "horizons": [
+    1,
+    5,
+    20
+  ],
+  "ridges": [
+    1e-06,
+    0.0001,
+    0.01,
+    1.0,
+    100.0
+  ],
+  "device": "cpu",
+  "encoders": [
+    {
+      "kind": "linear"
+    }
+  ],
+  "baselines": true,
+  "propagator": {
+    "masses": 4,
+    "dt": 0.1
+  },
+  "divergence": {
+    "starts": 200,
+    "horizons": [
+      1,
+      2,
+      5,
+      10,
+      20
+    ],
+    "eps": 0.001,
+    "within": 0.1
+  }
+}

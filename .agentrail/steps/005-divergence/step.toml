@@ -1,6 +1,6 @@
 number = 5
 slug = "divergence"
-status = "pending"
+status = "in-progress"
 description = "Saga 6 step 5 (geometry): divergence. Host: super. Saga 6 (closure and geomet..."
 role = "production"
 context_files = []

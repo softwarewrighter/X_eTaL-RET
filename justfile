@@ -225,6 +225,18 @@ long-rollouts what="all":
 vector-field what="all":
     scripts/vector-field.sh {{what}}
 
+# The divergence experiment (experiments/divergence): each predictor's nearby rollouts and returns on the simulated systems (ret sweep) and on Pythia's checkpoints (ret rollout --divergence), into runs/divergence/; `just divergence sweep` or `pythia` for one part
+divergence what="all":
+    scripts/divergence.sh {{what}}
+
+# Draw site/images/divergence/ from the recorded divergence runs (runs/divergence/) alone
+divergence-images:
+    scripts/divergence_images.py
+
+# Read the divergence runs by the experiment's fixed rules (runs/divergence/); --markdown for tables
+divergence-reading *args:
+    scripts/divergence_reading.py {{args}}
+
 # Draw site/images/vector-field/ from the recorded vector-field runs (runs/vector-field/) alone
 field-images:
     scripts/field_images.py

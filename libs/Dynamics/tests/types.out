@@ -7,3 +7,7 @@ l:a_long : (Float -> Float) -> Float -> (Float, Float)
 l:n_ewton : (Num a, Num b, Truthy c) => (Float -> Float, Float -> Float, Int, Float) -> a -> (Float, Float, b, c)
 l:f_ixedPoints : (Num a, Num b, Num c) => (Float -> Float, Float -> Float, Int, Float, Float) -> a -> (Float, b, c)
 l:s_ample : (Int, Int) -> Int
+l:r_adius : Num a => a -> Float
+l:o_rbit : Num a => (Float -> Float) -> (a, Int) -> Float
+l:d_iverge : (Num a, Num b) => (Float -> Float, Float -> Float, Int) -> (a, b) -> Float
+l:r_ecurrence : Num a => (Int, Float, Float) -> a -> Float

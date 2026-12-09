@@ -1,0 +1,11 @@
+trajectories 20 40 8; train 3 4 5 8 9 10 11 12 13 16 17 19; validation 1 7 14 18; test 2 6 15 20
+RET training loss, first and last: 1.1074894523653855 0.021579017873582167
+columns: per-step exponents at horizons 1, 5 and 20, medians over 24 test states: the perturbation's | the Jacobians' product's on its direction | the product's largest | returns within 0.1 of the radius at lags 1, 5 and 20: along the test trajectories | along F's rollouts from their first states
+RET (K 4)              -0.304 -0.087 -0.038 | -0.304 -0.087 -0.038 | 0.11 0.063 0.044 | 0.699 0.064 0.0 | 0.763 0.036 0.0
+PCA (4)                0.031 0.013 0.029 | 0.031 0.013 0.029 | 0.132 0.119 0.066 | 0.615 0.0 0.0 | 0.731 0.0 0.0
+random projection (4)  0.06 0.092 0.066 | 0.06 0.092 0.066 | 0.204 0.176 0.101 | 0.506 0.0 0.0 | 0.699 0.0 0.0
+average 4, PCA (4)     0.016 0.012 0.01 | 0.016 0.012 0.01 | 0.123 0.105 0.038 | 0.622 0.0 0.0 | 0.788 0.029 0.0
+linear autoencoder (4) -0.001 0.049 0.027 | -0.001 0.049 0.027 | 0.181 0.176 0.084 | 0.596 0.0 0.0 | 0.526 0.0 0.0
+raw states (8)         0.021 0.072 0.048 | 0.021 0.072 0.048 | 0.229 0.192 0.09 | 0.5 0.0 0.0 | 0.051 0.0 0.0
+pairwise products (36) 0.091 0.278 0.063 | 0.091 0.279 0.061 | 1.234 0.614 0.175 | 0.5 0.0 0.0 | 0.167 0.043 0.0
+the propagator's largest exponents at horizons 1, 5 and 20: 0.129 0.106 0.023

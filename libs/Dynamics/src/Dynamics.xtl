@@ -1,4 +1,4 @@
-## Dynamics: the dynamics a predictor defines: its field, fixed points by Newton's method, and the eigenvalues of a general real matrix
+## Dynamics: the dynamics a predictor defines: its field, fixed points by Newton's method, nearby rollouts and returns, and the eigenvalues of a general real matrix
 ## Import it with an alias of your choice: "dy:" u_se< "Dynamics".
 ## Put libs/Dynamics/src on XETAL_PATH ("just path"); the reference is libs/Dynamics/docs.
 ## Names with l: are exported; those under h: are private to this file.
@@ -260,4 +260,94 @@ l:f_ixedPoints := { (f_, j_, steps, tol, merge) starts ->
 l:s_ample := { (n, s) ->
   n <= s ? r_ange n
   1 + (n * (r_ange s) - 1) d_iv s
+}
+
+### Nearby rollouts and returns
+
+## r_adius xs: the radius of the rows xs (any rank, the last axis the
+## state): the root mean square distance from their mean.
+l:r_adius := { xs ->
+  x := f_loat h:r_ows xs
+  c := ('+ r_/_1 x) / f_loat t_ally x
+  d := x - (s_hape x) r_eshape c
+  s_qrt ('+ r_/ r_avel d * d) / f_loat t_ally x
+}
+
+## One step of an orbit: the map applied to the last states, appended.
+h:o_rb := { f_ (z, acc) ->
+  z1 := f_ z
+  (z1, acc c_at_2 ((t_ally z) c_at 1 c_at f_irst -1 t_ake s_hape z) r_eshape z1)
+}
+
+## f o_rbit (z0, t): the map f iterated from each row of z0 (a matrix
+## of states, or one state): [N, t, K], the starts first (N 1 for one
+## state).
+l:o_rbit := { f_ (z0, t) ->
+  z := h:r_ows f_loat z0
+  (_, acc) := (t - 1) '{ s -> 'f_ h:o_rb s } p_ower (z, ((t_ally z) c_at 1 c_at f_irst -1 t_ake s_hape z) r_eshape z)
+  acc
+}
+
+## One step of d_iverge: the state z and the perturbed state w each
+## mapped, the Jacobians' product p advanced by J(z); at a horizon of
+## hs, the three exponents appended to out.
+h:d_step := { (f_, j_, hs, e0, u) (z, w, p, t, out) ->
+  p1 := (j_ z) h:m_ul p
+  z1 := f_ z
+  w1 := f_ w
+  t1 := t + 1
+  0 = '+ r_/ hs = t1 ? (z1, w1, p1, t1, out)
+  ft := f_loat t1
+  pe := (l_og (h:n_orm w1 - z1) / e0) / ft
+  li := (l_og h:n_orm p1 '+ '* i_nner u) / ft
+  lm := (0.5 * l_og l:s_pectralRadius (o_\ p1) h:m_ul p1) / ft
+  (z1, w1, p1, t1, out c_at pe c_at li c_at lm)
+}
+
+## (f, j, hs) d_iverge (z0, w0): how a small perturbation of the state
+## z0 (to w0) grows under the map f (Jacobian j), at each horizon h of
+## hs (ascending, from 1), as per-step exponents (finite-time Lyapunov
+## estimates): the perturbation's, ln(|w_h - z_h| / |w0 - z0|) / h with
+## both rolled out by f; the Jacobians' product P_h = J(z_(h-1)) ..
+## J(z_0) applied to the same direction u = (w0 - z0) / |w0 - z0|,
+## ln |P_h u| / h (the perturbation's, made infinitely small); and the
+## product's largest growth over every direction, ln sigma_max(P_h) / h
+## (sigma_max^2 the spectral radius of P_h' P_h). One row per horizon.
+l:d_iverge := { (f_, j_, hs) (z0, w0) ->
+  z := f_loat z0
+  w := f_loat w0
+  e0 := h:n_orm w - z
+  u := (w - z) / e0
+  (_, _, _, _, out) := ('m_ax r_/ hs) '{ s -> ('f_, 'j_, hs, e0, u) h:d_step s } p_ower (z, w, h:e_ye t_ally z, 0, 0 t_ake 0.0)
+  ((t_ally hs) c_at 3) r_eshape out
+}
+
+## The median of a vector: the mean of its two middle values.
+h:m_edian := { v ->
+  s := s_ort v
+  n := t_ally s
+  0.5 * ((1 + (n - 1) d_iv 2) s_elect s) + (1 + n d_iv 2) s_elect s
+}
+
+## The distances of r_ecurrence at lag h, over rad.
+h:r_ec := { (r, rad) h ->
+  d := (h:r_ows h d_rop_2 r) - h:r_ows (n_eg h) d_rop_2 r
+  (s_qrt '+ r_/_2 d * d) / rad
+}
+
+## The fraction of the distances at lag h within `within`.
+h:r_ate := { (r, rad, within) h ->
+  ds := (r, rad) h:r_ec h
+  (f_loat '+ r_/ ds <= within) / f_loat t_ally ds
+}
+
+## (lags, rad, within) r_ecurrence r: the returns along trajectories r
+## ([N, T, K]): for each lag h of lags (each below T), over every
+## trajectory and every t <= T - h, the distance |z_(t+h) - z_t| over
+## rad; the fraction within `within` (a return) and the median
+## distance. One row per lag.
+l:r_ecurrence := { (lags, rad, within) r ->
+  rate := '{ h -> (r, rad, within) h:r_ate h } e_ach lags
+  dist := '{ h -> h:m_edian (r, rad) h:r_ec h } e_ach lags
+  o_\ (2 c_at t_ally lags) r_eshape rate c_at dist
 }

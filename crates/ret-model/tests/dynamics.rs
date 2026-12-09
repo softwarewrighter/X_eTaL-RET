@@ -97,3 +97,25 @@ fn the_stalled_matrices_eigenvalues_are_tier_a_s() {
         }
     }
 }
+
+#[test]
+fn the_jacobians_of_many_states_at_once_are_each_one_s() {
+    let dev = Device::Cpu;
+    let p = xetal::predictor(6, 8, 42, &dev, DType::F64).unwrap();
+    let zs: Vec<f64> = xetal::uniform(30, 45)
+        .unwrap()
+        .iter()
+        .map(|x| 2.0 * x - 1.0)
+        .collect();
+    let all = ret_model::dynamics::jacobians(&p, &zs, 6, &dev, DType::F64).unwrap();
+    assert_eq!(all.len(), 5);
+    for (z, got) in zs.chunks(6).zip(&all) {
+        let want = jacobian(&p, z, &dev, DType::F64).unwrap();
+        let err = got
+            .iter()
+            .zip(&want)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
+        assert!(err < 1e-13, "{err:e}");
+    }
+}

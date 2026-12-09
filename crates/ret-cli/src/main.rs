@@ -160,6 +160,13 @@ struct SystemsArgs {
     /// Jacobian against the chain's propagator.
     #[arg(long, default_value_t = 0)]
     geometry: usize,
+    /// Also nearby rollouts and returns of each representation's
+    /// predictor from this many test states (experiments/gas/divergence.xtl;
+    /// 0: not): the per-step exponents of a small perturbation's growth
+    /// at horizons 1, 5 and 20, and the returns at the same lags; with
+    /// the chain preset, the propagator's own exponents.
+    #[arg(long, default_value_t = 0)]
+    divergence: usize,
     /// cpu (f64), metal or best (f32 on a GPU).
     #[arg(long, default_value = "cpu")]
     device: String,
@@ -215,6 +222,16 @@ struct RolloutArgs {
     /// components (for the images).
     #[arg(long)]
     plane: bool,
+    /// Also nearby rollouts and returns (in f64 on the CPU) from this
+    /// many of the stories' states spread evenly (0: not): the per-step
+    /// exponents of a small perturbation's growth, and the returns along
+    /// the stories and along the predictor's rollouts from their first
+    /// states.
+    #[arg(long, default_value_t = 0)]
+    divergence: usize,
+    /// The horizons of --divergence, and the returns' lags.
+    #[arg(long, value_delimiter = ',', default_value = "1,2,5,10,20")]
+    divergence_horizons: Vec<usize>,
 }
 
 #[derive(Subcommand)]
@@ -599,6 +616,8 @@ fn main() -> anyhow::Result<()> {
             summary: a.summary,
             geometry: a.geometry,
             plane: a.plane,
+            divergence: a.divergence,
+            divergence_horizons: &a.divergence_horizons,
         })?,
         Command::Compare { trace, phases, out } => {
             compare::run(&trace, phases.as_deref(), out.as_deref())?
@@ -613,6 +632,7 @@ fn main() -> anyhow::Result<()> {
             train_steps: a.train_steps,
             horizons: a.horizons,
             geometry: a.geometry,
+            divergence: a.divergence,
             device: &a.device,
             out: a.out,
         })?,

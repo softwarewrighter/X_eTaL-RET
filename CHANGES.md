@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-09
+
+- 11:56 `feat` Nearby rollouts and returns of a predictor's dynamics: Dynamics' `d_iverge` (a small perturbation's per-step growth exponents by the perturbation, by the Jacobians' product on its direction and by the product's largest singular value: finite-time Lyapunov estimates), `r_ecurrence`, `o_rbit` and `r_adius` (tests on a linear map, a scaled rotation and a quarter turn; a mutation caught); Tier B's (`ret_model::dynamics`, the Jacobians of every start in one backward pass), `ret systems --divergence`, `ret sweep`'s `divergence` settings and `ret rollout --divergence`; experiments/gas/divergence.xtl and chain/divergence.xtl recorded and equal line for line to Tier B; the divergence experiment's settings, reading rules, run, reading and image scripts (experiments/divergence, `just divergence`) before its first Tier B number
+
 ## 2026-12-08
 
 - 23:54 `chore` Complete Saga 6 step 4 (vector-field) in the saga record

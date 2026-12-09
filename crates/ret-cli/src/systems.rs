@@ -9,7 +9,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device};
-use ret_model::dynamics::{self, GeometrySettings};
+use ret_model::dynamics::{self, DivergenceSettings, GeometrySettings};
 use ret_model::systems::{self, Reference, Settings, Stack};
 use ret_trace::Trace;
 use serde_json::json;
@@ -24,6 +24,7 @@ pub struct Options<'a> {
     pub train_steps: Option<usize>,
     pub horizons: usize,
     pub geometry: usize,
+    pub divergence: usize,
     pub device: &'a str,
     pub out: Option<PathBuf>,
 }
@@ -52,9 +53,12 @@ fn settings(o: &Options) -> Result<Settings> {
     s.horizons = o.horizons;
     if o.geometry > 0 {
         s.geometry = Some(GeometrySettings::experiments(o.geometry));
-        if o.preset == "chain" {
-            s.propagator = Some((4, 0.1));
-        }
+    }
+    if o.divergence > 0 {
+        s.divergence = Some(DivergenceSettings::experiments(o.divergence, &[1, 5, 20]));
+    }
+    if (o.geometry > 0 || o.divergence > 0) && o.preset == "chain" {
+        s.propagator = Some((4, 0.1));
     }
     Ok(s)
 }
@@ -146,6 +150,9 @@ pub fn run(o: &Options) -> Result<()> {
     if let Some(g) = &s.geometry {
         print_geometry(&r.rows, g.states, s.propagator)?;
     }
+    if let Some(d) = &s.divergence {
+        print_divergence(&r.rows, d);
+    }
     let seconds = started.elapsed().as_secs_f64();
     eprintln!("{seconds:.2} s on {}", ret_backend::describe(&dev));
     if let Some(path) = &o.out {
@@ -162,6 +169,9 @@ pub fn run(o: &Options) -> Result<()> {
                 }
                 if let Some(g) = &row.geometry {
                     v["geometry"] = geometry_json(g);
+                }
+                if let Some(d) = &row.divergence {
+                    v["divergence"] = divergence_json(d);
                 }
                 v
             })
@@ -263,5 +273,70 @@ pub fn geometry_json(g: &dynamics::Geometry) -> serde_json::Value {
             "distance": p.distance,
         })).collect::<Vec<_>>(),
         "propagator_gap": g.propagator_gap,
+    })
+}
+
+/// The nearby-rollout lines, as experiments/gas/divergence.xtl and
+/// experiments/chain/divergence.xtl print them.
+fn print_divergence(rows: &[systems::Row], s: &DivergenceSettings) {
+    let hs = list(&s.horizons).replace(' ', ", ");
+    let hs = hs
+        .rsplit_once(", ")
+        .map_or(hs.clone(), |(a, b)| format!("{a} and {b}"));
+    println!(
+        "columns: per-step exponents at horizons {hs}, medians over {} test states: the perturbation's | the Jacobians' product's on its direction | the product's largest | returns within {} of the radius at lags {hs}: along the test trajectories | along F's rollouts from their first states",
+        s.starts, s.within
+    );
+    let mut known = None;
+    for row in rows {
+        let Some(d) = &row.divergence else { continue };
+        let rates = |r: &[dynamics::Returns]| r.iter().map(|x| x.rate).collect::<Vec<_>>();
+        println!(
+            "{:<23}{} | {} | {} | {} | {}",
+            row.name,
+            rounded(&d.medians(|e| e.perturbation)),
+            rounded(&d.medians(|e| e.tangent)),
+            rounded(&d.medians(|e| e.largest)),
+            rounded(&rates(&d.data)),
+            rounded(&rates(&d.rollout)),
+        );
+        if d.propagator.is_some() {
+            known = d.propagator.clone();
+        }
+    }
+    if let Some(l) = known {
+        println!(
+            "the propagator's largest exponents at horizons {hs}: {}",
+            rounded(&l)
+        );
+    }
+}
+
+/// A divergence as recorded: every number unrounded, the exponents per
+/// horizon over the starts.
+pub fn divergence_json(d: &dynamics::Divergence) -> serde_json::Value {
+    let per = |f: fn(&dynamics::Exponents) -> f64| -> Vec<Vec<f64>> {
+        (0..d.horizons.len())
+            .map(|h| d.exponents.iter().map(|e| f(&e[h])).collect())
+            .collect()
+    };
+    let returns = |r: &[dynamics::Returns]| {
+        json!(
+            r.iter()
+                .map(
+                    |x| json!({"lag": x.lag, "rate": x.rate, "median": x.median, "pairs": x.pairs})
+                )
+                .collect::<Vec<_>>()
+        )
+    };
+    json!({
+        "horizons": d.horizons,
+        "starts": d.exponents.len(),
+        "perturbation": per(|e| e.perturbation),
+        "tangent": per(|e| e.tangent),
+        "largest": per(|e| e.largest),
+        "data_returns": returns(&d.data),
+        "rollout_returns": returns(&d.rollout),
+        "propagator_largest": d.propagator,
     })
 }

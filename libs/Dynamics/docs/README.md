@@ -1,7 +1,8 @@
 # Dynamics
 
 The dynamics a predictor defines: its field, fixed points by Newton's
-method, and the eigenvalues of a general real matrix.
+method, nearby rollouts and returns, and the eigenvalues of a general
+real matrix.
 
 ```
 "dy:" u_se< "Dynamics"
@@ -45,9 +46,18 @@ does) for `f_ield` and `a_long`. Pass both quoted (`'f`).
 | `('f, 'j, steps, tol, merge) dy:f_ixedPoints starts` | `(...) -> Float -> (Float, Int, Int)` | Newton from every row of starts; a converged end within `merge (1 + |z|)` of one already found is the same point. Gives (the distinct fixed points, rows in the order found; how many starts reached each; how many converged) |
 | `dy:s_ample (n, s)` | `(Int, Int) -> Int` | s indices spread evenly over 1 to n, `1 + (i n) div s` for i from 0 (all of 1 to n when n <= s) |
 
+### Nearby rollouts and returns
+
+| Function | Type | What |
+| -------- | ---- | ---- |
+| `dy:r_adius xs` | `Num a => a -> Float` | the radius of the states xs (any rank, the last axis the state): the root mean square distance from their mean |
+| `'f dy:o_rbit (z0, t)` | `(Float -> Float) -> (a, Int) -> Float` | the map iterated from each row of z0 (or from one state): `[N, t, K]`, the starts first |
+| `('f, 'j, hs) dy:d_iverge (z0, w0)` | `(...) -> (a, b) -> Float` | how a small perturbation of z0 (to w0) grows, at each horizon h of hs (ascending, from 1), as per-step exponents (finite-time Lyapunov estimates), one row per horizon: the perturbation's, `ln(|w_h - z_h| / |w_0 - z_0|) / h`, both rolled out by f; the Jacobians' product `P_h = J(z_(h-1)) .. J(z_0)` on the same direction u, `ln |P_h u| / h`; and the product's largest growth, `ln sigma_max(P_h) / h` (`sigma_max^2` the spectral radius of `P_h' P_h`) |
+| `(lags, rad, within) dy:r_ecurrence r` | `(Int, Float, Float) -> a -> Float` | the returns along trajectories r (`[N, T, K]`): at each lag h (below T), over every trajectory and t, the distance `|z_(t+h) - z_t|` over rad; one row per lag, (the fraction within `within`, the median distance) |
+
 ## Examples
 
-From `../tests/eigen.xtl`, `../tests/stall.xtl` and `../tests/fixed.xtl`:
+From `../tests/eigen.xtl`, `../tests/stall.xtl`, `../tests/fixed.xtl` and `../tests/diverge.xtl`:
 
 ```
       dy:e_igenvalues 3 3 r_eshape 0.5 0.0 0.0 0.0 3.0 0.0 0.0 0.0 -1.0
@@ -62,6 +72,13 @@ The map `(x + 0.5 (x - x^3), 0.5 y)` has fixed points at x = -1, 0
 and 1: from seven starts, `dy:f_ixedPoints` finds all three, the outer
 two attracting (eigenvalues 0 and 0.5) and the middle a saddle (1.5 and
 0.5).
+
+For a linear map `z -> A z` with `A = diag(2, 0.5)`, a perturbation of
+(1, 1) along (1, 1) grows by `sqrt((4^h + 0.25^h) / 2)` in h steps, so
+`dy:d_iverge` gives that growth's logarithm over h as both the
+perturbation's and the tangent's exponent, and `ln 2` as the largest
+at every horizon. The orbit of a quarter turn returns at lag 4 (rate 1,
+distance 0) and not at lags 1 or 2.
 
 ## Demos
 
