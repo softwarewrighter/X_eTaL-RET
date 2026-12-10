@@ -223,3 +223,85 @@ fn rollout_scores_a_checkpoint_on_its_own_macrostates() {
     ]);
     assert!(!o.status.success());
 }
+
+#[test]
+fn dimension_measures_the_stories_states() {
+    // --dimension: the raw states' and the macrostates' participation
+    // ratio over every state after the BOS, and TwoNN over the stories'
+    // states at each position, as ret_model::dimension gives them.
+    use ret_model::dimension::{mus_steps, participation, two_nn_of};
+    let d = tempfile::tempdir().unwrap();
+    let (tr, ck, basis, out) = (
+        d.path().join("trace"),
+        d.path().join("ck"),
+        d.path().join("pca.json"),
+        d.path().join("out.json"),
+    );
+    let mut w = ShardWriter::new(&tr, "6", Dtype::F32, 1 << 20).unwrap();
+    for k in 0..5 {
+        let line = IndexLine {
+            id: k,
+            shard: String::new(),
+            tensor: String::new(),
+            length: 10,
+            source: Some(format!("s{k}")),
+            token_ids: Some((0..10).collect()),
+            boundaries: Some(vec![0]),
+        };
+        w.push(&hidden(k), 10, D, line).unwrap();
+    }
+    w.finish(&Meta(vec![("dataset_set".into(), "tiny".into())]))
+        .unwrap();
+    let shape = Shape {
+        depth: 0,
+        hidden: D,
+        z: 2,
+        predictor: 4,
+        heads: 1,
+    };
+    let m = Params::init(&shape, 5, &Device::Cpu, DType::F32).unwrap();
+    let models = [
+        m.to_model("model").unwrap(),
+        m.encoder().to_model("teacher").unwrap(),
+    ];
+    let sha = write_checkpoint(&ck, &models, Dtype::F32).unwrap();
+    let model = ck.join(format!("model-{sha}.safetensors"));
+    std::fs::write(
+        &basis,
+        json!({"bases": {"ret": {"mean": [0.0, 0.0], "components": [[1.0, 0.0], [0.0, 1.0]]}}})
+            .to_string(),
+    )
+    .unwrap();
+    let o = ret(&[
+        "rollout",
+        s(&tr),
+        "--model",
+        s(&model),
+        "--heads",
+        "1",
+        "--horizons",
+        "2",
+        "--basis",
+        s(&basis),
+        "--summary",
+        "--dimension",
+        "--out",
+        s(&out),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let r: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    let raw: Vec<Vec<f64>> = (0..5)
+        .map(|k| hidden(k)[D..].iter().map(|&x| f64::from(x)).collect())
+        .collect();
+    let all: Vec<f64> = raw.iter().flatten().copied().collect();
+    let got = &r["dimension"]["raw"];
+    assert_eq!(got["points"], 45);
+    assert_eq!(got["k"], D);
+    assert!((got["participation"].as_f64().unwrap() - participation(&all, D)).abs() < 1e-12);
+    let trajs: Vec<&[f64]> = raw.iter().map(Vec::as_slice).collect();
+    let mu = mus_steps(&trajs, D);
+    assert_eq!(got["ratios"], mu.len());
+    assert!((got["two_nn"].as_f64().unwrap() - two_nn_of(&mu, 0.1).unwrap()).abs() < 1e-12);
+    let z = &r["dimension"]["macrostates"];
+    assert_eq!((z["k"].as_u64(), z["points"].as_u64()), (Some(2), Some(45)));
+}

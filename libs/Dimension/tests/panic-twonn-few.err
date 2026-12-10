@@ -1,0 +1,9 @@
+error[domain]: TwoNN needs at least 3 points (trajectories) a cloud, got 2
+  --> ../src/Dimension.xtl:78:26
+   |
+78 |   3 > f_irst s_hape zs ? "domain" []S_IGNAL "TwoNN needs at least 3 points (trajectories) a cloud, got " c_at f_ormat f_irst s_hape zs
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-twonn-few.xtl:6:1
+   |
+ 6 | 0.1 dm:t_woNN 2 1 2 r_eshape 0.0 0.0 1.0 1.0
+   | -------------------------------------------- called from the program here

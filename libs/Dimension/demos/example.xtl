@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Dimension in use: a circle of 200 points at random angles in 3
+# coordinates, tilted. Its variance spreads over two directions (the
+# participation ratio near 2) and each point's neighbors lie along a
+# curve (TwoNN near 1). A random cloud filling a cube in 3 coordinates:
+# both near 3. (Points evenly spaced on the circle would make every
+# point's two neighbors equally far, mu 1, and TwoNN meaningless.)
+# Run with "just demo Dimension example".
+"dm:" u_se< "Dimension"
+"sy:" u_se< "Systems"
+a := 6.283185307179586 * 200 sy:u_niform 11
+circle := o_\ 3 200 r_eshape (c_os a) c_at (0.7071067811865476 * s_in a) c_at 0.7071067811865476 * s_in a
+"circle: participation ratio " c_at (f_ormat dm:p_articipation circle) c_at ", TwoNN " c_at f_ormat 0.1 dm:t_woNN circle
+cube := 500 3 r_eshape 1500 sy:u_niform 3
+"cube: participation ratio " c_at (f_ormat dm:p_articipation cube) c_at ", TwoNN " c_at f_ormat 0.1 dm:t_woNN cube

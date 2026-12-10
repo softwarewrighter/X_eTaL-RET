@@ -1,0 +1,6 @@
+#!/usr/bin/env xetal
+# Dimension: TwoNN needs at least 3 trajectories (two neighbors for
+# each point at each step); two fail.
+# Run with "just run Dimension panic-twonn-few".
+"dm:" u_se< "Dimension"
+0.1 dm:t_woNN 2 1 2 r_eshape 0.0 0.0 1.0 1.0

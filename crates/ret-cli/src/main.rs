@@ -167,6 +167,11 @@ struct SystemsArgs {
     /// the chain preset, the propagator's own exponents.
     #[arg(long, default_value_t = 0)]
     divergence: usize,
+    /// Also the dimension of each representation's states over every
+    /// trajectory (experiments/gas/dimension.xtl): the participation
+    /// ratio and TwoNN.
+    #[arg(long)]
+    dimension: bool,
     /// cpu (f64), metal or best (f32 on a GPU).
     #[arg(long, default_value = "cpu")]
     device: String,
@@ -232,6 +237,11 @@ struct RolloutArgs {
     /// The horizons of --divergence, and the returns' lags.
     #[arg(long, value_delimiter = ',', default_value = "1,2,5,10,20")]
     divergence_horizons: Vec<usize>,
+    /// Also the dimension the stories' states use (in f64 on the CPU),
+    /// the macrostates' and the raw hidden states': the participation
+    /// ratio, and TwoNN over the stories' states at each token position.
+    #[arg(long)]
+    dimension: bool,
 }
 
 #[derive(Subcommand)]
@@ -618,6 +628,7 @@ fn main() -> anyhow::Result<()> {
             plane: a.plane,
             divergence: a.divergence,
             divergence_horizons: &a.divergence_horizons,
+            dimension: a.dimension,
         })?,
         Command::Compare { trace, phases, out } => {
             compare::run(&trace, phases.as_deref(), out.as_deref())?
@@ -633,6 +644,7 @@ fn main() -> anyhow::Result<()> {
             horizons: a.horizons,
             geometry: a.geometry,
             divergence: a.divergence,
+            dimension: a.dimension,
             device: &a.device,
             out: a.out,
         })?,

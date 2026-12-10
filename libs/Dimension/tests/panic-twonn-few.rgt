@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-twonn-few.xtl"
+exit_code = 1

@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Dimension: a cloud is [N, K] or [N, T, K]; a vector is refused.
+# Run with "just run Dimension panic-cloud-rank".
+"dm:" u_se< "Dimension"
+0.1 dm:t_woNN 1.0 2.0 3.0

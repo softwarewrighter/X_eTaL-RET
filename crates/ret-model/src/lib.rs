@@ -14,6 +14,7 @@
 
 pub use ret_views::boundary;
 pub mod closure;
+pub mod dimension;
 pub mod dynamics;
 pub mod forward;
 pub mod optim;

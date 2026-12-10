@@ -1,0 +1,30 @@
+2.0
+ok: two equal variances: 2
+1 check, all passed
+1.4705882352941178
+ok: variances 0.5 and 2: 6.25 / 4.25
+1 check, all passed
+ok: any rank: N by T by K
+1 check, all passed
+3.0 2.0 2.0 3.0 1.1666666666666667
+1.2738298438432196
+ok: five points on a line
+1 check, all passed
+ok: a tenth discarded keeps 4 of 5
+1 check, all passed
+ok: a third discarded keeps 3 of 5
+1 check, all passed
+1.3333333333333333 3.0 4.0 2.111111111111111 1.1111111111111112 1.9
+ok: neighbors at the same step in other trajectories
+1 check, all passed
+1.0 2.0 3.0 1.1666666666666667
+ok: a point at distance 0 from its nearest is left out
+1 check, all passed
+dimensions 1 2 4 8: TwoNN 0.996 2.128 3.937 8.082; participation ratio 1.0 1.999 3.971 7.928
+ok: TwoNN within a tenth, d 1 2 4 8
+1 check, all passed
+ok: the participation ratio within a tenth, d 1 2 4 8
+1 check, all passed
+chain: TwoNN by steps 6.941, as independent points 21.736; participation ratio 5.612
+ok: the chain's 8 dimensions within 15%
+1 check, all passed

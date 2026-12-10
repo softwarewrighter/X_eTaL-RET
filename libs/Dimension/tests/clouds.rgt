@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run clouds.xtl"
+exit_code = 0

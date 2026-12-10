@@ -1,0 +1,98 @@
+## Dimension: the dimension a cloud of states uses: the participation ratio and TwoNN
+## Import it with an alias of your choice: "dm:" u_se< "Dimension".
+## Put libs/Dimension/src on XETAL_PATH ("just path"); the reference is libs/Dimension/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A cloud is a representation's states: rows of K values (any rank,
+## the last axis the state). The participation ratio counts the
+## directions its variance spreads over (linear: a curved sheet counts
+## more than 2); TwoNN (Facco, d'Errico, Rodriguez and Laio 2017) the
+## dimension seen by each point's two nearest neighbors (local: a
+## curved sheet is 2). States of one trajectory lie on a curve, so
+## TwoNN takes the neighbors of a point of an N by T by K cloud from
+## the other trajectories' states at the same step; a matrix of rows
+## is N independent points.
+
+## The shape, as text (a scalar's "(scalar)").
+h:s_hown := { s -> 0 = t_ally s ? "(scalar)"; f_ormat s }
+
+## A cloud's states as rows (the last axis kept).
+h:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+
+## A vector v repeated as n rows.
+h:r_epeat := { n v -> (n c_at t_ally v) r_eshape v }
+
+## p_articipation zs: the participation ratio of the rows of zs (any
+## rank, the last axis the state): (sum of the covariance's
+## eigenvalues)^2 over the sum of their squares, computed as
+## tr(C)^2 / |C|^2 (Frobenius), C the covariance over the rows
+## (centered, divided by their number). d equal variances give d; one
+## direction gives 1.
+l:p_articipation := { zs ->
+  r := h:r_ows zs
+  n := f_irst s_hape r
+  c := r - n h:r_epeat ('+ r_/ r) / f_loat n
+  cv := ((o_\ c) '+ '* i_nner c) / f_loat n
+  t := '+ r_/ '{ i -> i s_elect i s_elect cv } e_ach r_ange f_irst s_hape cv
+  (t * t) / '+ r_/ r_avel cv * cv
+}
+
+## The squared distances from row i of p to every row, its own set
+## to 1e300.
+h:d_ist := { p i ->
+  d := p - (f_irst s_hape p) h:r_epeat i s_elect p
+  s := '+ r_/ o_\ d * d
+  s + 1e300 * f_loat i = r_ange f_irst s_hape p
+}
+
+## A row's (r1, r2): the distances to its nearest and second-nearest.
+h:t_wo := { s ->
+  a := 'm_in r_/ s
+  j := f_irst w_here s = a
+  b := 'm_in r_/ ((j - 1) t_ake s) c_at j d_rop s
+  s_qrt a c_at b
+}
+
+## The ratios r2 / r1 of the independent points p (N by K), in order,
+## a point with r1 = 0 left out.
+h:r_atios := { p ->
+  rr := m_ix '{ i -> h:t_wo p h:d_ist i } m_ap r_ange f_irst s_hape p
+  r1 := 1 s_elect_2 rr
+  r2 := 2 s_elect_2 rr
+  ok := w_here r1 > 0.0
+  (ok s_elect r2) / ok s_elect r1
+}
+
+## m_us zs: TwoNN's ratios mu = r2 / r1 of the cloud zs: for each
+## point, the distances r1 <= r2 to its two nearest neighbors. In an N
+## by K cloud the rows are independent points. In an N by T by K cloud
+## a point's neighbors are the other trajectories' states at the same
+## step (the states of one trajectory lie along a curve, so its own
+## neighbors would measure the step, and another trajectory's nearest
+## two states are usually consecutive ones, equally far): step by
+## step, each the N trajectories' states. A point with r1 = 0 (a
+## duplicate) is left out. Fewer than 3 points in a cloud is an error.
+l:m_us := { zs ->
+  r := t_ally s_hape zs
+  (r < 2) | r > 3 ? "rank" []S_IGNAL "a cloud is [N, K] or [N, T, K], got shape " c_at h:s_hown s_hape zs
+  3 > f_irst s_hape zs ? "domain" []S_IGNAL "TwoNN needs at least 3 points (trajectories) a cloud, got " c_at f_ormat f_irst s_hape zs
+  2 = r ? h:r_atios zs
+  (_, acc) := (2 s_elect s_hape zs) '{ (t, acc) -> (t + 1, acc c_at h:r_atios t s_elect_2 zs) } p_ower (1, 0 t_ake 0.0)
+  acc
+}
+
+## discard t_woNN zs: the TwoNN dimension of the cloud zs ([N, K] or
+## [N, T, K]): its ratios mu (m_us) sorted, F_i = i / n, the first
+## floor(n (1 - discard)) kept (and never the last, where F is 1), the
+## slope through 0 of -ln(1 - F) on ln mu. Facco et al. leave a tenth
+## out (discard 0.1): the largest ratios are the noisiest.
+l:t_woNN := { discard zs ->
+  (discard < 0.0) | discard >= 1.0 ? "domain" []S_IGNAL "discard is from 0 up to 1, got " c_at f_ormat discard
+  mu := s_ort l:m_us zs
+  n := t_ally mu
+  m := (n - 1) m_in f_loor (f_loat n) * 1.0 - discard
+  m < 1 ? "domain" []S_IGNAL "TwoNN needs at least two ratios, got " c_at f_ormat n
+  x := l_og m t_ake mu
+  y := n_eg l_og 1.0 - (f_loat r_ange m) / f_loat n
+  ('+ r_/ x * y) / '+ r_/ x * x
+}

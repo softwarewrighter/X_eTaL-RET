@@ -18,6 +18,7 @@ use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device, Tensor};
 use ret_model::Params;
 use ret_model::boundary::{medians, unit_rows, unit_rows_about};
+use ret_model::dimension::{self, DimensionSettings};
 use ret_model::dynamics::{self, DivergenceSettings, GeometrySettings};
 use ret_model::forward::encode;
 use ret_model::rollout::{Horizons, rollout, row_errors, score, spread};
@@ -53,6 +54,8 @@ pub struct Args<'a> {
     pub divergence: usize,
     /// Their horizons, and the returns' lags.
     pub divergence_horizons: &'a [usize],
+    /// The dimension of the macrostates and of the raw states.
+    pub dimension: bool,
 }
 
 /// A checkpoint file's parameters, checked to be the `dir` it should be.
@@ -116,6 +119,8 @@ struct Story {
     tokens: Option<Vec<u32>>,
     z: Tensor,
     teacher: Tensor,
+    /// The raw hidden states (the BOS dropped), kept for --dimension.
+    h: Option<Tensor>,
 }
 
 /// Mean of `e` at targets that start a scene and elsewhere, with counts.
@@ -170,6 +175,11 @@ pub fn run(a: Args) -> Result<()> {
                 tokens: line.token_ids.as_ref().map(|t| t[o..].to_vec()),
                 z: cut(encode(&enc, &x)?)?,
                 teacher: cut(encode(&tm, &x)?)?,
+                h: if a.dimension {
+                    Some(cut(x.clone())?)
+                } else {
+                    None
+                },
             });
         }
     }
@@ -275,6 +285,21 @@ pub fn run(a: Args) -> Result<()> {
         let s = DivergenceSettings::experiments(a.divergence, a.divergence_horizons);
         res["divergence"] = divergence_on(&m, &z, &s)?;
     }
+    if a.dimension {
+        let z: Vec<Vec<f64>> = zs.iter().map(host).collect::<Result<_>>()?;
+        let h: Vec<Vec<f64>> = stories
+            .iter()
+            .filter_map(|s| s.h.as_ref())
+            .map(host)
+            .collect::<Result<_>>()?;
+        let kz = zs[0].dim(1)?;
+        let kh = stories[0].h.as_ref().map_or(Ok(0), |h| h.dim(1))?;
+        res["dimension"] = json!({
+            "what": "the stories' states (the BOS dropped), all tokens: the participation ratio, (sum of the covariance's eigenvalues)^2 over the sum of their squares; TwoNN with a tenth of the ratios discarded, each state's two nearest neighbors among the other stories' states at the same token position (a position fewer than 3 stories reach left out)",
+            "macrostates": dimension_of(&z, kz)?,
+            "raw": dimension_of(&h, kh)?,
+        });
+    }
     if a.summary
         && let Some(o) = res.as_object_mut()
     {
@@ -363,6 +388,24 @@ fn on_cpu(m: &Params, z: &[Vec<f64>]) -> Result<(Params, usize, Vec<Stack>)> {
         .map(|r| Stack::new(1, r.len() / k, k, r.clone()))
         .collect::<Result<_>>()?;
     Ok((p, k, stacks))
+}
+
+/// The dimension of the stories' states `xs` (`k` values a state):
+/// the participation ratio over every state, TwoNN over the states at
+/// each token position (ret_model::dimension).
+fn dimension_of(xs: &[Vec<f64>], k: usize) -> Result<Value> {
+    let all: Vec<f64> = xs.iter().flatten().copied().collect();
+    let trajs: Vec<&[f64]> = xs.iter().map(Vec::as_slice).collect();
+    let mu = dimension::mus_steps(&trajs, k);
+    let d = DimensionSettings::experiments();
+    Ok(json!({
+        "k": k,
+        "points": all.len() / k,
+        "participation": dimension::participation(&all, k),
+        "two_nn": dimension::two_nn_of(&mu, d.discard)?,
+        "ratios": mu.len(),
+        "discard": d.discard,
+    }))
 }
 
 /// Nearby rollouts and returns of the predictor on the stories'

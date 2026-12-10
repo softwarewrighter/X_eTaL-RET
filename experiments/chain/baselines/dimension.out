@@ -1,0 +1,10 @@
+trajectories 20 40 8; train 3 4 5 8 9 10 11 12 13 16 17 19; validation 1 7 14 18; test 2 6 15 20
+RET training loss, first and last: 1.1074894523653855 0.021579017873582167
+columns: over all 20 trajectories (800 states): the participation ratio | TwoNN (a tenth discarded, neighbors among the other trajectories' states at the same step) | the ratios it used
+RET (K 4)              2.34 | 2.474 | 800
+PCA (4)                3.614 | 4.167 | 800
+random projection (4)  2.495 | 3.63 | 800
+average 4, PCA (4)     3.581 | 4.348 | 800
+linear autoencoder (4) 3.432 | 3.911 | 800
+raw states (8)         5.716 | 8.898 | 800
+pairwise products (36) 12.795 | 11.211 | 800

@@ -305,3 +305,54 @@ fn the_chain_s_nearby_rollouts_and_its_own_exponents_are_tier_a_s() {
     assert_eq!(want.len(), 9);
     assert_eq!(got, want);
 }
+
+/// The dimension lines: from the columns line on.
+fn dimension_rows(t: &str) -> Vec<String> {
+    t.lines()
+        .skip_while(|l| !l.starts_with("columns: over all"))
+        .map(str::to_string)
+        .collect()
+}
+
+#[test]
+fn the_dimension_of_each_representation_is_tier_a_s() {
+    // experiments/gas/dimension.xtl: every representation's
+    // participation ratio and TwoNN over all 20 trajectories.
+    let d = tempfile::tempdir().unwrap();
+    gas(d.path());
+    let o = ret(&[
+        "systems",
+        d.path().to_str().unwrap(),
+        "--targets",
+        "temperature,momentum,wall_impulse,density",
+        "--dimension",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = dimension_rows(&String::from_utf8(o.stdout).unwrap());
+    let want = dimension_rows(
+        &std::fs::read_to_string(root().join("experiments/gas/baselines/dimension.out")).unwrap(),
+    );
+    assert_eq!(want.len(), 8);
+    assert_eq!(got, want);
+}
+
+#[test]
+fn the_chain_s_dimension_is_tier_a_s() {
+    // experiments/chain/dimension.xtl: the raw states near their 8.
+    let o = ret(&[
+        "systems",
+        root().join("fixtures/chain").to_str().unwrap(),
+        "--preset",
+        "chain",
+        "--targets",
+        "mode_energies",
+        "--dimension",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let got = dimension_rows(&String::from_utf8(o.stdout).unwrap());
+    let want = dimension_rows(
+        &std::fs::read_to_string(root().join("experiments/chain/baselines/dimension.out")).unwrap(),
+    );
+    assert_eq!(want.len(), 8);
+    assert_eq!(got, want);
+}

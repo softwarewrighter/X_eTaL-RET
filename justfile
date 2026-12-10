@@ -305,3 +305,15 @@ warnings *dirs:
 # After rustup update: move rust-toolchain.toml to the new stable (or VERSION) and run the warning check
 toolchain-bump *version:
     scripts/toolchain-bump.sh {{version}}
+
+# The dimension experiment (experiments/dimension): each representation's participation ratio and TwoNN on the simulated systems (ret sweep) and Pythia's macrostates and raw states (ret rollout --dimension), into runs/dimension/; `just dimension sweep` or `pythia` for one part
+dimension what="all":
+    scripts/dimension.sh {{what}}
+
+# Draw site/images/dimension/ from the recorded dimension runs (runs/dimension/) alone
+dimension-images:
+    scripts/dimension_images.py
+
+# Read the dimension runs by the experiment's fixed rules (runs/dimension/); --markdown for tables
+dimension-reading *args:
+    scripts/dimension_reading.py {{args}}

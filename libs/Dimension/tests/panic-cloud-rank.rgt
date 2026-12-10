@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-cloud-rank.xtl"
+exit_code = 1

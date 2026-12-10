@@ -10,6 +10,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device};
+use ret_model::dimension::DimensionSettings;
 use ret_model::dynamics::{DivergenceSettings, GeometrySettings, NewtonSettings};
 use ret_model::sweep::{self, Encoder, Plan, Record};
 use ret_model::systems::{Closure, Reference, Settings, Stack};
@@ -102,6 +103,14 @@ struct DivergenceFile {
     within: f64,
 }
 
+/// The dimension of each representation's states over every trajectory
+/// (`ret_model::dimension`): TwoNN's discarded fraction.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DimensionFile {
+    discard: f64,
+}
+
 /// A chain's masses and step: its known propagator, for the raw states.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -147,6 +156,8 @@ struct File {
     propagator: Option<PropagatorFile>,
     #[serde(default)]
     divergence: Option<DivergenceFile>,
+    #[serde(default)]
+    dimension: Option<DimensionFile>,
 }
 
 fn plan(f: &File) -> Result<Plan> {
@@ -219,6 +230,10 @@ fn plan(f: &File) -> Result<Plan> {
                 eps: d.eps,
                 within: d.within,
             }),
+            dimension: f
+                .dimension
+                .as_ref()
+                .map(|d| DimensionSettings { discard: d.discard }),
         },
     })
 }
@@ -241,6 +256,7 @@ fn record(r: &Record) -> Value {
         "ret": r.ret.map(|x| json!({"first_loss": x.first_loss, "last_loss": x.last_loss, "constant_loss": x.constant_loss})),
         "geometry": r.geometry.as_ref().map(crate::systems::geometry_json),
         "divergence": r.divergence.as_ref().map(crate::systems::divergence_json),
+        "dimension": r.dimension.as_ref().map(crate::systems::dimension_json),
         "seconds": r.seconds,
     })
 }

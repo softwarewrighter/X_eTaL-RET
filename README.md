@@ -62,6 +62,7 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 | ------- | ----- | ---- |
 | [Baselines](libs/Baselines/docs/README.md) | `bl:` | the representations RET must beat: random projection, PCA, causal averaging, a linear autoencoder |
 | [Closure](libs/Closure/docs/README.md) | `cl:` | measuring a representation: closure as the paper measures it, rollout, variance, effective rank, collapse, splits by trajectory, probes |
+| [Dimension](libs/Dimension/docs/README.md) | `dm:` | the dimension a cloud of states uses: the participation ratio (linear) and TwoNN (local, its neighbors among the other trajectories' states at the same step) |
 | [Dynamics](libs/Dynamics/docs/README.md) | `dy:` | the dynamics a predictor defines: its field, fixed points by Newton's method (damped) and their kinds, nearby rollouts (finite-time Lyapunov estimates) and returns, the eigenvalues of a general real matrix |
 | [Optim](libs/Optim/docs/README.md) | `op:` | optimization over a flat parameter vector: finite differences, SGD, AdamW, clipping, schedules, the teacher's momentum |
 | [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model (Tier A): the paper's encoder at depth 0 and an MLP encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their hand-derived gradients and training |
@@ -145,6 +146,7 @@ just two-responses         # four responses to one question (written here) compa
 just long-rollouts         # closure over many steps: every horizon beside no change, simulated systems and Pythia's predictors, recorded in runs/long-rollouts/
 just vector-field          # the dynamics each predictor defines: Jacobians, field, fixed points, simulated systems and Pythia's predictors, recorded in runs/vector-field/
 just divergence            # nearby rollouts (finite-time Lyapunov estimates) and returns, simulated systems and Pythia's predictors, recorded in runs/divergence/
+just dimension             # the dimension each representation's states use (participation ratio, TwoNN), simulated systems and Pythia's macrostates and raw states, recorded in runs/dimension/
 just rollout               # the trained predictors rolled out on the planted stories, recorded in runs/rollout/ and drawn (docs/experiments.md section 3)
 ```
 

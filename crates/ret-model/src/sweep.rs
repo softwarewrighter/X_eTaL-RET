@@ -28,6 +28,7 @@ use std::time::Instant;
 use anyhow::{Result, bail};
 use candle_core::{DType, Device};
 
+use crate::dimension::{self, Dimension};
 use crate::dynamics::{self, Divergence, Geometry};
 use crate::forward::encode;
 use crate::params::Params;
@@ -161,6 +162,8 @@ pub struct Record {
     pub geometry: Option<Geometry>,
     /// The chosen predictor's nearby rollouts and returns, when asked.
     pub divergence: Option<Divergence>,
+    /// The states' dimension over every trajectory, when asked.
+    pub dimension: Option<Dimension>,
     pub seconds: f64,
 }
 
@@ -365,6 +368,11 @@ pub fn run(
             }
             None => None,
         };
+        let dim = s
+            .dimension
+            .as_ref()
+            .map(|d| dimension::dimension(r, d))
+            .transpose()?;
         let probes = targets
             .iter()
             .map(|(n, y)| {
@@ -386,6 +394,7 @@ pub fn run(
             ret,
             geometry,
             divergence,
+            dimension: dim,
             seconds: t0.elapsed().as_secs_f64(),
         });
         Ok(())

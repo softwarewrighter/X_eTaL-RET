@@ -24,6 +24,7 @@ use anyhow::{Result, anyhow, bail};
 use candle_core::{DType, Device, Tensor, Var};
 use ret_trace::Array;
 
+use crate::dimension::{Dimension, DimensionSettings, dimension};
 use crate::dynamics::{
     Divergence, DivergenceSettings, Geometry, GeometrySettings, chain_propagator, divergence,
     geometry,
@@ -774,6 +775,9 @@ pub struct Settings {
     pub propagator: Option<(usize, f64)>,
     /// Each representation's predictor's [`Divergence`], when asked.
     pub divergence: Option<DivergenceSettings>,
+    /// Each representation's [`Dimension`] over every trajectory, when
+    /// asked.
+    pub dimension: Option<DimensionSettings>,
 }
 
 impl Settings {
@@ -812,6 +816,7 @@ impl Settings {
             geometry: None,
             propagator: None,
             divergence: None,
+            dimension: None,
         }
     }
 
@@ -841,6 +846,8 @@ pub struct Row {
     /// Its predictor's nearby rollouts and returns, when
     /// [`Settings::divergence`] asks.
     pub divergence: Option<Divergence>,
+    /// Its states' dimension, when [`Settings::dimension`] asks.
+    pub dimension: Option<Dimension>,
     /// Seconds to make and score it.
     pub seconds: f64,
 }
@@ -905,12 +912,14 @@ pub fn run(
             divergence: s.divergence.as_ref().map(|d| (d, known)),
         };
         let e = evaluate_with_curve(&s.closure, r, targets, &split, extras, dev, dtype)?;
+        let dim = s.dimension.as_ref().map(|d| dimension(r, d)).transpose()?;
         rows.push(Row {
             name,
             scores: e.scores,
             curve: e.curve,
             geometry: e.geometry,
             divergence: e.divergence,
+            dimension: dim,
             seconds: started.elapsed().as_secs_f64(),
         });
         Ok(())

@@ -1,0 +1,3 @@
+command = "../../../scripts/xt run ../dimension.xtl"
+timeout = 600
+exit_code = 0

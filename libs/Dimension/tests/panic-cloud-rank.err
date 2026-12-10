@@ -1,0 +1,9 @@
+error[rank]: a cloud is [N, K] or [N, T, K], got shape 3
+  --> ../src/Dimension.xtl:77:21
+   |
+77 |   (r < 2) | r > 3 ? "rank" []S_IGNAL "a cloud is [N, K] or [N, T, K], got shape " c_at h:s_hown s_hape zs
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-cloud-rank.xtl:5:1
+   |
+ 5 | 0.1 dm:t_woNN 1.0 2.0 3.0
+   | ------------------------- called from the program here

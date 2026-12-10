@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-10
+
+- 13:49 `feat` The dimension a cloud of states uses: a new library, Dimension (`p_articipation`, `m_us`, `t_woNN`: the participation ratio, and TwoNN with each state's neighbors among the other trajectories' states at the same step, after neighbors along a trajectory and across it inflated it; tested on hand-worked clouds, Gaussian clouds of dimension 1 to 8 and 100 chain trajectories (6.94 for 8); a mutation caught); Tier B's `ret_model::dimension`, `ret systems --dimension`, `ret sweep`'s `dimension` settings and `ret rollout --dimension` (macrostates and raw states); experiments/gas/dimension.xtl and chain/dimension.xtl recorded and equal line for line to Tier B; the dimension experiment's settings, reading rules, run, reading and image scripts (experiments/dimension, `just dimension`) before its first Tier B number; the site engine's library-demo count
+
 ## 2026-12-09
 
 - 15:08 `chore` Saga 6 step 5 (divergence) completed in the saga record

@@ -9,6 +9,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{DType, Device};
+use ret_model::dimension::{self, DimensionSettings};
 use ret_model::dynamics::{self, DivergenceSettings, GeometrySettings};
 use ret_model::systems::{self, Reference, Settings, Stack};
 use ret_trace::Trace;
@@ -25,6 +26,7 @@ pub struct Options<'a> {
     pub horizons: usize,
     pub geometry: usize,
     pub divergence: usize,
+    pub dimension: bool,
     pub device: &'a str,
     pub out: Option<PathBuf>,
 }
@@ -56,6 +58,9 @@ fn settings(o: &Options) -> Result<Settings> {
     }
     if o.divergence > 0 {
         s.divergence = Some(DivergenceSettings::experiments(o.divergence, &[1, 5, 20]));
+    }
+    if o.dimension {
+        s.dimension = Some(DimensionSettings::experiments());
     }
     if (o.geometry > 0 || o.divergence > 0) && o.preset == "chain" {
         s.propagator = Some((4, 0.1));
@@ -153,6 +158,9 @@ pub fn run(o: &Options) -> Result<()> {
     if let Some(d) = &s.divergence {
         print_divergence(&r.rows, d);
     }
+    if let Some(d) = &s.dimension {
+        print_dimension(&r.rows, h.n, h.n * h.t, d);
+    }
     let seconds = started.elapsed().as_secs_f64();
     eprintln!("{seconds:.2} s on {}", ret_backend::describe(&dev));
     if let Some(path) = &o.out {
@@ -172,6 +180,9 @@ pub fn run(o: &Options) -> Result<()> {
                 }
                 if let Some(d) = &row.divergence {
                     v["divergence"] = divergence_json(d);
+                }
+                if let Some(d) = &row.dimension {
+                    v["dimension"] = dimension_json(d);
                 }
                 v
             })
@@ -274,6 +285,34 @@ pub fn geometry_json(g: &dynamics::Geometry) -> serde_json::Value {
         })).collect::<Vec<_>>(),
         "propagator_gap": g.propagator_gap,
     })
+}
+
+/// The dimension lines, as experiments/gas/dimension.xtl and
+/// experiments/chain/dimension.xtl print them.
+fn print_dimension(rows: &[systems::Row], n: usize, states: usize, s: &DimensionSettings) {
+    let tenth = if s.discard == 0.1 {
+        "a tenth".to_string()
+    } else {
+        format!("{} of the ratios", s.discard)
+    };
+    println!(
+        "columns: over all {n} trajectories ({states} states): the participation ratio | TwoNN ({tenth} discarded, neighbors among the other trajectories' states at the same step) | the ratios it used"
+    );
+    for row in rows {
+        let Some(d) = &row.dimension else { continue };
+        println!(
+            "{:<23}{:?} | {:?} | {}",
+            row.name,
+            systems::round3(d.participation),
+            systems::round3(d.two_nn),
+            d.ratios
+        );
+    }
+}
+
+/// A dimension as recorded, unrounded.
+pub fn dimension_json(d: &dimension::Dimension) -> serde_json::Value {
+    json!({"points": d.points, "participation": d.participation, "two_nn": d.two_nn, "ratios": d.ratios})
 }
 
 /// The nearby-rollout lines, as experiments/gas/divergence.xtl and
