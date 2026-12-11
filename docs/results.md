@@ -459,6 +459,7 @@ full tables and every revisited number beside its old value in
 | The long-rollouts experiment (`just long-rollouts`: 4 sweeps with every horizon, RET with the depth-0 and attention encoders and every baseline; CPU, f64) | 491 s (section 1's gas), 1,428 s (the chain, 100 by 40 by 8), 5,827 s and 5,504 s (the disks and their control) by the records; a depth-0 RET run 12 to 15 s, 54 to 98 s and 136 to 154 s, an attention run 19 to 21 s, 64 to 93 s and 272 to 350 s; 3 h 33 min for the last three in one run |
 | The vector-field experiment (`just vector-field`: 4 sweeps, RET with the depth-0 encoder and every baseline, each chosen predictor's Jacobians, field and fixed points at up to 200 test states; then the dynamics of Pythia's two checkpoints at 256 states of the planted and held-out stories; CPU, f64) | 370 s (section 1's gas), 861 s (the chain, 100 by 40 by 8), 3,319 s and 4,018 s (the disks and their control) by the records; a RET run with its dynamics 14 to 18 s, 56 to 61 s and 151 to 165 s; the four Pythia runs about 1,070 s together; 2 h 41 min in all |
 | The divergence experiment (`just divergence`: 4 sweeps, RET with the depth-0 encoder and every baseline, each chosen predictor's nearby rollouts from up to 200 test states at 5 horizons and its returns; then Pythia's two checkpoints from 256 states of the planted and held-out stories; CPU, f64) | 636 s (section 1's gas), 1,788 s (the chain, 100 by 40 by 8), 3,820 s and 3,753 s (the disks and their control) by the records; a RET run 20 to 38 s, 119 to 143 s and 136 to 343 s; the four Pythia runs about 16 minutes together; 3 h 2 min in all |
+| The dimension experiment (`just dimension`: 4 sweeps, RET with the depth-0 encoder and every baseline, each representation's participation ratio and TwoNN over all its trajectories; then Pythia's two checkpoints' macrostates and raw states on the planted and held-out stories; CPU, f64) | 416 s (section 1's gas), 940 s (the chain, 100 by 40 by 8), 4,018 s and 3,358 s (the disks and their control) by the records; a RET run 16 to 22 s, 61 to 69 s and 151 to 278 s; the four Pythia runs about a minute together; 2 h 26 min in all |
 | `ret rollout --horizons 64`, both checkpoints on the planted and 250 held-out stories (CPU) | 5 min 33 s for all four |
 | Systems' disk gas: 8 disks, 200 steps, native `xetal` | about 0.2 s; experiments/disks/relax.xtl (500 runs of 300 to 1,500 steps) about 66 s |
 | X_eTaL's PCA (`2 bl:p_ca`) of the planted stories' RET rows, native `xetal` | 1.85 s for 200 rows, 3.4 s for all 1,138 (128 values each); so the live explorer projects onto bases fitted natively |
@@ -594,6 +595,38 @@ in [experiments.md](experiments.md) section 11;
 | Pythia-160M: the stories' returns within 0.1 of the radius, every lag | 0 (0.001 at lag 1, held-out) |
 | Pythia-160M: rollout returns at lag 20, depth 1; depth 0 (planted, held-out) | 0.000, 0.060; 0.145, 0.745 |
 | Pythia-160M: median distance a step apart, stories against rollouts (units of the radius), depth 1; depth 0 | 0.23 to 0.30 against 0.03 to 0.06; 0.95 to 0.98 against 0.001 to 0.016 |
+| Collapsed runs | none |
+
+## 20. The dimension the states use (simulated and Pythia-160M)
+
+Source: `runs/dimension/*.json` (`just dimension`: `ret sweep
+experiments/dimension/gas-first.json`, `chain.json` and
+`collisions.json`, and `ret rollout --dimension` on both Pythia
+checkpoints; settings and reading rules committed before the run).
+For Tier A, `experiments/gas/baselines/dimension.out` and
+`experiments/chain/baselines/dimension.out`, equal line for line to
+`ret systems --dimension`. The participation ratio is the number of
+directions the variance spreads over; TwoNN (a tenth discarded) the
+local dimension, each state's neighbors among the other trajectories'
+states at the same step. Details, every seed's values and the images
+are in [experiments.md](experiments.md) section 12;
+`scripts/dimension_reading.py` prints every reading.
+
+| Measurement | Value |
+| ----------- | ----- |
+| Gaussian clouds of 1000 points, dimension 1, 2, 4, 8: TwoNN; participation ratio | 0.996 2.128 3.937 8.082; 1.0 1.999 3.971 7.928 |
+| 100 chain trajectories of 30 steps (dimension 8): TwoNN by steps; as independent points | 6.94; 21.7 |
+| The check: the chain's (100) raw states, TwoNN; participation ratio | 6.839 (within 15% of 8); 5.888 |
+| Tier A (20 trajectories): the chain's raw states, TwoNN | 8.898 |
+| Tier A: RET against the baselines, TwoNN, the gas at K 8; the chain at K 4 | 5.059 against 4.475 to 5.439; 2.474 against 3.63 to 4.348 |
+| RET's TwoNN against the baselines', 11 system and K cells | lower at 10, not told apart at 1 (section 1's gas K 16), never higher |
+| RET's participation ratio against the baselines' | lower at 6 (the disks at every K, section 1's gas and the chain at K 4, the control at K 16), not told apart at 5, never higher |
+| TwoNN at K 4, every system: RET's three seeds; the baselines' | 1.85 to 2.29; 3.27 to 4.35 |
+| TwoNN as a fraction of K at K 8 and 16: RET; the baselines | 0.53 to 0.77 and 0.41 to 0.66; 0.56 to 0.94 and 0.42 to 0.81 |
+| The disks' and the control's raw states (64), TwoNN; participation ratio | 27.575, 28.219; 43.694, 39.492 |
+| Pythia-160M depth 1 macrostates (128), planted; held-out: TwoNN, participation ratio | 6.932, 6.656; 12.234, 3.393 |
+| Pythia-160M depth 0 macrostates, planted; held-out: TwoNN, participation ratio | 12.137, 34.871; 11.289, 33.478 |
+| Pythia-160M raw layer-6 states (768), planted; held-out: TwoNN, participation ratio | 13.431, 1.233; 10.607, 1.569 (equal between the checkpoints' records) |
 | Collapsed runs | none |
 
 ## Not yet measured

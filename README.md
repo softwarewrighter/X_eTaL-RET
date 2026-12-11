@@ -112,7 +112,10 @@ grows; the depth-0 predictor's rollouts converge and nearly stop.
 Neither returns like the stories, whose macrostates never come back
 near an earlier one. On the simulated systems RET's nearby rollouts
 part more slowly than every baseline's, but because they settle, not
-because they follow the system. The traces behind the boundary result (the
+because they follow the system. Pythia's macrostates use about 7
+to 12 of their 128 dimensions by TwoNN, about as many as the 768 raw
+states, and on the simulated systems RET's states use fewer than every
+baseline's (half the room at K 4; section 12). The traces behind the boundary result (the
 twelve planted-scene stories: Pythia-160M's layer-6 states and RET's
 macrostates) are downloadable from the
 [planted-traces-1 release](https://github.com/softwarewrighter/X_eTaL-RET/releases/tag/planted-traces-1). Every number this project publishes

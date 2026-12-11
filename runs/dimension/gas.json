@@ -1,0 +1,4043 @@
+{
+  "system": "gas",
+  "trace": "work/systems/gas",
+  "what": "The dimension experiment (experiments/dimension/README.md): the gas of 16 colliding disks and its control without collisions (100 trajectories of 120 steps), the collision experiment's protocol (rollouts at 1, 5 and 20 steps); RET with the depth-0 encoder, every baseline; each representation's states over all 100 trajectories: the participation ratio, and TwoNN with a tenth of the ratios discarded, each state's two nearest neighbors among the other trajectories' states at the same step. Fixed before the first number.",
+  "trace_meta": [
+    [
+      "producer",
+      "X_eTaL-RET experiments/collisions/write.xtl"
+    ],
+    [
+      "system",
+      "systems/gas"
+    ],
+    [
+      "trajectories",
+      "100"
+    ],
+    [
+      "steps",
+      "120"
+    ],
+    [
+      "hidden_dim",
+      "64"
+    ],
+    [
+      "particles",
+      "16"
+    ],
+    [
+      "dt",
+      "0.01"
+    ],
+    [
+      "speed",
+      "1.0"
+    ],
+    [
+      "heat_rates",
+      "seed 500, uniform 0.995 to 1.005"
+    ],
+    [
+      "seeds",
+      "3001 to 3100"
+    ],
+    [
+      "precision",
+      "float64"
+    ]
+  ],
+  "shape": [
+    100,
+    120,
+    64
+  ],
+  "settings_file": "experiments/dimension/collisions.json",
+  "settings": {
+    "what": "The dimension experiment (experiments/dimension/README.md): the gas of 16 colliding disks and its control without collisions (100 trajectories of 120 steps), the collision experiment's protocol (rollouts at 1, 5 and 20 steps); RET with the depth-0 encoder, every baseline; each representation's states over all 100 trajectories: the participation ratio, and TwoNN with a tenth of the ratios discarded, each state's two nearest neighbors among the other trajectories' states at the same step. Fixed before the first number.",
+    "systems": [
+      {
+        "name": "disks",
+        "dir": "work/systems/disks",
+        "out": "runs/dimension/disks.json"
+      },
+      {
+        "name": "gas",
+        "dir": "work/systems/gas",
+        "out": "runs/dimension/gas.json"
+      }
+    ],
+    "targets": [
+      "temperature",
+      "momentum",
+      "pressure"
+    ],
+    "split": {
+      "validation": 0.2,
+      "test": 0.2,
+      "seed": 1
+    },
+    "ks": [
+      4,
+      8,
+      16
+    ],
+    "ret": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "predictor_width": 64,
+      "steps": 600,
+      "lr": 0.003,
+      "wd": 0.01,
+      "warmup": 60,
+      "floor": 0.1,
+      "clip": 1.0,
+      "m0": 0.99,
+      "m": 0.996,
+      "u": 400
+    },
+    "projection_seed": 5,
+    "window": 4,
+    "autoencoder": {
+      "steps": 300,
+      "lr": 0.02,
+      "seed": 1
+    },
+    "reference": "squares",
+    "closure": {
+      "widths": [
+        16,
+        64,
+        256
+      ],
+      "steps": 1000,
+      "lr": 0.003,
+      "every": 25,
+      "seed": 1
+    },
+    "horizons": [
+      1,
+      5,
+      20
+    ],
+    "ridges": [
+      1e-6,
+      0.0001,
+      0.01,
+      1.0,
+      100.0
+    ],
+    "device": "cpu",
+    "encoders": [
+      {
+        "kind": "linear"
+      }
+    ],
+    "baselines": true,
+    "dimension": {
+      "discard": 0.1
+    }
+  },
+  "device": "cpu",
+  "precision": "f64",
+  "split": {
+    "train": [
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      12,
+      13,
+      16,
+      17,
+      22,
+      23,
+      24,
+      25,
+      26,
+      28,
+      30,
+      31,
+      32,
+      35,
+      37,
+      38,
+      39,
+      42,
+      43,
+      44,
+      45,
+      47,
+      48,
+      50,
+      51,
+      52,
+      57,
+      58,
+      59,
+      61,
+      62,
+      63,
+      65,
+      66,
+      69,
+      71,
+      74,
+      75,
+      76,
+      77,
+      79,
+      80,
+      81,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      94,
+      95,
+      96,
+      98
+    ],
+    "validation": [
+      1,
+      2,
+      6,
+      7,
+      14,
+      15,
+      18,
+      20,
+      27,
+      34,
+      46,
+      53,
+      56,
+      60,
+      68,
+      70,
+      78,
+      82,
+      83,
+      91
+    ],
+    "test": [
+      11,
+      19,
+      21,
+      29,
+      33,
+      36,
+      40,
+      41,
+      49,
+      54,
+      55,
+      64,
+      67,
+      72,
+      73,
+      92,
+      93,
+      97,
+      99,
+      100
+    ]
+  },
+  "records": [
+    {
+      "name": "RET (K 4, seed 1)",
+      "kind": "RET",
+      "k": 4,
+      "seed": 1,
+      "closure": {
+        "test": 0.9742774135122465,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9675331441155114,
+            "step": 1000,
+            "test": 0.9737267637789984
+          },
+          {
+            "width": 64,
+            "validation": 0.9677068609535383,
+            "step": 350,
+            "test": 0.9738395620103224
+          },
+          {
+            "width": 256,
+            "validation": 0.9678535889644553,
+            "step": 125,
+            "test": 0.9742774135122465
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9742774135122465,
+            "no_change": 0.9743693149449125
+          },
+          {
+            "horizon": 5,
+            "model": 0.8620765574272593,
+            "no_change": 0.8617138394148381
+          },
+          {
+            "horizon": 20,
+            "model": 0.3586521645159746,
+            "no_change": 0.3875255617728214
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.05457576538984199,
+          "test": 0.017266510757667386,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.05457576538984199,
+              "test": 0.017266510757667386
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.05457576489164384,
+              "test": 0.01726651197079565
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.054575715065224406,
+              "test": 0.017266633290575983
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.05457072466932733,
+              "test": 0.017278752382074103
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.054000757658787646,
+              "test": 0.018370156584661235
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.11828156017944269,
+          "test": -0.06528688720653553,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.12171148946749977,
+              "test": -0.06914623732449221
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.12171148595017223,
+              "test": -0.06914623333877601
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.12171113421887414,
+              "test": -0.06914583476956415
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.12167597372461958,
+              "test": -0.06910599500473946
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.11828156017944269,
+              "test": -0.06528688720653553
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0013634707531950951,
+          "test": -0.0012647879288414376,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0014388959025226633,
+              "test": -0.0013482217047871004
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0014388958225666215,
+              "test": -0.0013482216177358453
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0014388878256477167,
+              "test": -0.001348212912595237
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0014380886942766402,
+              "test": -0.0013473428664945164
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0013634707531950951,
+              "test": -0.0012647879288414376
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3077296013038239,
+        "total_variance": 1.6265694120330867,
+        "effective_rank": 2.8684089792690903
+      },
+      "ret": {
+        "first_loss": 0.9403845240257755,
+        "last_loss": 0.032025244842978605,
+        "constant_loss": 0.4977347292148416
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 2.729028637091585,
+        "two_nn": 2.0034767308264425,
+        "ratios": 12000
+      },
+      "seconds": 156.192113167
+    },
+    {
+      "name": "RET (K 4, seed 2)",
+      "kind": "RET",
+      "k": 4,
+      "seed": 2,
+      "closure": {
+        "test": 0.9597495260730373,
+        "chosen_width": 16,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9605736488061283,
+            "step": 425,
+            "test": 0.9597495260730373
+          },
+          {
+            "width": 64,
+            "validation": 0.9604963430404854,
+            "step": 75,
+            "test": 0.9599249047932492
+          },
+          {
+            "width": 256,
+            "validation": 0.9605675210131304,
+            "step": 75,
+            "test": 0.9602576017415153
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9597495260730373,
+            "no_change": 0.960202794153539
+          },
+          {
+            "horizon": 5,
+            "model": 0.8096219683520404,
+            "no_change": 0.814216406458006
+          },
+          {
+            "horizon": 20,
+            "model": 0.20480787199879935,
+            "no_change": 0.22230166434310172
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.04721346964560191,
+          "test": -0.03196133115073607,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.04751670725984236,
+              "test": -0.032390565730442855
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.04751670695443244,
+              "test": -0.03239056529819129
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.04751667641373425,
+              "test": -0.03239052207301829
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.04751362287370009,
+              "test": -0.0323862003003208
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.04721346964560191,
+              "test": -0.03196133115073607
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.010292689778061748,
+          "test": -0.032410880945412224,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.011098076416304004,
+              "test": -0.03364819413396103
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.011098075586333467,
+              "test": -0.03364819286560472
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.011097992589412131,
+              "test": -0.03364806603092263
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.011089696258773651,
+              "test": -0.03363538703662017
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.010292689778061748,
+              "test": -0.032410880945412224
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0037635524684422883,
+          "test": -0.0027000533345049593,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.003795755626891051,
+              "test": -0.002728951318479167
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.003795755594550254,
+              "test": -0.0027289512894850265
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.003795752360284066,
+              "test": -0.0027289483901475897
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0037954289807595742,
+              "test": -0.00272865849549353
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0037635524684422883,
+              "test": -0.0027000533345049593
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.5365791085959224,
+        "total_variance": 3.136659397760108,
+        "effective_rank": 2.7618942339095316
+      },
+      "ret": {
+        "first_loss": 0.9094653344825153,
+        "last_loss": 0.04922449060557908,
+        "constant_loss": 0.7487049952745661
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 2.6817345595593642,
+        "two_nn": 2.015267919251307,
+        "ratios": 12000
+      },
+      "seconds": 159.57164175
+    },
+    {
+      "name": "RET (K 4, seed 3)",
+      "kind": "RET",
+      "k": 4,
+      "seed": 3,
+      "closure": {
+        "test": 0.9701507512793663,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9626555627358008,
+            "step": 850,
+            "test": 0.970118986525435
+          },
+          {
+            "width": 64,
+            "validation": 0.9628756903170935,
+            "step": 300,
+            "test": 0.970158238929581
+          },
+          {
+            "width": 256,
+            "validation": 0.9631079000192951,
+            "step": 125,
+            "test": 0.9701507512793663
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9701507512793663,
+            "no_change": 0.9702694169018597
+          },
+          {
+            "horizon": 5,
+            "model": 0.8535428542407613,
+            "no_change": 0.8542116313481687
+          },
+          {
+            "horizon": 20,
+            "model": 0.43185366837619044,
+            "no_change": 0.4386668435167542
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.019135038884611322,
+          "test": 0.0029290994106342394,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.019135038884611322,
+              "test": 0.0029290994106342394
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.01913503814248385,
+              "test": 0.002929100064322454
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.01913496393021663,
+              "test": 0.002929165432750902
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.019127543087200216,
+              "test": 0.0029356979030100705
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.01838968101986138,
+              "test": 0.003547151021495276
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.00403139760090887,
+          "test": -0.039398904359627895,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.0021278223838195887,
+              "test": -0.04414902046828639
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.0021278243655666884,
+              "test": -0.044149015570158046
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.0021280225392932284,
+              "test": -0.044148525759062585
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.0021478298491189873,
+              "test": -0.04409956484352162
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.00403139760090887,
+              "test": -0.039398904359627895
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0008465408976439104,
+          "test": -0.00021275172462265068,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0008531762309271773,
+              "test": -0.00024778387561941173
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0008531762234131879,
+              "test": -0.0002477838390029241
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0008531754720326745,
+              "test": -0.0002477801773506094
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0008531004334773051,
+              "test": -0.00024741421392837637
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0008465408976439104,
+              "test": -0.00021275172462265068
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.4063013349480511,
+        "total_variance": 2.064805584170885,
+        "effective_rank": 2.8553699247593536
+      },
+      "ret": {
+        "first_loss": 0.9459781054637866,
+        "last_loss": 0.038214422435773304,
+        "constant_loss": 0.56925396871365
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 2.630934629755904,
+        "two_nn": 2.057514134102933,
+        "ratios": 12000
+      },
+      "seconds": 164.002157875
+    },
+    {
+      "name": "PCA (4)",
+      "kind": "PCA",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.9662259682184776,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9636962921425201,
+            "step": 1000,
+            "test": 0.9662301265125282
+          },
+          {
+            "width": 64,
+            "validation": 0.9637959288296067,
+            "step": 900,
+            "test": 0.966250013269272
+          },
+          {
+            "width": 256,
+            "validation": 0.9638410282048752,
+            "step": 550,
+            "test": 0.9662259682184776
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9662259682184776,
+            "no_change": 0.9666293191920728
+          },
+          {
+            "horizon": 5,
+            "model": 0.8295769650513891,
+            "no_change": 0.8355400627465971
+          },
+          {
+            "horizon": 20,
+            "model": 0.2991561465871442,
+            "no_change": 0.362014166487706
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.06438336886480278,
+          "test": -0.0465952717209126,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.06565685507580454,
+              "test": -0.048135308428720824
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.06565685377707675,
+              "test": -0.048135306857383986
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.06565672390457045,
+              "test": -0.048135149724182646
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.06564374055683975,
+              "test": -0.04811944120524281
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.06438336886480278,
+              "test": -0.0465952717209126
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.02309698075595157,
+          "test": -0.014097964575008781,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.024581154796275317,
+              "test": -0.015857619146962376
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.024581153265479605,
+              "test": -0.015857617333836282
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.02458100018656606,
+              "test": -0.01585743602218881
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.02456569863286906,
+              "test": -0.015839312185184973
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.02309698075595157,
+              "test": -0.014097964575008781
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0024580515804890624,
+          "test": -0.0014631306309929037,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.002493332882879784,
+              "test": -0.0015027626120258653
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.002493332846937868,
+              "test": -0.001502762571668148
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0024933292527287154,
+              "test": -0.0015027585360469775
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0024929699358133828,
+              "test": -0.0015023550888184634
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0024580515804890624,
+              "test": -0.0014631306309929037
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.5980282129456527,
+        "total_variance": 2.5717886448415905,
+        "effective_rank": 3.9898159260523975
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 3.985262948865329,
+        "two_nn": 4.263085649724598,
+        "ratios": 12000
+      },
+      "seconds": 136.441531583
+    },
+    {
+      "name": "random projection (4)",
+      "kind": "random projection",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.9752302558204401,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9689260266592726,
+            "step": 1000,
+            "test": 0.9748657667654483
+          },
+          {
+            "width": 64,
+            "validation": 0.969786506711531,
+            "step": 825,
+            "test": 0.9752598837656057
+          },
+          {
+            "width": 256,
+            "validation": 0.9699497591458216,
+            "step": 325,
+            "test": 0.9752302558204401
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9752302558204401,
+            "no_change": 0.9761133824668768
+          },
+          {
+            "horizon": 5,
+            "model": 0.8698726090253175,
+            "no_change": 0.8796748759175651
+          },
+          {
+            "horizon": 20,
+            "model": 0.473648510878236,
+            "no_change": 0.498032411213699
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.09692787453492424,
+          "test": 0.0383352727368379,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.09740062442219632,
+              "test": 0.03814748479808494
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0974006239514369,
+              "test": 0.03814748498614562
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.09740057687578063,
+              "test": 0.038147503792359205
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.09739586958521484,
+              "test": 0.038149384197241565
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.09692787453492424,
+              "test": 0.0383352727368379
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.09354467392636434,
+          "test": -0.08328684235854378,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.09424720511365714,
+              "test": -0.0840512455245006
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.09424720441292389,
+              "test": -0.08405124476214532
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.09424713433944487,
+              "test": -0.08405116852718386
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.09424012751803579,
+              "test": -0.08404354559367944
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.09354467392636434,
+              "test": -0.08328684235854378
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0039780202471091375,
+          "test": -0.00046294953963954555,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.003997661263629437,
+              "test": -0.0004816994341134695
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.003997661244069528,
+              "test": -0.0004816994154126508
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.00399765928822271,
+              "test": -0.00048169754532567666
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.003997463714614069,
+              "test": -0.0004815105506845718
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0039780202471091375,
+              "test": -0.00046294953963954555
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 2.117846921264199,
+        "total_variance": 11.957198037362303,
+        "effective_rank": 3.827028620748975
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 3.673255745613334,
+        "two_nn": 4.046967700282362,
+        "ratios": 12000
+      },
+      "seconds": 127.524168834
+    },
+    {
+      "name": "average 4, PCA (4)",
+      "kind": "average",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.9913262464467046,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9903789948518819,
+            "step": 1000,
+            "test": 0.9908229402355543
+          },
+          {
+            "width": 64,
+            "validation": 0.9906186229360642,
+            "step": 1000,
+            "test": 0.9913466760556324
+          },
+          {
+            "width": 256,
+            "validation": 0.9906282830975921,
+            "step": 625,
+            "test": 0.9913262464467046
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9913262464467046,
+            "no_change": 0.9917050476385884
+          },
+          {
+            "horizon": 5,
+            "model": 0.8696833968282055,
+            "no_change": 0.8755479912473189
+          },
+          {
+            "horizon": 20,
+            "model": 0.31585877770958004,
+            "no_change": 0.3892361915617736
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.06522545452178274,
+          "test": -0.0497057980628155,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.06654645971271789,
+              "test": -0.05134882358563719
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.06654645836493822,
+              "test": -0.05134882190887802
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0665463235875754,
+              "test": -0.05134865423346713
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0665328499618727,
+              "test": -0.05133189185092024
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.06522545452178274,
+              "test": -0.0497057980628155
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.030267638895843163,
+          "test": -0.022980560468643496,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.03182932191396115,
+              "test": -0.024890158420146413
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.031829320305519326,
+              "test": -0.02489015645538628
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.03182915946213272,
+              "test": -0.024889959979795817
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.03181308155417195,
+              "test": -0.024870320076924468
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.030267638895843163,
+              "test": -0.022980560468643496
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.002106155375904528,
+          "test": -0.000941026561494418,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0021337111952013377,
+              "test": -0.0009690271083742097
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0021337111670609588,
+              "test": -0.0009690270797773071
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0021337083529859857,
+              "test": -0.0009690242196298549
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0021334270336448302,
+              "test": -0.0009687382956236057
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.002106155375904528,
+              "test": -0.000941026561494418
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.5892582335305923,
+        "total_variance": 2.5392945626670027,
+        "effective_rank": 3.9895436865815594
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 3.9854473265820127,
+        "two_nn": 4.346088690323515,
+        "ratios": 12000
+      },
+      "seconds": 130.244684792
+    },
+    {
+      "name": "linear autoencoder (4)",
+      "kind": "autoencoder",
+      "k": 4,
+      "seed": null,
+      "closure": {
+        "test": 0.9597009816623084,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9633824337883439,
+            "step": 1000,
+            "test": 0.9583404160698621
+          },
+          {
+            "width": 64,
+            "validation": 0.9644915284471786,
+            "step": 875,
+            "test": 0.9597009816623084
+          },
+          {
+            "width": 256,
+            "validation": 0.9644752714888702,
+            "step": 1000,
+            "test": 0.9596823069698716
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9597009816623084,
+            "no_change": 0.9597203265547503
+          },
+          {
+            "horizon": 5,
+            "model": 0.803164648016681,
+            "no_change": 0.803781375496412
+          },
+          {
+            "horizon": 20,
+            "model": 0.2585124541983779,
+            "no_change": 0.25334816380817493
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.05991741348482549,
+          "test": -0.05409535326562698,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.07543496505616343,
+              "test": -0.06884232887785813
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.07543494402482076,
+              "test": -0.06884230899787624
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.07543284096935743,
+              "test": -0.06884032107393878
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.07522331879387179,
+              "test": -0.06864226994328781
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.05991741348482549,
+              "test": -0.05409535326562698
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.00222510311543489,
+          "test": 0.004687416323519211,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.004788723500492198,
+              "test": -0.026981125384397897
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.00478871132482972,
+              "test": -0.026981072414540286
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.004787493849286006,
+              "test": -0.026975775775327282
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.004666648498481862,
+              "test": -0.026449559702261816
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.00222510311543489,
+              "test": 0.004687416323519211
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0012088262035792052,
+          "test": -0.0010874640972136085,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.001483267464338578,
+              "test": -0.0013432317390857929
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.001483267063985716,
+              "test": -0.0013432313733565682
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0014832270307554296,
+              "test": -0.0013431948021309648
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0014792417611457775,
+              "test": -0.0013395539195830697
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0012088262035792052,
+              "test": -0.0010874640972136085
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.06554569130381271,
+        "total_variance": 0.4887492149214368,
+        "effective_rank": 3.1141317672180318
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 2.7262829740361108,
+        "two_nn": 4.264616205952929,
+        "ratios": 12000
+      },
+      "seconds": 131.113532416
+    },
+    {
+      "name": "RET (K 8, seed 1)",
+      "kind": "RET",
+      "k": 8,
+      "seed": 1,
+      "closure": {
+        "test": 0.9706154010692163,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9652645825398437,
+            "step": 1000,
+            "test": 0.9669239723800056
+          },
+          {
+            "width": 64,
+            "validation": 0.9665508238964078,
+            "step": 775,
+            "test": 0.9702443547907793
+          },
+          {
+            "width": 256,
+            "validation": 0.9672542103238706,
+            "step": 300,
+            "test": 0.9706154010692163
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9706154010692163,
+            "no_change": 0.9715181199641117
+          },
+          {
+            "horizon": 5,
+            "model": 0.8436298127808624,
+            "no_change": 0.8559745294438862
+          },
+          {
+            "horizon": 20,
+            "model": 0.3411296226669769,
+            "no_change": 0.40311582776842325
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.022685940650423952,
+          "test": 0.017947591313984823,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.021781612760101265,
+              "test": 0.015021115497661164
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.02178161389603006,
+              "test": 0.015021118781319509
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.021781727486648084,
+              "test": 0.015021447143210964
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.021793060097799355,
+              "test": 0.015054241189418449
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.022685940650423952,
+              "test": 0.017947591313984823
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.06673872082682353,
+          "test": -0.06709987944688978,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.07194966209362241,
+              "test": -0.07565042765007535
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.07194965647856111,
+              "test": -0.0756504182879667
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.07194909497703916,
+              "test": -0.07564948208725686
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.07189299474799293,
+              "test": -0.0755559610457166
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.06673872082682353,
+              "test": -0.06709987944688978
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.004309992483977121,
+          "test": -0.002669213888903954,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.004606753324419843,
+              "test": -0.002965726619670095
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.00460675300624902,
+              "test": -0.0029657263029949643
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0046067211894273985,
+              "test": -0.0029656946361225067
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.004603542131564886,
+              "test": -0.002962530428390897
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.004309992483977121,
+              "test": -0.002669213888903954
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.250835707203323,
+        "total_variance": 3.1019615975092627,
+        "effective_rank": 5.9795241187733374
+      },
+      "ret": {
+        "first_loss": 1.0143911896157658,
+        "last_loss": 0.034806047266135495,
+        "constant_loss": 0.5013958395702445
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 5.457209497413031,
+        "two_nn": 6.134016700325702,
+        "ratios": 12000
+      },
+      "seconds": 157.7254935
+    },
+    {
+      "name": "RET (K 8, seed 2)",
+      "kind": "RET",
+      "k": 8,
+      "seed": 2,
+      "closure": {
+        "test": 0.9705093558652155,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9594389890101771,
+            "step": 1000,
+            "test": 0.9689454751493837
+          },
+          {
+            "width": 64,
+            "validation": 0.9628057303133233,
+            "step": 650,
+            "test": 0.970251643121422
+          },
+          {
+            "width": 256,
+            "validation": 0.9643229217258897,
+            "step": 450,
+            "test": 0.9705093558652155
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9705093558652155,
+            "no_change": 0.974275996163962
+          },
+          {
+            "horizon": 5,
+            "model": 0.8294120877731933,
+            "no_change": 0.8710519183812568
+          },
+          {
+            "horizon": 20,
+            "model": 0.2794094810899156,
+            "no_change": 0.43708565894047746
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.09768721679688708,
+          "test": 0.03958877954702067,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.09768721679688708,
+              "test": 0.03958877954702067
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.09768721452094475,
+              "test": 0.03958878682174105
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.09768698692577749,
+              "test": 0.03958951428427182
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.09766422012716924,
+              "test": 0.03966217216849688
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.09532994464841138,
+              "test": 0.046122320435107445
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.06580732112095267,
+          "test": 0.07335597804433502,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.06456296129370742,
+              "test": 0.07130494131241072
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.06456296278753582,
+              "test": 0.07130494365489004
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.06456311216750543,
+              "test": 0.07130517789926583
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.06457802106378607,
+              "test": 0.0713285678144
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.06580732112095267,
+              "test": 0.07335597804433502
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.000597156701207302,
+          "test": -0.001157982417725023,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0006299508448437408,
+              "test": -0.0013020207129603723
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0006299508071296867,
+              "test": -0.0013020205570355436
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0006299470358304138,
+              "test": -0.0013020049649985488
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0006295704858476636,
+              "test": -0.001300447214879874
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.000597156701207302,
+              "test": -0.001157982417725023
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.31899649597195756,
+        "total_variance": 3.7957880373814095,
+        "effective_rank": 6.040553446388361
+      },
+      "ret": {
+        "first_loss": 1.0087958365201688,
+        "last_loss": 0.03920140817296916,
+        "constant_loss": 0.5522134052855808
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 5.601513470960101,
+        "two_nn": 5.592461014384502,
+        "ratios": 12000
+      },
+      "seconds": 161.22660825
+    },
+    {
+      "name": "RET (K 8, seed 3)",
+      "kind": "RET",
+      "k": 8,
+      "seed": 3,
+      "closure": {
+        "test": 0.9754914019310175,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.965086585105094,
+            "step": 1000,
+            "test": 0.9732739997963582
+          },
+          {
+            "width": 64,
+            "validation": 0.9674351123099929,
+            "step": 600,
+            "test": 0.9755209061907205
+          },
+          {
+            "width": 256,
+            "validation": 0.9691929314649458,
+            "step": 175,
+            "test": 0.9754914019310175
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9754914019310175,
+            "no_change": 0.9769559940898495
+          },
+          {
+            "horizon": 5,
+            "model": 0.8564773447290962,
+            "no_change": 0.884678432568614
+          },
+          {
+            "horizon": 20,
+            "model": 0.33511731481771034,
+            "no_change": 0.5287083890793889
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": 0.02253378573514908,
+          "test": -0.00843624778163199,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.01528757657469837,
+              "test": -0.016481908520895816
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.015287584952429434,
+              "test": -0.016481899361116215
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.015288422712103844,
+              "test": -0.016480983396568893
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.01537206452179729,
+              "test": -0.01638951999160665
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.02253378573514908,
+              "test": -0.00843624778163199
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.0036637451267467203,
+          "test": -0.06980188146342425,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.006208231225776073,
+              "test": -0.0830809955593994
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.006208228375739866,
+              "test": -0.08308098123920393
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.006207943376068892,
+              "test": -0.08307954923204064
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.006179479802286281,
+              "test": -0.08293647510748814
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0036637451267467203,
+              "test": -0.06980188146342425
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": 0.0005528501306069078,
+          "test": -0.001306396433243373,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.00032134162529096066,
+              "test": -0.0016884409664543742
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.00032134189769461585,
+              "test": -0.0016884405396433433
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.0003213691376464656,
+              "test": -0.0016883978585955361
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.00032408828976304704,
+              "test": -0.001684135134000675
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.0005528501306069078,
+              "test": -0.001306396433243373
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.29940362520134817,
+        "total_variance": 3.770542817327723,
+        "effective_rank": 6.189106592863083
+      },
+      "ret": {
+        "first_loss": 1.0144979633561602,
+        "last_loss": 0.03790636149299958,
+        "constant_loss": 0.5555439442436894
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 5.7088698036382715,
+        "two_nn": 5.754375923657658,
+        "ratios": 12000
+      },
+      "seconds": 152.697282334
+    },
+    {
+      "name": "PCA (8)",
+      "kind": "PCA",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.9663898462045367,
+        "chosen_width": 16,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9627012389759555,
+            "step": 1000,
+            "test": 0.9663898462045367
+          },
+          {
+            "width": 64,
+            "validation": 0.9615021470003663,
+            "step": 975,
+            "test": 0.9649666460909613
+          },
+          {
+            "width": 256,
+            "validation": 0.9599679099256735,
+            "step": 375,
+            "test": 0.962896530311066
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9663898462045367,
+            "no_change": 0.9673554886390583
+          },
+          {
+            "horizon": 5,
+            "model": 0.8132547755442227,
+            "no_change": 0.8357623870415545
+          },
+          {
+            "horizon": 20,
+            "model": -0.0124037339780676,
+            "no_change": 0.34375674043502713
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.059287530820988144,
+          "test": -0.027518779122226222,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.06130793227154974,
+              "test": -0.029594976435056042
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.06130793019432823,
+              "test": -0.029594974294886445
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.061307722473128434,
+              "test": -0.029594760278894627
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.06128695830542519,
+              "test": -0.02957336743857275
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.059287530820988144,
+              "test": -0.027518779122226222
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.022151149446136387,
+          "test": 0.09419840758852494,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.019320866689788163,
+              "test": 0.09245995975141719
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.01932086964783286,
+              "test": 0.09245996161203962
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.019321165450488897,
+              "test": 0.09246014767261379
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.01935072953229966,
+              "test": 0.09247873920571048
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.022151149446136387,
+              "test": 0.09419840758852494
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": 0.00005794432921013559,
+          "test": 0.0005628554746458514,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.00004807783590765613,
+              "test": 0.0005395256632778622
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.00004807784692528738,
+              "test": 0.0005395256879340282
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.000048078948838625735,
+              "test": 0.0005395281534003038
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.000048189009449806086,
+              "test": 0.0005397745377219154
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.00005794432921013559,
+              "test": 0.0005628554746458514
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.4980569880256155,
+        "total_variance": 4.711140717073364,
+        "effective_rank": 7.948714609578211
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 7.917527585253924,
+        "two_nn": 7.494567242123727,
+        "ratios": 12000
+      },
+      "seconds": 143.147834959
+    },
+    {
+      "name": "random projection (8)",
+      "kind": "random projection",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.9698302146717759,
+        "chosen_width": 16,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9663133366059284,
+            "step": 1000,
+            "test": 0.9698302146717759
+          },
+          {
+            "width": 64,
+            "validation": 0.9608003745364,
+            "step": 625,
+            "test": 0.9664839227943114
+          },
+          {
+            "width": 256,
+            "validation": 0.9615712135186952,
+            "step": 300,
+            "test": 0.9637528606077452
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9698302146717759,
+            "no_change": 0.9744144536500364
+          },
+          {
+            "horizon": 5,
+            "model": 0.8346542711479527,
+            "no_change": 0.8708508224623075
+          },
+          {
+            "horizon": 20,
+            "model": 0.28678435377425826,
+            "no_change": 0.464283654758022
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.09727485692249926,
+          "test": 0.1609827184671846,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.09958169632166802,
+              "test": 0.1607524707216903
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.09958169399448025,
+              "test": 0.16075247096850365
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.09958146127609147,
+              "test": 0.16075249564962302
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.09955819385434483,
+              "test": 0.16075496183368287
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.09727485692249926,
+              "test": 0.1609827184671846
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.08787009935529133,
+          "test": 0.11591108724777877,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.08606508505565424,
+              "test": 0.11215993554533443
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.0860650869030537,
+              "test": 0.11215993938097713
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.08606527164248401,
+              "test": 0.11216032294393175
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.08608373940831027,
+              "test": 0.11219866676201562
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.08787009935529133,
+              "test": 0.11591108724777877
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.004637857940342993,
+          "test": -0.00036156130661035846,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.004755493838273894,
+              "test": -0.00045236251967128993
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.004755493719403647,
+              "test": -0.00045236242753698974
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.00475548183217378,
+              "test": -0.00045235321428571673
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.004754293355226258,
+              "test": -0.0004514321176927183
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.004637857940342993,
+              "test": -0.00036156130661035846
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 1.1347629757777844,
+        "total_variance": 12.131994130334611,
+        "effective_rank": 7.314387559937781
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 6.843846118204465,
+        "two_nn": 7.181214402888217,
+        "ratios": 12000
+      },
+      "seconds": 143.992032375
+    },
+    {
+      "name": "average 4, PCA (8)",
+      "kind": "average",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.9904394355757681,
+        "chosen_width": 16,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9894726440243123,
+            "step": 925,
+            "test": 0.9904394355757681
+          },
+          {
+            "width": 64,
+            "validation": 0.9888174756820246,
+            "step": 1000,
+            "test": 0.9898694287213161
+          },
+          {
+            "width": 256,
+            "validation": 0.987656588199747,
+            "step": 550,
+            "test": 0.9877218971474548
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9904394355757681,
+            "no_change": 0.991698770121492
+          },
+          {
+            "horizon": 5,
+            "model": 0.8391115774477258,
+            "no_change": 0.8737371095868235
+          },
+          {
+            "horizon": 20,
+            "model": -0.24355418836275922,
+            "no_change": 0.3702576594355904
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.05297317525129075,
+          "test": -0.027317555786198877,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.05490088402031801,
+              "test": -0.02943848368855262
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.054900882034333076,
+              "test": -0.029438481500323466
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.054900683436825526,
+              "test": -0.029438262678382232
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.05488083170248359,
+              "test": -0.029416389639998153
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.05297317525129075,
+              "test": -0.027317555786198877
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.01756338674072211,
+          "test": 0.08687635654113424,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.014767069303831204,
+              "test": 0.08506757662351072
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.014767072226383182,
+              "test": 0.08506757855518765
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.014767364480043121,
+              "test": 0.08506777172148394
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.014796573850640815,
+              "test": 0.08508707367676471
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.01756338674072211,
+              "test": 0.08687635654113424
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 1e-6,
+          "validation": 0.0014559522581422124,
+          "test": 0.00006287902003787593,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.0014559522581422124,
+              "test": 0.00006287902003787593
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.0014559522394167468,
+              "test": 0.00006287906796753617
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.0014559503669009377,
+              "test": 0.00006288386118680211
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.0014557630398805976,
+              "test": 0.00006336292731856652
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.0014363242542988486,
+              "test": 0.00010880683151182069
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.4898478006818777,
+        "total_variance": 4.640794689561925,
+        "effective_rank": 7.94673243384544
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 7.916702431953298,
+        "two_nn": 7.5196688143729835,
+        "ratios": 12000
+      },
+      "seconds": 131.656889291
+    },
+    {
+      "name": "linear autoencoder (8)",
+      "kind": "autoencoder",
+      "k": 8,
+      "seed": null,
+      "closure": {
+        "test": 0.9664054203109942,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9625673432161581,
+            "step": 1000,
+            "test": 0.9650902092914526
+          },
+          {
+            "width": 64,
+            "validation": 0.9642973125551341,
+            "step": 1000,
+            "test": 0.9664054203109942
+          },
+          {
+            "width": 256,
+            "validation": 0.9635967658706277,
+            "step": 850,
+            "test": 0.965303291360236
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9664054203109942,
+            "no_change": 0.9673488690788326
+          },
+          {
+            "horizon": 5,
+            "model": 0.8147505051791121,
+            "no_change": 0.835740980293428
+          },
+          {
+            "horizon": 20,
+            "model": 0.08107879893151637,
+            "no_change": 0.32608022580189
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.04610562653533612,
+          "test": -0.006677567562375586,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.05159221384704815,
+              "test": -0.014938537771777227
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.05159220741888659,
+              "test": -0.014938528173016996
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.05159156461432546,
+              "test": -0.014937568313135197
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.05152740016227142,
+              "test": -0.014841743535291885
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.04610562653533612,
+              "test": -0.006677567562375586
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.03752573522688363,
+          "test": 0.10689121864305562,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.023525456391019994,
+              "test": 0.09667430703478863
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.023525477860891875,
+              "test": 0.09667432507475637
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.023527624738656217,
+              "test": 0.09667612895515776
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.02374122344858176,
+              "test": 0.09685535873772655
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.03752573522688363,
+              "test": 0.10689121864305562
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": 0.000053347093768696396,
+          "test": 0.0011570245380875255,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.000015679866065210213,
+              "test": 0.001099893452421008
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.000015679938789925352,
+              "test": 0.0010998935192242376
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.000015687211091464093,
+              "test": 0.001099900199751258
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.00001640963071958268,
+              "test": 0.0011005672078998607
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.000053347093768696396,
+              "test": 0.0011570245380875255
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.1285875056021858,
+        "total_variance": 1.6482482365456617,
+        "effective_rank": 6.468446438770021
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 5.368524126581949,
+        "two_nn": 6.948179773969502,
+        "ratios": 12000
+      },
+      "seconds": 132.886989625
+    },
+    {
+      "name": "RET (K 16, seed 1)",
+      "kind": "RET",
+      "k": 16,
+      "seed": 1,
+      "closure": {
+        "test": 0.9707089563541694,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9325954842500547,
+            "step": 1000,
+            "test": 0.9343485863968499
+          },
+          {
+            "width": 64,
+            "validation": 0.9664704691113062,
+            "step": 1000,
+            "test": 0.9696693655532457
+          },
+          {
+            "width": 256,
+            "validation": 0.9683694443248864,
+            "step": 350,
+            "test": 0.9707089563541694
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9707089563541694,
+            "no_change": 0.9724872547555926
+          },
+          {
+            "horizon": 5,
+            "model": 0.8339921767943261,
+            "no_change": 0.8636623488952522
+          },
+          {
+            "horizon": 20,
+            "model": 0.1026430058330361,
+            "no_change": 0.46808050198835016
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.01152262787010927,
+          "test": -0.00951898783489935,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.028093486788751454,
+              "test": -0.01794494814617642
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.028093465434392728,
+              "test": -0.017944937724396093
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.02809133006298259,
+              "test": -0.017943895572313462
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.02787843336898277,
+              "test": -0.017839939659306303
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.01152262787010927,
+              "test": -0.00951898783489935
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.2996903355843399,
+          "test": 0.06481757430337753,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.2996903355843399,
+              "test": 0.06481757430337753
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.299690333891395,
+              "test": 0.06481759619251637
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.29969016459381415,
+              "test": 0.06481978507683728
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.29967320378201334,
+              "test": 0.06503837924924438
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.2977073356500164,
+              "test": 0.08431708878539934
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.005843112798424865,
+          "test": 0.00041773402964762063,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0070690935471176,
+              "test": -0.00004180335462500295
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0070690920490286135,
+              "test": -0.00004180274601073286
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.007068942243775966,
+              "test": -0.00004174188664363143
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.007053997864254313,
+              "test": -0.00003567637168755411
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.005843112798424865,
+              "test": 0.00041773402964762063
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.2422200593197673,
+        "total_variance": 5.861054686333332,
+        "effective_rank": 11.70934810466939
+      },
+      "ret": {
+        "first_loss": 0.9070833688998431,
+        "last_loss": 0.040442051029768514,
+        "constant_loss": 0.49320363769861786
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 10.300989584213013,
+        "two_nn": 10.550837349197876,
+        "ratios": 12000
+      },
+      "seconds": 169.08759125
+    },
+    {
+      "name": "RET (K 16, seed 2)",
+      "kind": "RET",
+      "k": 16,
+      "seed": 2,
+      "closure": {
+        "test": 0.9719490965052212,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9122067637071897,
+            "step": 1000,
+            "test": 0.9172360330464568
+          },
+          {
+            "width": 64,
+            "validation": 0.9609726049251667,
+            "step": 975,
+            "test": 0.9697374786106712
+          },
+          {
+            "width": 256,
+            "validation": 0.9649117514608814,
+            "step": 375,
+            "test": 0.9719490965052212
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9719490965052212,
+            "no_change": 0.9755017159002527
+          },
+          {
+            "horizon": 5,
+            "model": 0.8184117819680085,
+            "no_change": 0.8779299668029974
+          },
+          {
+            "horizon": 20,
+            "model": 0.015261687757764597,
+            "no_change": 0.4709176385248508
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1.0,
+          "validation": 0.13749742759316064,
+          "test": -0.08431219520911282,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.13749666361613166,
+              "test": -0.08449496895709507
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.13749666369544178,
+              "test": -0.08449495084696346
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.13749667162369916,
+              "test": -0.08449313984885887
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.13749742759316064,
+              "test": -0.08431219520911282
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.13724403859455092,
+              "test": -0.067649859556282
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.2921424813233575,
+          "test": 0.08177303878665143,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.2885855162747839,
+              "test": 0.06788873404432905
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.28858552174526275,
+              "test": 0.06788875050792786
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.28858606876972726,
+              "test": 0.06789039683543074
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.288640536822362,
+              "test": 0.06805471095996218
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.2921424813233575,
+              "test": 0.08177303878665143
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.003223473361966489,
+          "test": -0.008156542730648031,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0035227767335304083,
+              "test": -0.008775184246272216
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.003522776415229023,
+              "test": -0.008775183597661051
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.003522744584961268,
+              "test": -0.008775118736637388
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.003519563893394473,
+              "test": -0.008768636449302702
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.003223473361966489,
+              "test": -0.008156542730648031
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.3474816574150623,
+        "total_variance": 8.62439507474412,
+        "effective_rank": 11.61478823211104
+      },
+      "ret": {
+        "first_loss": 0.9450812239802664,
+        "last_loss": 0.04784213802129006,
+        "constant_loss": 0.5988621131704855
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 10.231410534036428,
+        "two_nn": 9.975231044196406,
+        "ratios": 12000
+      },
+      "seconds": 173.78670175
+    },
+    {
+      "name": "RET (K 16, seed 3)",
+      "kind": "RET",
+      "k": 16,
+      "seed": 3,
+      "closure": {
+        "test": 0.9723932819460164,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.8933340065861757,
+            "step": 900,
+            "test": 0.9276295066144972
+          },
+          {
+            "width": 64,
+            "validation": 0.9562577705467268,
+            "step": 850,
+            "test": 0.9696936107298972
+          },
+          {
+            "width": 256,
+            "validation": 0.9645541447723714,
+            "step": 475,
+            "test": 0.9723932819460164
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9723932819460164,
+            "no_change": 0.9743724509030635
+          },
+          {
+            "horizon": 5,
+            "model": 0.8381613513680259,
+            "no_change": 0.8696295835186862
+          },
+          {
+            "horizon": 20,
+            "model": 0.21607710707589678,
+            "no_change": 0.46156844326536794
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 0.31001667390003085,
+          "test": 0.13666869319483999,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.31001667390003085,
+              "test": 0.13666869319483999
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.310016670989713,
+              "test": 0.13666870833804468
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.31001637991515596,
+              "test": 0.1366702225861539
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.3099868421128401,
+              "test": 0.13682092695166137
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.303761058653788,
+              "test": 0.1462120931262917
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.276502198182211,
+          "test": -0.06386514409219846,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.276502198182211,
+              "test": -0.06386514409219846
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.27650219626549377,
+              "test": -0.06386510911904741
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.27650200457543583,
+              "test": -0.06386161186751171
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.27648265377997916,
+              "test": -0.06351252075406677
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.27318212349293336,
+              "test": -0.03390290968834342
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": 0.0066393084747847775,
+          "test": 0.000997487824670129,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.0061889509996908565,
+              "test": 0.00031320671620405083
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.006188951689955702,
+              "test": 0.0003132076321488153
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.00618902071324634,
+              "test": 0.00031329922373268815
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.0061958923601721505,
+              "test": 0.00032242848375596544
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.0066393084747847775,
+              "test": 0.000997487824670129
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.1951190615145442,
+        "total_variance": 5.367524212519318,
+        "effective_rank": 11.426176760942754
+      },
+      "ret": {
+        "first_loss": 0.9198787353887746,
+        "last_loss": 0.038645533533538966,
+        "constant_loss": 0.4652530688468149
+      },
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 10.06045199100418,
+        "two_nn": 10.108634099279996,
+        "ratios": 12000
+      },
+      "seconds": 165.482341916
+    },
+    {
+      "name": "PCA (16)",
+      "kind": "PCA",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.9608486612244995,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.7681222649192904,
+            "step": 400,
+            "test": 0.777587569010419
+          },
+          {
+            "width": 64,
+            "validation": 0.9553911372250312,
+            "step": 1000,
+            "test": 0.9608486612244995
+          },
+          {
+            "width": 256,
+            "validation": 0.9386295746398786,
+            "step": 375,
+            "test": 0.9410405890172463
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9608486612244995,
+            "no_change": 0.9667185089451565
+          },
+          {
+            "horizon": 5,
+            "model": 0.714149472523969,
+            "no_change": 0.8340915561394135
+          },
+          {
+            "horizon": 20,
+            "model": -0.9964507595302992,
+            "no_change": 0.34609523590076385
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.10608336357252623,
+          "test": -0.049468779214419945,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.11061164457053652,
+              "test": -0.05355589995987775
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.11061163989327638,
+              "test": -0.053555895721343116
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.11061117216922867,
+              "test": -0.053555471869989324
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.11056441994900723,
+              "test": -0.05351310673485821
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.10608336357252623,
+              "test": -0.049468779214419945
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.21156689618175173,
+          "test": 0.2751816850068711,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.20753275075270028,
+              "test": 0.27209080911183436
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.20753275519283743,
+              "test": 0.27209081257928514
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.20753319920196212,
+              "test": 0.2720911593198905
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.20757755308985804,
+              "test": 0.2721257904849502
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.21156689618175173,
+              "test": 0.2751816850068711
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.003308950066904348,
+          "test": -0.0003185592269834281,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0034999602725998002,
+              "test": -0.0004245066335948344
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0034999600739364922,
+              "test": -0.0004245065225558786
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0034999402077899866,
+              "test": -0.000424495418576587
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.003497954590151009,
+              "test": -0.00042338566384603205
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.003308950066904348,
+              "test": -0.0003185592269834281
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.35561894069063715,
+        "total_variance": 8.084591787325033,
+        "effective_rank": 15.69559091591678
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 15.518219371726174,
+        "two_nn": 12.87262249135036,
+        "ratios": 12000
+      },
+      "seconds": 134.400856666
+    },
+    {
+      "name": "random projection (16)",
+      "kind": "random projection",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.9586431714542891,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9036617450310427,
+            "step": 1000,
+            "test": 0.8804923503939077
+          },
+          {
+            "width": 64,
+            "validation": 0.9571276952910637,
+            "step": 1000,
+            "test": 0.9586431714542891
+          },
+          {
+            "width": 256,
+            "validation": 0.9496787103555705,
+            "step": 325,
+            "test": 0.9553345427632899
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9586431714542891,
+            "no_change": 0.9716490117584274
+          },
+          {
+            "horizon": 5,
+            "model": 0.7593960717057487,
+            "no_change": 0.8571334646452456
+          },
+          {
+            "horizon": 20,
+            "model": -0.12736835855632878,
+            "no_change": 0.4183189682216061
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.07328202725385347,
+          "test": -0.07101313528971875,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.07777138086490942,
+              "test": -0.08667532768223118
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.07777137600351502,
+              "test": -0.08667531068778356
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.07777088986887026,
+              "test": -0.08667361125995465
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.07772232291955827,
+              "test": -0.08650383308934306
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.07328202725385347,
+              "test": -0.07101313528971875
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.23390223288408962,
+          "test": 0.1560216435315942,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.22474423784723574,
+              "test": 0.1420109662322231
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.22474424868625575,
+              "test": 0.14201098251326016
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.22474533256832574,
+              "test": 0.14201261058887926
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.22485351997158176,
+              "test": 0.14217514310040458
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.23390223288408962,
+              "test": 0.1560216435315942
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0023493886182981427,
+          "test": -0.0043737136549604205,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.002568010405429755,
+              "test": -0.004954742929647038
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0025680101620380036,
+              "test": -0.004954742288347358
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0025679858233185193,
+              "test": -0.004954678159010406
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.002565555032654432,
+              "test": -0.004948272684929256
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0023493886182981427,
+              "test": -0.0043737136549604205
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.5131311141816929,
+        "total_variance": 13.600956342971104,
+        "effective_rank": 12.771876531578785
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 11.3649055511015,
+        "two_nn": 12.17912714439885,
+        "ratios": 12000
+      },
+      "seconds": 147.850597166
+    },
+    {
+      "name": "average 4, PCA (16)",
+      "kind": "average",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.9859141350056218,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.81938317842668,
+            "step": 550,
+            "test": 0.8612621532460253
+          },
+          {
+            "width": 64,
+            "validation": 0.9840262192177481,
+            "step": 975,
+            "test": 0.9859141350056218
+          },
+          {
+            "width": 256,
+            "validation": 0.9691868599880937,
+            "step": 575,
+            "test": 0.9687683568196176
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9859141350056218,
+            "no_change": 0.9916224921768081
+          },
+          {
+            "horizon": 5,
+            "model": 0.7371927885114593,
+            "no_change": 0.8741464902575391
+          },
+          {
+            "horizon": 20,
+            "model": -1.231480125188706,
+            "no_change": 0.37532975503930877
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.09828880199673362,
+          "test": -0.05673583958761763,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.10274568970857678,
+              "test": -0.06128952424392842
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.10274568509664572,
+              "test": -0.0612895195188361
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.10274522390561147,
+              "test": -0.061289047011702014
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.1026991255688694,
+              "test": -0.061241818880694465
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.09828880199673362,
+              "test": -0.05673583958761763
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": 0.19916973053774556,
+          "test": 0.257004386824619,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.1951325735382441,
+              "test": 0.25376571123266156
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.19513257798417794,
+              "test": 0.25376571485240595
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.1951330225731298,
+              "test": 0.2537660768225828
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.19517743409632082,
+              "test": 0.25380223028245197
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.19916973053774556,
+              "test": 0.257004386824619
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0004020399566084798,
+          "test": -0.001310200010971485,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0005028695442796938,
+              "test": -0.0014531241141957363
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.0005028694377922083,
+              "test": -0.001453123965331038
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.0005028587893511904,
+              "test": -0.0014531090787510692
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0005017946424070718,
+              "test": -0.001451621189426655
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0004020399566084798,
+              "test": -0.001310200010971485
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.34730489730062586,
+        "total_variance": 7.946453254735382,
+        "effective_rank": 15.68549284185884
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 15.502947612813761,
+        "two_nn": 12.972819018745572,
+        "ratios": 12000
+      },
+      "seconds": 134.117746583
+    },
+    {
+      "name": "linear autoencoder (16)",
+      "kind": "autoencoder",
+      "k": 16,
+      "seed": null,
+      "closure": {
+        "test": 0.9593257869144839,
+        "chosen_width": 64,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.9197597650213665,
+            "step": 1000,
+            "test": 0.9138328181187727
+          },
+          {
+            "width": 64,
+            "validation": 0.9593979101351132,
+            "step": 975,
+            "test": 0.9593257869144839
+          },
+          {
+            "width": 256,
+            "validation": 0.954218144854028,
+            "step": 500,
+            "test": 0.9523464901220887
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9593257869144839,
+            "no_change": 0.9638820056016616
+          },
+          {
+            "horizon": 5,
+            "model": 0.724495123807608,
+            "no_change": 0.8181590974057349
+          },
+          {
+            "horizon": 20,
+            "model": -0.9950530150198689,
+            "no_change": 0.2889139255209663
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.08939904101200247,
+          "test": -0.06453090790249716,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.10457717381616516,
+              "test": -0.08627818320704828
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.10457715519854172,
+              "test": -0.08627815573647601
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.10457529348321382,
+              "test": -0.08627540875770068
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.10438958976068302,
+              "test": -0.08600148746348624
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.08939904101200247,
+              "test": -0.06453090790249716
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 0.35018290211637837,
+          "test": 0.22653670138400506,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 0.35018290211637837,
+              "test": 0.22653670138400506
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.350182894864826,
+              "test": 0.22653672078387976
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.3501821696878825,
+              "test": 0.2265386606862877
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.3501094391795303,
+              "test": 0.2267318017658675
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.34161392385934375,
+              "test": 0.23975053908809185
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.0033067101546613298,
+          "test": -0.0000957833605927938,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.0038921918804417643,
+              "test": -0.000515981613262495
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.003892191199461159,
+              "test": -0.0005159811043637941
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.003892123102853029,
+              "test": -0.0005159302153228129
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.0038853255156390265,
+              "test": -0.0005108526555837045
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.0033067101546613298,
+              "test": -0.0000957833605927938
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.18565265045926455,
+        "total_variance": 4.8786284118910155,
+        "effective_rank": 12.498264102449564
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 10.349460691856983,
+        "two_nn": 11.791980742655316,
+        "ratios": 12000
+      },
+      "seconds": 124.005420209
+    },
+    {
+      "name": "raw states (64)",
+      "kind": "raw",
+      "k": 64,
+      "seed": null,
+      "closure": {
+        "test": 0.9236498622145464,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.2892242127627208,
+            "step": 825,
+            "test": 0.2665208429931678
+          },
+          {
+            "width": 64,
+            "validation": 0.8264647690647715,
+            "step": 1000,
+            "test": 0.8487153851066311
+          },
+          {
+            "width": 256,
+            "validation": 0.9175770152130809,
+            "step": 625,
+            "test": 0.9236498622145464
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.9236498622145464,
+            "no_change": 0.9736510464810813
+          },
+          {
+            "horizon": 5,
+            "model": 0.39052162601937024,
+            "no_change": 0.8675379277676727
+          },
+          {
+            "horizon": 20,
+            "model": -1.7107412426516295,
+            "no_change": 0.4520132860675409
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 100.0,
+          "validation": -0.44212592710303755,
+          "test": -0.2578827884619741,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.7117829868023906,
+              "test": -0.5735505778819079
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.7117825283277568,
+              "test": -0.5735500190534599
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.7117366842277992,
+              "test": -0.5734941406427931
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.7071856534015402,
+              "test": -0.5679502796751561
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.44212592710303755,
+              "test": -0.2578827884619741
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 1e-6,
+          "validation": 1.0,
+          "test": 1.0,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 1.0,
+              "test": 1.0
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.999999999999991,
+              "test": 0.9999999999999905
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.999999999909701,
+              "test": 0.9999999999043623
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.9999991009931254,
+              "test": 0.9999990477418842
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.9936668242443031,
+              "test": 0.9932923096630609
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": -0.011761803824042572,
+          "test": -0.027061604851178478,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.020153628068298124,
+              "test": -0.04563530011138517
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.020153613153244487,
+              "test": -0.04563526872309276
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.02015212176664094,
+              "test": -0.0456321301230469
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.020004160119102554,
+              "test": -0.04532054399375718
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.011761803824042572,
+              "test": -0.027061604851178478
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.06942011601003685,
+        "total_variance": 13.86547958271886,
+        "effective_rank": 43.596376279821364
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 39.49175119896164,
+        "two_nn": 28.21892248967361,
+        "ratios": 12000
+      },
+      "seconds": 140.513384542
+    },
+    {
+      "name": "squared states (64)",
+      "kind": "squared states",
+      "k": 64,
+      "seed": null,
+      "closure": {
+        "test": 0.8885243552665336,
+        "chosen_width": 256,
+        "widths": [
+          {
+            "width": 16,
+            "validation": 0.17933262548050022,
+            "step": 1000,
+            "test": 0.2037089242238176
+          },
+          {
+            "width": 64,
+            "validation": 0.6215635240708579,
+            "step": 950,
+            "test": 0.6612374178684158
+          },
+          {
+            "width": 256,
+            "validation": 0.8683934128543028,
+            "step": 1000,
+            "test": 0.8885243552665336
+          }
+        ],
+        "rollout": [
+          {
+            "horizon": 1,
+            "model": 0.8885243552665336,
+            "no_change": 0.9997533162318648
+          },
+          {
+            "horizon": 5,
+            "model": -0.034501411277177985,
+            "no_change": 0.9940440763912187
+          },
+          {
+            "horizon": 20,
+            "model": -3.34728307843546,
+            "no_change": 0.9167295000468265
+          }
+        ]
+      },
+      "probes": [
+        {
+          "target": "temperature",
+          "ridge": 1e-6,
+          "validation": 1.0,
+          "test": 1.0,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": 1.0,
+              "test": 1.0
+            },
+            {
+              "ridge": 0.0001,
+              "validation": 0.9999999999999866,
+              "test": 0.9999999999999809
+            },
+            {
+              "ridge": 0.01,
+              "validation": 0.9999999998659564,
+              "test": 0.9999999998088621
+            },
+            {
+              "ridge": 1.0,
+              "validation": 0.9999986932212326,
+              "test": 0.9999981481575683
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.9960135892368197,
+              "test": 0.9951062881853115
+            }
+          ]
+        },
+        {
+          "target": "momentum",
+          "ridge": 100.0,
+          "validation": -0.5331550405241103,
+          "test": -0.3288792261155633,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -1.4068778204480528,
+              "test": -1.47950332106817
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -1.4068744112560352,
+              "test": -1.4794979265906765
+            },
+            {
+              "ridge": 0.01,
+              "validation": -1.4065336084821265,
+              "test": -1.4789586758845084
+            },
+            {
+              "ridge": 1.0,
+              "validation": -1.3735761824259871,
+              "test": -1.4269360982161516
+            },
+            {
+              "ridge": 100.0,
+              "validation": -0.5331550405241103,
+              "test": -0.3288792261155633
+            }
+          ]
+        },
+        {
+          "target": "pressure",
+          "ridge": 100.0,
+          "validation": 0.019095395124515857,
+          "test": 0.01619507382205232,
+          "grid": [
+            {
+              "ridge": 1e-6,
+              "validation": -0.006807210625920712,
+              "test": 0.0029876878578694033
+            },
+            {
+              "ridge": 0.0001,
+              "validation": -0.006807081065056453,
+              "test": 0.00298775885296787
+            },
+            {
+              "ridge": 0.01,
+              "validation": -0.006794130489884864,
+              "test": 0.002994855002619312
+            },
+            {
+              "ridge": 1.0,
+              "validation": -0.005551819531439461,
+              "test": 0.003672458304206705
+            },
+            {
+              "ridge": 100.0,
+              "validation": 0.019095395124515857,
+              "test": 0.01619507382205232
+            }
+          ]
+        }
+      ],
+      "collapse": {
+        "min_variance": 0.05356771602719354,
+        "total_variance": 7.430277120102854,
+        "effective_rank": 36.97269813066119
+      },
+      "ret": null,
+      "geometry": null,
+      "divergence": null,
+      "dimension": {
+        "points": 12000,
+        "participation": 28.967458174860692,
+        "two_nn": 31.204212215728976,
+        "ratios": 12000
+      },
+      "seconds": 140.532477166
+    }
+  ],
+  "seconds": 3358.247065417
+}

@@ -1,0 +1,83 @@
+{
+  "producer": "ret rollout 0.1.0",
+  "model": "work/runs/pythia160m-l6-d0/checkpoints/step-03000/model-2b74d7c6.safetensors",
+  "teacher": "work/runs/pythia160m-l6-d0/checkpoints/step-03000/teacher-2b74d7c6.safetensors",
+  "traces": [
+    "work/traces/tinystories-closure-test"
+  ],
+  "what": "the checkpoint's predictor applied k times from each step's macrostate (its student encoder's, the BOS dropped) without re-observing, against the macrostate k steps later; R^2 pooled over every story and dimension (1 perfect, 0 the mean); persistence_r2: no change, z_t as the prediction; r2_teacher_targets: against the EMA teacher's macrostates, which the predictor was trained to match",
+  "error": "one-step squared error per target step divided by the mean squared distance of every target to their mean: its mean over all targets is 1 - R^2 at horizon 1; index i is the prediction of step i + 1",
+  "plane": "site/data/pca.json basis \"ret_d0\"; predicted steps centered on the story's actual medians, L2-normalized, as the explorer places the actual steps",
+  "horizons": {
+    "pairs": [
+      62999
+    ],
+    "r2": [
+      0.36071883227781176
+    ],
+    "persistence_r2": [
+      0.055129194702175144
+    ],
+    "r2_teacher_targets": [
+      0.36236536786349105
+    ],
+    "below_no_change": 0,
+    "below_zero": 0
+  },
+  "sets": [
+    {
+      "set": "tinystories-closure-test",
+      "stories": 250,
+      "horizons": {
+        "pairs": [
+          62999
+        ],
+        "r2": [
+          0.36071883227781176
+        ],
+        "persistence_r2": [
+          0.055129194702175144
+        ],
+        "r2_teacher_targets": [
+          0.36236536786349105
+        ],
+        "below_no_change": 0,
+        "below_zero": 0
+      }
+    }
+  ],
+  "one_step_by_position": {
+    "predictor": {
+      "at_scene_starts": 0.0,
+      "starts": 0,
+      "elsewhere": 0.6392811677214405,
+      "others": 62999
+    },
+    "persistence": {
+      "at_scene_starts": 0.0,
+      "starts": 0,
+      "elsewhere": 0.9448708052970959,
+      "others": 62999
+    }
+  },
+  "dimension": {
+    "what": "the stories' states (the BOS dropped), all tokens: the participation ratio, (sum of the covariance's eigenvalues)^2 over the sum of their squares; TwoNN with a tenth of the ratios discarded, each state's two nearest neighbors among the other stories' states at the same token position (a position fewer than 3 stories reach left out)",
+    "macrostates": {
+      "k": 128,
+      "points": 63249,
+      "participation": 33.478083769201426,
+      "two_nn": 11.289181527426475,
+      "ratios": 60576,
+      "discard": 0.1
+    },
+    "raw": {
+      "k": 768,
+      "points": 63249,
+      "participation": 1.5688047722742056,
+      "two_nn": 10.606763969011572,
+      "ratios": 60576,
+      "discard": 0.1
+    }
+  },
+  "stories_left_out": 250
+}

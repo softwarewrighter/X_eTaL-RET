@@ -2030,3 +2030,208 @@ and 58,249 (held-out).
   predictors are fitted for one step, as in every section here.
 - **The Tier A small-size results were seen before the Tier B
   settings were committed** (they were the parity fixtures).
+
+## 12. The dimension the states use
+
+A representation of size K need not use all K dimensions. Two measures
+of how many it does use, on each representation's states:
+
+- **The participation ratio**, `(sum of the covariance's
+  eigenvalues)^2 / (sum of their squares)`: the number of directions
+  the variance spreads over. It is linear: a curved sheet counts more
+  than 2, and a few large directions hide many small ones.
+- **TwoNN** (Facco, d'Errico, Rodriguez and Laio 2017): from each
+  state's distances to its two nearest neighbors, `r1 <= r2`, the
+  ratios `mu = r2 / r1` follow `F(mu) = 1 - mu^-d` on a cloud of
+  dimension d. It is local: a curved sheet is 2.
+
+### Setup (fixed before the first Tier B number was computed)
+
+All of it is in `experiments/dimension/` (`gas-first.json`,
+`chain.json`, `collisions.json` and its README's reading rules),
+`scripts/dimension.sh` and the reading script
+`scripts/dimension_reading.py`, committed (63658b3) before the run.
+
+- **The method.** Dimension's `p_articipation`, `m_us` and `t_woNN` in
+  Tier A; `ret_model::dimension` in Tier B, equal to Tier A on Gaussian
+  clouds of dimension 1, 2, 4 and 8 (TwoNN 0.996, 2.128, 3.937, 8.082;
+  the participation ratio 1.0, 1.999, 3.971, 7.928). TwoNN leaves out
+  the largest tenth of the ratios.
+- **TwoNN's neighbors.** A trajectory's states lie along a curve, so a
+  state's nearest neighbors would be the steps just before and after
+  it: on 100 chain trajectories (dimension 8) that reads 21.7. Taking
+  them from other trajectories only read 69 to 303 on the first gas at
+  K 8 (another trajectory's two nearest states are usually consecutive
+  and nearly equally far). So a state's neighbors are the other
+  trajectories' states at the same step, where the trajectories are
+  independent draws, and every step's ratios are pooled into one fit:
+  the 100 chain trajectories read 6.94. This was chosen on those
+  prototypes, before the settings were committed.
+- **Tier A at a small size.** `experiments/gas/dimension.xtl` and
+  `experiments/chain/dimension.xtl`: section 1's data and
+  representations, each one's states over all 20 trajectories. `ret
+  systems --dimension` prints the same lines
+  (crates/ret-cli/tests/systems.rs). These ran as the parity fixtures
+  before the settings were committed.
+- **Tier B at the experiments' sizes.** Section 5's protocol,
+  unchanged, with RET's depth-0 encoder (three seeds), every baseline,
+  the raw states and the reference, on the systems of sections 10 and
+  11. Each representation is measured over all its trajectories
+  (training, validation and test: the measure fits nothing).
+- **The check.** The chain's raw states fill its 8 dimensions (4
+  displacements and 4 velocities, every trajectory from its own random
+  start). TwoNN on them must be within 15% of 8.
+- **Pythia-160M.** `ret rollout --dimension` with each checkpoint
+  (step 3,000 of the depth-1 run and of the depth-0 ablation), in f64
+  on the CPU: its macrostates (128 values) and the raw layer-6 hidden
+  states (768) of the twelve planted-scene stories and of 250 held-out
+  TinyStories stories, every token after the BOS. TwoNN's neighbors are
+  the other stories' states at the same token position (a position
+  fewer than 3 stories reach is left out). The raw states are the same
+  for both checkpoints, so their records must agree.
+- **Reading rules.** Per system, K and measure, RET is "lower" only if
+  all three seeds are below the smallest baseline's, "higher" only if
+  all three are above the largest's; otherwise not told apart. Each
+  value is also given as a fraction of K, and TwoNN against K is
+  reported. Pythia is read without a verdict.
+
+### Results: Tier A at a small size
+
+From `experiments/gas/baselines/dimension.out` and
+`experiments/chain/baselines/dimension.out` (one RET run, all 20
+trajectories): participation ratio, TwoNN.
+
+| Representation | Gas (K 8) | Chain (K 4) |
+| - | - | - |
+| RET | 4.777, 5.059 | 2.34, 2.474 |
+| PCA | 7.237, 5.371 | 3.614, 4.167 |
+| Random projection | 5.076, 5.223 | 2.495, 3.63 |
+| Average, then PCA | 7.14, 5.439 | 3.581, 4.348 |
+| Linear autoencoder | 5.986, 4.475 | 3.432, 3.911 |
+| Raw states | 11.892, 9.315 (of 24) | 5.716, 8.898 (of 8) |
+| Squared states (gas) or pairwise products (chain) | 9.598, 7.825 | 12.795, 11.211 |
+
+With 20 trajectories the chain's raw states read 8.90 by TwoNN (11%
+above 8).
+
+### Results: Tier B
+
+From `runs/dimension/gas-first.json`, `chain-100.json`, `disks.json`
+and `gas.json` (`just dimension`; CPU, f64).
+`scripts/dimension_reading.py` prints every reading and every seed,
+and `--markdown` these tables. No RET run collapsed.
+
+**The check passes.** On the chain with 100 trajectories the raw
+states' TwoNN is 6.839 (within 15% of 8; their participation ratio
+5.888).
+
+Section 1's gas (20 trajectories):
+
+| K | RET TwoNN (seeds) | Baselines' | Reading | RET participation ratio | Baselines' | Reading |
+| - | - | - | - | - | - | - |
+| 4 | 1.85 2.29 1.96 | 3.27 to 3.87 | lower | 2.32 2.35 2.68 | 2.74 to 3.89 | lower |
+| 8 | 4.44 4.26 4.34 | 4.48 to 5.44 | lower | 4.09 5.16 4.69 | 5.08 to 7.24 | not told apart |
+| 16 | 6.70 8.64 6.55 | 6.76 to 8.91 | not told apart | 8.44 8.13 7.59 | 6.87 to 10.88 | not told apart |
+
+The chain (100 trajectories):
+
+| K | RET TwoNN (seeds) | Baselines' | Reading | RET participation ratio | Baselines' | Reading |
+| - | - | - | - | - | - | - |
+| 4 | 2.04 2.09 2.00 | 3.93 to 4.20 | lower | 2.46 2.74 2.79 | 2.89 to 3.66 | lower |
+| 6 | 3.56 3.69 3.33 | 5.19 to 5.69 | lower | 3.25 3.52 3.81 | 3.51 to 4.94 | not told apart |
+
+16 colliding disks:
+
+| K | RET TwoNN (seeds) | Baselines' | Reading | RET participation ratio | Baselines' | Reading |
+| - | - | - | - | - | - | - |
+| 4 | 2.09 2.03 2.01 | 4.01 to 4.15 | lower | 2.69 2.75 2.74 | 2.82 to 3.99 | lower |
+| 8 | 5.76 5.70 6.01 | 7.06 to 7.49 | lower | 5.63 5.52 5.74 | 5.86 to 7.96 | lower |
+| 16 | 10.22 10.50 10.20 | 11.59 to 12.93 | lower | 10.49 10.61 9.77 | 11.21 to 15.78 | lower |
+
+The same gas without collisions:
+
+| K | RET TwoNN (seeds) | Baselines' | Reading | RET participation ratio | Baselines' | Reading |
+| - | - | - | - | - | - | - |
+| 4 | 2.00 2.02 2.06 | 4.05 to 4.35 | lower | 2.73 2.68 2.63 | 2.73 to 3.99 | not told apart |
+| 8 | 6.13 5.59 5.75 | 6.95 to 7.52 | lower | 5.46 5.60 5.71 | 5.37 to 7.92 | not told apart |
+| 16 | 10.55 9.98 10.11 | 11.79 to 12.97 | lower | 10.30 10.23 10.06 | 10.35 to 15.52 | lower |
+
+The raw states and the reference: section 1's gas 9.315 and 7.825 by
+TwoNN (11.892 and 9.598 by participation, of 24); the chain's pairwise
+products 8.676 (15.518, of 36); the disks' raw and squared states
+27.575 and 24.874 (43.694 and 40.544, of 64); the control's 28.219 and
+31.204 (39.492 and 28.967).
+
+![The dimension each representation's states use, against K](../site/images/dimension/systems.svg)
+
+### Results: Pythia-160M
+
+From `runs/dimension/pythia160m-l6-planted.json`, `-heldout.json`,
+`pythia160m-l6-d0-planted.json` and `-heldout.json` (`just dimension`).
+TwoNN used 1,124 ratios of the planted stories' 1,138 states and
+60,576 of the held-out stories' 63,249.
+
+| Checkpoint | Stories | Macrostates (128): TwoNN | Participation | Raw states (768): TwoNN | Participation |
+| - | - | - | - | - | - |
+| Depth 1 | 12 planted | 6.932 | 6.656 | 13.431 | 1.233 |
+| Depth 1 | 250 held-out | 12.234 | 3.393 | 10.607 | 1.569 |
+| Depth 0 | 12 planted | 12.137 | 34.871 | 13.431 | 1.233 |
+| Depth 0 | 250 held-out | 11.289 | 33.478 | 10.607 | 1.569 |
+
+The raw states' records agree between the checkpoints for both sets of
+stories.
+
+![Pythia-160M: the dimension the states use](../site/images/dimension/pythia.svg)
+
+### What the results say
+
+- **The method recovers a known answer.** The chain's raw states read
+  6.84 by TwoNN against their 8 (8.90 with 20 trajectories), and
+  Gaussian clouds of known dimension read within 0.13 of it.
+- **RET's states use fewer dimensions than every baseline's, by
+  TwoNN.** RET is lower at 10 of the 11 system and K cells, and not
+  told apart at the 11th (section 1's gas at K 16, 20 trajectories);
+  never higher. At K 4 every RET seed on every system reads 1.85 to
+  2.29: half the room, where the baselines fill it (3.27 to 4.35). At
+  K 8 and 16 RET uses 0.53 to 0.77 and 0.41 to 0.66 of K, the
+  baselines 0.56 to 0.94 and 0.42 to 0.81.
+- **The participation ratio agrees less often.** RET is lower at 6
+  cells (every K on the disks, K 4 on section 1's gas and the chain,
+  K 16 on the control) and not told apart at 5, never higher. The
+  random projection and the linear autoencoder also spread their
+  variance unevenly (on the control at K 4, 2.73 against PCA's 3.99),
+  so the linear measure separates RET from them less; TwoNN, which
+  sees the cloud's local shape, does.
+- **The collisions make no difference here.** The disks and the
+  control read alike (RET's TwoNN 2.0, 5.6 to 6.1, 10.0 to 10.6 at
+  K 4, 8 and 16 on both).
+- **Pythia's macrostates use a small part of their 128 dimensions.**
+  TwoNN reads 6.9 to 12.2 (0.05 to 0.10 of K), about as many as the
+  768 raw states (10.6 to 13.4). The depth-1 encoder concentrates the
+  variance into a few directions (a participation ratio of 3.4 to 6.7);
+  the depth-0 one spreads it over about 34. The raw states' variance
+  is almost all in one direction (1.2 to 1.6), so the linear measure
+  says nothing of their local dimension, which TwoNN puts near 11 to
+  13.
+
+### Caveats
+
+- **TwoNN reads high dimensions low with few points.** The disks' raw
+  states (64 values) read about 28; a 16-dimensional cube of 1000
+  points reads about 13. The comparisons at a K are fair (every
+  representation has the same number of states), but the fractions of
+  K at 16 understate every representation.
+- **The neighbor rule was chosen on prototypes** (on the chain, the
+  Gaussian clouds and section 1's gas at K 8) before the settings were
+  committed; neighbors along a trajectory or across it gave readings
+  above K.
+- **Pythia's planted set is small.** 12 stories give 12 states per
+  token position, so TwoNN fits from few neighbors there: its 6.9 at
+  depth 1 against 12.2 on the held-out stories may be the estimator's.
+- **A lower dimension is not a better representation.** Sections 10
+  and 11 found RET's predictor shorter and its rollouts settling; a
+  cloud of half the room fits both, but this section measures only the
+  cloud.
+- **One data set and one split per system**, three seeds.
+- **The Tier A small-size results were seen before the Tier B settings
+  were committed** (they were the parity fixtures).
