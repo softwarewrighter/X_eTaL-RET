@@ -1,6 +1,6 @@
 number = 7
 slug = "geometry-retro"
-status = "pending"
+status = "in-progress"
 description = "Saga 6 step 7 (geometry): geometry-retro. Host: super. Saga 6 (closure and ge..."
 role = "production"
 context_files = []

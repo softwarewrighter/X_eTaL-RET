@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-11
+
+- 14:35 `docs` Saga 6 retro (delivered, what it found, what worked, what cost, asks, what moved, what to watch); the home page and README led by what it found; Saga 7 (behavior prediction) planned with the user: Qwen2.5-14B-Instruct only, in bf16 on super, the X_eTaL coding outcomes as its last experiment, eight steps
+
 ## 2026-12-10
 
 - 16:23 `chore` Saga 6 step 6 (intrinsic-dimension) completed in the saga record

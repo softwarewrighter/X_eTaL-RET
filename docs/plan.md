@@ -682,7 +682,7 @@ holds to the times. Results that train are reproducible only to the
 last digits across native and WebAssembly builds: compare them to 12
 significant digits, as the Run button does, and say so.
 
-## Saga 6 -- closure and geometry  [ACTIVE: the user chose it, 2026-12-04; reviewed 2026-12-08]
+## Saga 6 -- closure and geometry  [DONE 2026-12-11]
 
 Approximate closure measured properly, and the geometry of the
 dynamics a trained predictor defines. The user chose all four parts
@@ -717,19 +717,107 @@ step.
 | 4 | vector-field | (done) the dynamics a predictor defines: Ret's `j_acobian` (hand-derived, against finite differences) equal to Tier B's autodiff to 1e-12; a new library, Dynamics (eigenvalues of a general real matrix: Hessenberg reduction, Francis double shifts, LAPACK's exceptional shifts, after two matrices stalled the first runs; the field; damped Newton for fixed points and their kinds; ask L1); Tier A field programs equal line for line to `ret systems --geometry`, recorded on the first gas, the chain (100), the disks and their control and on Pythia-160M's two checkpoints (runs/vector-field). The chain check passes (the raw predictor within 6% of the propagator, its fixed point the chain at rest); RET's predictor expands less than every baseline's at 10 of 11 cells but its field does not follow the motion better; Pythia's depth-1 predictor expands at every state (its rollouts diverge), the depth-0 one flows into a few attractors at the edge of the data; experiments.md section 10, results.md section 18, the site's images |
 | 5 | divergence | (done) Dynamics' `d_iverge`, `o_rbit` and `r_ecurrence` (tested on a linear map, a scaled rotation and a quarter-turn orbit) and Tier B's batched Jacobians (equal to one at a time to 1e-13), `diverge`, `orbit` and `recurrence`; Tier A divergence programs equal line for line to `ret systems --divergence`; settings and reading rules committed before the first number (7579a4c, experiments/divergence); recorded on the first gas, the chain (100), the disks and their control and on Pythia-160M's two checkpoints (runs/divergence, 3 h 2 min). The chain check passes (the raw predictor's largest exponents within 0.028 of the propagator's at every horizon); the perturbation stayed linear (gap at most 0.0002). RET's nearby rollouts part more slowly than every baseline's at 8 of 11 cells (never faster) and close at 7, but its returns are farther from the data's at 7 cells: its rollouts settle. Pythia's depth-1 predictor's nearby rollouts close, then part after about 10 tokens; the depth-0 one's converge; neither returns like the stories (which never return within 0.1 of the radius); experiments.md section 11, results.md section 19, the site's images. Was: nearby rollouts: the growth of a small perturbation over horizons (a finite-time Lyapunov estimate, beside the Jacobians' product), and recurrence (returns within a distance, by horizon); on the simulated systems and Pythia's stories, with matched baselines where one exists |
 | 6 | intrinsic-dimension | (done) a new library, Dimension (`p_articipation`, `m_us`, `t_woNN`; TwoNN's neighbors the other trajectories' states at the same step, after neighbors along and across trajectories read above K; Gaussian clouds of dimension 1 to 8 within 0.13, 100 chain trajectories 6.94 for 8; X_eTaL-manifolds not pinned, the known clouds generated here) and Tier B's `ret_model::dimension`, equal to it; Tier A programs equal line for line to `ret systems --dimension`; settings and reading rules committed before the first number (63658b3, experiments/dimension); recorded on the first gas, the chain (100), the disks and their control and Pythia-160M's two checkpoints (runs/dimension, 2 h 26 min). The chain check passes (6.84 for 8). RET's states use fewer dimensions than every baseline's by TwoNN at 10 of 11 cells (about 2 at K 4 everywhere), by the participation ratio at 6, never more; Pythia's macrostates use 7 to 12 of 128 by TwoNN, as many as the raw states; experiments.md section 12, results.md section 20, the site's images. Was: the dimension the macrostate cloud uses (TwoNN and the participation ratio, each checked on clouds of known dimension) against K, for RET and every baseline, on the simulated systems and Pythia's macrostates (raw states beside them) |
-| 7 | geometry-retro | retro; the site led by what the saga found; the next saga reviewed with the user and initialized |
+| 7 | geometry-retro | (done) the retro below; the site's home page (where it stands, the experiments card) and README led by what the saga found; Saga 7 reviewed with the user (2026-12-11: behavior prediction next, Qwen2.5-14B-Instruct only, in bf16 on super, and the X_eTaL coding outcomes as its last experiment) and initialized. Was: retro; the site led by what the saga found; the next saga reviewed with the user and initialized |
 
-## Saga 7 -- behavior prediction
+### Retro
 
-The paper's protocol: supervised RET (an auxiliary head on `z_t`,
-`lambda_s = 1`, discarded after training) and difference-of-means
-probes, balanced accuracy at 5-10% of the response, seeds 42-44,
-splits by conversation. The paper's backbones are 14B and 35B-A3B
-models (layers 23 and 19) on the released sycophancy dataset; a
-replication needs the Mac Studio or a quantized model (labeled as
-such, R14). Then X_eTaL-specific outcomes with objective labels (the
-program parses, type-checks, runs, passes its tests) on a coding
-model, an extension of the paper.
+*Delivered.* The paper's attention encoder in Tier A (forward,
+hand-derived backward, against finite differences), equal to Tier B in
+f64. Four ways to look at a trained predictor's dynamics, each in Tier
+A and Tier B, equal line for line, each recorded on the first gas, the
+chain (100), the disks and their control, and Pythia-160M's two
+checkpoints: closure over every horizon beside no change (section 9),
+the Jacobian, field and fixed points (section 10), nearby rollouts and
+returns (section 11), and the dimension the states use (section 12).
+Two new libraries, Dynamics (eigenvalues of a general real matrix,
+Newton's fixed points, divergence, orbits, recurrence) and Dimension
+(the participation ratio and TwoNN). The pins at the mains.
+
+*What it found.* RET's predictor expands less than every baseline's,
+its nearby rollouts part more slowly, and its states fill a smaller
+part of the room (about 2 of 4 at K 4 on every system, by TwoNN). But
+its field does not follow the motion better and its rollouts settle
+rather than return like the data: a quieter, lower-dimensional
+dynamics, not a more faithful one. With the paper's encoder the disks'
+temperature is gone. Pythia's depth-1 predictor is below no change
+from the first token rolled out; its Jacobian expands at every state
+and its nearby rollouts part after about ten tokens; the depth-0
+predictor flows into a few attractors and its rollouts nearly stop.
+Pythia's macrostates use 7 to 12 of 128 dimensions by TwoNN, as many
+as the raw states.
+
+*What worked.* A known answer for every measure, checked before any
+reading (the chain's propagator, its growth rates, its 8 dimensions),
+and every one passed. Settings and reading rules committed before the
+first number, four times. Prototypes in numpy in the scratchpad before
+a method was fixed: they found the eigenvalue iteration's stalls and
+chose TwoNN's neighbor rule. Tier A and Tier B held equal line for line
+by tests that run both.
+
+*What cost the most.* The eigenvalue iteration: plain shifted QR
+stalled on two Jacobians from the first runs, fixed by a reduction to
+Hessenberg form and then LAPACK's exceptional shifts, in both tiers
+(two fix commits). TwoNN on trajectories: neighbors along a trajectory
+read 21.7 for 8 and neighbors across trajectories 69 to 303; the
+same-step rule took a round of prototypes. X_eTaL's speed (ask X1):
+Tier A's attention encoder takes 4.5 s a step, so that experiment
+trained in Tier B only. Each Tier B run took 1.5 to 3.5 hours of CPU.
+test-experiments had been failing unseen since Saga 4 (found at the
+pins). Smaller ones caught by the gate: a stale docs example, the site
+engine's library-demo count, a clippy lint on a typed-in constant.
+
+*Asks.* L1, new: eigenvalues of a general real matrix in
+X_eTaL-libraries' Matrix (Dynamics has its own until then). X1 (speed),
+X2 (a byte store) and R1 (exact GELU in Neural) stay open.
+
+*What moved.* X_eTaL-manifolds was not pinned: the clouds of known
+dimension are generated here (Gaussian clouds, the chain, a circle and
+a cube). TwoNN's neighbors are the other trajectories' states at the
+same step, not Facco et al.'s plain nearest neighbors. The attention
+encoder's experiment ran in Tier B only. Pythia has no matched baseline
+predictor; its measures are read without a verdict.
+
+*What to watch.* TwoNN reads high dimensions low with few points (the
+disks' 64 raw values read about 28; 12 planted stories give 12 states
+a position), so compare it at equal sizes. A new library demo moves the
+site engine's demo count in web/ret-play's conformance test. Long runs
+go in the background with their settings committed first; stop any
+other GPU user (a model server) before a Metal run.
+
+## Saga 7 -- behavior prediction  [ACTIVE: the user chose it, 2026-12-11]
+
+The paper's protocol (docs/paper-analysis.md, Prediction): supervised
+RET (Eq. 5: an auxiliary 3-layer MLP head `g_psi` on `z_t`, hidden 256,
+`lambda_s = 1`, over the labeled assistant tokens, discarded after
+training) and unsupervised RET, read by difference-of-means probes on
+`z_t`; baselines logistic regression and difference of means on the
+raw states and a causal transformer block trained end to end on them;
+balanced accuracy at relative position 0.05 to 0.10 of the response,
+seeds 42 to 44, splits by conversation. The user chose (2026-12-11)
+one backbone, Qwen2.5-14B-Instruct at layer 23 (the paper's Table 1
+configuration: d_z 128, one encoder layer of 40 heads, predictor 512 by
+2, 500 steps), in bf16 on super's Metal: about 29 GB, so a
+full-precision replication of one of the paper's two backbones, not a
+quantized one (Qwen3.5-35B-A3B is left for later). The released
+sycophancy data (SYCON-Bench extended, about 14,000 conversations)
+stays in work/ with the traces and checkpoints: only derived numbers
+and images are published. Then, as the last experiment, X_eTaL coding
+outcomes with objective labels (the program parses, type-checks, runs,
+passes its tests), predicted from the macrostates: an extension of the
+paper, reported as one. Settings and reading rules before every first
+number (R10); Tier A the oracle for every new loss, probe and metric.
+Host: super for every step; stop any other GPU user before a Metal run.
+
+| Step | Slug | What |
+| ---- | ---- | ---- |
+| 1 | pins | move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit; every baseline, the demos, the experiments, the Rust workspaces, the site's engine and web-smoke re-run; whatever changed explained); X1, X2, R1 and L1 status recorded |
+| 2 | sycophancy-data | the released dataset (its license and provenance checked, fetched into work/, never published) read as the authors' code reads it: the conversations, their turns, the labels and which tokens carry them; the split by conversation; counts against the paper's (6,914 false presupposition, 7,161 debate) |
+| 3 | qwen-forward | Qwen2.5-14B-Instruct's forward in Tier B (bf16 on Metal), its layer-23 hidden states equal to the reference (transformers in reference/python) within a stated tolerance on a few conversations; memory and speed measured |
+| 4 | supervision | Tier A: the supervised loss (Eq. 5) and its backward against finite differences, difference-of-means probes and balanced accuracy, logistic regression; Tier B equal in f64; checked on a simulated system with a known binary label (settings first) |
+| 5 | sycophancy-capture | the layer-23 states of every conversation captured into work/ (natural lengths), the storage and time measured; only derived numbers published |
+| 6 | sycophancy-prediction | unsupervised and supervised RET at the paper's configuration, seeds 42 to 44, against the raw-state baselines; balanced accuracy at 0.05 to 0.10 of the response, by dataset; settings and reading rules committed before the first number; beside the paper's figures where they can be read |
+| 7 | coding-outcomes | X_eTaL programs written by the backbone for tasks with tests, labeled by whether each parses, type-checks, runs and passes; RET's macrostates and the baselines predicting the label from early in the response (an extension, settings first) |
+| 8 | behavior-retro | retro; the site and README led by what the saga found; the next saga reviewed with the user and initialized |
 
 ## Saga 8 -- steering
 

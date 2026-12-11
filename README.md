@@ -71,6 +71,18 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 
 ## Status
 
+The latest results, on the geometry of a trained predictor's dynamics
+(docs/experiments.md sections 9 to 12), each measure first checked on
+an oscillator chain whose answer is known: on the simulated systems
+RET's predictor expands less than every baseline's, its nearby
+rollouts part more slowly and its states use fewer dimensions (about 2
+of 4 at K 4), but its rollouts settle rather than follow the system.
+On Pythia-160M the trained predictor falls below no change from the
+first token rolled out, expands at every state, and its macrostates
+use 7 to 12 of their 128 dimensions. Next: predicting behavior, the
+paper's sycophancy protocol on Qwen2.5-14B-Instruct, then whether a
+model's X_eTaL program will run and pass its tests.
+
 The synthetic systems, the Tier A model with hand-derived gradients
 and training, the measurements and the first experiment are in place.
 Its result ([docs/experiments.md](docs/experiments.md)): on a gas, RET's
