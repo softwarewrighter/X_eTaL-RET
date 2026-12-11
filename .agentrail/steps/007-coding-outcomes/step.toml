@@ -1,0 +1,9 @@
+number = 7
+slug = "coding-outcomes"
+status = "pending"
+description = "Saga 7 step 7 (behavior): coding-outcomes. Host: super. Saga 7 (behavior pred..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T14:41:40"
+task_type = "behavior"
+commits = []

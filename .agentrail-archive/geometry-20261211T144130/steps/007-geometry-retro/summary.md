@@ -1,0 +1,1 @@
+Saga 6 retro in docs/plan.md (delivered, findings, what worked, what cost, asks L1 new and X1/X2/R1 open, what moved, what to watch); home page and README led by the geometry findings; Saga 7 (behavior prediction) reviewed with the user: Qwen2.5-14B-Instruct only in bf16 on super, X_eTaL coding outcomes as its last experiment, eight steps.

@@ -1,0 +1,9 @@
+number = 5
+slug = "sycophancy-capture"
+status = "pending"
+description = "Saga 7 step 5 (behavior): sycophancy-capture. Host: super. Saga 7 (behavior p..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T14:41:40"
+task_type = "behavior"
+commits = []

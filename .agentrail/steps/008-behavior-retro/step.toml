@@ -1,0 +1,9 @@
+number = 8
+slug = "behavior-retro"
+status = "pending"
+description = "Saga 7 step 8 (behavior): behavior-retro. Host: super. Saga 7 (behavior predi..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T14:41:40"
+task_type = "behavior"
+commits = []
