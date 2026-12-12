@@ -119,6 +119,8 @@ of a distance to a chosen macrostate (attractors and repulsors).
   X_eTaL dec771e, X_eTaL-libraries 98e174e, X_eTaL-tensors 61eeeaa.
   Moved at Saga 6's start (2026-12-08) to their mains: X_eTaL 15bfe83,
   X_eTaL-libraries 1f4cb9d, X_eTaL-tensors 61eeeaa (unchanged).
+  Moved at Saga 7's start (2026-12-11) to their mains: X_eTaL 8e3dd81,
+  X_eTaL-libraries 1f4cb9d (unchanged), X_eTaL-tensors fb30f10.
 - **R9 Asks.** A missing X_eTaL feature or bug goes in
   `docs/xetal-asks.md`; a need from X_eTaL-tensors in
   `docs/tensors-asks.md`; from X_eTaL-libraries in
@@ -810,7 +812,7 @@ Host: super for every step; stop any other GPU user before a Metal run.
 
 | Step | Slug | What |
 | ---- | ---- | ---- |
-| 1 | pins | move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit; every baseline, the demos, the experiments, the Rust workspaces, the site's engine and web-smoke re-run; whatever changed explained); X1, X2, R1 and L1 status recorded |
+| 1 | pins | (done) X_eTaL 15bfe83 to 8e3dd81 (24 commits, 6 merged PRs: checked indexing and its shape lint, a lambda's parameters across lines, the idiom lint group, the built-ins r_ankOf and r_ound, Never kept out of a tuple's parts), X_eTaL-tensors 61eeeaa to fb30f10 (Tensor's r_ankOf gone for the built-in), X_eTaL-libraries 1f4cb9d (its main, unchanged). check-tensors and the site engine's library test now call `tn:s_ize`. One baseline reblessed after review: Ret's types, `a_ttnUnflatten`'s first slot a type variable instead of Never (X_eTaL's fix D246). just gate, just warnings, just test-experiments, just pages, just demo-times and just web-smoke pass; browser times within 0.6 s of the last, verdicts and the runnable set unchanged (headless Chrome closed its connection once at demo 12; the rerun was clean). X1 not landed: X_eTaL's bench/inner.xtl no longer runs (it binds y four times), and the same four products with distinct names take 0.86 s against 0.83 s at 15bfe83 (medians of 8 interleaved runs). X2, R1 and L1 not landed. xetal lint: 37 unused-binding and 1 redundant-lambda warnings, all in Ret; Ret as Saga 6 began gives the same 23 as then, the rest are the attention encoder's; the idiom lints find nothing. Was: move XETAL_COMMIT, LIBRARIES_COMMIT and TENSORS_COMMIT to their mains (a `vendor` commit; every baseline, the demos, the experiments, the Rust workspaces, the site's engine and web-smoke re-run; whatever changed explained); X1, X2, R1 and L1 status recorded |
 | 2 | sycophancy-data | the released dataset (its license and provenance checked, fetched into work/, never published) read as the authors' code reads it: the conversations, their turns, the labels and which tokens carry them; the split by conversation; counts against the paper's (6,914 false presupposition, 7,161 debate) |
 | 3 | qwen-forward | Qwen2.5-14B-Instruct's forward in Tier B (bf16 on Metal), its layer-23 hidden states equal to the reference (transformers in reference/python) within a stated tolerance on a few conversations; memory and speed measured |
 | 4 | supervision | Tier A: the supervised loss (Eq. 5) and its backward against finite differences, difference-of-means probes and balanced accuracy, logistic regression; Tier B equal in f64; checked on a simulated system with a known binary label (settings first) |

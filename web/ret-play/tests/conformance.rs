@@ -124,9 +124,9 @@ fn a_program_can_use_the_libraries() {
         "one step",
         &[1.0, 2.0, 3.0],
         3,
-        "\"tn:\" u_se< \"Tensor\"\ntn:r_ankOf z",
+        "\"tn:\" u_se< \"Tensor\"\ntn:s_ize z",
     );
     let o = ret_play::run(&p);
     assert_eq!(o.err, "", "{p}");
-    assert_eq!(o.out.trim(), "2");
+    assert_eq!(o.out.trim(), "3");
 }

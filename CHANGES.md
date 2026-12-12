@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-11
 
+- 20:34 `vendor` Pins to the mains of X_eTaL (8e3dd81) and X_eTaL-tensors (fb30f10), X_eTaL-libraries unchanged (1f4cb9d): Tensor's r_ankOf is now X_eTaL's built-in, so check-tensors and the site engine's library test call tn:s_ize; Ret's types baseline reblessed after review (Never no longer in a tuple's parts); every check re-run, browser times re-recorded, verdicts unchanged; X1, X2, R1 and L1 not landed
 - 14:41 `chore` complete and archive Saga 6 (geometry); initialize Saga 7 (behavior), eight steps
 - 14:35 `docs` Saga 6 retro (delivered, what it found, what worked, what cost, asks, what moved, what to watch); the home page and README led by what it found; Saga 7 (behavior prediction) planned with the user: Qwen2.5-14B-Instruct only, in bf16 on super, the X_eTaL coding outcomes as its last experiment, eight steps
 
