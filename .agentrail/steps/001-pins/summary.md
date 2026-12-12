@@ -1,0 +1,1 @@
+Pins moved: X_eTaL 15bfe83->8e3dd81, X_eTaL-tensors 61eeeaa->fb30f10, libraries unchanged. tn:r_ankOf callers switched to tn:s_ize; Ret types reblessed after review (Never-tuple fix). gate, warnings, test-experiments, pages, demo-times, web-smoke pass; X1 (0.86 vs 0.83 s), X2, R1, L1 not landed; lint unchanged for unchanged code.
