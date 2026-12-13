@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-13
 
+- 11:27 `chore` complete Saga 7 step 3 (qwen-forward)
 - 11:21 `feat` Qwen2.5-14B-Instruct's layer-23 states from Tier B on Metal against transformers on four sycophancy test conversations (runs/qwen-forward, docs/results.md section 22): f32 median per-token relative error 4.5e-6, bf16 1.02e-2 against transformers bf16's 0.99e-2, both reading rules met, so the capture will be in bf16; bf16 17.9 GiB peak and about 340 tokens per second
 - 10:52 `feat` A Qwen2 forward (Qwen2.5's architecture) in ret-capture, stopping after the hooked block: equal to transformers' on a committed random Qwen2 (fixtures/reference/qwen2-tiny, `just qwen-fixtures tiny`) to 8.7e-7 in f32 on the CPU and Metal; the 14B check's settings and reading rules in docs/gpu-backends.md before its first number (`just qwen-fixtures real`, `just qwen-forward`)
 ## 2026-12-12

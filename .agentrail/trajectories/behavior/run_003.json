@@ -1,0 +1,11 @@
+{
+  "task_type": "behavior",
+  "state": {
+    "number": 3,
+    "step": "qwen-forward"
+  },
+  "action": "tiny random Qwen2 fixture via transformers; Candle Qwen2 forward TDD; settings committed before the 14B run; reference f32/bf16 on CPU via uv; Metal comparison example under /usr/bin/time -l; gate and warnings",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-13T11:27:37"
+}
