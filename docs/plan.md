@@ -808,7 +808,16 @@ outcomes with objective labels (the program parses, type-checks, runs,
 passes its tests), predicted from the macrostates: an extension of the
 paper, reported as one. Settings and reading rules before every first
 number (R10); Tier A the oracle for every new loss, probe and metric.
-Host: super for every step; stop any other GPU user before a Metal run.
+Host: super for steps 1 to 4, 7 and 8; stop any other GPU user before a Metal run.
+The user deferred large-disk work (2026-12-12): steps 5 and 6 (every
+conversation's layer-23 states, 266 GB in bf16, and the training on
+them) run on an Arch Linux host with a very large disk and an NVIDIA
+GPU, on the CUDA lane, checked there first against Tier A and step 3's
+Metal states; they are reserved for it (`arch-cuda`) and the saga goes
+on without them. Step 7 keeps its states to a few GB on super. Storing
+the states in 8 or 4 bits (Q8, Q4 with the outlier dimensions kept in
+bf16; with X_eTaL's Byte type, T12, as the exact unpacking check) was
+discussed and not adopted: the large disk makes it unnecessary.
 
 | Step | Slug | What |
 | ---- | ---- | ---- |

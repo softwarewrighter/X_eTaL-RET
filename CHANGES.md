@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-12
 
+- 19:10 `plan` Saga 7's large-disk steps deferred by the user: sycophancy-capture and sycophancy-prediction reserved for an Arch Linux host with a very large disk and an NVIDIA GPU (the CUDA lane, checked there first); coding-outcomes keeps its states to a few GB on super; 8- and 4-bit state storage discussed, not adopted
 - 16:55 `chore` complete Saga 7 step 2 (sycophancy-data)
 - 16:49 `feat` The released sycophancy data read as the authors' code reads it (`just sycophancy-data`, reference/python/sycophancy_data.py): the paper's 6,914 and 7,161 conversations, the split by conversation, the labels and the tokens that carry them, counts only in runs/sycophancy-data/counts.json and docs/results.md section 21; the false-presupposition configs' truncation recorded in docs/paper-analysis.md
 
