@@ -21,6 +21,9 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-13
+
+- 10:52 `feat` A Qwen2 forward (Qwen2.5's architecture) in ret-capture, stopping after the hooked block: equal to transformers' on a committed random Qwen2 (fixtures/reference/qwen2-tiny, `just qwen-fixtures tiny`) to 8.7e-7 in f32 on the CPU and Metal; the 14B check's settings and reading rules in docs/gpu-backends.md before its first number (`just qwen-fixtures real`, `just qwen-forward`)
 ## 2026-12-12
 
 - 19:10 `plan` Saga 7's large-disk steps deferred by the user: sycophancy-capture and sycophancy-prediction reserved for an Arch Linux host with a very large disk and an NVIDIA GPU (the CUDA lane, checked there first); coding-outcomes keeps its states to a few GB on super; 8- and 4-bit state storage discussed, not adopted

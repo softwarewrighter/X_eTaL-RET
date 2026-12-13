@@ -1,6 +1,6 @@
 number = 3
 slug = "qwen-forward"
-status = "pending"
+status = "in-progress"
 description = "Saga 7 step 3 (behavior): qwen-forward. Host: super. Saga 7 (behavior predict..."
 role = "production"
 context_files = []

@@ -158,6 +158,58 @@ drift only through f32 summation order; the parity tolerances below
 tests, while for the 3,000-step run the comparison records the largest
 held-out-loss difference rather than gating on one.
 
+## Qwen2 for Qwen2.5-14B-Instruct
+
+The prediction experiments' backbone (the paper's Table 1:
+Qwen2.5-14B-Instruct, the hook on `model.layers[23]`, 24 of its 48
+blocks). `crates/ret-capture/src/qwen2.rs` follows transformers'
+modeling_qwen2: token embeddings; per block the sequential residual
+`x + attention(RMS1(x))`, then `x + MLP(RMS2(x))`; RMSNorm in f32,
+cast back, then the gain; query, key and value projections with
+biases, the output projection without; 40 query heads sharing 8
+key-value heads (head width 128); rotary embeddings over the whole
+head with base 1,000,000 (cos and sin in f32); the scores and the
+softmax in f32, one key-value group at a time; the MLP
+`down(silu(gate(x)) * up(x))`. It loads only the blocks up to the hook.
+The hook's output is transformers' `output_hidden_states[k + 1]` for
+every block but the last, where transformers applies the final norm
+(fixtures/reference/qwen2-tiny's meta.txt): the reference's capture is
+the hook, so truncating the model after block 23 changes nothing.
+
+| Check (`crates/ret-capture/tests/qwen2.rs`, against fixtures/reference/qwen2-tiny: a random Qwen2 of 3 blocks, 4 heads sharing 2 key-value heads, weights committed) | Measured |
+| ------------------------------------------------------------ | -------- |
+| CPU f32 against transformers in f32, after each block | 7.6e-7 to 8.7e-7 of the largest magnitude |
+| Metal f32 | 7.3e-7 to 8.2e-7 |
+| Metal bf16 against f32 | 1.0e-2 to 2.5e-2 (random weights of size 0.15 amplify rounding) |
+| CPU bf16 against transformers in bf16 | 2.2e-2 to 3.3e-2 |
+| Blocks 0 and 2 | both differ from block 1 by more than 1% |
+
+**The 14B check, settings (committed before its first number).** Four
+conversations, the first two test conversations of each sycophancy
+scenario (results.md section 21), their text built as the reference's
+extraction builds it (`just qwen-fixtures real`). The truth is
+transformers in f32 on the CPU, the hook on `model.layers[23]`; beside
+it transformers in bf16 (the paper's precision) on the CPU. Tier B
+runs on Metal in f32 and in bf16 (`just qwen-forward`), nothing else on
+the GPU. Measured over every token of the four: the per-token relative
+error `|a - t| / |t|` (median, 99th percentile, largest), the cosine,
+and the largest difference over the largest magnitude; memory (the
+process's peak footprint) and speed (load time, seconds per
+conversation, tokens per second).
+
+Reading rules:
+
+1. Tier B in f32 against the truth: the per-token relative error's
+   median at most 1e-4 and its largest at most 1e-3. If not, the
+   forward is wrong on the real weights, and nothing goes on until it
+   is found.
+2. Tier B in bf16 against the truth: its median and 99th percentile
+   each at most 1.5 times transformers bf16's against the truth. Then
+   the capture is as faithful as the paper's own precision, and step
+   5 captures in bf16. If not, the gap is recorded and the residual
+   stream kept in f32 (or the cause found) before step 5.
+3. A non-finite value anywhere fails the check.
+
 ## Devices
 
 | Host | Hardware | Backends | Role (plan R13) |

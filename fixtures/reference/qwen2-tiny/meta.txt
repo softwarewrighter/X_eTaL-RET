@@ -1,0 +1,18 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET reference/python/make_fixtures.py
+reference github.com/ustaomeroglu/RET at 8eccd28bb3d4821dce08ff3899080ff73668bbb5
+python 3.12.16
+torch 2.15.0
+transformers 5.25.0
+numpy 2.5.5
+producer_script reference/python/qwen_fixtures.py tiny
+model a random Qwen2 (Qwen2ForCausalLM, seed 0): width 64, 3 blocks, 4 heads, 2 key-value heads, intermediate 96, vocabulary 128, rope theta 10000, eps 1e-6
+weights normal: projections 0.15, biases 0.1, norm gains 1 + 0.2
+hook forward hook on model.layers[k], its output (the reference's _extract_hidden_states)
+hook_equals output_hidden_states[k + 1] exactly for blocks 0 and 1: True; after block 2, the last, hidden_states[3] is the final norm of the hook's output: True
+precision blockK float32; blockK_bfloat16 from the model loaded in bfloat16
+trajectories 1
+steps 16
+hidden_dim 64
+layer 1

@@ -32,3 +32,19 @@ pub fn snapshot(model: &str) -> Result<(PathBuf, String)> {
     let rev = rev.trim().to_string();
     Ok((dir.join("snapshots").join(&rev), rev))
 }
+
+/// A cached model's snapshot directory at a given revision (a commit
+/// downloaded by revision need not be `refs/main`).
+pub fn snapshot_at(model: &str, revision: &str) -> Result<PathBuf> {
+    let dir = cache_root()
+        .join(format!("models--{}", model.replace('/', "--")))
+        .join("snapshots")
+        .join(revision);
+    if !dir.join("config.json").exists() {
+        anyhow::bail!(
+            "{model} at {revision} is not in the Hugging Face cache at {}",
+            dir.display()
+        );
+    }
+    Ok(dir)
+}

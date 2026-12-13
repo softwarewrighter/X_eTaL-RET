@@ -185,6 +185,14 @@ reference:
 reference-fixtures: reference
     cd reference/python && uv run python make_fixtures.py
 
+# Qwen2 references from transformers: `tiny` (fixtures/reference/qwen2-tiny, committed) or `real` (Qwen2.5-14B-Instruct's layer 23 on four conversations, work/qwen-forward, about 34 GB of RAM)
+qwen-fixtures WHICH: reference
+    cd reference/python && uv run python qwen_fixtures.py {{WHICH}}
+
+# Qwen2.5-14B-Instruct's layer-23 states on Metal (f32 and bf16) against transformers' (work/qwen-forward), with memory and speed: runs/qwen-forward/
+qwen-forward *PRECISIONS:
+    scripts/qwen-forward.sh {{PRECISIONS}}
+
 # Read the released sycophancy data as the authors' code does (work/ret-reference, never published): counts into runs/sycophancy-data/counts.json
 sycophancy-data: reference
     cd reference/python && uv run python sycophancy_data.py
