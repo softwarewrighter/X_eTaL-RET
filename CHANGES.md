@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-12
+
+- 16:49 `feat` The released sycophancy data read as the authors' code reads it (`just sycophancy-data`, reference/python/sycophancy_data.py): the paper's 6,914 and 7,161 conversations, the split by conversation, the labels and the tokens that carry them, counts only in runs/sycophancy-data/counts.json and docs/results.md section 21; the false-presupposition configs' truncation recorded in docs/paper-analysis.md
+
 ## 2026-12-11
 
 - 20:34 `chore` complete Saga 7 step 1 (pins)

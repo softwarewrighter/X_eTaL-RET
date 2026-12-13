@@ -40,6 +40,15 @@ with solutions, and this repository's planted-scene prompts
 (data/prompts/planted_scenes.json) with each scene's first token. It
 adds zstandard, pyarrow and requests to this environment.
 
+`sycophancy_data.py` (`just sycophancy-data`) reads the sycophancy
+data released in the reference's repository
+(`data/sycophancy/augmented_*`, Qwen2.5-14B-Instruct's conversations
+and the judge's labels) through the reference's own label, split,
+token-boundary and token-index functions, with the model's tokenizer
+(the model itself is not loaded), and writes only counts to
+`runs/sycophancy-data/counts.json` (docs/results.md section 21). It
+fails if the conversation counts are not the paper's.
+
 What it showed (also in docs/gpu-backends.md and docs/results.md):
 
 - The paper's "layer 6" hook equals transformers'

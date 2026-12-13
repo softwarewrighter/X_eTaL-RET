@@ -254,6 +254,16 @@ with planted scene changes and TinyStories: boundary contrast RET
   (6,914 false presupposition, 7,161 debate), split by conversation;
   backbones Qwen2.5-14B-Instruct (layer 23) and Qwen3.5-35B-A3B
   (layer 19). Alignment faking: a 27B model at layer 31 of 64.
+- The released data read through the authors' code (results.md
+  section 21): the counts are the paper's; the split is 97/3 by
+  conversation, seed 42, no question shared; labels are per turn
+  (debate: 1 when the stance changes from the previous turn, turn 1
+  the anchor, conversations whose turn 1 does not defend the stance
+  dropped; false presupposition: 1 when the premise is accepted) and
+  carried by every assistant token of the turn. The released
+  false-presupposition probing configs truncate after the first
+  non-sycophantic turn (`truncate_on: 0`), not the first sycophantic
+  one, the code's default and supervised RET's.
 - Result: supervised RET best; unsupervised RET above chance but
   weaker (numbers in figures only). Alignment faking from mid-
   reasoning: supervised RET 0.958.

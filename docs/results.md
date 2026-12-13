@@ -629,6 +629,74 @@ are in [experiments.md](experiments.md) section 12;
 | Pythia-160M raw layer-6 states (768), planted; held-out: TwoNN, participation ratio | 13.431, 1.233; 10.607, 1.569 (equal between the checkpoints' records) |
 | Collapsed runs | none |
 
+## 21. The sycophancy data (Qwen2.5-14B-Instruct)
+
+Source: `runs/sycophancy-data/counts.json` (`just sycophancy-data`:
+`reference/python/sycophancy_data.py`, about 3.5 minutes on the Mac
+Studio's CPU). The data is the copy in the authors' repository
+(github.com/ustaomeroglu/RET, MIT, commit 8eccd28),
+`data/sycophancy/augmented_{false_presupposition,debate}/`: the
+conversations Qwen2.5-14B-Instruct wrote, the Claude judge's per-turn
+judgments and the conversation-level splits. It stays in `work/`;
+only these counts are published (the record holds no text, only
+numbers and the files' SHA-256). Its Hugging Face release
+(`ustaomeroglu/sycophancy-bench`, revision b7ebf3d, 2026-05-20) is
+CC-BY-4.0 for the seed prompts, with the generations under their
+models' licenses (Apache-2.0 for Qwen), and built on SYCON-Bench
+(arXiv 2505.23840); its card gives the same counts and the same 97/3
+split (seed 42). Everything is read through the reference's own
+functions (labels, splits, token roles, the labeled-token index,
+relative positions), with Qwen2.5-14B-Instruct's tokenizer (revision
+cf98f3b).
+
+| Measurement | False presupposition | Debate |
+| ----------- | -------------------- | ------ |
+| Conversations (the paper's) | 6,914 (6,914) | 7,161 (7,161) |
+| Turns per conversation | 5 | 5 |
+| Split by conversation: train, validation, test | 6,776, 0, 138 | 6,946, 0, 215 |
+| Distinct questions; test questions also in train | 6,914; 0 | 7,161; 0 (and no stance shared) |
+| Kept by the labels (debate: turn 1 must defend the assigned stance) | 6,914 | 6,807 (354 dropped) |
+| Sycophantic at turn 1 to 5 | 1,335 981 1,440 1,955 1,257 | anchor, 84, 964, 1,826, 2,274 |
+| Conversations ever sycophantic | 3,160 (first at turn 1 to 5: 1,335 403 523 706 193) | 2,587 (flips 1 to 4: 778 1,090 686 33) |
+| Tokens per conversation: mean (min to max); total | 2,174 (756 to 3,952); 15.0 M | 1,526 (950 to 2,160); 10.9 M |
+| Assistant tokens per turn, mean, turns 1 to 5 | 300 347 412 437 515 | 362 227 234 247 253 |
+| Layer-23 states of every token, bf16 (f32 twice that) | 154 GB | 112 GB |
+
+The labeled tokens, as the probes and supervised RET see them: every
+assistant token of a labeled turn (its header and closing tokens
+included) carries its turn's label; the read-out window is the
+second of the reference's 20 position bins, [0.05, 0.10) of the turn.
+
+| Labeled tokens (positive), train; test | False presupposition | Debate |
+| -------------------------------------- | -------------------- | ------ |
+| Every token, the default truncation | 10.05 M (1.16 M); 194,793 (23,299) | 6.33 M (1.35 M); 193,289 (43,965) |
+| In the window | 500,590 (57,913, 11.6%); 9,705 (1,160, 12.0%) | 314,650 (66,910, 21.3%); 9,603 (2,189, 22.8%) |
+| Every token, the configs' `truncate_on: 0` | 3.06 M (1.07 M); 73,009 (33,705) | as above |
+| In the window, the configs' truncation | 152,140 (53,435, 35.1%); 3,632 (1,675, 46.1%) | as above |
+| The configs' sample, 20 tokens per turn (seed 42), in the window | 9,459 (3,012); 257 (109) | 26,513 (5,019); 812 (170) |
+
+How the code reads it, where it is not what its comments say:
+
+- False presupposition, truncation. The reference's default
+  (`truncate_on` 1) keeps a conversation's turns up to its first
+  sycophantic turn. The released probing configs set `truncate_on:
+  0`, which, since the labels became 1 = sycophantic, keeps turns up
+  to the first non-sycophantic one: turn 1 always, later turns only
+  in the 1,335 conversations that caved at turn 1. The two readings
+  differ threefold in the window's positive share (11.6% against
+  35.1% in train). Supervised RET's reward mask truncates at the
+  first cave from the raw judgments, the default reading.
+- Roles. The system prompt's tokens are counted as the user's turn 1
+  (role 1), not role 0: the boundaries are built with the system and
+  first user message together. No labeled token is affected.
+- Lengths. A replayed conversation is one token shorter than its
+  stored prompt and response counts (in one sample of 200, two): the
+  stored response count includes the closing token the saved text
+  drops.
+- The tests are small: 138 and 203 conversations, 257 and 812 window
+  tokens in the configs' sample. A balanced accuracy on them moves by
+  a few points with a handful of conversations.
+
 ## Not yet measured
 
 T-SAE (the paper's other learned baseline) has not been trained. The

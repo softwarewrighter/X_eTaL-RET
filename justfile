@@ -185,6 +185,10 @@ reference:
 reference-fixtures: reference
     cd reference/python && uv run python make_fixtures.py
 
+# Read the released sycophancy data as the authors' code does (work/ret-reference, never published): counts into runs/sycophancy-data/counts.json
+sycophancy-data: reference
+    cd reference/python && uv run python sycophancy_data.py
+
 # Prepare token sequences (work/data, data/manifests; downloads from the Hugging Face hub): just prepare-data [set...]; pile-run only when named
 prepare-data *SETS:
     cd reference/python && uv run python prepare_data.py {{SETS}}
