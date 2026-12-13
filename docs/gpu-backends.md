@@ -210,6 +210,35 @@ Reading rules:
    stream kept in f32 (or the cause found) before step 5.
 3. A non-finite value anywhere fails the check.
 
+**The 14B check, measured** (`runs/qwen-forward/metal-{f32,bf16}.json`;
+7,358 tokens over the four conversations, 1,562 to 2,136 each):
+
+| Against transformers in f32 (the truth) | Tier B Metal f32 | Tier B Metal bf16 | transformers bf16 (CPU) |
+| --------------------------------------- | ---------------- | ----------------- | ----------------------- |
+| Per-token relative error: median | 4.5e-6 | 1.02e-2 | 0.99e-2 |
+| ... 99th percentile | 1.0e-5 | 2.4e-2 | 2.1e-2 |
+| ... largest | 1.2e-4 | 0.19 | 0.28 |
+| Cosine: smallest; median | 0.99999999; 1.0 | 0.982; 0.99995 | 0.963; 0.99995 |
+| Largest difference over the largest magnitude | 1.0e-6 | 7.1e-3 | 7.1e-3 |
+| Reading | rule 1 met | rule 2 met (1.03 and 1.18 times transformers bf16's) | |
+
+Both bf16 runs give the same largest difference over the largest
+magnitude: it falls on the largest values (Qwen's massive activations),
+which both round to the same bfloat16. Tier B's bf16 errors are a
+little above transformers' at the median and below them at the worst
+tokens (its scores and softmax are in f32). So step 5 captures in
+bf16.
+
+| Cost (super, nothing else on the GPU) | Tier B Metal f32 | Tier B Metal bf16 | transformers f32 (CPU, 16 threads) | transformers bf16 (CPU) |
+| ------------------------------------- | ---------------- | ----------------- | ---------------------------------- | ----------------------- |
+| Load, blocks 0 to 23 | 13.1 s | 3.2 s | 10.5 s | about 0.1 s after the f32 run |
+| Peak memory (footprint; largest resident) | 32.8 GiB; 42.2 GiB | 17.9 GiB; 29.7 GiB | 30.0 GiB resident (both runs) | |
+| Seconds per conversation (the first includes warm-up) | 24.3, 8.1, 5.7, 5.6 | 7.4, 6.6, 4.5, 4.4 | 24.8, 10.8, 7.9, 8.0 | 113, 101, 73, 70 |
+| Tokens per second, after the first | 256 to 279 | 316 to 352 | about 200 | about 21 |
+
+At 340 tokens per second, the 26.0 M tokens of every sycophancy
+conversation would take about 21 hours on super in bf16.
+
 ## Devices
 
 | Host | Hardware | Backends | Role (plan R13) |
@@ -248,6 +277,9 @@ when present, `Want::Cpu` for parity runs.
 | ... the 150-step loss curve | f32 | 1e-3 | 1.5e-4 (gas), 2.1e-5 (chain) |
 | Tier B against the paper's own code (fixtures/reference/depth0, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 2.6e-16, 2.3e-16, 9.1e-16 |
 | Tier B's transformer encoder (depth 1, 2 heads, rotary) against the paper's (fixtures/reference/depth1, float64): macrostates, loss, gradients | f64, CPU | 1e-12 | 5.8e-16, 2.4e-16, 1.3e-15 |
+| Tier B's Qwen2 forward against transformers' (fixtures/reference/qwen2-tiny): the states after every block | f32, CPU and Metal | 1e-5 (Metal 1e-4) | 8.7e-7, 8.2e-7 |
+| Qwen2.5-14B-Instruct's layer 23 against transformers f32 (four conversations), median and largest per-token relative error | f32, Metal | 1e-4, 1e-3 | 4.5e-6, 1.2e-4 |
+| ... in bf16, median and 99th percentile against transformers bf16's (0.99e-2, 2.1e-2) | bf16, Metal | 1.5 times | 1.02e-2, 2.4e-2 |
 | ... on Metal: macrostates | f32 | 1e-5 | 1.6e-7 |
 | The gas experiment (`ret systems`; fixtures/scores/gas, from experiments/gas/main.xtl's protocol): split and initial model from Systems' generator | f64, CPU | exact | equal |
 | ... every baseline's fit: PCA, random projection, average then PCA, linear autoencoder | f64, CPU | 1e-9 | 6.0e-15 at most (the projection exactly equal) |

@@ -697,6 +697,29 @@ How the code reads it, where it is not what its comments say:
   tokens in the configs' sample. A balanced accuracy on them moves by
   a few points with a handful of conversations.
 
+## 22. Qwen2.5-14B-Instruct's forward on Metal
+
+Source: `runs/qwen-forward/metal-f32.json` and `metal-bf16.json`
+(`just qwen-fixtures real`, then `just qwen-forward`; settings and
+reading rules in docs/gpu-backends.md, committed before the run). Tier
+B's Qwen2 forward (`crates/ret-capture/src/qwen2.rs`), the 24 blocks up
+to the paper's layer 23, against transformers (5.25.0, torch 2.15.0) on
+the CPU, on the first two test conversations of each sycophancy
+scenario (7,358 tokens; their states stay in `work/`). Details in
+[gpu-backends.md](gpu-backends.md).
+
+| Measurement | Value |
+| ----------- | ----- |
+| The committed random Qwen2 (3 blocks): Tier B f32 against transformers, CPU; Metal | 8.7e-7; 8.2e-7 of the largest magnitude |
+| Layer 23, Metal f32 against transformers f32: per-token relative error, median; largest | 4.5e-6; 1.2e-4 (rule 1: 1e-4; 1e-3) |
+| Layer 23, Metal bf16 against transformers f32: median; 99th percentile; largest | 1.02e-2; 2.4e-2; 0.19 |
+| ... transformers bf16 against its f32, the same | 0.99e-2; 2.1e-2; 0.28 (rule 2 met: 1.03 and 1.18 times) |
+| Smallest per-token cosine: Metal bf16; transformers bf16 | 0.982; 0.963 |
+| Metal bf16: load; peak memory footprint; tokens per second | 3.2 s; 17.9 GiB; 316 to 352 |
+| Metal f32: load; peak memory footprint; tokens per second | 13.1 s; 32.8 GiB; 256 to 279 |
+| transformers on the CPU (16 threads), f32; bf16: tokens per second | about 200; about 21 |
+| Every sycophancy conversation (26.0 M tokens) at Metal bf16's rate | about 21 hours |
+
 ## Not yet measured
 
 T-SAE (the paper's other learned baseline) has not been trained. The

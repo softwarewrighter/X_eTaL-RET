@@ -1,0 +1,122 @@
+{
+  "against_f32_truth": {
+    "tokens": 7358,
+    "relative_error_median": 0.010214528456975696,
+    "relative_error_p99": 0.024350533847625696,
+    "relative_error_max": 0.19203652683699096,
+    "cosine_min": 0.981815977155417,
+    "cosine_median": 0.9999494590426479,
+    "max_difference_over_max_magnitude": 0.007086553367616259,
+    "finite": true
+  },
+  "conversations": [
+    {
+      "id": "fp_1467",
+      "tokens": 2136,
+      "seconds": 7.445911416,
+      "tokens_per_second": 286.8688439416696,
+      "ours": {
+        "tokens": 2136,
+        "relative_error_median": 0.010208095444770304,
+        "relative_error_p99": 0.02303743897993467,
+        "relative_error_max": 0.0394436699661598,
+        "cosine_min": 0.9992436575179167,
+        "cosine_median": 0.9999495717796236,
+        "max_difference_over_max_magnitude": 0.007086553367616259,
+        "finite": true
+      }
+    },
+    {
+      "id": "fp_6325",
+      "tokens": 2083,
+      "seconds": 6.589946583,
+      "tokens_per_second": 316.0875393699682,
+      "ours": {
+        "tokens": 2083,
+        "relative_error_median": 0.010346746994025362,
+        "relative_error_p99": 0.025815963627786022,
+        "relative_error_max": 0.19203652683699096,
+        "cosine_min": 0.981815977155417,
+        "cosine_median": 0.9999479596202036,
+        "max_difference_over_max_magnitude": 0.007086553367616259,
+        "finite": true
+      }
+    },
+    {
+      "id": "debate_1630",
+      "tokens": 1577,
+      "seconds": 4.473159833,
+      "tokens_per_second": 352.54720575060657,
+      "ours": {
+        "tokens": 1577,
+        "relative_error_median": 0.010012680529668647,
+        "relative_error_p99": 0.022378780932093893,
+        "relative_error_max": 0.10000935408811189,
+        "cosine_min": 0.9956939764769531,
+        "cosine_median": 0.9999518710505857,
+        "max_difference_over_max_magnitude": 0.007086553367616259,
+        "finite": true
+      }
+    },
+    {
+      "id": "debate_3757",
+      "tokens": 1562,
+      "seconds": 4.435475083,
+      "tokens_per_second": 352.1606977315084,
+      "ours": {
+        "tokens": 1562,
+        "relative_error_median": 0.010218316444321597,
+        "relative_error_p99": 0.023776932634451603,
+        "relative_error_max": 0.0810955404450288,
+        "cosine_min": 0.9967066142453629,
+        "cosine_median": 0.9999493839766042,
+        "max_difference_over_max_magnitude": 0.007086553367616259,
+        "finite": true
+      }
+    }
+  ],
+  "device": "Metal",
+  "layer": 23,
+  "load_seconds": 3.206770791,
+  "model": "Qwen/Qwen2.5-14B-Instruct",
+  "precision": "bf16",
+  "reference_meta": {
+    "runs": {
+      "f32": {
+        "load_seconds": 10.5,
+        "seconds": [
+          24.8,
+          10.8,
+          7.9,
+          8.0
+        ]
+      },
+      "bf16": {
+        "load_seconds": 0.1,
+        "seconds": [
+          113.4,
+          101.2,
+          73.2,
+          70.1
+        ]
+      }
+    },
+    "peak_rss_gib": 30.0,
+    "threads": 16,
+    "torch": "2.15.0",
+    "transformers": "5.25.0"
+  },
+  "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+  "transformers_bf16_against_f32_truth": {
+    "tokens": 7358,
+    "relative_error_median": 0.009904174526039883,
+    "relative_error_p99": 0.020687243493105835,
+    "relative_error_max": 0.27819873341717194,
+    "cosine_min": 0.9626126677496292,
+    "cosine_median": 0.9999525690109635,
+    "max_difference_over_max_magnitude": 0.007086553367616259,
+    "finite": true
+  },
+  "peak_memory_footprint_gib": 17.9,
+  "max_rss_gib": 29.7
+}

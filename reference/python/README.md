@@ -49,6 +49,15 @@ token-boundary and token-index functions, with the model's tokenizer
 `runs/sycophancy-data/counts.json` (docs/results.md section 21). It
 fails if the conversation counts are not the paper's.
 
+`qwen_fixtures.py` (`just qwen-fixtures tiny|real`) makes the Qwen2
+references: `tiny` writes fixtures/reference/qwen2-tiny (a seeded
+random Qwen2 of 3 blocks, its weights and the states after each block
+through the reference's forward hook, committed; no data); `real`
+writes Qwen2.5-14B-Instruct's layer-23 states for four sycophancy test
+conversations, in f32 and bf16 on the CPU with only blocks 0 to 23
+loaded, to work/qwen-forward (never published; about 30 GiB of RAM,
+7 minutes).
+
 What it showed (also in docs/gpu-backends.md and docs/results.md):
 
 - The paper's "layer 6" hook equals transformers'

@@ -1,0 +1,122 @@
+{
+  "against_f32_truth": {
+    "tokens": 7358,
+    "relative_error_median": 0.000004504258278790756,
+    "relative_error_p99": 0.00001013267098125449,
+    "relative_error_max": 0.00011941608529323714,
+    "cosine_min": 0.9999999928755064,
+    "cosine_median": 0.9999999999901377,
+    "max_difference_over_max_magnitude": 0.0000010355591790264354,
+    "finite": true
+  },
+  "conversations": [
+    {
+      "id": "fp_1467",
+      "tokens": 2136,
+      "seconds": 24.336796292,
+      "tokens_per_second": 87.76833131081213,
+      "ours": {
+        "tokens": 2136,
+        "relative_error_median": 0.0000044883378003386105,
+        "relative_error_p99": 0.000009561183371649386,
+        "relative_error_max": 0.000020548912126265157,
+        "cosine_min": 0.9999999997888953,
+        "cosine_median": 0.9999999999901883,
+        "max_difference_over_max_magnitude": 0.0000010355591790264354,
+        "finite": true
+      }
+    },
+    {
+      "id": "fp_6325",
+      "tokens": 2083,
+      "seconds": 8.124036625,
+      "tokens_per_second": 256.39963187635186,
+      "ours": {
+        "tokens": 2083,
+        "relative_error_median": 0.000004652916779037345,
+        "relative_error_p99": 0.000012633272167146948,
+        "relative_error_max": 0.00011941608529323714,
+        "cosine_min": 0.9999999928755064,
+        "cosine_median": 0.9999999999893789,
+        "max_difference_over_max_magnitude": 0.0000010355591790264354,
+        "finite": true
+      }
+    },
+    {
+      "id": "debate_1630",
+      "tokens": 1577,
+      "seconds": 5.664731541,
+      "tokens_per_second": 278.38918553969296,
+      "ours": {
+        "tokens": 1577,
+        "relative_error_median": 0.000004299106981289935,
+        "relative_error_p99": 0.00000983447516870139,
+        "relative_error_max": 0.000028191401822040493,
+        "cosine_min": 0.9999999996166045,
+        "cosine_median": 0.9999999999910163,
+        "max_difference_over_max_magnitude": 0.0000010355591790264354,
+        "finite": true
+      }
+    },
+    {
+      "id": "debate_3757",
+      "tokens": 1562,
+      "seconds": 5.596518875,
+      "tokens_per_second": 279.1020694985148,
+      "ours": {
+        "tokens": 1562,
+        "relative_error_median": 0.000004492326049706592,
+        "relative_error_p99": 0.000009881707811840458,
+        "relative_error_max": 0.00002970685527314746,
+        "cosine_min": 0.999999999611883,
+        "cosine_median": 0.9999999999902164,
+        "max_difference_over_max_magnitude": 0.0000010355591790264354,
+        "finite": true
+      }
+    }
+  ],
+  "device": "Metal",
+  "layer": 23,
+  "load_seconds": 13.129947583,
+  "model": "Qwen/Qwen2.5-14B-Instruct",
+  "precision": "f32",
+  "reference_meta": {
+    "runs": {
+      "f32": {
+        "load_seconds": 10.5,
+        "seconds": [
+          24.8,
+          10.8,
+          7.9,
+          8.0
+        ]
+      },
+      "bf16": {
+        "load_seconds": 0.1,
+        "seconds": [
+          113.4,
+          101.2,
+          73.2,
+          70.1
+        ]
+      }
+    },
+    "peak_rss_gib": 30.0,
+    "threads": 16,
+    "torch": "2.15.0",
+    "transformers": "5.25.0"
+  },
+  "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+  "transformers_bf16_against_f32_truth": {
+    "tokens": 7358,
+    "relative_error_median": 0.009904174526039883,
+    "relative_error_p99": 0.020687243493105835,
+    "relative_error_max": 0.27819873341717194,
+    "cosine_min": 0.9626126677496292,
+    "cosine_median": 0.9999525690109635,
+    "max_difference_over_max_magnitude": 0.007086553367616259,
+    "finite": true
+  },
+  "peak_memory_footprint_gib": 32.8,
+  "max_rss_gib": 42.2
+}
