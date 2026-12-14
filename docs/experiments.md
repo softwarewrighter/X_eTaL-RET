@@ -2235,3 +2235,99 @@ stories.
 - **One data set and one split per system**, three seeds.
 - **The Tier A small-size results were seen before the Tier B settings
   were committed** (they were the parity fixtures).
+
+## 13. Supervised RET on a label no single state shows
+
+The paper predicts a behavior from the macrostates of a response's
+first tokens with supervised RET (Eq. 5): a small head on z_t trained
+on the label beside RET's prediction loss, its macrostates read by a
+difference-of-means probe, against unsupervised RET and probes on the
+raw states. Before any language model's states are captured, the same
+comparison runs on a simulated system whose label is known and, by
+construction, invisible to a linear probe on one state.
+
+### Setup (fixed before the first number)
+
+All of it is in `experiments/supervision/` (`settings.json`,
+`write.xtl` and its README's reading rules), committed (af3af73) before
+the run.
+
+- **The method.** Tier A's Supervision (the paper's head, 3 layers of
+  width 256, the masked squared-error term, its gradient into the
+  encoder) and Classify (the difference of means, logistic regression,
+  balanced accuracy), each equal to the paper's own code and every
+  gradient to finite differences; Tier B's `ret_model::supervision` and
+  `classify` equal to Tier A in f64 (to 1.4e-13 after 40 training
+  steps). `ret supervise` runs it.
+- **The system.** Rotators in D 32 with noise 0.05, 40 steps, labeled
+  by direction (0.3 or -0.3 radians a step): both directions visit the
+  same states. 64 training trajectories of each direction, 32 test
+  trajectories of each, separate trajectories; every step but the first
+  labeled. Seeds drawn from Systems' generator, since small seeds start
+  every rotator alike (Systems' page, Seeds).
+- **The representations.** RET with the paper's encoder (one causal
+  attention layer, 4 heads), K 8, predictor width 64, 500 full-batch
+  steps, unsupervised and supervised (lambda_s 1), seeds 42 to 44, the
+  head's seed the model's plus 100; the difference of means and
+  logistic regression on the raw states.
+- **The score.** Balanced accuracy on the test trajectories, a probe
+  fitted on the training trajectories per bin of relative position (20
+  bins of 0.05); the window 0.05 to 0.10 holds the steps 2 and 3
+  counted from 0. A control: supervised RET's macrostates probed with
+  the training labels shuffled across trajectories (seed 7).
+- **Reading rules** (README): the raw probes within 0.4 to 0.6 at the
+  window; the shuffled control within 0.4 to 0.6 at the window for
+  every seed; supervised RET reads the label early with every seed at
+  0.75 or more and above both raw probes; unsupervised RET carries it
+  with every seed at 0.6 or more; the two told apart only if their
+  seeds' ranges do not overlap; a smallest variance below 0.01 is a
+  collapse.
+
+### Results
+
+Source: `runs/supervision/rotators.json` (CPU f64, 10 minutes;
+docs/results.md section 23). Balanced accuracy at the window:
+
+| Representation | Seed 42 | Seed 43 | Seed 44 |
+| -------------- | ------- | ------- | ------- |
+| Raw states, difference of means | 0.461 | | |
+| Raw states, logistic regression | 0.516 | | |
+| Unsupervised RET | 0.508 | 0.508 | 0.617 |
+| Supervised RET | 0.453 | 0.461 | 0.562 |
+| Supervised RET, shuffled labels | 0.609 | 0.570 | 0.578 |
+
+- **Rule 1 holds:** no single state shows the label (0.461 and 0.516
+  at the window; every bin of either probe within 0.44 to 0.55).
+- **Rule 2 fails for seed 42:** the shuffled control scores 0.609 at
+  the window, and 0.57 to 0.66 in every bin. The protocol's chance level
+  is not established at this size, and differences of 0.1 between
+  representations are not read.
+- **Rule 3 fails:** supervised RET does not read the label early. No
+  seed reaches 0.75 at the window, and two are below the raw logistic
+  probe.
+- **Rule 4 fails:** unsupervised RET does not carry it (0.508, 0.508,
+  0.617), and the two variants' ranges overlap (0.453 to 0.562 against
+  0.508 to 0.617).
+- **Rule 5:** no collapse (smallest variance 0.10 to 0.22
+  unsupervised, 0.36 to 0.42 supervised).
+- **Without a rule:** supervised RET fits the training labels almost
+  exactly, the term falling from 0.35 to 0.56 at the start to 0.0004 to
+  0.0007, with a prediction loss like unsupervised RET's (0.045 to 0.055
+  against 0.044 to 0.052). On the test trajectories that fit carries
+  over for one seed only: seed 44 reads 0.81 to 0.95 at positions 0.15
+  to 0.35 and 0.65 to 0.85, seeds 42 and 43 at most 0.59 and 0.63 in any
+  bin.
+
+### Caveats
+
+- **The head fits the training trajectories, not the label.** 128
+  training trajectories against a head of 135,681 parameters and an
+  encoder trained 500 full-batch steps: the paper has thousands of
+  conversations. A negative result at this size says nothing yet of
+  the paper's.
+- **The test set is small.** 64 trajectories give 128 test states in a
+  window bin; the shuffled control's 0.61 shows how far chance strays
+  here.
+- **One system, one split, three seeds.** Nothing was tuned; the
+  settings are the simulated experiments' optimizer and the paper's
+  head, lambda and step count.

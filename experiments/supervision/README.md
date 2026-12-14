@@ -74,6 +74,9 @@ labels.
 6. The curve over all 20 bins, the final losses and the supervised
    term are reported without a rule.
 
+The results are in docs/experiments.md section 13 and
+docs/results.md section 23.
+
 ```bash
 just supervision-data     # Tier A writes the rotators into work/systems/rotators
 just supervision          # Tier B runs the experiment into runs/supervision/

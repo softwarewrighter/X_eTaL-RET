@@ -720,6 +720,31 @@ scenario (7,358 tokens; their states stay in `work/`). Details in
 | transformers on the CPU (16 threads), f32; bf16: tokens per second | about 200; about 21 |
 | Every sycophancy conversation (26.0 M tokens) at Metal bf16's rate | about 21 hours |
 
+## 23. Supervised RET on rotators labeled by direction
+
+Source: `runs/supervision/rotators.json` (`just supervision-data`, then
+`just supervision`; settings and reading rules in
+experiments/supervision, committed before the run; CPU f64, 10
+minutes). Balanced accuracy on 64 held-out trajectories at relative
+positions 0.05 to 0.10 (steps 2 and 3 of 40). Details in
+[experiments.md](experiments.md) section 13.
+
+| Measurement | Value |
+| ----------- | ----- |
+| Raw states: difference of means; logistic regression | 0.461; 0.516 (rule 1 met) |
+| Unsupervised RET, seeds 42, 43, 44 | 0.508, 0.508, 0.617 (rule 4 not met) |
+| Supervised RET, seeds 42, 43, 44 | 0.453, 0.461, 0.562 (rule 3 not met) |
+| Supervised RET with shuffled training labels | 0.609, 0.570, 0.578 (rule 2 not met for seed 42) |
+| Supervised term on the training trajectories: first; last | 0.35 to 0.56; 0.0004 to 0.0007 |
+| Final prediction loss: unsupervised; supervised | 0.044 to 0.052; 0.045 to 0.055 |
+| Smallest macrostate variance: unsupervised; supervised | 0.10 to 0.22; 0.36 to 0.42 (no collapse) |
+| Supervised RET's best bin on held-out trajectories, seeds 42, 43, 44 | 0.59, 0.63, 0.95 |
+| Tier B against Tier A after 40 steps: training log; macrostates | 1.4e-15; 1.4e-13 |
+
+A negative result: at this size supervised RET fits the training
+trajectories' labels and, except for one seed, does not carry them to
+new trajectories.
+
 ## Not yet measured
 
 T-SAE (the paper's other learned baseline) has not been trained. The
