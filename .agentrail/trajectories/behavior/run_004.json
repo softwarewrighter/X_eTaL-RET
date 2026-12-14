@@ -1,0 +1,11 @@
+{
+  "task_type": "behavior",
+  "state": {
+    "number": 4,
+    "step": "supervision"
+  },
+  "action": "TDD in X_eTaL (reference fixtures via uv, finite differences, reg-rs baselines), Rust Candle trainer checked against Tier A fixtures, settings and reading rules committed before running ret supervise on CPU f64",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-13T20:02:50"
+}
