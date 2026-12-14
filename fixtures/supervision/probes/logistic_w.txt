@@ -1,0 +1,5 @@
+ret-trace-array 1
+name logistic_w
+shape 3
+data
+0.3952168482518841 -1.8908429426535498 0.8787653424962868

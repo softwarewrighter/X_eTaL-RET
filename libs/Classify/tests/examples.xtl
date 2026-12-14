@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Classify: the examples on docs/README.md. Run with "just run Classify
+# examples".
+"cf:" u_se< "Classify"
+x := 4 2 r_eshape 1.0 0.2 1.4 -0.2 -1.0 0.1 -0.6 0.3
+y := 1.0 1.0 0.0 0.0
+(w, mu) := cf:d_om (x, y)
+w
+mu
+(w, mu) cf:p_redict x
+cf:b_alancedAccuracy (0 0 1 1, 0 0 1 0)
+cf:b_alancedAccuracy (0 0 0 0 0 0 0 0 0 1, 0 0 0 0 0 0 0 0 0 0)
+(0.0 0.0, 0.0) cf:b_ce (x, y)
+(lw, lb, log) := (50, 0.1, 0.0) cf:l_ogistic (x, y)
+(lw, lb) cf:l_ogisticPredict x

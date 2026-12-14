@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Classify: an error, as it should be. Run with "just run Classify panic-labels-binary".
+"cf:" u_se< "Classify"
+(4, 0.1, 0.0) cf:l_ogistic (2 2 r_eshape 1.0, 0.0 2.0)

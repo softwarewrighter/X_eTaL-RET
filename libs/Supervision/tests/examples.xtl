@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Supervision: the examples on docs/README.md. Run with "just run
+# Supervision examples".
+"su:" u_se< "Supervision"
+"rt:" u_se< "Ret"
+head := (3, 4) su:i_nitHead 1
+t_ally su:h_eadFlatten head
+s_hape head su:h_ead 2 5 3 r_eshape 0.5
+z := 2 2 3 r_eshape 0.1 -0.4 0.3 0.8 0.2 -0.5 -0.3 0.6 0.1 0.0 -0.2 0.9
+head su:h_eadLoss (z, 2 2 r_eshape 1.0 0.0 0.0 1.0, 2 2 r_eshape 1.0 1.0 0.0 1.0)
+head su:h_eadLoss (z, 2 2 r_eshape 1.0 0.0 0.0 1.0, 2 2 r_eshape 0.0)
+(enc, pred) := (4, 3, 8) rt:i_nit 1
+hs := 2 2 4 r_eshape 0.5 -1.0 0.2 0.7 -0.3 0.9 0.1 -0.6 1.1 0.4 -0.8 0.0 0.3 -0.2 0.6 1.0
+(loss, lp, ls, ge, gp, gh) := ((enc, pred, head), enc, 1.0) su:g_rad (hs, 2 2 r_eshape 1.0 1.0 0.0 0.0, 2 2 r_eshape 0.0 1.0 0.0 1.0)
+loss c_at lp c_at ls

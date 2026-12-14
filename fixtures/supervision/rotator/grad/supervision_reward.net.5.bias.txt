@@ -1,0 +1,5 @@
+ret-trace-array 1
+name supervision_reward.net.5.bias
+shape 1
+data
+0.9918622714815365

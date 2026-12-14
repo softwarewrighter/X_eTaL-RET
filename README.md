@@ -61,11 +61,13 @@ Tensor, Contract and Neural libraries; RET adds no language feature.
 | Library | Alias | What |
 | ------- | ----- | ---- |
 | [Baselines](libs/Baselines/docs/README.md) | `bl:` | the representations RET must beat: random projection, PCA, causal averaging, a linear autoencoder |
+| [Classify](libs/Classify/docs/README.md) | `cf:` | binary probes and their score, as the RET reference code's: the difference of means, logistic regression, balanced accuracy |
 | [Closure](libs/Closure/docs/README.md) | `cl:` | measuring a representation: closure as the paper measures it, rollout, variance, effective rank, collapse, splits by trajectory, probes |
 | [Dimension](libs/Dimension/docs/README.md) | `dm:` | the dimension a cloud of states uses: the participation ratio (linear) and TwoNN (local, its neighbors among the other trajectories' states at the same step) |
 | [Dynamics](libs/Dynamics/docs/README.md) | `dy:` | the dynamics a predictor defines: its field, fixed points by Newton's method (damped) and their kinds, nearby rollouts (finite-time Lyapunov estimates) and returns, the eigenvalues of a general real matrix |
 | [Optim](libs/Optim/docs/README.md) | `op:` | optimization over a flat parameter vector: finite differences, SGD, AdamW, clipping, schedules, the teacher's momentum |
 | [Ret](libs/Ret/docs/README.md) | `rt:` | the RET model (Tier A): the paper's encoder at depth 0 and an MLP encoder, the residual-MLP predictor, the EMA teacher, the L1 loss, their hand-derived gradients and training |
+| [Supervision](libs/Supervision/docs/README.md) | `su:` | supervised RET (the paper's Eq. 5): the auxiliary head on the macrostate, its masked loss, the gradients into the encoder, training |
 | [Systems](libs/Systems/docs/README.md) | `sy:` | synthetic microscopic systems with known macrovariables: a particle gas (temperature, pressure, momentum, density), ideal or of colliding disks, a chain of oscillators (total and normal-mode energies) and a rotator, deterministic from a seed |
 | [Trace](libs/Trace/docs/README.md) | `tr:` | trace files in text form: named arrays with shapes, metadata; the fixtures' format |
 

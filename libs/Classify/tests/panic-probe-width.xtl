@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Classify: an error, as it should be. Run with "just run Classify panic-probe-width".
+"cf:" u_se< "Classify"
+(1.0 2.0, 0.0) cf:s_core 2 3 r_eshape 1.0

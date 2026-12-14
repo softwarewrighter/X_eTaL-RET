@@ -1,0 +1,5 @@
+ret-trace-array 1
+name encoder.output_proj.bias
+shape 3
+data
+-0.3073135567603995 0.3865002878416622 -0.3840363108326321

@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-label-shape.xtl"
+exit_code = 1

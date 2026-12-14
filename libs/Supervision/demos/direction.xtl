@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# Supervision in use: teach RET's macrostate a label no single state
+# shows. Rotators turning one way are labeled 1, the other way 0, every
+# step after the first. Supervised RET (lambda 1) with the attention
+# encoder, which sees the steps before, can fit the label; with the
+# depth-0 encoder, which sees one state, the head can do no better than
+# the label's variance, 0.25. The seeds are drawn from Systems'
+# generator, so the rotators start anywhere (small seeds start them all
+# near one point, and a state a few steps in would then show the
+# direction). A model this small fits its 8 trajectories without
+# generalizing; the larger, held-out comparison is an experiment
+# (docs/experiments.md). Run with "just demo Supervision direction".
+"su:" u_se< "Supervision"
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+u:s_eeds := { n s -> 1 + f_loor 2147483640.0 * n sy:u_niform s }
+(a, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, 4 u:s_eeds 1)
+(b, _) := sy:r_otatorBatch (6, 20, -0.3, 0.05, 4 u:s_eeds 2)
+hs := a c_at b
+y := 8 20 r_eshape (80 r_eshape 1.0) c_at 80 r_eshape 0.0
+m := 8 20 r_eshape 0.0 c_at 19 r_eshape 1.0
+head := (3, 8) su:i_nitHead 2
+cfg := (80, 0.003, 0.01, 16, 0.1, 1.0, 0.99, 0.996, 100)
+(ae, ap) := (6, 3, 3, 16) rt:i_nitAttn 1
+(_, _, la) := ((ae, ap, head), cfg, 1.0) su:a_ttnTrain (hs, y, m)
+(de, dp) := (6, 3, 16) rt:i_nit 1
+(_, _, ld) := ((de, dp, head), cfg, 1.0) su:t_rain (hs, y, m)
+"supervised term, attention encoder, steps 1, 40 and 80: " c_at f_ormat 3 s_elect_2 1 40 80 s_elect la
+"supervised term, depth-0 encoder, steps 1, 40 and 80:   " c_at f_ormat 3 s_elect_2 1 40 80 s_elect ld
+"prediction loss, attention and depth 0, step 80:        " c_at f_ormat (2 s_elect 80 s_elect la) c_at 2 s_elect 80 s_elect ld

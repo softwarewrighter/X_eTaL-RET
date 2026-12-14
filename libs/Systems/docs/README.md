@@ -182,6 +182,19 @@ A gas of 16 particles for 200 steps is a 200 by 64 microstate:
 200 64
 ```
 
+## Seeds
+
+The generator's first value is `16807 seed / (2^31 - 1)`: below 0.008
+for every seed up to 1000, and nearly proportional to the seed. So runs
+from small or neighboring seeds start alike in whatever the first
+draws set: every rotator from seeds 1 to 40 starts with its first
+coordinate near -1, and the first particle of every gas from seeds
+1001 to 1020 (the first experiment's) starts with x between 0.0078 and
+0.0080. Where that matters, draw the seeds from the generator itself,
+`1 + f_loor 2147483640.0 * n sy:u_niform s`: `tests/seeds.xtl` shows a probe reading which way a
+rotator turns from one state a few steps in at 0.94 from small seeds,
+at chance (0.47) from drawn ones.
+
 ## What the tests check
 
 - The generator's first values from seed 1 against the published

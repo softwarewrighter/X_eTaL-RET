@@ -1,0 +1,14 @@
+ok: a log row per step
+ok: the first loss is the initial model's
+ok: the loss is its parts
+ok: the supervised term falls below a third
+ok: the prediction loss falls too
+ok: no collapse: every dimension's variance above 0.05
+6 checks, all passed
+ok: a log row per step
+ok: the first loss is the initial model's
+ok: the supervised term stays above 0.24
+ok: the attention encoder's is lower by 0.04
+4 checks, all passed
+supervised term, attention, first and last: 0.7640523907649864 0.19258422080822346
+supervised term, depth 0, last: 0.24933612206556793

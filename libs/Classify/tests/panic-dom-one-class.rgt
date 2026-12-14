@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-dom-one-class.xtl"
+exit_code = 1

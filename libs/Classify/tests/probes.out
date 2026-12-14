@@ -1,0 +1,20 @@
+ok: the loss is cf:b_ce
+ok: dw and db
+ok: a zero probe's loss is log 2
+ok: large logits stay finite
+4 checks, all passed
+ok: the direction
+ok: the midpoint
+ok: scores keep the leading shape
+ok: every row right
+ok: a score is the distance along the direction (with the reference.s 1e-8)
+5 checks, all passed
+ok: all wrong
+ok: imbalance does not reward the majority
+ok: one recall each
+3 checks, all passed
+ok: a loss per step
+ok: the loss falls
+ok: every row right
+ok: probabilities keep the leading shape
+4 checks, all passed

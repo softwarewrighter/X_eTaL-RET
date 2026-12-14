@@ -1,0 +1,16 @@
+ok: the direction
+ok: the midpoint
+ok: the scores
+ok: the predictions
+ok: their balanced accuracy
+5 checks, all passed
+ok: mixed
+ok: constant
+ok: one class in truth
+3 checks, all passed
+ok: the weights
+ok: the bias
+ok: the loss before each epoch
+ok: held-out probabilities
+ok: the first loss is log 2
+5 checks, all passed

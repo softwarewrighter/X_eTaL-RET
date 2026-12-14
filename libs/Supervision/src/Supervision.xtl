@@ -1,0 +1,304 @@
+## Supervision: supervised RET: the paper's auxiliary head and its loss (Eq. 5)
+## Import it with an alias of your choice: "su:" u_se< "Supervision".
+## Put libs/Supervision/src on XETAL_PATH ("just path"); the reference is libs/Supervision/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Supervised RET (the paper's Eq. 5) adds a labeled term to RET's
+## prediction loss:
+##   L = L_pred + lambda_s mean_(t in M) (g_psi(z_t) - y_t)^2
+## where M is the set of labeled steps (a mask), y_t the label (0 or
+## 1 for a binary behavior) and g_psi a small head on the student's
+## macrostate, trained with the model and discarded afterwards. The
+## head is the reference code's SupervisionRewardHead with 3 layers:
+## Linear(K, W), LayerNorm, GELU, two residual blocks r +
+## GELU(LayerNorm(Linear r)) of width W, then Linear(W, 1); the paper's
+## W is 256 and lambda_s 1. The term's gradient reaches the encoder
+## through z (Ret's g_radPlus and a_ttnGradPlus); the teacher is not
+## supervised. A head is (W_1, b_1, g_1, c_1, W_2, b_2, g_2, c_2, W_3,
+## b_3, g_3, c_3, W_4, b_4), named in the reference's state_dict as
+## net.0, net.1, net.3.block.0, net.3.block.1, net.4.block.0,
+## net.4.block.1 and net.5. Labels and masks have the macrostates'
+## leading shape: [T] for one trajectory, [N, T] for a batch.
+
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"op:" u_se< "Optim"
+
+### The head
+
+## Uniform values in (-a, a) taken from u: (rest of u, values), as
+## Ret's initialization draws them.
+h:d_raw := { (n, a) u -> (n d_rop u, a * (2.0 * n t_ake u) - 1.0) }
+
+## A dense layer's weights [o, i] and bias [o], PyTorch's default
+## initialization (both uniform in +-1/sqrt i), from the values u:
+## (rest of u, w, b).
+h:d_ense := { (o, i) u ->
+  a := 1.0 / s_qrt f_loat i
+  (u1, w) := (o * i, a) h:d_raw u
+  (u2, b) := (o, a) h:d_raw u1
+  (u2, (o c_at i) r_eshape w, b)
+}
+
+## (k, w) i_nitHead seed: a fresh head for macrostates of k and a width
+## of w, initialized as PyTorch does (dense layers uniform in
+## +-1/sqrt in, LayerNorm scale 1 and shift 0) from one stream of
+## Systems' generator started at seed, the four dense layers in order.
+l:i_nitHead := { (k, w) seed ->
+  (k < 1) | w < 1 ? "domain" []S_IGNAL "sizes must be at least 1, got " c_at f_ormat k c_at w
+  u0 := ((w * k) + w + (2 * (w * w) + w) + w + 1) sy:u_niform seed
+  (u1, w1, b1) := (w, k) h:d_ense u0
+  (u2, w2, b2) := (w, w) h:d_ense u1
+  (u3, w3, b3) := (w, w) h:d_ense u2
+  (_, w4, b4) := (1, w) h:d_ense u3
+  o := w r_eshape 1.0
+  (w1, b1, o, 0.0 * o, w2, b2, o, 0.0 * o, w3, b3, o, 0.0 * o, w4, b4)
+}
+
+## The rows of x: every axis but the last flattened, [rows, last].
+h:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+
+## The head on rows z [R, K], keeping what the backward needs: (the R
+## outputs, (a_1, n_1, r_1, a_2, n_2, r_2, a_3, n_3, r_3)): a the dense
+## layers' outputs, n their LayerNorms, r the residual stream.
+h:f_orward := { (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3, g3, c3, w4, b4) z ->
+  a1 := rt:l_inear (z, w1, b1)
+  n1 := (g1, c1) rt:l_ayerNorm a1
+  r1 := rt:g_eluExact n1
+  a2 := rt:l_inear (r1, w2, b2)
+  n2 := (g2, c2) rt:l_ayerNorm a2
+  r2 := r1 + rt:g_eluExact n2
+  a3 := rt:l_inear (r2, w3, b3)
+  n3 := (g3, c3) rt:l_ayerNorm a3
+  r3 := r2 + rt:g_eluExact n3
+  (r_avel rt:l_inear (r3, w4, b4), (a1, n1, r1, a2, n2, r2, a3, n3, r3))
+}
+
+## The head's backward from its input rows z, its intermediates and dp
+## (one value per row): (dz, the head's gradient tuple).
+h:b_ack := { ((w1, b1, g1, c1, w2, b2, g2, c2, w3, b3, g3, c3, w4, b4), z, (a1, n1, r1, a2, n2, r2, a3, n3, r3), dp) ->
+  (dr3, dw4, db4) := rt:l_inearBack (r3, w4, ((t_ally dp) c_at 1) r_eshape dp)
+  (da3, dg3, dc3) := rt:l_ayerNormBack ((g3, c3), a3, dr3 * rt:g_eluGrad n3)
+  (dr2b, dw3, db3) := rt:l_inearBack (r2, w3, da3)
+  dr2 := dr3 + dr2b
+  (da2, dg2, dc2) := rt:l_ayerNormBack ((g2, c2), a2, dr2 * rt:g_eluGrad n2)
+  (dr1b, dw2, db2) := rt:l_inearBack (r1, w2, da2)
+  dr1 := dr2 + dr1b
+  (da1, dg1, dc1) := rt:l_ayerNormBack ((g1, c1), a1, dr1 * rt:g_eluGrad n1)
+  (dz, dw1, db1) := rt:l_inearBack (z, w1, da1)
+  (dz, (dw1, db1, dg1, dc1, dw2, db2, dg2, dc2, dw3, db3, dg3, dc3, dw4, db4))
+}
+
+## head h_ead zs: the head's output g_psi(z) for every macrostate (along
+## the last axis, any rank): [T, K] gives [T], [N, T, K] gives [N, T].
+l:h_ead := { head zs ->
+  (w1, _, _, _, _, _, _, _, _, _, _, _, _, _) := head
+  k := f_irst -1 t_ake s_hape w1
+  k != f_irst -1 t_ake s_hape zs ? "shape-mismatch" []S_IGNAL "a head for macrostates of " c_at (f_ormat k) c_at " values got macrostates of shape " c_at f_ormat s_hape zs
+  (p, _) := head h:f_orward h:r_ows zs
+  (-1 d_rop s_hape zs) r_eshape p
+}
+
+## Check that labels and a mask have the macrostates' leading shape.
+h:c_heck := { (zs, y, m) ->
+  s := -1 d_rop s_hape zs
+  (n_ot s m_atch s_hape y) | n_ot s m_atch s_hape m ? "shape-mismatch" []S_IGNAL "labels of shape " c_at (f_ormat s_hape y) c_at " and a mask of shape " c_at (f_ormat s_hape m) c_at " for macrostates of shape " c_at (f_ormat s_hape zs) c_at ": both need shape " c_at f_ormat s
+  0
+}
+
+## head h_eadLoss (zs, y, m): the supervised term, the mean of
+## (g_psi(z_t) - y_t)^2 over the steps whose mask is 1 (the reference's
+## supervision_reward_loss); 0 when no step is labeled, as there.
+l:h_eadLoss := { head (zs, y, m) ->
+  _ := h:c_heck (zs, y, m)
+  d := (r_avel head l:h_ead zs) - r_avel f_loat y
+  w := r_avel f_loat m
+  n := '+ r_/ w
+  n = 0.0 ? 0.0
+  ('+ r_/ w * d * d) / n
+}
+
+## head h_eadGrad (zs, y, m): the supervised term and its gradients:
+## (loss, dz with zs's shape, the head's gradient tuple).
+l:h_eadGrad := { head (zs, y, m) ->
+  _ := h:c_heck (zs, y, m)
+  z := h:r_ows zs
+  (p, im) := head h:f_orward z
+  d := p - r_avel f_loat y
+  w := r_avel f_loat m
+  n := 1.0 m_ax '+ r_/ w
+  (dz, gh) := h:b_ack (head, z, im, 2.0 * w * d / n)
+  (('+ r_/ w * d * d) / n, (s_hape zs) r_eshape dz, gh)
+}
+
+## (lambda, head, y, m) t_erm zs: the supervised term as Ret's
+## g_radPlus and a_ttnGradPlus take it, for macrostates as rows
+## (trajectory after trajectory, y and m [N, T]): (lambda times the
+## loss, lambda times dz, one vector: the loss, then lambda times the
+## head's gradients flattened (su:h_eadFlatten); Ret's hook passes a
+## number or a vector, not a tuple).
+l:t_erm := { (lam, head, y, m) zs ->
+  (l, dz, gh) := head l:h_eadGrad (zs, r_avel y, r_avel m)
+  (lam * l, lam * dz, l c_at lam * l:h_eadFlatten gh)
+}
+
+### Supervised RET
+
+## A trajectory [T, D] as a batch of one, its labels and mask [T] as
+## [1, T]; a batch unchanged.
+h:b_atched := { (hs, y, m) ->
+  2 = t_ally s_hape hs ? ((1 c_at s_hape hs) r_eshape hs, (1 c_at s_hape y) r_eshape y, (1 c_at s_hape m) r_eshape m)
+  (hs, y, m)
+}
+
+## ((encoder, predictor, head), teacher, lambda) l_oss (hs, y, m):
+## supervised RET's loss with the depth-0 encoder: Ret's prediction
+## loss plus lambda times the supervised term on the student's
+## macrostates.
+l:l_oss := { ((enc, pred, head), teacher, lam) (hs, y, m) ->
+  ((enc, pred, teacher) rt:l_oss hs) + lam * head l:h_eadLoss (enc rt:m_acrostates hs, y, m)
+}
+
+## ((encoder, predictor, head), teacher, lambda) g_rad (hs, y, m): the
+## loss and its gradients with the depth-0 encoder: (the loss, its
+## prediction part, its supervised term before lambda, the encoder's
+## gradients, the predictor's, the head's).
+l:g_rad := { ((enc, pred, head), teacher, lam) (hs, y, m) ->
+  (b, yb, mb) := h:b_atched (hs, y, m)
+  _ := h:c_heck (b, yb, mb)
+  (lp, ge, gp, _, ls, v) := (enc, pred, teacher, l:t_erm (lam, head, yb, mb)) rt:g_radPlus b
+  (lp + ls, lp, f_irst v, ge, gp, head l:h_eadUnflatten 1 d_rop v)
+}
+
+## ((encoder, predictor, head), teacher, lambda) a_ttnLoss (hs, y, m):
+## su:l_oss with the attention encoder (the paper's depth 1).
+l:a_ttnLoss := { ((enc, pred, head), teacher, lam) (hs, y, m) ->
+  ((enc, pred, teacher) rt:a_ttnLoss hs) + lam * head l:h_eadLoss (enc rt:a_ttnMacrostates hs, y, m)
+}
+
+## ((encoder, predictor, head), teacher, lambda) a_ttnGrad (hs, y, m):
+## su:g_rad with the attention encoder: (the loss, its prediction part,
+## its supervised term, the encoder's gradients as an encoder, the
+## predictor's, the head's).
+l:a_ttnGrad := { ((enc, pred, head), teacher, lam) (hs, y, m) ->
+  (b, yb, mb) := h:b_atched (hs, y, m)
+  _ := h:c_heck (b, yb, mb)
+  (lp, ge, gp, _, ls, v) := (enc, pred, teacher, l:t_erm (lam, head, yb, mb)) rt:a_ttnGradPlus b
+  (lp + ls, lp, f_irst v, ge, gp, head l:h_eadUnflatten 1 d_rop v)
+}
+
+### Flat parameter vectors
+
+## h_eadFlatten head: a head's fourteen arrays in one vector, in order,
+## each row-major.
+l:h_eadFlatten := { (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3, g3, c3, w4, b4) ->
+  (r_avel w1) c_at b1 c_at g1 c_at c1 c_at (r_avel w2) c_at b2 c_at g2 c_at c2 c_at (r_avel w3) c_at b3 c_at g3 c_at c3 c_at (r_avel w4) c_at b4
+}
+
+## Take an array shaped like a from the front of v: (it, rest of v).
+h:l_ike := { a v -> ((s_hape a) r_eshape (t_ally r_avel a) t_ake v, (t_ally r_avel a) d_rop v) }
+
+## head h_eadUnflatten v: a head shaped like the template, its values
+## taken in order from v (the inverse of h_eadFlatten).
+l:h_eadUnflatten := { (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3, g3, c3, w4, b4) v ->
+  n := t_ally l:h_eadFlatten (w1, b1, g1, c1, w2, b2, g2, c2, w3, b3, g3, c3, w4, b4)
+  n != t_ally v ? "length-mismatch" []S_IGNAL "a vector of " c_at (f_ormat t_ally v) c_at " values for a head of " c_at f_ormat n
+  (x1, v1) := w1 h:l_ike v
+  (x2, v2) := b1 h:l_ike v1
+  (x3, v3) := g1 h:l_ike v2
+  (x4, v4) := c1 h:l_ike v3
+  (x5, v5) := w2 h:l_ike v4
+  (x6, v6) := b2 h:l_ike v5
+  (x7, v7) := g2 h:l_ike v6
+  (x8, v8) := c2 h:l_ike v7
+  (x9, v9) := w3 h:l_ike v8
+  (y0, u0) := b3 h:l_ike v9
+  (y1, u1) := g3 h:l_ike u0
+  (y2, u2) := c3 h:l_ike u1
+  (y3, u3) := w4 h:l_ike u2
+  (y4, _) := b4 h:l_ike u3
+  (x1, x2, x3, x4, x5, x6, x7, x8, x9, y0, y1, y2, y3, y4)
+}
+
+### Training
+
+## ((encoder, predictor, head), config, lambda) t_rain (hs, y, m):
+## supervised RET with the depth-0 encoder, trained as Ret's t_rain
+## (full batch, global-norm clipping and AdamW over every parameter,
+## the head's included, then the teacher's moving average of the
+## encoder), the loss su:g_rad's. config is Ret's (steps, lr, wd,
+## warmup, floor, clip, m0, m, u). Gives (the trained model (encoder,
+## predictor, head), its teacher, a log of steps rows: the loss, its
+## prediction part, its supervised term, the learning rate, the mean
+## and smallest variance of the student's macrostates before the
+## step).
+l:t_rain := { (model, cfg, lam) (hs, y, m) ->
+  (steps, _, _, _, _, _, _, _, _) := cfg
+  (enc, _, _) := model
+  data := h:b_atched (hs, y, m)
+  s0 := op:a_damInit h:f_lat0 model
+  (st, teacher, _, log) := steps '{ (st, te, k, log) -> h:s_tep0 (model, cfg, lam, data, st, te, k, log) } p_ower (s0, enc, 0, 0 t_ake 0.0)
+  (w, _, _, _) := st
+  (model h:u_nflat0 w, teacher, (steps c_at 6) r_eshape log)
+}
+
+## The depth-0 model (encoder, predictor, head) as one vector.
+h:f_lat0 := { (enc, pred, head) -> (rt:f_latten (enc, pred)) c_at l:h_eadFlatten head }
+
+## The depth-0 model shaped like the template from one vector.
+h:u_nflat0 := { (enc, pred, head) v ->
+  n := t_ally rt:f_latten (enc, pred)
+  (e, q) := (enc, pred) rt:u_nflatten n t_ake v
+  (e, q, head l:h_eadUnflatten n d_rop v)
+}
+
+## One training step of t_rain (k counted from 0).
+h:s_tep0 := { (template, (steps, lr, wd, warmup, floor, clip, m0, m, u), lam, (b, y, mk), st, te, k, log) ->
+  (w, _, _, _) := st
+  (e, q, hd) := template h:u_nflat0 w
+  (loss, lp, ls, ge, gq, gh) := ((e, q, hd), te, lam) l:g_rad (b, y, mk)
+  rate := lr * (warmup, steps, floor) op:s_chedule k
+  st1 := (rate, wd) op:a_damW (st, clip op:c_lip h:f_lat0 (ge, gq, gh))
+  (w1, _, _, _) := st1
+  (e1, _, _) := template h:u_nflat0 w1
+  v := rt:v_ariances e rt:m_acrostates b
+  mom := (m0, m, u) op:m_omentum k
+  (st1, mom rt:e_ma (e1, te), k + 1, log c_at loss c_at lp c_at ls c_at rate c_at (('+ r_/ v) / f_loat t_ally v) c_at 'm_in r_/ v)
+}
+
+## ((encoder, predictor, head), config, lambda) a_ttnTrain (hs, y, m):
+## su:t_rain with the attention encoder (the paper's depth 1), the same
+## steps and log.
+l:a_ttnTrain := { (model, cfg, lam) (hs, y, m) ->
+  (steps, _, _, _, _, _, _, _, _) := cfg
+  (enc, _, _) := model
+  data := h:b_atched (hs, y, m)
+  s0 := op:a_damInit h:f_latA model
+  (st, teacher, _, log) := steps '{ (st, te, k, log) -> h:s_tepA (model, cfg, lam, data, st, te, k, log) } p_ower (s0, enc, 0, 0 t_ake 0.0)
+  (w, _, _, _) := st
+  (model h:u_nflatA w, teacher, (steps c_at 6) r_eshape log)
+}
+
+## The attention model (encoder, predictor, head) as one vector.
+h:f_latA := { (enc, pred, head) -> (rt:a_ttnFlatten (enc, pred)) c_at l:h_eadFlatten head }
+
+## The attention model shaped like the template from one vector.
+h:u_nflatA := { (enc, pred, head) v ->
+  n := t_ally rt:a_ttnFlatten (enc, pred)
+  (e, q) := (enc, pred) rt:a_ttnUnflatten n t_ake v
+  (e, q, head l:h_eadUnflatten n d_rop v)
+}
+
+## One training step of a_ttnTrain (k counted from 0).
+h:s_tepA := { (template, (steps, lr, wd, warmup, floor, clip, m0, m, u), lam, (b, y, mk), st, te, k, log) ->
+  (w, _, _, _) := st
+  (e, q, hd) := template h:u_nflatA w
+  (loss, lp, ls, ge, gq, gh) := ((e, q, hd), te, lam) l:a_ttnGrad (b, y, mk)
+  rate := lr * (warmup, steps, floor) op:s_chedule k
+  st1 := (rate, wd) op:a_damW (st, clip op:c_lip h:f_latA (ge, gq, gh))
+  (w1, _, _, _) := st1
+  (e1, _, _) := template h:u_nflatA w1
+  v := rt:v_ariances e rt:a_ttnMacrostates b
+  mom := (m0, m, u) op:m_omentum k
+  (st1, mom rt:a_ttnEma (e1, te), k + 1, log c_at loss c_at lp c_at ls c_at rate c_at (('+ r_/ v) / f_loat t_ally v) c_at 'm_in r_/ v)
+}

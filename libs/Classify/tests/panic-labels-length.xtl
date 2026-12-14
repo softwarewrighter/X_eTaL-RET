@@ -1,0 +1,4 @@
+#!/usr/bin/env xetal
+# Classify: an error, as it should be. Run with "just run Classify panic-labels-length".
+"cf:" u_se< "Classify"
+cf:d_om (3 2 r_eshape 1.0, 1.0 0.0)

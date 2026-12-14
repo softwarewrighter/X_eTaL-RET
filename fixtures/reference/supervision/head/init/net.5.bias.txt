@@ -1,0 +1,5 @@
+ret-trace-array 1
+name net.5.bias
+shape 1
+data
+-0.07533760368824005

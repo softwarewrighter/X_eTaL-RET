@@ -1,0 +1,5 @@
+ret-trace-array 1
+name y
+shape 16
+data
+0 1 0 1 0 0 1 1 1 0 0 1 0 0 0 0

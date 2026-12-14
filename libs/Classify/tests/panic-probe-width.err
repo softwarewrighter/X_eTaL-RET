@@ -1,0 +1,9 @@
+error[shape-mismatch]: a probe of 2 features for rows of 3
+  --> ../src/Classify.xtl:59:44
+   |
+59 |   (t_ally w) != f_irst -1 t_ake s_hape r ? "shape-mismatch" []S_IGNAL "a probe of " c_at (f_ormat t_ally w) c_at " features for rows of " c_at f_ormat f_irst -1 t_ake s_hape r
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-probe-width.xtl:4:1
+   |
+ 4 | (1.0 2.0, 0.0) cf:s_core 2 3 r_eshape 1.0
+   | ----------------------------------------- called from the program here

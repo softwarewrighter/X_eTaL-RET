@@ -1,0 +1,29 @@
+#!/usr/bin/env xetal
+# Systems: small seeds and the generator's first value. Park and
+# Miller's generator gives 16807 seed / (2^31 - 1) first, close to 0 for
+# a small seed, so runs from small or neighboring seeds start alike: a
+# rotator's start point is (2 u_1 - 1, 2 u_2 - 1), and with seeds 1 to
+# 40 every one starts with its first coordinate near -1. Then one state
+# a few steps in shows which way a rotator turns: a difference-of-means
+# probe on raw states (Classify) reads the direction well above chance,
+# while with seeds drawn from the generator it reads chance. Run with
+# "just run Systems seeds".
+"sy:" u_se< "Systems"
+"cf:" u_se< "Classify"
+"ch:" u_se< "Check"
+first := '{ s -> f_irst 1 sy:u_niform s } e_ach 1 2 3 1000 1019
+"the first value for seeds 1, 2, 3, 1000 and 1019: " c_at f_ormat first
+u:d_raw := { n s -> 1 + f_loor 2147483640.0 * n sy:u_niform s }
+u:r_ead := { (s1, s0, t1, t0) ->
+  (a, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, s1)
+  (b, _) := sy:r_otatorBatch (6, 20, -0.3, 0.05, s0)
+  (c, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, t1)
+  (d, _) := sy:r_otatorBatch (6, 20, -0.3, 0.05, t0)
+  y := 80 3 r_eshape (120 r_eshape 1.0) c_at 120 r_eshape 0.0
+  p := cf:d_om (3 4 5 s_elect_2 a c_at b, y)
+  cf:b_alancedAccuracy (y, p cf:p_redict 3 4 5 s_elect_2 c c_at d)
+}
+small := u:r_ead (r_ange 40, 500 + r_ange 40, 2000 + r_ange 40, 2500 + r_ange 40)
+drawn := u:r_ead (40 u:d_raw 10, 40 u:d_raw 11, 40 u:d_raw 20, 40 u:d_raw 21)
+"steps 3 to 5, balanced accuracy from small seeds and from drawn seeds: " c_at f_ormat small c_at drawn
+ch:r_eport ("a small seed's first value is below 0.01" ch:t_est ch:t_rue 0.01 > 'm_ax r_/ first) ch:a_nd ("small seeds: the direction shows" ch:t_est ch:t_rue small > 0.8) ch:a_nd ("drawn seeds: chance" ch:t_est ch:t_rue (drawn > 0.4) & drawn < 0.6)

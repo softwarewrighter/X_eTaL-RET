@@ -1,0 +1,9 @@
+error[domain]: labels must be 0 or 1
+  --> ../src/Classify.xtl:30:65
+   |
+30 |   n_ot '& r_/ (0.0 = r_avel f_loat y) | 1.0 = r_avel f_loat y ? "domain" []S_IGNAL "labels must be 0 or 1"
+   |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-labels-binary.xtl:4:1
+   |
+ 4 | (4, 0.1, 0.0) cf:l_ogistic (2 2 r_eshape 1.0, 0.0 2.0)
+   | ------------------------------------------------------ called from the program here

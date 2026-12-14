@@ -1,0 +1,13 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET fixtures/supervision.xtl
+system systems/rotator, D 6, 20 steps, angle 0.3 (label 1) and -0.3 (label 0), noise 0.05, 4 each, seeds 4 u:s_eeds 1 and 4 u:s_eeds 2
+mask every step but the first
+encoder attention, depth 1, heads 3
+z_dim 3
+predictor_hidden 16
+head su:i_nitHead (3, 8) seed 2
+grad lambda 0.7, teacher the encoder of rt:i_nitAttn (6, 3, 3, 16) seed 3; grad0 the depth-0 model (6, 3, 16) seed 1 against seed 3
+train lambda 1, steps 40, lr 0.003, wd 0.01, warmup 8, floor 0.1, clip 1.0, ema 0.99 to 0.996 over 100
+probes steps 11 to 20 of the trained macrostates; logistic 60 steps, lr 0.05, wd 0.001
+precision float64

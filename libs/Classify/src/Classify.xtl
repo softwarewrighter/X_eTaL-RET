@@ -1,0 +1,147 @@
+## Classify: binary probes and their score: difference of means, logistic regression, balanced accuracy
+## Import it with an alias of your choice: "cf:" u_se< "Classify".
+## Put libs/Classify/src on XETAL_PATH ("just path"); the reference is libs/Classify/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## The paper reads a binary behavior (sycophancy) from states with
+## linear probes scored by balanced accuracy (docs/paper-analysis.md,
+## Prediction). These are the reference code's binary probes
+## (evaluation/probing/baselines): the difference of means, which
+## fits by averaging, and logistic regression, trained here with one
+## batch holding every row (the reference shuffles batches of 256), and
+## its metric (evaluation/probing/evaluation.py). Rows are examples:
+## features x [N, D] (or any rank, every axis but the last flattened
+## into rows), labels y [N] of 0 and 1.
+
+"op:" u_se< "Optim"
+
+### Rows and labels
+
+## The rows of x: every axis but the last flattened, [rows, last].
+h:r_ows := { x -> (('* r_/ -1 d_rop s_hape x) c_at f_irst -1 t_ake s_hape x) r_eshape x }
+
+## A vector v repeated as each of r rows: [r, n].
+h:r_ep := { v r -> (r c_at t_ally v) r_eshape v }
+
+## Check that labels y [N] go with rows x and are each 0 or 1; the rows.
+h:r_owsFor := { (x, y) ->
+  r := h:r_ows f_loat x
+  (f_irst s_hape r) != t_ally r_avel y ? "length-mismatch" []S_IGNAL (f_ormat t_ally r_avel y) c_at " labels for " c_at (f_ormat f_irst s_hape r) c_at " rows"
+  n_ot '& r_/ (0.0 = r_avel f_loat y) | 1.0 = r_avel f_loat y ? "domain" []S_IGNAL "labels must be 0 or 1"
+  r
+}
+
+## The mean of the rows of r whose label in y is c, an error naming the
+## class if there is none.
+h:m_ean := { c (r, y) ->
+  i := w_here c = r_avel f_loat y
+  0 = t_ally i ? "domain" []S_IGNAL "no row of class " c_at (f_ormat f_loor c) c_at ": the difference of means needs both classes"
+  ('+ r_/ i s_elect r) / f_loat t_ally i
+}
+
+### The difference of means
+
+## d_om (x, y): the difference-of-means probe fitted on rows x with
+## labels y: (w, mu), the direction w = mean of class 1 minus mean of
+## class 0 and the midpoint mu between the two means (the reference's
+## DOMProbe, binary).
+l:d_om := { (x, y) ->
+  r := h:r_owsFor (x, y)
+  m1 := 1.0 h:m_ean (r, y)
+  m0 := 0.0 h:m_ean (r, y)
+  (m1 - m0, 0.5 * m1 + m0)
+}
+
+## (w, mu) s_core x: each row's projection on the unit direction,
+## ((x - mu) . w) / (|w| + 1e-8), with x's leading shape.
+l:s_core := { (w, mu) x ->
+  r := h:r_ows f_loat x
+  (t_ally w) != f_irst -1 t_ake s_hape r ? "shape-mismatch" []S_IGNAL "a probe of " c_at (f_ormat t_ally w) c_at " features for rows of " c_at f_ormat f_irst -1 t_ake s_hape r
+  u := w / 0.00000001 + s_qrt '+ r_/ w * w
+  (-1 d_rop s_hape x) r_eshape '+ r_/_2 (r - mu h:r_ep f_irst s_hape r) * u h:r_ep f_irst s_hape r
+}
+
+## (w, mu) p_redict x: the probe's class for each row, 1 where its
+## score is at least 0, else 0.
+l:p_redict := { (w, mu) x -> f_loat 0.0 <= (w, mu) l:s_core x }
+
+### Balanced accuracy
+
+## b_alancedAccuracy (truth, predicted): the mean, over the classes 0
+## and 1 that occur in truth, of the fraction of that class's rows
+## predicted as it (the reference's compute_metrics): 0.5 for a
+## constant prediction when both classes occur.
+l:b_alancedAccuracy := { (t, p) ->
+  (t_ally r_avel t) != t_ally r_avel p ? "length-mismatch" []S_IGNAL (f_ormat t_ally r_avel p) c_at " predictions for " c_at (f_ormat t_ally r_avel t) c_at " labels"
+  t1 := r_avel f_loat t
+  p1 := r_avel f_loat p
+  rs := '{ c -> h:r_ecall (c, t1, p1) } e_ach 0.0 1.0
+  n := f_loat '+ r_/ 0.0 <= rs
+  0.0 = n ? 0.0
+  ('+ r_/ rs * f_loat 0.0 <= rs) / n
+}
+
+## The fraction of the rows of class c predicted as c, -1 when there is
+## none.
+h:r_ecall := { (c, t, p) ->
+  i := w_here c = t
+  0 = t_ally i ? -1.0
+  ('+ r_/ f_loat c = i s_elect p) / f_loat t_ally i
+}
+
+### Logistic regression
+
+## (w, b) l_ogit x: each row's logit, x . w + b, with x's leading
+## shape.
+l:l_ogit := { (w, b) x ->
+  r := h:r_ows f_loat x
+  (t_ally w) != f_irst -1 t_ake s_hape r ? "shape-mismatch" []S_IGNAL "a probe of " c_at (f_ormat t_ally w) c_at " features for rows of " c_at f_ormat f_irst -1 t_ake s_hape r
+  (-1 d_rop s_hape x) r_eshape b + '+ r_/_2 r * w h:r_ep f_irst s_hape r
+}
+
+## (w, b) p_robability x: each row's probability of class 1, the
+## logit's sigmoid.
+l:p_robability := { (w, b) x -> 1.0 / 1.0 + e_xp n_eg (w, b) l:l_ogit x }
+
+## (w, b) l_ogisticPredict x: the class of each row, 1 where its
+## probability is at least 0.5 (the logit at least 0), else 0.
+l:l_ogisticPredict := { (w, b) x -> f_loat 0.0 <= (w, b) l:l_ogit x }
+
+## (w, b) b_ce (x, y): the mean binary cross-entropy of the logits
+## against the labels (PyTorch's BCEWithLogitsLoss, in its stable form
+## max(l, 0) - l y + log(1 + exp(-|l|))).
+l:b_ce := { (w, b) (x, y) ->
+  r := h:r_owsFor (x, y)
+  l := r_avel (w, b) l:l_ogit r
+  t := r_avel f_loat y
+  ('+ r_/ ((0.0 m_ax l) - l * t) + l_og 1.0 + e_xp n_eg a_bs l) / f_loat t_ally l
+}
+
+## (w, b) b_ceGrad (x, y): the loss and its gradients: (loss, dw, db),
+## d loss / d logit = (sigmoid(l) - y) / N.
+l:b_ceGrad := { (w, b) (x, y) ->
+  r := h:r_owsFor (x, y)
+  d := ((r_avel (w, b) l:p_robability r) - r_avel f_loat y) / f_loat f_irst s_hape r
+  ((w, b) l:b_ce (r, y), '+ r_/ r * o_\ ((t_ally w) c_at t_ally d) r_eshape d, '+ r_/ d)
+}
+
+## (steps, lr, wd) l_ogistic (x, y): logistic regression fitted on rows
+## x with labels y as the reference's LinearProbe (zero weights and
+## bias, AdamW, the mean binary cross-entropy), each step on every row:
+## (w, b, the loss before each step). The reference's defaults are
+## (1000, 1e-3, 1e-4), steps there being epochs of shuffled batches.
+l:l_ogistic := { (steps, lr, wd) (x, y) ->
+  r := h:r_owsFor (x, y)
+  d := f_irst -1 t_ake s_hape r
+  s0 := op:a_damInit (d + 1) r_eshape 0.0
+  (st, log) := steps '{ (st, log) -> h:s_tep (lr, wd, d, r, y, st, log) } p_ower (s0, 0 t_ake 0.0)
+  (v, _, _, _) := st
+  (d t_ake v, f_irst d d_rop v, log)
+}
+
+## One step of l_ogistic.
+h:s_tep := { (lr, wd, d, r, y, st, log) ->
+  (v, _, _, _) := st
+  (l, dw, db) := (d t_ake v, f_irst d d_rop v) l:b_ceGrad (r, y)
+  ((lr, wd) op:a_damW (st, dw c_at db), log c_at l)
+}

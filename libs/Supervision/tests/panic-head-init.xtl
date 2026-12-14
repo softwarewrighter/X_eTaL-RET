@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+# Supervision: an error, as it should be: a head of width 0. Run with
+# "just run Supervision panic-head-init".
+"su:" u_se< "Supervision"
+(3, 0) su:i_nitHead 1

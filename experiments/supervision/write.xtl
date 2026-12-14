@@ -1,0 +1,29 @@
+#!/usr/bin/env xetal
+# The supervision experiment's data (experiments/supervision/README.md):
+# rotators labeled by the way they turn, written in Trace's text form
+# for `ret supervise` (Tier B). Run from the repository's root with
+# "just supervision-data" (writes work/systems/rotators; deterministic).
+#
+# Rotators observed in D = 32 (Systems' r_otatorRun: a point turning in
+# a plane, through a fixed embedding, plus noise 0.05), 40 steps,
+# turning by 0.3 radians a step (label 1) or by -0.3 (label 0). Training:
+# 64 of each; test: 32 of each. The seeds are drawn from Systems'
+# generator (seed 11 and 12 for training, 13 and 14 for test): small
+# seeds start every rotator near the same point, which would let one
+# state a few steps in show the direction. Every step but the first is
+# labeled (the mask): at the first step no direction exists yet.
+"tr:" u_se< "Trace"
+"sy:" u_se< "Systems"
+u:s_eeds := { n s -> 1 + f_loor 2147483640.0 * n sy:u_niform s }
+u:w_rite := { (dir, n, s1, s0) ->
+  (a, _) := sy:r_otatorBatch (32, 40, 0.3, 0.05, n u:s_eeds s1)
+  (b, _) := sy:r_otatorBatch (32, 40, -0.3, 0.05, n u:s_eeds s0)
+  y := ((2 * n) c_at 40) r_eshape ((40 * n) r_eshape 1.0) c_at (40 * n) r_eshape 0.0
+  m := ((2 * n) c_at 40) r_eshape 0.0 c_at 39 r_eshape 1.0
+  dir tr:w_riteAll ("hidden" "labels" "mask", (e_nclose a c_at b) c_at (e_nclose y) c_at e_nclose m)
+}
+d := "work/systems/rotators"
+n1 := u:w_rite (d c_at "/train", 64, 11, 12)
+n2 := u:w_rite (d c_at "/test", 32, 13, 14)
+"rotators: " c_at (f_ormat n1 + n2) c_at " characters"
+"meta: " c_at f_ormat (tr:m_eta "format ret-trace-text 1" "producer X_eTaL-RET experiments/supervision/write.xtl" "system systems/rotator, D 32, 40 steps, angle 0.3 (label 1) and -0.3 (label 0), noise 0.05" "train 64 of each, seeds 64 u:s_eeds 11 and 64 u:s_eeds 12" "test 32 of each, seeds 32 u:s_eeds 13 and 32 u:s_eeds 14" "mask every step but the first") []N_PUT d c_at "/meta.txt"

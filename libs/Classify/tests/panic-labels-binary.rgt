@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run panic-labels-binary.xtl"
+exit_code = 1

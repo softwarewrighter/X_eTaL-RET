@@ -1,0 +1,9 @@
+error[shape-mismatch]: a head for macrostates of 3 values got macrostates of shape 2 4
+  --> ../src/Supervision.xtl:97:36
+   |
+97 |   k != f_irst -1 t_ake s_hape zs ? "shape-mismatch" []S_IGNAL "a head for macrostates of " c_at (f_ormat k) c_at " values got macrostates of shape " c_at f_ormat s_hape zs
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-head-width.xtl:6:1
+   |
+ 6 | head su:h_ead 2 4 r_eshape 1.0
+   | ------------------------------ called from the program here

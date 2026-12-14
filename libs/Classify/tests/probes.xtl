@@ -1,0 +1,27 @@
+#!/usr/bin/env xetal
+# Classify: the probes' properties. The cross-entropy's gradient
+# against central finite differences (max |g - fd| / max(1e-3, |g| +
+# |fd|) < 1e-5); the difference of means on separated classes; shapes
+# of any rank; balanced accuracy's corner cases. Run with "just run
+# Classify probes".
+"cf:" u_se< "Classify"
+"op:" u_se< "Optim"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u:e_rr := { g fd -> 'm_ax r_/ r_avel (a_bs g - fd) / 0.001 m_ax (a_bs g) + a_bs fd }
+x := 6 3 r_eshape (4.0 * 18 sy:u_niform 1) - 2.0
+y := 1.0 0.0 1.0 1.0 0.0 0.0
+(w, b) := (0.3 -0.5 0.8, 0.1)
+(l, dw, db) := (w, b) cf:b_ceGrad (x, y)
+fd := '{ v -> (3 t_ake v, f_irst 3 d_rop v) cf:b_ce (x, y) } op:f_initeDiff w c_at b
+ch:r_eport ("the loss is cf:b_ce" ch:t_est ((w, b) cf:b_ce (x, y)) ch:n_ear l) ch:a_nd ("dw and db" ch:t_est ch:t_rue 1e-5 > (dw c_at db) u:e_rr fd) ch:a_nd ("a zero probe's loss is log 2" ch:t_est (l_og 2.0) ch:n_ear (0.0 0.0 0.0, 0.0) cf:b_ce (x, y)) ch:a_nd ("large logits stay finite" ch:t_est ch:t_rue 1000.0 > (1000.0 0.0 0.0, 0.0) cf:b_ce (x, y))
+### The difference of means separates separated classes, at any rank
+xs := 2 3 2 r_eshape 1.0 0.0 1.2 0.1 0.9 -0.1 -1.0 0.0 -1.1 0.2 -0.8 0.1
+ys := 2 3 r_eshape 1.0 1.0 1.0 0.0 0.0 0.0
+(dw2, mu) := cf:d_om (xs, ys)
+ch:r_eport ("the direction" ch:t_est 2.0 -0.1 ch:n_ear dw2) ch:a_nd ("the midpoint" ch:t_est 0.0333333333333333333 0.05 ch:n_ear mu) ch:a_nd ("scores keep the leading shape" ch:t_est 2 3 ch:i_s s_hape (dw2, mu) cf:s_core xs) ch:a_nd ("every row right" ch:t_est 1.0 ch:n_ear cf:b_alancedAccuracy (ys, (dw2, mu) cf:p_redict xs)) ch:a_nd ("a score is the distance along the direction (with the reference.s 1e-8)" ch:t_est (0.0 c_at 4.01 / 0.00000001 + s_qrt 4.01) ch:n_ear (dw2, mu) cf:s_core 2 2 r_eshape mu c_at mu + dw2)
+### Balanced accuracy
+ch:r_eport ("all wrong" ch:t_est 0.0 ch:n_ear cf:b_alancedAccuracy (0 1 0 1, 1 0 1 0)) ch:a_nd ("imbalance does not reward the majority" ch:t_est 0.5 ch:n_ear cf:b_alancedAccuracy (0 0 0 0 0 0 0 0 0 1, 0 0 0 0 0 0 0 0 0 0)) ch:a_nd ("one recall each" ch:t_est 0.75 ch:n_ear cf:b_alancedAccuracy (0 0 1 1, 0 0 1 0))
+### Logistic regression learns separated classes
+(lw, lb, log) := (200, 0.05, 0.0) cf:l_ogistic (xs, ys)
+ch:r_eport ("a loss per step" ch:t_est (1 r_eshape 200) ch:i_s s_hape log) ch:a_nd ("the loss falls" ch:t_est ch:t_rue (f_irst log) > 200 s_elect log) ch:a_nd ("every row right" ch:t_est 1.0 ch:n_ear cf:b_alancedAccuracy (ys, (lw, lb) cf:l_ogisticPredict xs)) ch:a_nd ("probabilities keep the leading shape" ch:t_est 2 3 ch:i_s s_hape (lw, lb) cf:p_robability xs)

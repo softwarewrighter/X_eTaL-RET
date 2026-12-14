@@ -1,0 +1,9 @@
+error[length-mismatch]: 2 labels for 3 rows
+  --> ../src/Classify.xtl:29:42
+   |
+29 |   (f_irst s_hape r) != t_ally r_avel y ? "length-mismatch" []S_IGNAL (f_ormat t_ally r_avel y) c_at " labels for " c_at (f_ormat f_irst s_hape r) c_at " rows"
+   |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-labels-length.xtl:4:1
+   |
+ 4 | cf:d_om (3 2 r_eshape 1.0, 1.0 0.0)
+   | ----------------------------------- called from the program here

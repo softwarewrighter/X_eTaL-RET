@@ -267,6 +267,21 @@ h:h_ead := { (pred, (n, t, k), z, y) ->
 ## shape). The teacher gets no gradient (the stop-gradient). Only
 ## z_1 .. z_(T-1) feed the predictor, so z_T's encoder gradient is 0.
 l:g_rad := { (enc, pred, teacher) hs ->
+  (loss, ge, gp, dh, _, _) := (enc, pred, teacher, h:n_one) l:g_radPlus hs
+  (loss, ge, gp, dh)
+}
+
+## The zero extra term: no loss, no gradient, nothing else.
+h:n_one := { z -> (0.0, 0.0 * z, 0) }
+
+## (encoder, predictor, teacher, f_) g_radPlus hs: rt:g_rad with an
+## extra term on the student's macrostates, for a loss added to RET's
+## (Supervision's Eq. 5). f_ maps the macrostates as rows [N T, K]
+## (trajectory after trajectory) to (its loss, its gradient with
+## respect to them, [N T, K], anything else). Gives (the prediction
+## loss, the encoder's gradient tuple from both terms, the predictor's,
+## dh with hs's shape, the term's loss, the term's third value).
+l:g_radPlus := { (enc, pred, teacher, f_) hs ->
   (we, be, ge, ce) := enc
   b := h:b_atched hs
   (n, t, d) := (1 s_elect s_hape b, 2 s_elect s_hape b, 3 s_elect s_hape b)
@@ -275,9 +290,10 @@ l:g_rad := { (enc, pred, teacher) hs ->
   (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (hr, we, be)
   y := h:r_ows 1 d_rop_2 teacher l:m_acrostates b
   (loss, dz, gp) := h:h_ead (pred, (n, t, k), z, y)
-  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz)
+  (ls, dzs, extra) := f_ z
+  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz + dzs)
   (dhr, dwe, dbe) := l:l_inearBack (hr, we, da)
-  (loss, (dwe, dbe, dge, dce), gp, (s_hape hs) r_eshape dhr)
+  (loss, (dwe, dbe, dge, dce), gp, (s_hape hs) r_eshape dhr, ls, extra)
 }
 
 ### Flat parameter vectors
@@ -740,6 +756,15 @@ l:a_ttnLoss := { (enc, pred, teacher) hs ->
 ## attention encoder: (loss, the encoder's gradients as an encoder
 ## (heads, layer, output), the predictor's, dh with hs's shape).
 l:a_ttnGrad := { (enc, pred, teacher) hs ->
+  (loss, ge, gp, dh, _, _) := (enc, pred, teacher, h:n_one) l:a_ttnGradPlus hs
+  (loss, ge, gp, dh)
+}
+
+## (encoder, predictor, teacher, f_) a_ttnGradPlus hs: rt:a_ttnGrad
+## with an extra term f_ on the student's macrostates, as rt:g_radPlus:
+## (the prediction loss, the encoder's gradients from both terms as an
+## encoder, the predictor's, dh, the term's loss, its third value).
+l:a_ttnGradPlus := { (enc, pred, teacher, f_) hs ->
   (heads, _, (we, be, ge, ce)) := enc
   b := h:b_atched hs
   (n, t) := (1 s_elect s_hape b, 2 s_elect s_hape b)
@@ -748,10 +773,11 @@ l:a_ttnGrad := { (enc, pred, teacher) hs ->
   (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (x2, we, be)
   y := h:r_ows 1 d_rop_2 teacher l:a_ttnMacrostates b
   (loss, dz, gp) := h:h_ead (pred, (n, t, k), z, y)
-  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz)
+  (ls, dzs, extra) := f_ z
+  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz + dzs)
   (dx2, dwe, dbe) := l:l_inearBack (x2, we, da)
   (dhr, gl) := h:a_ttnBack (enc, (n, t), im, dx2)
-  (loss, (heads, gl, (dwe, dbe, dge, dce)), gp, (s_hape hs) r_eshape dhr)
+  (loss, (heads, gl, (dwe, dbe, dge, dce)), gp, (s_hape hs) r_eshape dhr, ls, extra)
 }
 
 ## a_ttnFlatten (encoder, predictor): every parameter in one vector:

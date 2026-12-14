@@ -1,0 +1,24 @@
+#!/usr/bin/env xetal
+# Supervision: the head and its loss against the paper's own code
+# (fixtures/reference/supervision/head, written by
+# reference/python/supervision_fixtures.py from the reference's
+# SupervisionRewardHead and supervision_reward_loss in float64): the
+# head's output, the masked loss, the gradient of z and of every
+# parameter (autograd), and the empty mask. Run with "just run
+# Supervision head".
+"su:" u_se< "Supervision"
+"tr:" u_se< "Trace"
+"ch:" u_se< "Check"
+d := "../../../fixtures/reference/supervision/head"
+names := "net.0.weight" "net.0.bias" "net.1.weight" "net.1.bias" "net.3.block.0.weight" "net.3.block.0.bias" "net.3.block.1.weight" "net.3.block.1.bias" "net.4.block.0.weight" "net.4.block.0.bias" "net.4.block.1.weight" "net.4.block.1.bias" "net.5.weight" "net.5.bias"
+u:h_ead := { bs -> (d_isclose 1 s_elect bs, d_isclose 2 s_elect bs, d_isclose 3 s_elect bs, d_isclose 4 s_elect bs, d_isclose 5 s_elect bs, d_isclose 6 s_elect bs, d_isclose 7 s_elect bs, d_isclose 8 s_elect bs, d_isclose 9 s_elect bs, d_isclose 10 s_elect bs, d_isclose 11 s_elect bs, d_isclose 12 s_elect bs, d_isclose 13 s_elect bs, d_isclose 14 s_elect bs) }
+u:a_rray := { n -> (_, a) := tr:r_ead d c_at "/" c_at n c_at ".txt"; a }
+head := u:h_ead (d c_at "/init") tr:r_eadAll names
+want := (d c_at "/grad") tr:r_eadAll names
+(z, y, m) := (u:a_rray "z", u:a_rray "y", u:a_rray "mask")
+(loss, dz, gh) := head su:h_eadGrad (z, y, m)
+ch:r_eport ("the head's output" ch:t_est (u:a_rray "output") ch:n_ear head su:h_ead z) ch:a_nd ("the loss" ch:t_est (f_irst u:a_rray "loss") ch:n_ear loss) ch:a_nd ("su:h_eadLoss is the same loss" ch:t_est (f_irst u:a_rray "loss") ch:n_ear head su:h_eadLoss (z, y, m)) ch:a_nd ("dz" ch:t_est (u:a_rray "dz") ch:n_ear dz) ch:a_nd ("every parameter's gradient" ch:t_est (su:h_eadFlatten u:h_ead want) ch:n_ear su:h_eadFlatten gh) ch:a_nd ("no labeled step: loss 0" ch:t_est (f_irst u:a_rray "empty_loss") ch:n_ear head su:h_eadLoss (z, y, 0.0 * m))
+### Shapes and initialization
+(k, w) := (3, 5)
+fresh := (k, w) su:i_nitHead 7
+ch:r_eport ("one output per step of a trajectory" ch:t_est (1 r_eshape 4) ch:i_s s_hape fresh su:h_ead 1 s_elect z) ch:a_nd ("and of a batch" ch:t_est 2 4 ch:i_s s_hape fresh su:h_ead z) ch:a_nd ("the parameters: 20 + 10 + 30 + 10 + 30 + 10 + 6" ch:t_est 116 ch:i_s t_ally su:h_eadFlatten fresh) ch:a_nd ("as many as the reference head" ch:t_est 116 ch:i_s t_ally su:h_eadFlatten head) ch:a_nd ("weights within +-1/sqrt in" ch:t_est ch:t_rue (1.0 / s_qrt 3.0) > 'm_ax r_/ a_bs 15 t_ake su:h_eadFlatten fresh) ch:a_nd ("flatten and unflatten" ch:t_est (su:h_eadFlatten fresh) ch:i_s su:h_eadFlatten fresh su:h_eadUnflatten su:h_eadFlatten fresh) ch:a_nd ("deterministic" ch:t_est (su:h_eadFlatten fresh) ch:i_s su:h_eadFlatten (k, w) su:i_nitHead 7)

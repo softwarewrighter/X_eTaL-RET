@@ -1,0 +1,5 @@
+ret-trace-array 1
+name encoder.output_norm.weight
+shape 3
+data
+1.001114028222586 1.0011110996433976 0.9988637250425123

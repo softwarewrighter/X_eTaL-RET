@@ -1,0 +1,10 @@
+l:d_om : (Num a, Num b) => (a, b) -> (Float, Float)
+l:s_core : Num a => (Float, Float) -> a -> Float
+l:p_redict : Num a => (Float, Float) -> a -> Float
+l:b_alancedAccuracy : (Num a, Num b) => (a, b) -> Float
+l:l_ogit : Num a => (Float, Float) -> a -> Float
+l:p_robability : Num a => (Float, Float) -> a -> Float
+l:l_ogisticPredict : Num a => (Float, Float) -> a -> Float
+l:b_ce : (Num a, Num b) => (Float, Float) -> (a, b) -> Float
+l:b_ceGrad : (Num a, Num b) => (Float, Float) -> (a, b) -> (Float, Float, Float)
+l:l_ogistic : (Num a, Num b) => (Int, Float, Float) -> (a, b) -> (Float, Float, Float)

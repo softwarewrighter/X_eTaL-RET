@@ -266,6 +266,67 @@ fn build_from(
     })
 }
 
+/// The supervised head of Supervision's `(k, w) su:i_nitHead seed`:
+/// from one stream, `net.0` `[w, k]` (weight then bias), the two
+/// residual blocks' `[w, w]`, then `net.5` `[1, w]`, each uniform in
+/// `+-1/sqrt(fan_in)`; every LayerNorm scale 1 and shift 0. Named as
+/// [`crate::supervision::HEAD`].
+pub fn init_head(k: usize, w: usize, seed: i64, dev: &Device, dtype: DType) -> Result<Params> {
+    if k < 1 || w < 1 {
+        bail!("sizes must be at least 1, got {k} {w}");
+    }
+    let u = uniform(w * k + w + 2 * (w * w + w) + w + 1, seed)?;
+    let mut at = 0;
+    let mut dense = |o: usize, i: usize| {
+        let a = 1.0 / (i as f64).sqrt();
+        let mut draw = |n: usize| {
+            let v: Vec<f64> = u[at..at + n].iter().map(|x| a * (2.0 * x - 1.0)).collect();
+            at += n;
+            v
+        };
+        let wt = draw(o * i);
+        (wt, draw(o))
+    };
+    let (w0, b0) = dense(w, k);
+    let (w1, b1) = dense(w, w);
+    let (w2, b2) = dense(w, w);
+    let (w3, b3) = dense(1, w);
+    let ones = vec![1.0; w];
+    let zeros = vec![0.0; w];
+    let arrays: Vec<(Vec<f64>, Vec<usize>)> = vec![
+        (w0, vec![w, k]),
+        (b0, vec![w]),
+        (ones.clone(), vec![w]),
+        (zeros.clone(), vec![w]),
+        (w1, vec![w, w]),
+        (b1, vec![w]),
+        (ones.clone(), vec![w]),
+        (zeros.clone(), vec![w]),
+        (w2, vec![w, w]),
+        (b2, vec![w]),
+        (ones, vec![w]),
+        (zeros, vec![w]),
+        (w3, vec![1, w]),
+        (b3, vec![1]),
+    ];
+    let tensors = arrays
+        .into_iter()
+        .map(|(v, s)| {
+            Ok(Tensor::from_vec(v, s, &Device::Cpu)?
+                .to_dtype(dtype)?
+                .to_device(dev)?)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(Params {
+        names: crate::supervision::HEAD
+            .iter()
+            .map(|n| n.to_string())
+            .collect(),
+        tensors,
+        heads: 1,
+    })
+}
+
 /// The fresh predictor of Closure's `f_it`: the predictor of
 /// `(k, k, width) rt:i_nit seed`.
 pub fn predictor(k: usize, width: usize, seed: i64, dev: &Device, dtype: DType) -> Result<Params> {

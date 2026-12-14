@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Classify: the probes and their metric against the paper's own code
+# (fixtures/reference/supervision, written by
+# reference/python/supervision_fixtures.py): DOMProbe's direction,
+# midpoint, scores and predictions, compute_metrics' balanced accuracy
+# on three cases, and LinearProbe with one batch of every row, 40
+# epochs, lr 0.05, l2 1e-3: its weights, bias, per-epoch loss and
+# held-out probabilities. The reference computes the probes in float32,
+# so they agree to 1e-5 (largest difference over largest magnitude),
+# not to float64's last digits. Run with "just run Classify oracle".
+"cf:" u_se< "Classify"
+"tr:" u_se< "Trace"
+"ch:" u_se< "Check"
+d := "../../../fixtures/reference/supervision"
+u:a_rr := { n -> (_, a) := tr:r_ead d c_at "/" c_at n c_at ".txt"; a }
+u:c_lose := { w g -> ch:t_rue 1e-5 > ('m_ax r_/ r_avel a_bs w - g) / 'm_ax r_/ r_avel a_bs w }
+### The difference of means
+(w, mu) := cf:d_om (u:a_rr "dom/x", u:a_rr "dom/y")
+xt := u:a_rr "dom/x_test"
+ch:r_eport ("the direction" ch:t_est (u:a_rr "dom/w") u:c_lose w) ch:a_nd ("the midpoint" ch:t_est (u:a_rr "dom/mu") u:c_lose mu) ch:a_nd ("the scores" ch:t_est (u:a_rr "dom/scores") u:c_lose (w, mu) cf:s_core xt) ch:a_nd ("the predictions" ch:t_est (u:a_rr "dom/predictions") ch:i_s (w, mu) cf:p_redict xt) ch:a_nd ("their balanced accuracy" ch:t_est (f_irst u:a_rr "dom/balanced_accuracy") ch:n_ear cf:b_alancedAccuracy (u:a_rr "dom/y_test", (w, mu) cf:p_redict xt))
+### Balanced accuracy: a mixed case, a constant prediction, one class only
+u:b_acc := { name i -> name ch:t_est (f_irst u:a_rr "metrics/balanced_accuracy" c_at f_ormat i) ch:n_ear cf:b_alancedAccuracy (u:a_rr "metrics/true" c_at f_ormat i, u:a_rr "metrics/predicted" c_at f_ormat i) }
+ch:r_eport ("mixed" u:b_acc 1) ch:a_nd ("constant" u:b_acc 2) ch:a_nd ("one class in truth" u:b_acc 3)
+### Logistic regression
+(lw, lb, log) := (40, 0.05, 0.001) cf:l_ogistic (u:a_rr "linear/x", u:a_rr "linear/y")
+ch:r_eport ("the weights" ch:t_est (u:a_rr "linear/weight") u:c_lose lw) ch:a_nd ("the bias" ch:t_est (u:a_rr "linear/bias") u:c_lose 1 r_eshape lb) ch:a_nd ("the loss before each epoch" ch:t_est (u:a_rr "linear/train_loss") u:c_lose log) ch:a_nd ("held-out probabilities" ch:t_est (u:a_rr "linear/probabilities") u:c_lose (lw, lb) cf:p_robability u:a_rr "linear/x_test") ch:a_nd ("the first loss is log 2" ch:t_est (l_og 2.0) ch:n_ear f_irst log)

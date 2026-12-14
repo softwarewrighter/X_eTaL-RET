@@ -1,0 +1,22 @@
+ok: dz
+ok: the head's parameters
+ok: unlabeled steps get no gradient
+3 checks, all passed
+ok: the loss is su:l_oss
+ok: its parts
+ok: the prediction part is Ret's loss
+ok: no residual near the kink
+ok: every parameter's gradient
+5 checks, all passed
+ok: lambda 0: the loss
+ok: lambda 0: Ret's gradients
+ok: lambda 0: the head's 0
+3 checks, all passed
+ok: the loss is su:a_ttnLoss
+ok: its parts
+ok: no residual near the kink
+ok: every parameter's gradient
+4 checks, all passed
+ok: same loss
+ok: same gradients
+2 checks, all passed

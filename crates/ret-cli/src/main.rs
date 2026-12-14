@@ -6,6 +6,7 @@ mod compare;
 mod phases;
 mod replicate;
 mod rollout;
+mod supervise;
 mod sweep;
 mod systems;
 mod train;
@@ -116,6 +117,16 @@ enum Command {
     /// validation, rollout beside no change, probes with the ridge chosen on
     /// validation, the collapse watch; a JSON record per system.
     Sweep {
+        /// The settings file.
+        settings: PathBuf,
+    },
+    /// Supervised RET (the paper's Eq. 5) against unsupervised RET and
+    /// raw-state probes on trajectories with a binary label, from a
+    /// settings file (experiments/supervision/settings.json): both RET
+    /// variants per seed, difference-of-means probes on the macrostates
+    /// and the raw states' probes fitted bin by bin of relative position,
+    /// balanced accuracy on held-out trajectories; a JSON record.
+    Supervise {
         /// The settings file.
         settings: PathBuf,
     },
@@ -634,6 +645,7 @@ fn main() -> anyhow::Result<()> {
             compare::run(&trace, phases.as_deref(), out.as_deref())?
         }
         Command::Sweep { settings } => sweep::run(&settings)?,
+        Command::Supervise { settings } => supervise::run(&settings)?,
         Command::Systems(a) => systems::run(&systems::Options {
             dir: &a.dir,
             targets: &a.targets,

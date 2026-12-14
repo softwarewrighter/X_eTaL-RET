@@ -93,6 +93,7 @@ the gradients of its input and parameters, summed over the rows
 | `rt:l_1Grad (p, y)` | `(Float, Float) -> Float` | the gradient of `mean |p - y|`: `sign(p - y) / P`, 0 where `p = y` (PyTorch's subgradient at the kink) |
 | `predictor rt:j_acobian z` | `(...) -> Float -> Float` | the predictor's Jacobian at the macrostate `z` (K values), K by K, row i the derivatives of output i: the hand-derived backward pass run once per output (checked by finite differences, tests/jacobian.xtl). For the dynamics the predictor defines (Dynamics) |
 | `(encoder, predictor, teacher) rt:g_rad hs` | `(...) -> Float -> (Float, encoder, predictor, Float)` | (loss, the encoder's gradient tuple, the predictor's, `dh` shaped like hs). The teacher gets none (the stop-gradient); `dh` flows through the student only, as steering needs it |
+| `(encoder, predictor, teacher, f_) rt:g_radPlus hs` | `(...) -> Float -> (Float, encoder, predictor, Float, Float, a)` | `rt:g_rad` with an extra term `f_` on the student's macrostates (Supervision's Eq. 5): `f_` maps the macrostates as rows [N T, K] to (its loss, its gradient with respect to them, a number or vector of its own); gives (the prediction loss, the encoder's gradients from both terms, the predictor's, `dh`, the term's loss, its own value). `rt:g_rad` is it with a zero term |
 
 ### Flat vectors and training
 
@@ -180,6 +181,7 @@ encoder".
 | `m rt:a_ttnEma (student, teacher)` | `Float -> (encoder, encoder) -> encoder` | `rt:e_ma` for the fourteen arrays, the student's heads kept |
 | `(encoder, predictor, teacher) rt:a_ttnLoss hs` | `(...) -> Float -> Float` | `rt:l_oss` with the attention encoder |
 | `(encoder, predictor, teacher) rt:a_ttnGrad hs` | `(...) -> Float -> (Float, encoder, predictor, Float)` | `rt:g_rad` with the attention encoder: (loss, the encoder's gradients as an encoder, the predictor's, `dh`), derived by hand (the softmax, the rotary embedding and the head split each have their backward) and checked by finite differences |
+| `(encoder, predictor, teacher, f_) rt:a_ttnGradPlus hs` | `(...) -> Float -> (Float, encoder, predictor, Float, Float, a)` | `rt:g_radPlus` with the attention encoder |
 | `rt:a_ttnFlatten (encoder, predictor)` | `(...) -> Float` | every parameter in one vector, the layer's ten arrays first, then as `rt:f_latten` (the heads are not a parameter) |
 | `model rt:a_ttnUnflatten v` | `(...) -> Float -> (...)` | the inverse, shaped like the template |
 | `(encoder, predictor) rt:a_ttnLossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:a_ttnLoss` with the model as one argument |

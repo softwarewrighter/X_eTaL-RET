@@ -1,0 +1,36 @@
+#!/usr/bin/env xetal
+# Classify in use: which way does a rotator turn? Rotators turning one
+# way are labeled 1, the other way 0. One state says nothing about the
+# direction, so both probes, the difference of means and logistic
+# regression, score near chance (balanced accuracy 0.5) on rotators
+# they never saw. The direction is the sign of the cross product of
+# consecutive points, a linear function of the products of consecutive
+# states, so the same probes on those products (h_t outer h_(t+1), 36
+# features) read it. The seeds are drawn from Systems' generator, so
+# the rotators start anywhere. Run with "just demo Classify direction".
+"cf:" u_se< "Classify"
+"sy:" u_se< "Systems"
+"tn:" u_se< "Tensor"
+u:s_eeds := { n s -> 1 + f_loor 2147483640.0 * n sy:u_niform s }
+u:d_ata := { s ->
+  (a, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, 20 u:s_eeds s)
+  (b, _) := sy:r_otatorBatch (6, 20, -0.3, 0.05, 20 u:s_eeds s + 1)
+  (a c_at b, 40 20 r_eshape (400 r_eshape 1.0) c_at 400 r_eshape 0.0)
+}
+## Each state's products with the next, h_t,i h_(t+1),j: [N, T - 1, 36].
+u:p_airs := { hs ->
+  a := r_avel -1 d_rop_2 hs
+  b := r_avel 1 d_rop_2 hs
+  ea := a '* t_able 6 r_eshape 1.0
+  tb := 2 1 3 tn:p_ermute (6 760 6) r_eshape (6 r_eshape 1.0) '* t_able b
+  40 19 36 r_eshape (r_avel ea) * r_avel tb
+}
+(hs, y) := u:d_ata 1
+(ht, yt) := u:d_ata 3
+u:s_core := { (x, y, xt, yt) ->
+  (w, mu) := cf:d_om (x, y)
+  (lw, lb, _) := (300, 0.05, 0.0001) cf:l_ogistic (x, y)
+  (cf:b_alancedAccuracy (yt, (w, mu) cf:p_redict xt)) c_at cf:b_alancedAccuracy (yt, (lw, lb) cf:l_ogisticPredict xt)
+}
+"one state, difference of means and logistic regression: " c_at f_ormat u:s_core (hs, y, ht, yt)
+"products of consecutive states, the same two:           " c_at f_ormat u:s_core (u:p_airs hs, -1 d_rop_2 y, u:p_airs ht, -1 d_rop_2 yt)

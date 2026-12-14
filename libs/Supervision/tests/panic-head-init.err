@@ -1,0 +1,9 @@
+error[domain]: sizes must be at least 1, got 3 0
+  --> ../src/Supervision.xtl:48:21
+   |
+48 |   (k < 1) | w < 1 ? "domain" []S_IGNAL "sizes must be at least 1, got " c_at f_ormat k c_at w
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-head-init.xtl:5:1
+   |
+ 5 | (3, 0) su:i_nitHead 1
+   | --------------------- called from the program here

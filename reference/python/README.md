@@ -58,6 +58,14 @@ conversations, in f32 and bf16 on the CPU with only blocks 0 to 23
 loaded, to work/qwen-forward (never published; about 30 GiB of RAM,
 7 minutes).
 
+`supervision_fixtures.py` (`just supervision-fixtures`) runs the
+reference's supervised head and loss (`SupervisionRewardHead`,
+`supervision_reward_loss`, float64, with autograd's gradients), its
+binary probes (`DOMProbe`, `LinearProbe` with one batch of every row)
+and `compute_metrics`' balanced accuracy on small seeded inputs, into
+fixtures/reference/supervision (committed; no data): the oracle of the
+Supervision and Classify libraries.
+
 What it showed (also in docs/gpu-backends.md and docs/results.md):
 
 - The paper's "layer 6" hook equals transformers'

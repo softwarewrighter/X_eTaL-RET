@@ -1,0 +1,5 @@
+ret-trace-array 1
+name y_test
+shape 8
+data
+0 1 0 0 1 0 0 1

@@ -1,0 +1,15 @@
+ok: the head's output
+ok: the loss
+ok: su:h_eadLoss is the same loss
+ok: dz
+ok: every parameter's gradient
+ok: no labeled step: loss 0
+6 checks, all passed
+ok: one output per step of a trajectory
+ok: and of a batch
+ok: the parameters: 20 + 10 + 30 + 10 + 30 + 10 + 6
+ok: as many as the reference head
+ok: weights within +-1/sqrt in
+ok: flatten and unflatten
+ok: deterministic
+7 checks, all passed

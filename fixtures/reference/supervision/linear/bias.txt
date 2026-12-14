@@ -1,0 +1,5 @@
+ret-trace-array 1
+name bias
+shape 1
+data
+-1.4370235204696655

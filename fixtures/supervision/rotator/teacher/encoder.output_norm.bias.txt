@@ -1,0 +1,5 @@
+ret-trace-array 1
+name encoder.output_norm.bias
+shape 3
+data
+-0.0050657166843268665 0.0011015641139546595 0.006889481573836525

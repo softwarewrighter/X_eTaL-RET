@@ -1,0 +1,6 @@
+the first value for seeds 1, 2, 3, 1000 and 1019: 0.000007826369259425611 0.000015652738518851222 0.000023479107778276833 0.007826369259425611 0.007975070275354698
+steps 3 to 5, balanced accuracy from small seeds and from drawn seeds: 0.9416666666666667 0.4666666666666667
+ok: a small seed's first value is below 0.01
+ok: small seeds: the direction shows
+ok: drawn seeds: chance
+3 checks, all passed

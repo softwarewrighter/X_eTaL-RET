@@ -1,0 +1,11 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET reference/python/make_fixtures.py
+reference github.com/ustaomeroglu/RET at 8eccd28bb3d4821dce08ff3899080ff73668bbb5
+python 3.12.16
+torch 2.15.0
+transformers 5.25.0
+numpy 2.5.5
+producer_script reference/python/supervision_fixtures.py
+reference_commit 8eccd28bb3d4821dce08ff3899080ff73668bbb5
+contents head/ dom/ metrics/ linear/

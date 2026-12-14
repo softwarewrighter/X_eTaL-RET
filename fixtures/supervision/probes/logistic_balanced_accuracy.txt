@@ -1,0 +1,5 @@
+ret-trace-array 1
+name logistic_balanced_accuracy
+shape 1
+data
+0.7

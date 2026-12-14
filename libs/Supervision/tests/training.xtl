@@ -1,0 +1,35 @@
+#!/usr/bin/env xetal
+# Supervision: supervised RET trains. Rotators turning one way (angle
+# 0.3, label 1) and the other (-0.3, label 0), every step labeled
+# except the first: the direction is in no single state, only in how
+# states follow each other, so the attention encoder (which sees the
+# steps before) can learn it and the head's loss falls; the depth-0
+# encoder, which sees one state, cannot. Run with "just run
+# Supervision training". The seeds are drawn from Systems' generator:
+# small seeds start every rotator near the same point (the generator's
+# first value is 16807 seed / (2^31 - 1)), which would let one state
+# show the direction a few steps in.
+"su:" u_se< "Supervision"
+"rt:" u_se< "Ret"
+"sy:" u_se< "Systems"
+"ch:" u_se< "Check"
+u:s_eeds := { n s -> 1 + f_loor 2147483640.0 * n sy:u_niform s }
+(ha, _) := sy:r_otatorBatch (6, 20, 0.3, 0.05, 4 u:s_eeds 1)
+(hb, _) := sy:r_otatorBatch (6, 20, -0.3, 0.05, 4 u:s_eeds 2)
+hs := ha c_at hb
+y := 8 20 r_eshape (80 r_eshape 1.0) c_at 80 r_eshape 0.0
+m := 8 20 r_eshape 0.0 c_at 19 r_eshape 1.0
+cfg := (100, 0.003, 0.01, 20, 0.1, 1.0, 0.99, 0.996, 100)
+### The attention encoder: 3 heads of 2, K 3, predictor 16, head width 8
+(re, rp) := (6, 3, 3, 16) rt:i_nitAttn 1
+head := (3, 8) su:i_nitHead 2
+((fe, fp, fh), ft, log) := ((re, rp, head), cfg, 1.0) su:a_ttnTrain (hs, y, m)
+first := 1 s_elect log
+last := 100 s_elect log
+ch:r_eport ("a log row per step" ch:t_est 100 6 ch:i_s s_hape log) ch:a_nd ("the first loss is the initial model's" ch:t_est (((re, rp, head), re, 1.0) su:a_ttnLoss (hs, y, m)) ch:n_ear f_irst first) ch:a_nd ("the loss is its parts" ch:t_est (f_irst last) ch:n_ear (2 s_elect last) + 3 s_elect last) ch:a_nd ("the supervised term falls below a third" ch:t_est ch:t_rue ((3 s_elect first) / 3.0) > fh su:h_eadLoss (fe rt:a_ttnMacrostates hs, y, m)) ch:a_nd ("the prediction loss falls too" ch:t_est ch:t_rue (2 s_elect first) > (fe, fp, ft) rt:a_ttnLoss hs) ch:a_nd ("no collapse: every dimension's variance above 0.05" ch:t_est ch:t_rue 0.05 < 'm_in r_/ rt:v_ariances fe rt:a_ttnMacrostates hs)
+### The depth-0 encoder cannot see the direction: its term stays near the label's variance, 0.25
+(e0, p0) := (6, 3, 16) rt:i_nit 1
+((ge, gp, gh), gt, log0) := ((e0, p0, head), cfg, 1.0) su:t_rain (hs, y, m)
+ch:r_eport ("a log row per step" ch:t_est 100 6 ch:i_s s_hape log0) ch:a_nd ("the first loss is the initial model's" ch:t_est (((e0, p0, head), e0, 1.0) su:l_oss (hs, y, m)) ch:n_ear 1 s_elect 1 s_elect log0) ch:a_nd ("the supervised term stays above 0.24" ch:t_est ch:t_rue 0.24 < gh su:h_eadLoss (ge rt:m_acrostates hs, y, m)) ch:a_nd ("the attention encoder's is lower by 0.04" ch:t_est ch:t_rue (fh su:h_eadLoss (fe rt:a_ttnMacrostates hs, y, m)) < (gh su:h_eadLoss (ge rt:m_acrostates hs, y, m)) - 0.04)
+"supervised term, attention, first and last: " c_at f_ormat (3 s_elect first) c_at fh su:h_eadLoss (fe rt:a_ttnMacrostates hs, y, m)
+"supervised term, depth 0, last: " c_at f_ormat gh su:h_eadLoss (ge rt:m_acrostates hs, y, m)

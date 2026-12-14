@@ -1,0 +1,5 @@
+ret-trace-array 1
+name true1
+shape 8
+data
+0 0 0 1 1 1 1 0

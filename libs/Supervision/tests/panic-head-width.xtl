@@ -1,0 +1,6 @@
+#!/usr/bin/env xetal
+# Supervision: an error, as it should be: a head for macrostates of 3
+# given macrostates of 4. Run with "just run Supervision panic-head-width".
+"su:" u_se< "Supervision"
+head := (3, 4) su:i_nitHead 1
+head su:h_ead 2 4 r_eshape 1.0

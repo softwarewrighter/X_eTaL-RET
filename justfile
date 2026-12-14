@@ -123,6 +123,10 @@ fixtures-mlp:
 fixtures-attention:
     scripts/xt run fixtures/attention.xtl
 
+# Write Tier A's supervised RET and probes on labeled rotators into fixtures/supervision/ (deterministic; about 15 seconds)
+fixtures-supervision:
+    scripts/xt run fixtures/supervision.xtl
+
 # Write Tier A's probes with the ridge chosen on validation into fixtures/probes/ (seconds; deterministic)
 fixtures-probes:
     scripts/xt run fixtures/probes.xtl
@@ -148,6 +152,14 @@ attention-encoder:
 # The validated-probes experiment's data (the first experiment's gas and chain, 100 trajectories) into work/systems/ (Tier A; deterministic)
 probes-data:
     scripts/xt run experiments/probes/write.xtl
+
+# The supervision experiment's data: Tier A writes labeled rotators into work/systems/rotators (experiments/supervision/README.md)
+supervision-data:
+    scripts/xt run experiments/supervision/write.xtl
+
+# The supervision experiment in Tier B, recorded into runs/supervision/ (needs just supervision-data)
+supervision:
+    cargo run --quiet --release -p ret-cli -- supervise experiments/supervision/settings.json
 
 # The validated-probes experiment in Tier B, recorded into runs/probes/ (experiments/probes/README.md; needs just probes-data and just collisions-data)
 probes:
@@ -184,6 +196,10 @@ reference:
 # Make fixtures/reference/ from the paper's own code (uv; downloads Pythia-160M once, about 375 MB)
 reference-fixtures: reference
     cd reference/python && uv run python make_fixtures.py
+
+# Make fixtures/reference/supervision/ from the paper's own head, loss and probes (uv)
+supervision-fixtures: reference
+    cd reference/python && uv run python supervision_fixtures.py
 
 # Qwen2 references from transformers: `tiny` (fixtures/reference/qwen2-tiny, committed) or `real` (Qwen2.5-14B-Instruct's layer 23 on four conversations, work/qwen-forward, about 34 GB of RAM)
 qwen-fixtures WHICH: reference

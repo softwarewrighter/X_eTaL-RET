@@ -1,0 +1,6 @@
+#!/usr/bin/env xetal
+# Supervision: an error, as it should be: labels for 3 steps given
+# macrostates of 4 steps. Run with "just run Supervision panic-label-shape".
+"su:" u_se< "Supervision"
+head := (3, 4) su:i_nitHead 1
+head su:h_eadLoss (4 3 r_eshape 1.0, 1.0 0.0 1.0, 1.0 1.0 1.0)

@@ -11,8 +11,12 @@
 //! The encoder also runs at the paper's depth (one causal transformer
 //! layer, equal to the reference's), and [`Trainer`] trains on one batch
 //! at a time with the collapse watch ([`watch`]), as the Pythia run does.
+//! Supervised RET (the paper's Eq. 5, [`supervision`]) adds a labeled
+//! head on the macrostate; [`classify`] has the binary probes that read
+//! a behavior from states, and their balanced accuracy.
 
 pub use ret_views::boundary;
+pub mod classify;
 pub mod closure;
 pub mod dimension;
 pub mod dynamics;
@@ -21,6 +25,7 @@ pub mod optim;
 pub mod params;
 pub mod pca;
 pub mod rollout;
+pub mod supervision;
 pub mod sweep;
 pub mod systems;
 pub mod train;

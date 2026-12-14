@@ -1,0 +1,5 @@
+ret-trace-array 1
+name empty_loss
+shape 1
+data
+0

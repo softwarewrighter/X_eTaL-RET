@@ -1,0 +1,9 @@
+error[shape-mismatch]: labels of shape 3 and a mask of shape 3 for macrostates of shape 4 3: both need shape 4
+   --> ../src/Supervision.xtl:105:55
+    |
+105 |   (n_ot s m_atch s_hape y) | n_ot s m_atch s_hape m ? "shape-mismatch" []S_IGNAL "labels of shape " c_at (f_ormat s_hape y) c_at " and a mask of shape " c_at (f_ormat s_hape m) c_at " for macrostates of shape " c_at (f_ormat s_hape zs) c_at ": both need shape " c_at f_ormat s
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-label-shape.xtl:6:1
+    |
+  6 | head su:h_eadLoss (4 3 r_eshape 1.0, 1.0 0.0 1.0, 1.0 1.0 1.0)
+    | -------------------------------------------------------------- called from the program here

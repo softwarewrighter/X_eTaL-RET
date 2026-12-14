@@ -1,0 +1,9 @@
+error[domain]: no row of class 0: the difference of means needs both classes
+  --> ../src/Classify.xtl:38:18
+   |
+38 |   0 = t_ally i ? "domain" []S_IGNAL "no row of class " c_at (f_ormat f_loor c) c_at ": the difference of means needs both classes"
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: panic-dom-one-class.xtl:4:1
+   |
+ 4 | cf:d_om (2 2 r_eshape 1.0 2.0 3.0 4.0, 1.0 1.0)
+   | ----------------------------------------------- called from the program here

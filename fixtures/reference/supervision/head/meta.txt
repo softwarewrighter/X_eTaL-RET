@@ -1,0 +1,12 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET reference/python/make_fixtures.py
+reference github.com/ustaomeroglu/RET at 8eccd28bb3d4821dce08ff3899080ff73668bbb5
+python 3.12.16
+torch 2.15.0
+transformers 5.25.0
+numpy 2.5.5
+producer_script reference/python/supervision_fixtures.py
+head SupervisionRewardHead(z_dim=3, hidden_dim=5, num_layers=3), float64, torch.manual_seed(0), LayerNorm params + 0.3 randn
+names net.0.weight net.0.bias net.1.weight net.1.bias net.3.block.0.weight net.3.block.0.bias net.3.block.1.weight net.3.block.1.bias net.4.block.0.weight net.4.block.0.bias net.4.block.1.weight net.4.block.1.bias net.5.weight net.5.bias
+loss supervision_reward_loss(r, y, mask)

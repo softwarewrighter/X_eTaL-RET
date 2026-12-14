@@ -1,0 +1,5 @@
+ret-trace-array 1
+name loss
+shape 1
+data
+1.262182406519076

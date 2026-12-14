@@ -195,7 +195,8 @@ of a distance to a chosen macrostate (attractors and repulsors).
 | Closure | `cl:` | the paper's closure protocol (a fresh MSE-trained predictor per representation, best held-out R^2 over a width sweep), MAE, MSE, multi-step rollout error, variance, effective rank, collapse detection, trajectory-level splits, linear probes | 1 |
 | Baselines | `bl:` | random projection, PCA by power iteration, temporal averaging, a linear autoencoder; each with the same predictor | 1 |
 | Phases | `ph:` | mean-centering and L2 normalization, k-means (64 clusters, cosine assignment), average-linkage grouping of the centers (12), occupancy, transition matrices, transition entropy | 3 |
-| Probes | `pb:` | difference-of-means and logistic probes on macrostates, balanced accuracy (the paper's metric) and AUROC, early-warning curves by relative position | 5 |
+| Classify | `cf:` | binary probes and their score as the reference code's: the difference of means, logistic regression (one batch of every row), balanced accuracy (the paper's metric); named Classify, not Probes, which already names Closure's ridge probes and fixtures/probes/ (AUROC and the curves by relative position are not in it: Tier B's `ret supervise` bins by position) | 7 |
+| Supervision | `su:` | supervised RET (Eq. 5): the reference's 3-layer head on z_t, the masked squared-error term, its gradient into the encoder through Ret's `g_radPlus` and `a_ttnGradPlus`, training with the depth-0 and attention encoders | 7 |
 | Steer | `st:` | the paper's steering: `J = z_tilde . d` ascended in `h_t` through the encoder, `K` steps of size `(s/K) |h_t|` along the normalized gradient, attractor and repulsor directions | 6 |
 
 ## Saga 1 -- toy-ret: an effective theory you can check  [DONE 2026-12-01]

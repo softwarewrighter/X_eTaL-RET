@@ -1,0 +1,19 @@
+{
+  "what": "Supervised RET (Eq. 5) against unsupervised RET and the raw-state probes on rotators labeled by the way they turn (experiments/supervision/README.md). Fixed before the first number.",
+  "train": "work/systems/rotators/train",
+  "test": "work/systems/rotators/test",
+  "out": "runs/supervision/rotators.json",
+  "encoder": {"heads": 4},
+  "z_dim": 8,
+  "predictor_width": 64,
+  "head_width": 256,
+  "lambda": 1.0,
+  "seeds": [42, 43, 44],
+  "head_seed_offset": 100,
+  "train_config": {"steps": 500, "lr": 0.003, "wd": 0.01, "warmup": 50, "floor": 0.1, "clip": 1.0, "m0": 0.99, "m": 0.996, "u": 400},
+  "bins": 20,
+  "window": [0.05, 0.10],
+  "logistic": {"steps": 300, "lr": 0.01, "wd": 0.0001},
+  "shuffle_seed": 7,
+  "device": "cpu"
+}
