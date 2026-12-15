@@ -121,6 +121,11 @@ struct Block {
     down: Linear,
 }
 
+/// The tokens a sampled prompt is prefilled with at a time: a
+/// 4,700-token prompt in one pass through all of Qwen2.5-14B's blocks
+/// ran Metal out of memory on a 64 GB machine.
+pub const PREFILL_CHUNK: usize = 512;
+
 /// A Qwen2 model's first blocks, ready to run.
 pub struct Qwen2 {
     cfg: Config,
@@ -526,6 +531,30 @@ impl Qwen2 {
         Ok((rows, states.unwrap_or_default()))
     }
 
+    /// Run one prompt into an empty or growing one-row cache, `chunk`
+    /// tokens at a time, the device synchronized after each chunk (so a
+    /// long prompt's intermediates never pile up on Metal), and give
+    /// the logits at its last position.
+    pub fn prefill(&self, prompt: &[u32], cache: &mut Cache, chunk: usize) -> Result<Vec<f32>> {
+        if chunk == 0 {
+            bail!("a prefill chunk of 0 tokens");
+        }
+        if prompt.is_empty() {
+            bail!("an empty prompt");
+        }
+        let mut last = None;
+        for part in prompt.chunks(chunk) {
+            let y = self.forward(&[part.to_vec()], cache)?;
+            let row = y.narrow(1, part.len() - 1, 1)?.flatten_all()?;
+            self.device.synchronize()?;
+            last = Some(row);
+        }
+        Ok(last
+            .expect("a nonempty prompt has a chunk")
+            .to_device(&Device::Cpu)?
+            .to_vec1::<f32>()?)
+    }
+
     fn sample_rows(
         &self,
         prompt: &[u32],
@@ -547,12 +576,7 @@ impl Qwen2 {
             return Ok((vec![Vec::new(); n], s));
         }
         let mut one = self.cache();
-        let first = self.forward(&[prompt.to_vec()], &mut one)?;
-        let last = first
-            .narrow(1, prompt.len() - 1, 1)?
-            .flatten_all()?
-            .to_device(&Device::Cpu)?
-            .to_vec1::<f32>()?;
+        let last = self.prefill(prompt, &mut one, PREFILL_CHUNK)?;
         let mut cache = one.repeat(n)?;
         drop(one);
         let mut rngs: Vec<Rng> = (0..n as u64)
@@ -687,7 +711,6 @@ impl Qwen2 {
         let heads = self.cfg.num_attention_heads;
         let kvh = self.cfg.num_key_value_heads;
         let hd = self.cfg.head_dim();
-        let group = heads / kvh;
         // [B, heads, T, hd] and [B, kv, T, hd].
         let split = |y: Tensor, m: usize| -> candle_core::Result<Tensor> {
             y.reshape((n, t, m, hd))?.transpose(1, 2)?.contiguous()
@@ -699,27 +722,77 @@ impl Qwen2 {
             Some((pk, pv)) => (Tensor::cat(&[&pk, &k], 2)?, Tensor::cat(&[&pv, &v], 2)?),
             None => (k, v),
         };
-        let scale = (hd as f64).powf(-0.5);
-        let mut outs = Vec::with_capacity(kvh);
-        for g in 0..kvh {
-            // [B, group, T, hd] against [B, 1, S, hd].
-            let qg = q
-                .narrow(1, g * group, group)?
-                .to_dtype(DType::F32)?
-                .contiguous()?;
-            let kg = k
-                .narrow(1, g, 1)?
-                .to_dtype(DType::F32)?
-                .transpose(2, 3)?
-                .contiguous()?;
-            let s = (qg.broadcast_matmul(&kg)? * scale)?;
-            let p = softmax_last(&s.broadcast_add(mask)?)?.to_dtype(self.dtype)?;
-            outs.push(p.broadcast_matmul(&v.narrow(1, g, 1)?.contiguous()?)?);
-        }
+        let fused = x.device().is_metal() && FUSED_HEAD_DIMS.contains(&hd);
+        let o = attend(&q, &k, &v, mask, self.dtype, fused)?;
         *kv = Some((k, v));
-        let o = Tensor::cat(&outs, 1)?.transpose(1, 2)?.reshape((n, t, h))?;
-        Ok(b.o.forward(&o)?)
+        Ok(b.o.forward(&o.transpose(1, 2)?.reshape((n, t, h))?)?)
     }
+}
+
+/// The head widths Metal's fused attention kernels take
+/// (`candle_nn::ops::sdpa`).
+pub const FUSED_HEAD_DIMS: [usize; 8] = [32, 64, 72, 80, 96, 128, 256, 512];
+
+/// Grouped-query attention: queries `[B, heads, T, hd]` against keys
+/// and values `[B, kv, S, hd]` (`heads` a multiple of `kv`), the mask
+/// `[T, S]` in f32 (0 or minus infinity) added to the scores scaled by
+/// `hd^-1/2`; gives `[B, heads, T, hd]` in `dtype`. Unfused: one
+/// key-value head at a time with its group of query heads, the scores
+/// and softmax in f32 ([`Qwen2::hidden`]'s way). Fused: Metal's
+/// kernels (the softmax in f32; one query token gets no mask, since it
+/// sees every key), for the head widths in [`FUSED_HEAD_DIMS`].
+pub fn attend(
+    q: &Tensor,
+    k: &Tensor,
+    v: &Tensor,
+    mask: &Tensor,
+    dtype: DType,
+    fused: bool,
+) -> Result<Tensor> {
+    let (n, heads, t, hd) = q.dims4()?;
+    let (_, kvh, sk, _) = k.dims4()?;
+    if heads % kvh != 0 || mask.dims() != [t, sk] {
+        bail!(
+            "attention of queries {:?}, keys {:?} and a mask {:?}",
+            q.dims(),
+            k.dims(),
+            mask.dims()
+        );
+    }
+    let scale = (hd as f64).powf(-0.5);
+    if fused {
+        let m = match t {
+            1 => None,
+            _ => Some(mask.to_dtype(q.dtype())?.broadcast_as((n, heads, t, sk))?),
+        };
+        return Ok(candle_nn::ops::sdpa(
+            q,
+            k,
+            v,
+            m.as_ref(),
+            false,
+            scale as f32,
+            1.0,
+        )?);
+    }
+    let group = heads / kvh;
+    let mut outs = Vec::with_capacity(kvh);
+    for g in 0..kvh {
+        // [B, group, T, hd] against [B, 1, S, hd].
+        let qg = q
+            .narrow(1, g * group, group)?
+            .to_dtype(DType::F32)?
+            .contiguous()?;
+        let kg = k
+            .narrow(1, g, 1)?
+            .to_dtype(DType::F32)?
+            .transpose(2, 3)?
+            .contiguous()?;
+        let s = (qg.broadcast_matmul(&kg)? * scale)?;
+        let p = softmax_last(&s.broadcast_add(mask)?)?.to_dtype(dtype)?;
+        outs.push(p.broadcast_matmul(&v.narrow(1, g, 1)?.contiguous()?)?);
+    }
+    Ok(Tensor::cat(&outs, 1)?)
 }
 
 /// `[T, off + T]` in f32: query `i` (at position `off + i`) sees keys

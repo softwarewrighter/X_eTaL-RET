@@ -88,6 +88,27 @@ fn one_token_at_a_time_through_the_cache_gives_the_same_logits() {
     assert!(e < 1e-5, "{e}");
 }
 
+/// A prompt prefilled in chunks (as long prompts are, to bound memory)
+/// gives the last position's logits of the whole forward, and leaves
+/// the cache where the whole forward leaves it.
+#[test]
+fn a_prompt_prefilled_in_chunks_gives_the_last_logits() {
+    let t = fixture();
+    let m = Qwen2::load_full(&dir(), &Device::Cpu, DType::F32).unwrap();
+    let want = array(&t, "logits");
+    let v = want.len() / 16;
+    for chunk in [1, 3, 5, 16, 40] {
+        let mut cache = m.cache();
+        let last = m.prefill(&ids(&t), &mut cache, chunk).unwrap();
+        assert_eq!(cache.len(), 16);
+        let got: Vec<f64> = last.iter().map(|&x| x as f64).collect();
+        let e = err(&got, &want[15 * v..]);
+        assert!(e < 1e-5, "chunk {chunk}: {e}");
+    }
+    assert!(m.prefill(&ids(&t), &mut m.cache(), 0).is_err());
+    assert!(m.prefill(&[], &mut m.cache(), 4).is_err());
+}
+
 #[test]
 fn greedy_decoding_gives_the_reference_continuation() {
     let t = fixture();
@@ -234,4 +255,43 @@ fn the_states_kept_while_decoding_are_the_states_of_the_whole_sequence() {
         }
     }
     assert!(m.generate_with_states(prompt, 1, &g, 5, 3).is_err());
+}
+
+/// Metal's fused attention equals the unfused loop at Qwen2.5-14B's
+/// shapes (40 query heads, 8 key-value heads, width 128): one query
+/// token against a long cache and a chunk of 7 after 20 cached
+/// positions, in f32 and bf16 (the kernels run when sampling on Metal;
+/// the tiny model's width 16 is not one they take).
+#[cfg(feature = "metal")]
+#[test]
+fn metal_fused_attention_equals_the_loop() {
+    use ret_capture::qwen2::attend;
+    let dev = Device::new_metal(0).unwrap();
+    for (t, s) in [(1usize, 300usize), (7, 27)] {
+        let mask: Vec<f32> = (0..t * s)
+            .map(|i| {
+                if i % s > s - t + i / s {
+                    f32::NEG_INFINITY
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let mask = Tensor::from_vec(mask, (t, s), &dev).unwrap();
+        let q = Tensor::randn(0f32, 1.0, (3, 40, t, 128), &dev).unwrap();
+        let k = Tensor::randn(0f32, 1.0, (3, 8, s, 128), &dev).unwrap();
+        let v = Tensor::randn(0f32, 1.0, (3, 8, s, 128), &dev).unwrap();
+        for (dtype, tol) in [(DType::F32, 1e-5), (DType::BF16, 2e-2)] {
+            let (q, k, v) = (
+                q.to_dtype(dtype).unwrap(),
+                k.to_dtype(dtype).unwrap(),
+                v.to_dtype(dtype).unwrap(),
+            );
+            let a = attend(&q, &k, &v, &mask, dtype, true).unwrap();
+            let b = attend(&q, &k, &v, &mask, dtype, false).unwrap();
+            let e = err(&flat(&a), &flat(&b));
+            println!("fused attention, {t} against {s}, {dtype:?}: {e:.2e}");
+            assert!(e < tol, "{t} {s} {dtype:?}: {e}");
+        }
+    }
 }
