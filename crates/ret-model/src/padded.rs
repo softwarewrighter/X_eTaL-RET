@@ -39,8 +39,32 @@ pub fn masked_loss(model: &Params, teacher: &Params, h: &Tensor, valid: &Tensor)
     if t < 2 {
         bail!("the loss needs at least 2 time steps, got {t}");
     }
+    masked_loss_of(model, teacher, &encode(model, h)?, h, valid)
+}
+
+/// [`masked_loss`] with the student's macrostates `z = encode(model, h)`
+/// given (supervised RET uses them for its head too: one forward).
+pub fn masked_loss_of(
+    model: &Params,
+    teacher: &Params,
+    z: &Tensor,
+    h: &Tensor,
+    valid: &Tensor,
+) -> Result<Tensor> {
+    let (n, t, _) = h.dims3()?;
+    if valid.dims() != [n, t] || z.dims()[..2] != [n, t] {
+        bail!(
+            "valid steps {:?} and macrostates {:?} for hidden states {:?}",
+            valid.dims(),
+            z.dims(),
+            h.dims()
+        );
+    }
+    if t < 2 {
+        bail!("the loss needs at least 2 time steps, got {t}");
+    }
     let valid = valid.to_dtype(h.dtype())?;
-    let z = encode(model, h)?.narrow(1, 0, t - 1)?;
+    let z = z.narrow(1, 0, t - 1)?;
     let y = encode(teacher, h)?.detach().narrow(1, 1, t - 1)?;
     let pairs = (valid.narrow(1, 0, t - 1)? * valid.narrow(1, 1, t - 1)?)?;
     let k = z.dim(D::Minus1)? as f64;
@@ -144,7 +168,8 @@ impl Padded {
                 .collect::<candle_core::Result<Vec<_>>>()?;
             let live: Vec<Tensor> = vars.iter().map(|v| v.as_tensor().clone()).collect();
             let model = self.model.with(live[..n].to_vec());
-            let lp = masked_loss(&model, &self.teacher, &b.h, &b.valid)?;
+            let z = encode(&model, &b.h)?;
+            let lp = masked_loss_of(&model, &self.teacher, &z, &b.h, &b.valid)?;
             let (l, ls) = match &self.head {
                 Some(hp) => {
                     let Some(y) = &b.y else {
@@ -152,8 +177,7 @@ impl Padded {
                     };
                     let head = hp.with(live[n..].to_vec());
                     let m = b.valid.to_dtype(b.h.dtype())?;
-                    let ls =
-                        head_loss(&head, &encode(&model, &b.h)?, &y.to_dtype(b.h.dtype())?, &m)?;
+                    let ls = head_loss(&head, &z, &y.to_dtype(b.h.dtype())?, &m)?;
                     ((&lp + (&ls * self.lambda)?)?, scalar(&ls)?)
                 }
                 None => (lp.clone(), 0.0),

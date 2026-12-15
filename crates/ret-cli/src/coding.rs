@@ -410,7 +410,12 @@ fn show(v: Option<f64>) -> String {
     v.map_or("-".into(), |x| format!("{x:.3}"))
 }
 
-pub fn run(path: &Path) -> Result<()> {
+/// Run the settings. A record at `out` written from the same settings
+/// is resumed: its raw probes and finished models are kept. With
+/// `once`, at most one model is trained, then the record is written and
+/// the run stops (each model in a fresh process: Metal's buffers do not
+/// carry over); "coding: complete" is printed when nothing is left.
+pub fn run(path: &Path, once: bool) -> Result<()> {
     let text = std::fs::read_to_string(path).with_context(|| path.display().to_string())?;
     let s: Settings = serde_json::from_str(&text).with_context(|| path.display().to_string())?;
     let dev = crate::capture::device(&s.device)?;
@@ -506,6 +511,10 @@ pub fn run(path: &Path) -> Result<()> {
         std::fs::write(&s.out, serde_json::to_string_pretty(rec)? + "\n")?;
         Ok(())
     };
+    let prior: Option<Value> = std::fs::read_to_string(&s.out)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .filter(|p| p["settings"] == record_base["settings"]);
     let mut record = record_base.clone();
     write(&record)?;
     if read_labels.is_empty() {
@@ -517,33 +526,41 @@ pub fn run(path: &Path) -> Result<()> {
         return Ok(());
     }
     // Raw-state probes.
-    let raw: Features = rs.iter().map(|r| r.states.clone()).collect();
-    let lg = Probe::Logistic(s.logistic.steps, s.logistic.lr, s.logistic.wd);
-    let mut raw_rec = serde_json::Map::new();
-    for &l in &read_labels {
-        let (ytr, yte) = (lab(&tr, l), lab(&te, l));
-        let y = Labels {
-            train: &ytr,
-            test: &yte,
-        };
-        let (db, dw) = curve(Probe::Dom, &raw, d, &sp, &y)?;
-        let (lb, lw) = curve(lg, &raw, d, &sp, &y)?;
-        println!(
-            "{:<12} raw dom {:>7} raw logistic {:>7}",
-            s.label_order[l],
-            show(dw),
-            show(lw)
-        );
-        raw_rec.insert(
-            s.label_order[l].clone(),
-            json!({
-                "dom": {"bins": db, "window": dw}, "logistic": {"bins": lb, "window": lw},
-            }),
-        );
+    if let Some(r) = prior
+        .as_ref()
+        .map(|p| p["raw"].clone())
+        .filter(Value::is_object)
+    {
+        println!("coding: the raw probes kept from {}", s.out.display());
+        record["raw"] = r;
+    } else {
+        let raw: Features = rs.iter().map(|r| r.states.clone()).collect();
+        let lg = Probe::Logistic(s.logistic.steps, s.logistic.lr, s.logistic.wd);
+        let mut raw_rec = serde_json::Map::new();
+        for &l in &read_labels {
+            let (ytr, yte) = (lab(&tr, l), lab(&te, l));
+            let y = Labels {
+                train: &ytr,
+                test: &yte,
+            };
+            let (db, dw) = curve(Probe::Dom, &raw, d, &sp, &y)?;
+            let (lb, lw) = curve(lg, &raw, d, &sp, &y)?;
+            println!(
+                "{:<12} raw dom {:>7} raw logistic {:>7}",
+                s.label_order[l],
+                show(dw),
+                show(lw)
+            );
+            raw_rec.insert(
+                s.label_order[l].clone(),
+                json!({
+                    "dom": {"bins": db, "window": dw}, "logistic": {"bins": lb, "window": lw},
+                }),
+            );
+        }
+        record["raw"] = Value::Object(raw_rec);
     }
-    record["raw"] = Value::Object(raw_rec);
     write(&record)?;
-    drop(raw);
     // RET.
     let c = &s.train_config;
     let cfg = Config {
@@ -569,17 +586,34 @@ pub fn run(path: &Path) -> Result<()> {
             .map(|&j| own.get(j).copied().unwrap_or(0.0))
             .collect::<Vec<f64>>()
     };
-    let mut runs = Vec::new();
+    let mut runs: Vec<Value> = prior
+        .as_ref()
+        .and_then(|p| p["runs"].as_array().cloned())
+        .unwrap_or_default();
+    if !runs.is_empty() {
+        record["runs"] = json!(runs);
+        write(&record)?;
+    }
     for &seed in &s.seeds {
+        let at = runs.iter().position(|r| r["seed"] == json!(seed));
+        let mut row = match at {
+            Some(i) => runs[i].as_object().cloned().unwrap_or_default(),
+            None => serde_json::Map::from_iter([("seed".to_string(), json!(seed))]),
+        };
+        let names: Vec<&str> = match primary {
+            Some(_) => vec!["unsupervised", "supervised"],
+            None => vec!["unsupervised"],
+        };
+        if names.iter().all(|n| row.contains_key(*n)) {
+            continue;
+        }
         let init = xetal::init_attn(d, s.encoder.heads, k, s.predictor_width, seed, &dev, dtype)?;
         let head = xetal::init_head(k, s.head_width, seed + s.head_seed_offset, &dev, dtype)?;
-        let mut row = serde_json::Map::new();
-        row.insert("seed".into(), json!(seed));
-        let variants: Vec<(&str, Option<&Params>)> = match primary {
-            Some(_) => vec![("unsupervised", None), ("supervised", Some(&head))],
-            None => vec![("unsupervised", None)],
-        };
-        for (name, hp) in variants {
+        for name in names {
+            if row.contains_key(name) {
+                continue;
+            }
+            let hp: Option<&Params> = (name == "supervised").then_some(&head);
             let started = Instant::now();
             let mut tr_ = Padded::new(&init, hp, cfg, if hp.is_some() { s.lambda } else { 0.0 })?;
             let mut log = Vec::with_capacity(cfg.steps);
@@ -659,11 +693,20 @@ pub fn run(path: &Path) -> Result<()> {
                 v["shuffled_control"] = json!({"bins": cb, "window": cw});
             }
             row.insert(name.into(), v);
+            match at.or_else(|| runs.iter().position(|r| r["seed"] == json!(seed))) {
+                Some(i) => runs[i] = Value::Object(row.clone()),
+                None => runs.push(Value::Object(row.clone())),
+            }
+            record["runs"] = json!(runs);
+            write(&record)?;
+            if once {
+                println!("coding: trained seed {seed} {name}; run again for the rest");
+                println!("wrote {}", s.out.display());
+                return Ok(());
+            }
         }
-        runs.push(Value::Object(row));
-        record["runs"] = json!(runs);
-        write(&record)?;
     }
+    println!("coding: complete");
     println!("wrote {}", s.out.display());
     Ok(())
 }

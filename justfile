@@ -177,7 +177,11 @@ coding-checks: reference
 
 # The coding prediction: RET and the raw-state probes on the labeled responses (experiments/coding/prediction.json; runs/coding/prediction.json)
 coding:
-    cargo run --release -p ret-cli --features metal -- coding experiments/coding/prediction.json
+    scripts/coding-predict.sh
+
+# The coding images (site/images/coding/*.svg) from runs/coding/prediction.json alone
+coding-images:
+    scripts/coding_images.py
 
 # The supervision experiment's data: Tier A writes labeled rotators into work/systems/rotators (experiments/supervision/README.md)
 supervision-data:

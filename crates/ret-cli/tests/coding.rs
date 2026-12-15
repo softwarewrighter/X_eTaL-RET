@@ -83,16 +83,42 @@ fn coding_reads_labels_trains_ret_and_scores_the_probes() {
             "shuffle_seed": 7, "device": "cpu", "dtype": "f64"
         }),
     );
-    let st = Command::new(env!("CARGO_BIN_EXE_ret"))
-        .args(["coding", settings.to_str().unwrap()])
-        .output()
-        .unwrap();
-    assert!(
-        st.status.success(),
-        "{}",
-        String::from_utf8_lossy(&st.stderr)
-    );
-    let rec: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    let run = |once: bool| -> (String, Value) {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_ret"));
+        c.args(["coding", settings.to_str().unwrap()]);
+        if once {
+            c.arg("--once");
+        }
+        let st = c.output().unwrap();
+        assert!(
+            st.status.success(),
+            "{}",
+            String::from_utf8_lossy(&st.stderr)
+        );
+        let rec = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+        (String::from_utf8_lossy(&st.stdout).into_owned(), rec)
+    };
+    // One model at a time: the unsupervised one, then the supervised one
+    // (the raw probes and the first model kept), then nothing is left.
+    let (o1, r1) = run(true);
+    assert!(o1.contains("trained seed 42 unsupervised"), "{o1}");
+    assert!(r1["runs"][0]["unsupervised"].is_object());
+    assert!(r1["runs"][0]["supervised"].is_null());
+    let (o2, r2) = run(true);
+    assert!(o2.contains("the raw probes kept"), "{o2}");
+    assert!(o2.contains("trained seed 42 supervised"), "{o2}");
+    assert_eq!(r2["runs"][0]["unsupervised"], r1["runs"][0]["unsupervised"]);
+    let (o3, r3) = run(true);
+    assert!(o3.contains("coding: complete"), "{o3}");
+    assert_eq!(r3["runs"], r2["runs"]);
+    // The same as one run from the start.
+    std::fs::remove_file(&out).unwrap();
+    let (o4, r4) = run(false);
+    assert!(o4.contains("coding: complete"), "{o4}");
+    for v in ["unsupervised", "supervised"] {
+        assert_eq!(r4["runs"][0][v]["passes"], r2["runs"][0][v]["passes"]);
+    }
+    let rec = r4;
     assert_eq!(rec["responses"]["total"], 32);
     assert_eq!(rec["responses"]["test"], 12);
     assert_eq!(rec["responses"]["stopped"], 24);

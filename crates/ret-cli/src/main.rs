@@ -139,6 +139,9 @@ enum Command {
     Coding {
         /// The settings file.
         settings: PathBuf,
+        /// Train at most one model, then stop (run again to continue).
+        #[arg(long)]
+        once: bool,
     },
     /// Responses sampled from a Qwen2 model for prompts given as token
     /// ids, from a settings file (experiments/coding/generate.json):
@@ -687,7 +690,7 @@ fn main() -> anyhow::Result<()> {
         }
         Command::Sweep { settings } => sweep::run(&settings)?,
         Command::Supervise { settings } => supervise::run(&settings)?,
-        Command::Coding { settings } => coding::run(&settings)?,
+        Command::Coding { settings, once } => coding::run(&settings, once)?,
         Command::Generate {
             settings,
             limit,
