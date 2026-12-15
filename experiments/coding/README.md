@@ -77,12 +77,13 @@ If either fails, nothing is read until it is fixed.
 
 ## Prediction
 
-- **A trajectory** is a response's tokens before its stop token, at
-  their natural length, as the paper's are; the label of every token is
-  its program's.
-- **The split is by task**: 15 of the 60 tasks (a permutation seeded
-  42) are the test set, the other 45 train every model and probe; a
-  task's ten responses stay together.
+- **A trajectory** is a response's tokens before its stop token (the
+  stop token's state is dropped), at their natural length, as the
+  paper's are; the label of every token is its program's.
+- **The split is by task**: 15 of the 60 tasks are the test set (the
+  first 15 when the tasks are ordered by `xetal::uniform(60, 42)`, Tier
+  A's stream), the other 45 train every model and probe; a task's ten
+  responses stay together.
 - **RET** at the paper's configuration for this model (Table 1 and its
   released config): the transformer encoder of one layer with 40 heads
   at the states' width 5120 (feed-forward 20480), projected to d_z 128
@@ -91,8 +92,9 @@ If either fails, nothing is read until it is fixed.
   cosine to 0.1, clip 1; the teacher's momentum 0.99 to 0.996 over 50
   steps; 500 steps of 64 responses, 8 microbatches of 8 accumulated
   (each a masked mean over its valid pairs, the reference trainer's
-  attention mask), drawn from a permutation of the training responses
-  renewed each epoch; f32 on Metal. Unsupervised, and supervised (the
+  attention mask), drawn in turn from permutations of the training
+  responses of at least 2 tokens (epoch e's ordered by
+  `xetal::uniform(n, 1000 seed + e + 1)`); f32 on Metal. Unsupervised, and supervised (the
   head of 3 layers of width 256, lambda 1, the label on every token).
   Seeds 42, 43 and 44 (the paper's); the head's seed the model's plus
   100; Tier A's initialization (`xetal::init_attn`, `xetal::init_head`).
@@ -142,6 +144,6 @@ just coding-check          # the tasks' reference solutions pass
 just coding-prompts        # the prompts, through the model's tokenizer
 just coding-generate       # the responses and their states (Metal; about an hour)
 just coding-label          # their text and labels (work/coding)
-just coding-checks         # G1 and G2 (runs/coding/checks.json)
+just coding-checks         # G1 and G2 (runs/coding/checks.json; after the generation)
 just coding                # the prediction (runs/coding/prediction.json)
 ```

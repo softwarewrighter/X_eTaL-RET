@@ -170,6 +170,15 @@ coding-label: reference
     cd reference/python && uv run python coding_prompts.py decode
     scripts/coding.py label
 
+# The coding generation's checks G1 and G2 (transformers on the CPU, then Tier B on Metal; runs/coding/checks.json)
+coding-checks: reference
+    cd reference/python && uv run python coding_prompts.py g1
+    cargo run --release -p ret-cli --features metal -- generate-checks experiments/coding/generate.json
+
+# The coding prediction: RET and the raw-state probes on the labeled responses (experiments/coding/prediction.json; runs/coding/prediction.json)
+coding:
+    cargo run --release -p ret-cli --features metal -- coding experiments/coding/prediction.json
+
 # The supervision experiment's data: Tier A writes labeled rotators into work/systems/rotators (experiments/supervision/README.md)
 supervision-data:
     scripts/xt run experiments/supervision/write.xtl

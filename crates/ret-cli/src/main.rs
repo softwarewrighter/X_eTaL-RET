@@ -2,6 +2,7 @@
 
 mod browser;
 mod capture;
+mod coding;
 mod compare;
 mod generate;
 mod phases;
@@ -131,6 +132,14 @@ enum Command {
         /// The settings file.
         settings: PathBuf,
     },
+    /// Whether a model's programs will parse, type-check, run and pass,
+    /// predicted from the states early in its responses by RET and by
+    /// probes on the raw states, from a settings file
+    /// (experiments/coding/prediction.json)
+    Coding {
+        /// The settings file.
+        settings: PathBuf,
+    },
     /// Responses sampled from a Qwen2 model for prompts given as token
     /// ids, from a settings file (experiments/coding/generate.json):
     /// each prompt's samples as one batch, the states of every response
@@ -142,6 +151,21 @@ enum Command {
         /// Only this many prompts not yet done (a trial run).
         #[arg(long)]
         limit: Option<usize>,
+        /// The model's directory (default: the Hugging Face cache at the
+        /// settings' revision).
+        #[arg(long)]
+        model_dir: Option<PathBuf>,
+    },
+    /// The two checks of a generation from its settings file: the whole
+    /// model's argmax against transformers' on a prompt and its greedy
+    /// continuation (OUT/g1.safetensors), and the states kept while
+    /// decoding against the whole sequence's
+    GenerateChecks {
+        /// The settings file.
+        settings: PathBuf,
+        /// Write the record here.
+        #[arg(long, default_value = "runs/coding/checks.json")]
+        out: PathBuf,
         /// The model's directory (default: the Hugging Face cache at the
         /// settings' revision).
         #[arg(long)]
@@ -663,11 +687,17 @@ fn main() -> anyhow::Result<()> {
         }
         Command::Sweep { settings } => sweep::run(&settings)?,
         Command::Supervise { settings } => supervise::run(&settings)?,
+        Command::Coding { settings } => coding::run(&settings)?,
         Command::Generate {
             settings,
             limit,
             model_dir,
         } => generate::run(&settings, limit, model_dir.as_deref())?,
+        Command::GenerateChecks {
+            settings,
+            out,
+            model_dir,
+        } => generate::checks(&settings, &out, model_dir.as_deref())?,
         Command::Systems(a) => systems::run(&systems::Options {
             dir: &a.dir,
             targets: &a.targets,

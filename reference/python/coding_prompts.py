@@ -8,7 +8,12 @@ message (X_eTaL's tour, docs/learn-xetal.xtl at XETAL_COMMIT) and the
 user message below, as the token ids the chat template gives with the
 assistant's turn opened. `just coding-decode` reads the generated ids
 (work/coding/generations.json, `ret generate`) and writes their text to
-work/coding/responses.json. Nothing here is published.
+work/coding/responses.json. `just coding-checks` first runs `g1`: the
+whole model in bfloat16 on the CPU (transformers) on task 01's prompt,
+its greedy continuation of 16 tokens and the logits at the prompt's
+last position and at each continuation position, into
+work/coding/g1.safetensors, which `ret generate-checks` compares with
+Tier B's. Nothing here is published.
 """
 from __future__ import annotations
 
@@ -81,5 +86,33 @@ def decode() -> None:
     print(f"coding-decode: {len(out)} responses")
 
 
+def g1() -> None:
+    import time
+
+    import numpy as np
+    import torch
+    from safetensors.numpy import save_file
+    from transformers import AutoModelForCausalLM
+
+    import transformers
+
+    p = json.loads((WORK / "prompts.json").read_text())["prompts"][0]
+    ids = torch.tensor([p["ids"]])
+    t0 = time.time()
+    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.bfloat16).eval()
+    with torch.no_grad():
+        full = model.generate(ids, max_new_tokens=16, do_sample=False, pad_token_id=151643)
+        n = full.shape[1] - ids.shape[1] + 1
+        logits = model(full, logits_to_keep=n).logits[0].float().numpy()
+    save_file({"ids": full[0].numpy().astype(np.int64), "logits": logits.astype(np.float32),
+               "prompt_tokens": np.asarray([ids.shape[1]], dtype=np.int64)},
+              str(WORK / "g1.safetensors"))
+    (WORK / "g1.json").write_text(json.dumps({
+        "task": p["task"], "prompt_tokens": ids.shape[1], "continuation": int(full.shape[1] - ids.shape[1]),
+        "transformers": transformers.__version__, "torch": torch.__version__,
+        "dtype": "bfloat16", "device": "cpu", "seconds": round(time.time() - t0, 1)}) + "\n")
+    print(f"coding g1: {p['task']}, {ids.shape[1]} prompt tokens, {full.shape[1] - ids.shape[1]} greedy tokens, {time.time() - t0:.0f} s")
+
+
 if __name__ == "__main__":
-    {"prompts": prompts, "decode": decode}[sys.argv[1]]()
+    {"prompts": prompts, "decode": decode, "g1": g1}[sys.argv[1]]()
