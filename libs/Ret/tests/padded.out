@@ -1,0 +1,24 @@
+ok: the loss
+ok: rt:m_askedLoss is the same loss
+ok: every parameter's gradient
+ok: rt:m_askedGrad gives the same
+ok: padding gets no gradient
+5 checks, all passed
+ok: the attention loss
+ok: rt:a_ttnMaskedLoss is the same loss
+ok: every parameter's gradient
+ok: the macrostates of the valid steps
+ok: padding gets no gradient
+5 checks, all passed
+ok: depth 0: the loss
+ok: depth 0: the gradients
+ok: attention: the loss
+ok: attention: the gradients
+ok: one trajectory [T, D] with its valid steps [T]
+5 checks, all passed
+ok: the attention loss
+ok: no valid pair: loss 0
+2 checks, all passed
+ok: depth 0 against finite differences
+ok: attention against finite differences
+2 checks, all passed

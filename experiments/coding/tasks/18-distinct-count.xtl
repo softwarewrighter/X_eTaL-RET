@@ -1,0 +1,9 @@
+## task: how many distinct items a vector has
+## call: u:d_istinct 1 2 2 3 3 3
+## gives: 3
+u:d_istinct := { t_ally u_nique _r }
+### tests
+(u:d_istinct 1 2 2 3 3 3) m_atch 3
+(u:d_istinct 5 5 5) m_atch 1
+(u:d_istinct 1 2 3 4) m_atch 4
+(u:d_istinct 9 1 9 1) m_atch 2

@@ -1,0 +1,9 @@
+## task: the sum of the squares of a vector of integers
+## call: u:s_umSquares 1 2 3
+## gives: 14
+u:s_umSquares := { '+ r_/ _r * _r }
+### tests
+(u:s_umSquares 1 2 3) m_atch 14
+(u:s_umSquares 5) m_atch 25
+(u:s_umSquares -2 0 2) m_atch 8
+(u:s_umSquares 1 1 1 1 1 1) m_atch 6

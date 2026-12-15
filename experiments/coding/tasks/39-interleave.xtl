@@ -1,0 +1,9 @@
+## task: two vectors of the same length interleaved, a's first item, then b's, and so on
+## call: 1 2 3 u:i_nterleave 10 20 30
+## gives: 1 10 2 20 3 30
+u:i_nterleave := { a b -> n := t_ally a; r_avel 2 1 t_ranspose (2 c_at n) r_eshape a c_at b }
+### tests
+(1 2 3 u:i_nterleave 10 20 30) m_atch 1 10 2 20 3 30
+(1 u:i_nterleave 2) m_atch 1 2
+(0 0 u:i_nterleave 1 1) m_atch 0 1 0 1
+(5 6 u:i_nterleave 7 8) m_atch 5 7 6 8

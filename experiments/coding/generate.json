@@ -1,0 +1,16 @@
+{
+  "what": "Qwen2.5-14B-Instruct's X_eTaL programs for the coding tasks, ten samples each, with the layer-23 states of every response token (experiments/coding/README.md). Fixed before the first number.",
+  "prompts": "work/coding/prompts.json",
+  "out": "work/coding",
+  "model": "Qwen/Qwen2.5-14B-Instruct",
+  "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+  "block": 23,
+  "dtype": "bf16",
+  "device": "metal",
+  "samples": 10,
+  "max_new": 384,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "seed": 2026,
+  "seed_stride": 1000
+}

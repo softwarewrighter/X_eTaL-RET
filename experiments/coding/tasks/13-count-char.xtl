@@ -1,0 +1,9 @@
+## task: how many times a character c (on the left) occurs in a string s (on the right)
+## call: "l" u:c_ount "hello"
+## gives: 2
+u:c_ount := { c s -> t_ally w_here s = f_irst c }
+### tests
+("l" u:c_ount "hello") m_atch 2
+("z" u:c_ount "hello") m_atch 0
+("a" u:c_ount "banana") m_atch 3
+("b" u:c_ount "banana") m_atch 1

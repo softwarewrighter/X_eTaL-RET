@@ -1,0 +1,9 @@
+## task: the lengths of the runs of equal consecutive items of a vector
+## call: u:r_uns 1 1 2 2 2 3 1 1
+## gives: 2 3 1 2
+u:r_uns := { v -> n := t_ally v; s := 1 c_at 1 + w_here (1 d_rop v) != -1 d_rop v; (1 d_rop s c_at n + 1) - s }
+### tests
+(u:r_uns 1 1 2 2 2 3 1 1) m_atch 2 3 1 2
+(u:r_uns 5 5 5) m_atch 1 r_eshape 3
+(u:r_uns 1 2 3) m_atch 1 1 1
+(u:r_uns 4 4 9) m_atch 2 1

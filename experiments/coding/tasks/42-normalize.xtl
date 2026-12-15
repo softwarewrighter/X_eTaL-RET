@@ -1,0 +1,9 @@
+## task: a vector of numbers divided by its sum, as Floats
+## call: u:n_ormalize 1 1 2
+## gives: 0.25 0.25 0.5
+u:n_ormalize := { _r / '+ r_/ _r }
+### tests
+(u:n_ormalize 1 1 2) m_atch 0.25 0.25 0.5
+(u:n_ormalize 4) m_atch 1.0
+(u:n_ormalize 1 3) m_atch 0.25 0.75
+(u:n_ormalize 2 2 2 2) m_atch 0.25 0.25 0.25 0.25

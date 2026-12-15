@@ -1,0 +1,9 @@
+## task: every item of a vector clamped to the range 0 to 10
+## call: u:c_lamp -5 3 12 10
+## gives: 0 3 10 10
+u:c_lamp := { 0 m_ax 10 m_in _r }
+### tests
+(u:c_lamp -5 3 12 10) m_atch 0 3 10 10
+(u:c_lamp 1 2 3) m_atch 1 2 3
+(u:c_lamp 100) m_atch 10
+(u:c_lamp -1 11) m_atch 0 10

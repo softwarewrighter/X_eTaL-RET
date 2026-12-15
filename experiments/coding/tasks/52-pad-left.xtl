@@ -1,0 +1,9 @@
+## task: a vector padded with 0s on the left to length n (n on the left, at least the vector's length)
+## call: 5 u:p_adLeft 7 8
+## gives: 0 0 0 7 8
+u:p_adLeft := { n v -> ((n - t_ally v) r_eshape 0) c_at v }
+### tests
+(5 u:p_adLeft 7 8) m_atch 0 0 0 7 8
+(2 u:p_adLeft 1 2) m_atch 1 2
+(3 u:p_adLeft 1 r_eshape 9) m_atch 0 0 9
+(4 u:p_adLeft 1 2 3) m_atch 0 1 2 3

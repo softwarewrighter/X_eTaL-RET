@@ -1,0 +1,9 @@
+## task: the binary digits of a positive integer, most significant first
+## call: u:b_inary 6
+## gives: 1 1 0
+u:b_inary := { n -> n < 2 ? 1 r_eshape n; (u:b_inary n d_iv 2) c_at n m_od 2 }
+### tests
+(u:b_inary 6) m_atch 1 1 0
+(u:b_inary 1) m_atch 1 r_eshape 1
+(u:b_inary 8) m_atch 1 0 0 0
+(u:b_inary 5) m_atch 1 0 1

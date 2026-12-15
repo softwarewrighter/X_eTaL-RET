@@ -1,0 +1,9 @@
+## task: the alternating sum of a vector, first item minus the second plus the third and so on
+## call: u:a_lternating 5 2 3 1
+## gives: 5
+u:a_lternating := { v -> '+ r_/ v * (t_ally v) r_eshape 1 -1 }
+### tests
+(u:a_lternating 5 2 3 1) m_atch 5
+(u:a_lternating 1 r_eshape 4) m_atch 4
+(u:a_lternating 1 1 1) m_atch 1
+(u:a_lternating 10 3) m_atch 7

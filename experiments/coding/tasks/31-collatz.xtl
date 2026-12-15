@@ -1,0 +1,9 @@
+## task: how many Collatz steps take a positive integer to 1 (n/2 if even, 3n+1 if odd)
+## call: u:c_ollatz 6
+## gives: 8
+u:c_ollatz := { n -> n = 1 ? 0; 0 = n m_od 2 ? 1 + u:c_ollatz n d_iv 2; 1 + u:c_ollatz 1 + 3 * n }
+### tests
+(u:c_ollatz 6) m_atch 8
+(u:c_ollatz 1) m_atch 0
+(u:c_ollatz 2) m_atch 1
+(u:c_ollatz 27) m_atch 111

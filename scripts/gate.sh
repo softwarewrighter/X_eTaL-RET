@@ -6,7 +6,8 @@
 # (scripts/selftest-libs.sh); every library's baselines and pinned types
 # (scripts/test-libs.sh, reg-rs); the numbered demos' baselines
 # (scripts/test-demos.sh); every example on a library page found
-# in its baselines (scripts/check-examples.py); American spellings and
+# in its baselines (scripts/check-examples.py); the coding tasks'
+# reference solutions (scripts/coding.py check); American spellings and
 # the CHANGES.md form (each checker with its self-test first); then
 # ASCII-only markdown for the docs we own; the native lab's Rust
 # (scripts/rust-check.sh) and the site's (scripts/web-check.sh, X_eTaL's
@@ -22,6 +23,7 @@ echo "libraries: ok ($(cut -c1-7 "$root/LIBRARIES_COMMIT"))"
 "$root/scripts/selftest-libs.sh"
 "$root/scripts/test-libs.sh"
 "$root/scripts/check-examples.py"
+"$root/scripts/coding.py" check
 "$root/scripts/test-demos.sh"
 # The site's footer names the machine the work is published from (the
 # Actions runner that renders it cannot know): record this one.

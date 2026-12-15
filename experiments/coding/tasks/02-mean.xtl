@@ -1,0 +1,9 @@
+## task: the mean of a vector of numbers, as a Float
+## call: u:m_ean 1 2 3 4
+## gives: 2.5
+u:m_ean := { ('+ r_/ _r) / t_ally _r }
+### tests
+(u:m_ean 1 2 3 4) m_atch 2.5
+(u:m_ean 10) m_atch 10.0
+(u:m_ean 2 4 9) m_atch 5.0
+(u:m_ean -1 1) m_atch 0.0

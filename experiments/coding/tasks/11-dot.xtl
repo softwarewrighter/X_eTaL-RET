@@ -1,0 +1,9 @@
+## task: the dot product of two vectors of the same length, a on the left and b on the right
+## call: 1 2 3 u:d_ot 4 5 6
+## gives: 32
+u:d_ot := { a b -> '+ r_/ a * b }
+### tests
+(1 2 3 u:d_ot 4 5 6) m_atch 32
+(1 0 u:d_ot 0 1) m_atch 0
+(2 u:d_ot 3) m_atch 6
+(-1 2 u:d_ot 3 4) m_atch 5

@@ -1,0 +1,9 @@
+## task: a string with every occurrence of a character c (on the left) removed
+## call: "a" u:r_emove "banana"
+## gives: bnn
+u:r_emove := { c s -> (w_here s != f_irst c) s_elect s }
+### tests
+("a" u:r_emove "banana") m_atch "bnn"
+("z" u:r_emove "abc") m_atch "abc"
+("l" u:r_emove "hello") m_atch "heo"
+("b" u:r_emove "abba") m_atch "aa"

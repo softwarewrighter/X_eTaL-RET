@@ -1,0 +1,9 @@
+## task: the largest item of each column of a matrix
+## call: u:c_olumnMax 2 3 r_eshape 1 8 3 4 5 6
+## gives: 4 8 6
+u:c_olumnMax := { 'm_ax r_/ _r }
+### tests
+(u:c_olumnMax 2 3 r_eshape 1 8 3 4 5 6) m_atch 4 8 6
+(u:c_olumnMax 1 2 r_eshape 7 9) m_atch 7 9
+(u:c_olumnMax 3 1 r_eshape 2 9 4) m_atch 1 r_eshape 9
+(u:c_olumnMax 2 2 r_eshape -1 -2 -3 -4) m_atch -1 -2

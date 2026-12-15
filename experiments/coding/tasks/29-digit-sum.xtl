@@ -1,0 +1,9 @@
+## task: the sum of the decimal digits of a non-negative integer
+## call: u:d_igitSum 4096
+## gives: 19
+u:d_igitSum := { n -> n < 10 ? n; (n m_od 10) + u:d_igitSum n d_iv 10 }
+### tests
+(u:d_igitSum 4096) m_atch 19
+(u:d_igitSum 0) m_atch 0
+(u:d_igitSum 999) m_atch 27
+(u:d_igitSum 10) m_atch 1

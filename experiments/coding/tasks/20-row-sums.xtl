@@ -1,0 +1,9 @@
+## task: the sum of each row of a matrix
+## call: u:r_owSums 2 3 r_eshape 1 2 3 4 5 6
+## gives: 6 15
+u:r_owSums := { '+ r_/_2 _r }
+### tests
+(u:r_owSums 2 3 r_eshape 1 2 3 4 5 6) m_atch 6 15
+(u:r_owSums 3 1 r_eshape 7 8 9) m_atch 7 8 9
+(u:r_owSums 1 4 r_eshape 1 1 1 1) m_atch 1 r_eshape 4
+(u:r_owSums 2 2 r_eshape 0 1 -1 0) m_atch 1 -1

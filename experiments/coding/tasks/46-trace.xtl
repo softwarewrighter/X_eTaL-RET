@@ -1,0 +1,9 @@
+## task: the trace of a square matrix, the sum of its diagonal
+## call: u:t_race 3 3 r_eshape 1 2 3 4 5 6 7 8 9
+## gives: 15
+u:t_race := { m -> '+ r_/ '{ i -> i s_elect i s_elect m } e_ach r_ange t_ally m }
+### tests
+(u:t_race 3 3 r_eshape 1 2 3 4 5 6 7 8 9) m_atch 15
+(u:t_race 1 1 r_eshape 4) m_atch 4
+(u:t_race 2 2 r_eshape 1 9 9 1) m_atch 2
+(u:t_race 2 2 r_eshape -1 0 0 3) m_atch 2

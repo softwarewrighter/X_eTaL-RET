@@ -1,0 +1,9 @@
+## task: the integer whose binary digits (most significant first) are a vector of 0s and 1s
+## call: u:f_romBinary 1 1 0
+## gives: 6
+u:f_romBinary := { v -> '+ r_/ v * 2 ^ (r_ev r_ange t_ally v) - 1 }
+### tests
+(u:f_romBinary 1 1 0) m_atch 6
+(u:f_romBinary 1 r_eshape 1) m_atch 1
+(u:f_romBinary 1 0 0 0) m_atch 8
+(u:f_romBinary 1 0 1 1) m_atch 11

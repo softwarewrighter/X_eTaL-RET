@@ -1,0 +1,9 @@
+## task: whether a positive integer n is prime (1 if so, 0 if not)
+## call: u:p_rime? 7
+## gives: 1
+u:p_rime? := { n -> n < 2 ? 0; 2 = t_ally w_here 0 = n m_od r_ange n }
+### tests
+(u:p_rime? 7) m_atch 1
+(u:p_rime? 1) m_atch 0
+(u:p_rime? 12) m_atch 0
+(u:p_rime? 97) m_atch 1

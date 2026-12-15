@@ -8,4 +8,4 @@ transformers 5.25.0
 numpy 2.5.5
 producer_script reference/python/supervision_fixtures.py
 reference_commit 8eccd28bb3d4821dce08ff3899080ff73668bbb5
-contents head/ dom/ metrics/ linear/
+contents head/ dom/ metrics/ linear/ padded0/ padded1/

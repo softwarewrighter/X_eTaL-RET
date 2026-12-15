@@ -1,0 +1,9 @@
+## task: the items of a vector at odd positions (the first, third, fifth, ...)
+## call: u:e_veryOther 10 20 30 40 50
+## gives: 10 30 50
+u:e_veryOther := { v -> (w_here 1 = (r_ange t_ally v) m_od 2) s_elect v }
+### tests
+(u:e_veryOther 10 20 30 40 50) m_atch 10 30 50
+(u:e_veryOther 1 2) m_atch 1 r_eshape 1
+(u:e_veryOther 1 2 3 4) m_atch 1 3
+(u:e_veryOther 7 7 7) m_atch 7 7

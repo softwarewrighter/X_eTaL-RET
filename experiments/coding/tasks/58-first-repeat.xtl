@@ -1,0 +1,9 @@
+## task: the first item of a vector that equals some earlier item
+## call: u:f_irstRepeat 3 1 4 1 5 3
+## gives: 1
+u:f_irstRepeat := { v -> f_irst (w_here (r_ange t_ally v) != v i_ndexOf v) s_elect v }
+### tests
+(u:f_irstRepeat 3 1 4 1 5 3) m_atch 1
+(u:f_irstRepeat 2 2) m_atch 2
+(u:f_irstRepeat 1 2 3 2 1) m_atch 2
+(u:f_irstRepeat 5 6 7 7) m_atch 7

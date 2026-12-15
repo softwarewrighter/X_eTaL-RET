@@ -153,6 +153,23 @@ attention-encoder:
 probes-data:
     scripts/xt run experiments/probes/write.xtl
 
+# The coding tasks: every reference solution passes its tests, and broken programs stop at the label they should (experiments/coding)
+coding-check:
+    scripts/coding.py check
+
+# The coding prompts: X_eTaL's tour and each task through Qwen2.5-14B-Instruct's chat template, into work/coding/prompts.json
+coding-prompts: reference
+    cd reference/python && uv run python coding_prompts.py prompts
+
+# The coding responses sampled on Metal in bf16, with their layer-23 states, into work/coding (experiments/coding/generate.json; `just coding-generate --limit 1` for a trial)
+coding-generate *args:
+    scripts/coding-generate.sh {{args}}
+
+# The coding responses' text (work/coding/responses.json) and their labels (work/coding/labels.json)
+coding-label: reference
+    cd reference/python && uv run python coding_prompts.py decode
+    scripts/coding.py label
+
 # The supervision experiment's data: Tier A writes labeled rotators into work/systems/rotators (experiments/supervision/README.md)
 supervision-data:
     scripts/xt run experiments/supervision/write.xtl

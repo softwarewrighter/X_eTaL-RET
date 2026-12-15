@@ -1,0 +1,9 @@
+## task: the first n Fibonacci numbers, starting 1 1
+## call: u:f_ib 6
+## gives: 1 1 2 3 5 8
+u:f_ib := { n -> n t_ake (n - 2) '{ v -> v c_at '+ r_/ -2 t_ake v } p_ower 1 1 }
+### tests
+(u:f_ib 6) m_atch 1 1 2 3 5 8
+(u:f_ib 2) m_atch 1 1
+(u:f_ib 10) m_atch 1 1 2 3 5 8 13 21 34 55
+(u:f_ib 3) m_atch 1 1 2

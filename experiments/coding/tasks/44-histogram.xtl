@@ -1,0 +1,9 @@
+## task: how many times each of the integers 1 to n (n on the left) occurs in a vector
+## call: 3 u:c_ounts 1 3 3 2 3
+## gives: 1 1 3
+u:c_ounts := { n v -> '+ r_/_2 (r_ange n) '= t_able v }
+### tests
+(3 u:c_ounts 1 3 3 2 3) m_atch 1 1 3
+(2 u:c_ounts 1 1 1) m_atch 3 0
+(4 u:c_ounts 4 3 2 1) m_atch 1 1 1 1
+(3 u:c_ounts 2 2) m_atch 0 2 0

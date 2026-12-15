@@ -1,0 +1,9 @@
+## task: whether a positive integer equals the sum of its divisors smaller than itself (1 if so, 0 if not)
+## call: u:p_erfect? 28
+## gives: 1
+u:p_erfect? := { n -> d := -1 d_rop r_ange n; n = '+ r_/ (w_here 0 = n m_od d) s_elect d }
+### tests
+(u:p_erfect? 28) m_atch 1
+(u:p_erfect? 6) m_atch 1
+(u:p_erfect? 12) m_atch 0
+(u:p_erfect? 496) m_atch 1

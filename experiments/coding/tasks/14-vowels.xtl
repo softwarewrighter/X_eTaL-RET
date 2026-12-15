@@ -1,0 +1,9 @@
+## task: how many vowels (a, e, i, o, u) a lowercase string has
+## call: u:v_owels "education"
+## gives: 5
+u:v_owels := { t_ally w_here _r m_ember? "aeiou" }
+### tests
+(u:v_owels "education") m_atch 5
+(u:v_owels "rhythm") m_atch 0
+(u:v_owels "banana") m_atch 3
+(u:v_owels "queue") m_atch 4

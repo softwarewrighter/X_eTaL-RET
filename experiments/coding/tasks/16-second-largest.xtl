@@ -1,0 +1,9 @@
+## task: the second largest item of a vector of distinct integers
+## call: u:s_econdLargest 4 9 2 7
+## gives: 7
+u:s_econdLargest := { 2 s_elect r_ev s_ort _r }
+### tests
+(u:s_econdLargest 4 9 2 7) m_atch 7
+(u:s_econdLargest 1 2) m_atch 1
+(u:s_econdLargest 10 30 20) m_atch 20
+(u:s_econdLargest -5 -1 -3) m_atch -3

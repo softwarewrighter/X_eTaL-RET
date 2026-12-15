@@ -780,6 +780,126 @@ l:a_ttnGradPlus := { (enc, pred, teacher, f_) hs ->
   (loss, (heads, gl, (dwe, dbe, dge, dce)), gp, (s_hape hs) r_eshape dhr, ls, extra)
 }
 
+### Padded batches (trajectories of different lengths)
+
+## The valid steps v of a batch b [N, T, D] as Floats [N, T] (a
+## trajectory's [T] as [1, T]): 1 for a step, 0 for padding.
+h:v_alid := { (b, v) ->
+  2 < t_ally s_hape v ? "rank" []S_IGNAL "valid steps are [T] or [N, T], got shape " c_at h:s_hown s_hape v
+  w := (-2 t_ake 1 1 c_at s_hape v) r_eshape f_loat v
+  n_ot (s_hape w) m_atch 2 t_ake s_hape b ? "shape-mismatch" []S_IGNAL "valid steps of shape " c_at (h:s_hown s_hape v) c_at " for hidden states of shape " c_at h:s_hown s_hape b
+  w
+}
+
+## The pair weights of valid steps w [N, T]: [N (T - 1)], 1 where steps
+## t and t + 1 are both valid, trajectory after trajectory (the
+## reference trainer's mask[:, :-1] * mask[:, 1:]).
+h:p_airs := { w -> r_avel (-1 d_rop_2 w) * 1 d_rop_2 w }
+
+## The masked mean absolute difference of rows p and y [P, K] with row
+## weights w [P], and its gradient with respect to p: sum |p - y| w /
+## (max(1, sum w) K) (the reference's masked_prediction_loss, l1).
+h:m_askedL1 := { (p, y, w) ->
+  k := f_irst -1 t_ake s_hape p
+  den := (1.0 m_ax '+ r_/ w) * f_loat k
+  d := p - y
+  wc := w h:c_ol k
+  (('+ r_/ r_avel wc * a_bs d) / den, wc * ((f_loat d > 0.0) - f_loat d < 0.0) / den)
+}
+
+## h:h_ead over the valid pairs only (pair weights w [N (T - 1)]).
+h:h_eadMasked := { (pred, (n, t, k), z, y, w) ->
+  zin := h:r_ows -1 d_rop_2 (n c_at t c_at k) r_eshape z
+  (p, r, s, n1, xh1, s1, n2, xh2, s2) := pred h:p_redForward zin
+  (loss, dp) := h:m_askedL1 (p, y, w)
+  (dzin, gp) := h:p_redBack (pred, zin, (r, s, n1, xh1, s1, n2, xh2, s2), dp)
+  dz := h:r_ows ((n c_at (t - 1) c_at k) r_eshape dzin) c_at_2 (n c_at 1 c_at k) r_eshape 0.0
+  (loss, dz, gp)
+}
+
+## (encoder, predictor, teacher) m_askedLoss (hs, valid): rt:l_oss on a
+## padded batch: hidden states [N, T, D] (or [T, D]) whose padded steps
+## are marked 0 in valid [N, T] (or [T]), 1 for a step; the mean over
+## the pairs (t, t + 1) of valid steps and the macrostate dimensions
+## (the reference trainer with an attention mask), 0 with no such pair.
+## Padding is at the end of a trajectory (right padding).
+l:m_askedLoss := { (enc, pred, teacher) (hs, v) ->
+  b := h:b_atched hs
+  2 > f_irst 1 d_rop s_hape b ? "domain" []S_IGNAL "the loss needs at least 2 time steps, got shape " c_at h:s_hown s_hape hs
+  w := h:p_airs h:v_alid (b, v)
+  p := h:r_ows pred l:p_redict -1 d_rop_2 enc l:m_acrostates b
+  y := h:r_ows 1 d_rop_2 teacher l:m_acrostates b
+  (loss, _) := h:m_askedL1 (p, y, w)
+  loss
+}
+
+## (encoder, predictor, teacher, f_) m_askedGradPlus (hs, valid):
+## rt:g_radPlus on a padded batch (rt:m_askedLoss): the same six values.
+## f_ gets every row's macrostates, padding included; a term over the
+## valid steps only masks them itself.
+l:m_askedGradPlus := { (enc, pred, teacher, f_) (hs, v) ->
+  (we, be, ge, ce) := enc
+  b := h:b_atched hs
+  (n, t, d) := (1 s_elect s_hape b, 2 s_elect s_hape b, 3 s_elect s_hape b)
+  k := f_irst s_hape be
+  w := h:p_airs h:v_alid (b, v)
+  hr := h:r_ows b
+  (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (hr, we, be)
+  y := h:r_ows 1 d_rop_2 teacher l:m_acrostates b
+  (loss, dz, gp) := h:h_eadMasked (pred, (n, t, k), z, y, w)
+  (ls, dzs, extra) := f_ z
+  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz + dzs)
+  (dhr, dwe, dbe) := l:l_inearBack (hr, we, da)
+  (loss, (dwe, dbe, dge, dce), gp, (s_hape hs) r_eshape dhr, ls, extra)
+}
+
+## (encoder, predictor, teacher) m_askedGrad (hs, valid): rt:g_rad on a
+## padded batch: (loss, the encoder's gradients, the predictor's, dh).
+l:m_askedGrad := { (enc, pred, teacher) (hs, v) ->
+  (loss, ge, gp, dh, _, _) := (enc, pred, teacher, h:n_one) l:m_askedGradPlus (hs, v)
+  (loss, ge, gp, dh)
+}
+
+## (encoder, predictor, teacher) a_ttnMaskedLoss (hs, valid):
+## rt:m_askedLoss with the attention encoder. Causal attention never
+## looks forward, so with right padding the valid steps' macrostates
+## are those of the trajectory alone.
+l:a_ttnMaskedLoss := { (enc, pred, teacher) (hs, v) ->
+  b := h:b_atched hs
+  2 > f_irst 1 d_rop s_hape b ? "domain" []S_IGNAL "the loss needs at least 2 time steps, got shape " c_at h:s_hown s_hape hs
+  w := h:p_airs h:v_alid (b, v)
+  p := h:r_ows pred l:p_redict -1 d_rop_2 enc l:a_ttnMacrostates b
+  y := h:r_ows 1 d_rop_2 teacher l:a_ttnMacrostates b
+  (loss, _) := h:m_askedL1 (p, y, w)
+  loss
+}
+
+## (encoder, predictor, teacher, f_) a_ttnMaskedGradPlus (hs, valid):
+## rt:a_ttnGradPlus on a padded batch.
+l:a_ttnMaskedGradPlus := { (enc, pred, teacher, f_) (hs, v) ->
+  (heads, _, (we, be, ge, ce)) := enc
+  b := h:b_atched hs
+  (n, t) := (1 s_elect s_hape b, 2 s_elect s_hape b)
+  k := f_irst s_hape be
+  w := h:p_airs h:v_alid (b, v)
+  (x2, im) := h:a_ttnForward (enc, b)
+  (z, xhe, se) := (ge, ce) h:l_nForward l:l_inear (x2, we, be)
+  y := h:r_ows 1 d_rop_2 teacher l:a_ttnMacrostates b
+  (loss, dz, gp) := h:h_eadMasked (pred, (n, t, k), z, y, w)
+  (ls, dzs, extra) := f_ z
+  (da, dge, dce) := h:l_nBack (ge, xhe, se, dz + dzs)
+  (dx2, dwe, dbe) := l:l_inearBack (x2, we, da)
+  (dhr, gl) := h:a_ttnBack (enc, (n, t), im, dx2)
+  (loss, (heads, gl, (dwe, dbe, dge, dce)), gp, (s_hape hs) r_eshape dhr, ls, extra)
+}
+
+## (encoder, predictor, teacher) a_ttnMaskedGrad (hs, valid):
+## rt:a_ttnGrad on a padded batch.
+l:a_ttnMaskedGrad := { (enc, pred, teacher) (hs, v) ->
+  (loss, ge, gp, dh, _, _) := (enc, pred, teacher, h:n_one) l:a_ttnMaskedGradPlus (hs, v)
+  (loss, ge, gp, dh)
+}
+
 ## a_ttnFlatten (encoder, predictor): every parameter in one vector:
 ## the layer's ten arrays in order, then as rt:f_latten (the heads are
 ## not parameters).

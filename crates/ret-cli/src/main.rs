@@ -3,6 +3,7 @@
 mod browser;
 mod capture;
 mod compare;
+mod generate;
 mod phases;
 mod replicate;
 mod rollout;
@@ -129,6 +130,22 @@ enum Command {
     Supervise {
         /// The settings file.
         settings: PathBuf,
+    },
+    /// Responses sampled from a Qwen2 model for prompts given as token
+    /// ids, from a settings file (experiments/coding/generate.json):
+    /// each prompt's samples as one batch, the states of every response
+    /// token after the hooked block kept as it is fed back in, written
+    /// into the settings' work directory (never published).
+    Generate {
+        /// The settings file.
+        settings: PathBuf,
+        /// Only this many prompts not yet done (a trial run).
+        #[arg(long)]
+        limit: Option<usize>,
+        /// The model's directory (default: the Hugging Face cache at the
+        /// settings' revision).
+        #[arg(long)]
+        model_dir: Option<PathBuf>,
     },
     /// The planted-boundary contrast of every story in a trace with
     /// boundaries (hidden states, or macrostates from `ret encode`).
@@ -646,6 +663,11 @@ fn main() -> anyhow::Result<()> {
         }
         Command::Sweep { settings } => sweep::run(&settings)?,
         Command::Supervise { settings } => supervise::run(&settings)?,
+        Command::Generate {
+            settings,
+            limit,
+            model_dir,
+        } => generate::run(&settings, limit, model_dir.as_deref())?,
         Command::Systems(a) => systems::run(&systems::Options {
             dir: &a.dir,
             targets: &a.targets,

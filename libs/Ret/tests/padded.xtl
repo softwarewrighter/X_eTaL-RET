@@ -1,0 +1,53 @@
+#!/usr/bin/env xetal
+# Ret: RET's loss on a padded batch (trajectories of different lengths
+# padded to one, a mask of the valid steps), as the reference trainer
+# computes it for sequences of natural length: against the paper's own
+# code (fixtures/reference/supervision/padded0 and padded1, written by
+# reference/python/supervision_fixtures.py: the encoder run with the
+# attention mask, then masked_prediction_loss over the pairs whose two
+# steps are valid, autograd's gradients, float64); every step valid
+# gives the unmasked loss exactly; the batch's loss is its trajectories'
+# run alone, weighted by their pairs; every gradient against central
+# finite differences. Run with "just run Ret padded".
+"rt:" u_se< "Ret"
+"op:" u_se< "Optim"
+"tr:" u_se< "Trace"
+"ch:" u_se< "Check"
+u:a_rray := { (d, n) -> (_, a) := tr:r_ead d c_at "/" c_at n c_at ".txt"; a }
+u:o_ut := { d -> (u:a_rray (d, "encoder.output_proj.weight"), u:a_rray (d, "encoder.output_proj.bias"), u:a_rray (d, "encoder.output_norm.weight"), u:a_rray (d, "encoder.output_norm.bias")) }
+u:l_ayer := { d -> (u:a_rray (d, "encoder.layers.0.norm1.weight"), u:a_rray (d, "encoder.layers.0.norm1.bias"), u:a_rray (d, "encoder.layers.0.attn.qkv.weight"), u:a_rray (d, "encoder.layers.0.attn.out_proj.weight"), u:a_rray (d, "encoder.layers.0.norm2.weight"), u:a_rray (d, "encoder.layers.0.norm2.bias"), u:a_rray (d, "encoder.layers.0.ff.0.weight"), u:a_rray (d, "encoder.layers.0.ff.0.bias"), u:a_rray (d, "encoder.layers.0.ff.2.weight"), u:a_rray (d, "encoder.layers.0.ff.2.bias")) }
+u:p_red := { d -> (u:a_rray (d, "predictor.net.0.weight"), u:a_rray (d, "predictor.net.0.bias"), u:a_rray (d, "predictor.net.1.weight"), u:a_rray (d, "predictor.net.1.bias"), u:a_rray (d, "predictor.net.3.block.0.weight"), u:a_rray (d, "predictor.net.3.block.0.bias"), u:a_rray (d, "predictor.net.3.block.1.weight"), u:a_rray (d, "predictor.net.3.block.1.bias"), u:a_rray (d, "predictor.net.4.weight"), u:a_rray (d, "predictor.net.4.bias")) }
+u:n_one := { z -> (0.0, 0.0 * z, 0) }
+### Depth 0: the paper's masked loss and its gradients
+d0 := "../../../fixtures/reference/supervision/padded0"
+(enc, pred, teacher) := (u:o_ut d0 c_at "/model", u:p_red d0 c_at "/model", u:o_ut d0 c_at "/teacher")
+(hs, v) := (u:a_rray (d0, "hidden"), u:a_rray (d0, "valid"))
+(loss, ge, gp, dh, _, _) := (enc, pred, teacher, 'u:n_one) rt:m_askedGradPlus (hs, v)
+want := rt:f_latten (u:o_ut d0 c_at "/grad", u:p_red d0 c_at "/grad")
+(_, ge2, gp2, _) := (enc, pred, teacher) rt:m_askedGrad (hs, v)
+ch:r_eport ("the loss" ch:t_est (f_irst u:a_rray (d0 c_at "/grad", "loss")) ch:n_ear loss) ch:a_nd ("rt:m_askedLoss is the same loss" ch:t_est loss ch:n_ear (enc, pred, teacher) rt:m_askedLoss (hs, v)) ch:a_nd ("every parameter's gradient" ch:t_est want ch:n_ear rt:f_latten (ge, gp)) ch:a_nd ("rt:m_askedGrad gives the same" ch:t_est (rt:f_latten (ge, gp)) ch:i_s rt:f_latten (ge2, gp2)) ch:a_nd ("padding gets no gradient" ch:t_est 0.0 ch:i_s 'm_ax r_/ r_avel a_bs dh * (1.0 - v) '* t_able 8 r_eshape 1.0)
+### Depth 1 (the attention encoder): the same
+d1 := "../../../fixtures/reference/supervision/padded1"
+aenc := (2, u:l_ayer d1 c_at "/model", u:o_ut d1 c_at "/model")
+apred := u:p_red d1 c_at "/model"
+ateacher := (2, u:l_ayer d1 c_at "/teacher", u:o_ut d1 c_at "/teacher")
+(ahs, av) := (u:a_rray (d1, "hidden"), u:a_rray (d1, "valid"))
+(aloss, age, agp, adh, _, _) := (aenc, apred, ateacher, 'u:n_one) rt:a_ttnMaskedGradPlus (ahs, av)
+m3 := r_avel av '* t_able 4 r_eshape 1.0
+awant := rt:a_ttnFlatten ((2, u:l_ayer d1 c_at "/grad", u:o_ut d1 c_at "/grad"), u:p_red d1 c_at "/grad")
+ch:r_eport ("the attention loss" ch:t_est (f_irst u:a_rray (d1 c_at "/grad", "loss")) ch:n_ear aloss) ch:a_nd ("rt:a_ttnMaskedLoss is the same loss" ch:t_est aloss ch:n_ear (aenc, apred, ateacher) rt:a_ttnMaskedLoss (ahs, av)) ch:a_nd ("every parameter's gradient" ch:t_est awant ch:n_ear rt:a_ttnFlatten (age, agp)) ch:a_nd ("the macrostates of the valid steps" ch:t_est ((r_avel u:a_rray (d1, "macrostates")) * m3) ch:n_ear (r_avel aenc rt:a_ttnMacrostates ahs) * m3) ch:a_nd ("padding gets no gradient" ch:t_est 0.0 ch:i_s 'm_ax r_/ r_avel a_bs adh * (1.0 - av) '* t_able 8 r_eshape 1.0)
+### Every step valid: the unmasked loss and gradients, exactly
+all := 3 6 r_eshape 1.0
+(l0, g0, p0, h0) := (enc, pred, teacher) rt:g_rad hs
+(l1, g1, p1, h1) := (enc, pred, teacher) rt:m_askedGrad (hs, all)
+(m0, e0, q0, k0) := (aenc, apred, ateacher) rt:a_ttnGrad ahs
+(m1, e1, q1, k1) := (aenc, apred, ateacher) rt:a_ttnMaskedGrad (ahs, all)
+ch:r_eport ("depth 0: the loss" ch:t_est l0 ch:i_s l1) ch:a_nd ("depth 0: the gradients" ch:t_est ((rt:f_latten (g0, p0)) c_at r_avel h0) ch:i_s (rt:f_latten (g1, p1)) c_at r_avel h1) ch:a_nd ("attention: the loss" ch:t_est m0 ch:i_s m1) ch:a_nd ("attention: the gradients" ch:t_est ((rt:a_ttnFlatten (e0, q0)) c_at r_avel k0) ch:i_s (rt:a_ttnFlatten (e1, q1)) c_at r_avel k1) ch:a_nd ("one trajectory [T, D] with its valid steps [T]" ch:t_est ((enc, pred, teacher) rt:m_askedLoss (4 t_ake 1 s_elect hs, 4 r_eshape 1.0)) ch:i_s (enc, pred, teacher) rt:l_oss 4 t_ake 1 s_elect hs)
+### The padded batch is its trajectories run alone, weighted by their pairs (5, 3 and 1): the encoder is causal
+u:a_lone := { (n, i) -> (aenc, apred, ateacher) rt:a_ttnLoss n t_ake i s_elect ahs }
+ch:r_eport ("the attention loss" ch:t_est aloss ch:n_ear ((5.0 * u:a_lone (6, 1)) + (3.0 * u:a_lone (4, 2)) + 1.0 * u:a_lone (2, 3)) / 9.0) ch:a_nd ("no valid pair: loss 0" ch:t_est 0.0 ch:i_s (aenc, apred, ateacher) rt:a_ttnMaskedLoss (ahs, 3 6 r_eshape 1.0 0.0 0.0 0.0 0.0 0.0))
+### Finite differences (the criterion of gradients.xtl)
+u:e_rr := { g fd -> 'm_ax r_/ r_avel (a_bs g - fd) / 0.001 m_ax (a_bs g) + a_bs fd }
+u:f_0 := { w -> (enc, pred) := (enc, pred) rt:u_nflatten w; (enc, pred, teacher) rt:m_askedLoss (hs, v) }
+u:f_1 := { w -> (e, p) := (aenc, apred) rt:a_ttnUnflatten w; (e, p, ateacher) rt:a_ttnMaskedLoss (ahs, av) }
+ch:r_eport ("depth 0 against finite differences" ch:t_est ch:t_rue 1e-5 > (rt:f_latten (ge, gp)) u:e_rr 'u:f_0 op:f_initeDiff rt:f_latten (enc, pred)) ch:a_nd ("attention against finite differences" ch:t_est ch:t_rue 1e-5 > (rt:a_ttnFlatten (age, agp)) u:e_rr 'u:f_1 op:f_initeDiff rt:a_ttnFlatten (aenc, apred))

@@ -1,0 +1,9 @@
+## task: the sum of the integers from 1 to n that are multiples of 3 or 5
+## call: u:s_umMultiples 10
+## gives: 33
+u:s_umMultiples := { n -> v := r_ange n; '+ r_/ (w_here (0 = v m_od 3) | 0 = v m_od 5) s_elect v }
+### tests
+(u:s_umMultiples 10) m_atch 33
+(u:s_umMultiples 3) m_atch 3
+(u:s_umMultiples 15) m_atch 60
+(u:s_umMultiples 20) m_atch 98

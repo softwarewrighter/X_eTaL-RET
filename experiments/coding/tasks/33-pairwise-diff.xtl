@@ -1,0 +1,9 @@
+## task: the differences between consecutive items of a vector (each item minus the one before)
+## call: u:d_iffs 1 4 9 16
+## gives: 3 5 7
+u:d_iffs := { (1 d_rop _r) - -1 d_rop _r }
+### tests
+(u:d_iffs 1 4 9 16) m_atch 3 5 7
+(u:d_iffs 5 3) m_atch 1 r_eshape -2
+(u:d_iffs 1 1 1) m_atch 0 0
+(u:d_iffs 10 20 15 15) m_atch 10 -5 0

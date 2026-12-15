@@ -66,6 +66,22 @@ and `compute_metrics`' balanced accuracy on small seeded inputs, into
 fixtures/reference/supervision (committed; no data): the oracle of the
 Supervision and Classify libraries.
 
+It also writes `padded0/` and `padded1/`: RET's prediction loss on a
+padded batch (trajectories of 6, 4 and 2 valid steps) as the
+reference trainer computes it with an attention mask
+(`masked_prediction_loss`), with every gradient: the oracle of Ret's
+`rt:m_askedLoss` and Tier B's `ret_model::padded`.
+
+`qwen_fixtures.py tiny-generate` (`just qwen-fixtures tiny-generate`)
+adds to the committed random Qwen2 what the whole model gives: the
+logits after the final norm and `lm_head` and a greedy continuation, in
+float32 and bfloat16, the oracle of Tier B's decoding.
+
+`coding_prompts.py` (`just coding-prompts`, `just coding-label`) builds
+the coding experiment's prompts through Qwen2.5-14B-Instruct's tokenizer
+and chat template (the model is not loaded) and decodes its responses,
+in work/coding (never published; experiments/coding/README.md).
+
 What it showed (also in docs/gpu-backends.md and docs/results.md):
 
 - The paper's "layer 6" hook equals transformers'

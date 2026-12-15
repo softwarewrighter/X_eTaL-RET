@@ -1,0 +1,9 @@
+## task: the position (counting from 1) of the first largest item of a vector
+## call: u:a_rgmax 3 9 2 9
+## gives: 2
+u:a_rgmax := { _r i_ndexOf 'm_ax r_/ _r }
+### tests
+(u:a_rgmax 3 9 2 9) m_atch 2
+(u:a_rgmax 5) m_atch 1
+(u:a_rgmax 1 2 3) m_atch 3
+(u:a_rgmax -1 -5 -2) m_atch 1

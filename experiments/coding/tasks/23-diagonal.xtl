@@ -1,0 +1,9 @@
+## task: the main diagonal of a square matrix
+## call: u:d_iagonal 3 3 r_eshape 1 2 3 4 5 6 7 8 9
+## gives: 1 5 9
+u:d_iagonal := { m -> '{ i -> i s_elect i s_elect m } e_ach r_ange t_ally m }
+### tests
+(u:d_iagonal 3 3 r_eshape 1 2 3 4 5 6 7 8 9) m_atch 1 5 9
+(u:d_iagonal 2 2 r_eshape 4 0 0 4) m_atch 4 4
+(u:d_iagonal 1 1 r_eshape 7) m_atch 1 r_eshape 7
+(u:d_iagonal 2 2 r_eshape 1 2 3 4) m_atch 1 4

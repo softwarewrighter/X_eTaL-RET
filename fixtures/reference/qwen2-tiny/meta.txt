@@ -16,3 +16,6 @@ trajectories 1
 steps 16
 hidden_dim 64
 layer 1
+generate_script reference/python/qwen_fixtures.py tiny-generate
+logits model(input_ids).logits for token_ids after the final norm and lm_head, float32; logits_bfloat16 from the model loaded in bfloat16
+greedy generate(token_ids[:8], do_sample=False, 24 new tokens), the prompt then the continuation; greedy_bfloat16 likewise

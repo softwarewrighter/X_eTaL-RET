@@ -1,0 +1,9 @@
+## task: a lowercase string with each letter moved k places on in the alphabet, wrapping from z to a (k on the left)
+## call: 1 u:c_aesar "abz"
+## gives: bca
+u:c_aesar := { k s -> a := "abcdefghijklmnopqrstuvwxyz"; (1 + (k + (a i_ndexOf s) - 1) m_od 26) s_elect a }
+### tests
+(1 u:c_aesar "abz") m_atch "bca"
+(0 u:c_aesar "hello") m_atch "hello"
+(3 u:c_aesar "xyz") m_atch "abc"
+(13 u:c_aesar "nop") m_atch "abc"

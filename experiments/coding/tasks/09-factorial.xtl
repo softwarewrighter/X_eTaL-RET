@@ -1,0 +1,9 @@
+## task: the factorial of a non-negative integer n
+## call: u:f_actorial 5
+## gives: 120
+u:f_actorial := { '* r_/ 1 c_at r_ange _r }
+### tests
+(u:f_actorial 5) m_atch 120
+(u:f_actorial 0) m_atch 1
+(u:f_actorial 1) m_atch 1
+(u:f_actorial 10) m_atch 3628800

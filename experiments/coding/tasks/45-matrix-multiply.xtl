@@ -1,0 +1,9 @@
+## task: the matrix product of two matrices a (left) and b (right)
+## call: (2 2 r_eshape 1 2 3 4) u:m_atmul 2 2 r_eshape 5 6 7 8
+## gives: a 2 by 2 matrix: 19 22 / 43 50
+u:m_atmul := { a b -> a '+ '* i_nner b }
+### tests
+((2 2 r_eshape 1 2 3 4) u:m_atmul 2 2 r_eshape 5 6 7 8) m_atch 2 2 r_eshape 19 22 43 50
+((2 2 r_eshape 1 0 0 1) u:m_atmul 2 2 r_eshape 4 3 2 1) m_atch 2 2 r_eshape 4 3 2 1
+(s_hape (2 3 r_eshape 1) u:m_atmul 3 4 r_eshape 1) m_atch 2 4
+((1 2 r_eshape 1 2) u:m_atmul 2 1 r_eshape 3 4) m_atch 1 1 r_eshape 11

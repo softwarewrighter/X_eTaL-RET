@@ -1,0 +1,9 @@
+## task: the multiplication table of 1 to n, an n by n matrix
+## call: u:t_imes 3
+## gives: a 3 by 3 matrix: 1 2 3 / 2 4 6 / 3 6 9
+u:t_imes := { (r_ange _r) '* t_able r_ange _r }
+### tests
+(u:t_imes 3) m_atch 3 3 r_eshape 1 2 3 2 4 6 3 6 9
+(u:t_imes 1) m_atch 1 1 r_eshape 1
+(s_hape u:t_imes 5) m_atch 5 5
+(2 s_elect u:t_imes 4) m_atch 2 4 6 8

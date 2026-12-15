@@ -1,0 +1,9 @@
+## task: the greatest common divisor of two positive integers a (left) and b (right)
+## call: 12 u:g_cd 18
+## gives: 6
+u:g_cd := { a b -> b = 0 ? a; b u:g_cd a m_od b }
+### tests
+(12 u:g_cd 18) m_atch 6
+(7 u:g_cd 13) m_atch 1
+(100 u:g_cd 75) m_atch 25
+(9 u:g_cd 9) m_atch 9

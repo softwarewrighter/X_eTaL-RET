@@ -1,0 +1,9 @@
+## task: how many items of a vector lie between lo and hi inclusive, given as lo hi on the left
+## call: 2 5 u:b_etween 1 2 3 6 5
+## gives: 3
+u:b_etween := { b v -> lo := 1 s_elect b; hi := 2 s_elect b; t_ally w_here (v >= lo) & v <= hi }
+### tests
+(2 5 u:b_etween 1 2 3 6 5) m_atch 3
+(0 0 u:b_etween 1 2) m_atch 0
+(1 10 u:b_etween 1 10 11) m_atch 2
+(3 3 u:b_etween 3 3 4) m_atch 2

@@ -1,0 +1,9 @@
+## task: how many words a string has, words separated by single spaces
+## call: u:w_ords "to be or not"
+## gives: 4
+u:w_ords := { 1 + t_ally w_here _r = f_irst " " }
+### tests
+(u:w_ords "to be or not") m_atch 4
+(u:w_ords "hello") m_atch 1
+(u:w_ords "a b") m_atch 2
+(u:w_ords "one two three") m_atch 3

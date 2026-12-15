@@ -1,0 +1,9 @@
+## task: the n by n identity matrix (1 on the diagonal, 0 elsewhere)
+## call: u:i_dentity 3
+## gives: a 3 by 3 matrix: 1 0 0 / 0 1 0 / 0 0 1
+u:i_dentity := { f_loat (r_ange _r) '= t_able r_ange _r }
+### tests
+(u:i_dentity 3) m_atch 3 3 r_eshape 1 0 0 0 1 0 0 0 1
+(u:i_dentity 1) m_atch 1 1 r_eshape 1
+(s_hape u:i_dentity 4) m_atch 4 4
+('+ r_/ r_avel u:i_dentity 5) m_atch 5

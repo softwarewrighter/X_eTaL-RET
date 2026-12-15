@@ -1,0 +1,9 @@
+## task: whether a positive integer is a power of 2 (1 if so, 0 if not)
+## call: u:p_owerOfTwo? 64
+## gives: 1
+u:p_owerOfTwo? := { n -> n = 1 ? 1; 0 != n m_od 2 ? 0; u:p_owerOfTwo? n d_iv 2 }
+### tests
+(u:p_owerOfTwo? 64) m_atch 1
+(u:p_owerOfTwo? 1) m_atch 1
+(u:p_owerOfTwo? 6) m_atch 0
+(u:p_owerOfTwo? 1024) m_atch 1

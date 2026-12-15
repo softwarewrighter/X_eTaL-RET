@@ -1,0 +1,9 @@
+## task: the decimal digits of a non-negative integer, most significant first
+## call: u:d_igits 4096
+## gives: 4 0 9 6
+u:d_igits := { n -> n < 10 ? 1 r_eshape n; (u:d_igits n d_iv 10) c_at n m_od 10 }
+### tests
+(u:d_igits 4096) m_atch 4 0 9 6
+(u:d_igits 7) m_atch 1 r_eshape 7
+(u:d_igits 10) m_atch 1 0
+(u:d_igits 123) m_atch 1 2 3

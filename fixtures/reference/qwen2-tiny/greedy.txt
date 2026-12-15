@@ -1,0 +1,5 @@
+ret-trace-array 1
+name greedy
+shape 32
+data
+37 107 12 72 127 9 75 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 66 0 66 0 0 0 0 0

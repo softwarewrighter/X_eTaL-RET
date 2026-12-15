@@ -1,0 +1,9 @@
+## task: how many uppercase letters (A to Z) a string has
+## call: u:u_ppercase "Hello World"
+## gives: 2
+u:u_ppercase := { t_ally w_here _r m_ember? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }
+### tests
+(u:u_ppercase "Hello World") m_atch 2
+(u:u_ppercase "abc") m_atch 0
+(u:u_ppercase "ABC") m_atch 3
+(u:u_ppercase "aBcD") m_atch 2

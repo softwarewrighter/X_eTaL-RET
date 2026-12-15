@@ -11,6 +11,13 @@ evaluation/datasets/sycophancy/generation.py's `_extract_hidden_states`
 does) after each block, in float32 and from the model loaded in
 bfloat16. Nothing here comes from a dataset.
 
+`just qwen-fixtures tiny-generate` adds, for the committed tiny model
+(loaded, not redrawn), what the whole model gives: the logits for the
+16 token ids (`logits.txt`, after the final norm and `lm_head`), and a
+greedy continuation of their first 8 (`generate.generate`, no
+sampling, 24 new tokens: `greedy.txt`), each in float32 and from the
+model loaded in bfloat16.
+
 `just qwen-fixtures real` writes work/qwen-forward/reference.safetensors
 and meta.json (never published): Qwen2.5-14B-Instruct's layer-23
 states (the paper's layer, `model.layers[23]`'s output) for the first
@@ -114,6 +121,29 @@ def tiny() -> None:
     print(f"qwen2-tiny: hooks equal hidden_states[k + 1]: {same}, the last normed: {normed}; bf16 vs f32 block 2 max {np.abs(bf[2] - f32[2]).max():.3g}")
 
 
+def tiny_generate() -> None:
+    out = ROOT / "fixtures" / "reference" / "qwen2-tiny"
+    ids = torch.tensor([[int(x) for x in (out / "token_ids.txt").read_text().split("data\n")[1].split()]])
+    for dtype, tag in ((torch.float32, ""), (torch.bfloat16, "_bfloat16")):
+        model = Qwen2ForCausalLM.from_pretrained(out, dtype=dtype, attn_implementation="eager").eval()
+        with torch.no_grad():
+            logits = model(input_ids=ids, attention_mask=torch.ones_like(ids)).logits[0].float().numpy()
+            prompt = ids[:, :8]
+            gen = model.generate(prompt, attention_mask=torch.ones_like(prompt), do_sample=False,
+                                 max_new_tokens=24, min_new_tokens=24, pad_token_id=0)
+        write_array(out / f"logits{tag}.txt", f"logits{tag}", logits)
+        write_array(out / f"greedy{tag}.txt", f"greedy{tag}", gen[0].numpy())
+        print(f"qwen2-tiny {dtype}: logits {logits.shape}, greedy {gen[0].tolist()}")
+    # Added to meta.txt (kept as tiny wrote it, these keys replaced).
+    extra = {
+        "generate_script": "reference/python/qwen_fixtures.py tiny-generate",
+        "logits": "model(input_ids).logits for token_ids after the final norm and lm_head, float32; logits_bfloat16 from the model loaded in bfloat16",
+        "greedy": "generate(token_ids[:8], do_sample=False, 24 new tokens), the prompt then the continuation; greedy_bfloat16 likewise",
+    }
+    lines = [l for l in (out / "meta.txt").read_text().splitlines() if l.split(" ", 1)[0] not in extra]
+    (out / "meta.txt").write_text("\n".join(lines + [f"{k} {v}" for k, v in extra.items()]) + "\n")
+
+
 def conversations(tokenizer) -> list[tuple[str, list[int]]]:
     """The first two test conversations of each scenario, as the
     reference's extraction builds their text."""
@@ -172,4 +202,4 @@ def real() -> None:
 
 
 if __name__ == "__main__":
-    {"tiny": tiny, "real": real}[sys.argv[1]]()
+    {"tiny": tiny, "tiny-generate": tiny_generate, "real": real}[sys.argv[1]]()

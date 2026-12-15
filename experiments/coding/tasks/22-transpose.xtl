@@ -1,0 +1,9 @@
+## task: a matrix transposed (rows become columns)
+## call: u:f_lip 2 3 r_eshape 1 2 3 4 5 6
+## gives: a 3 by 2 matrix: 1 4 / 2 5 / 3 6
+u:f_lip := { 2 1 t_ranspose _r }
+### tests
+(u:f_lip 2 3 r_eshape 1 2 3 4 5 6) m_atch 3 2 r_eshape 1 4 2 5 3 6
+(s_hape u:f_lip 4 1 r_eshape 1 2 3 4) m_atch 1 4
+(u:f_lip 2 2 r_eshape 1 2 3 4) m_atch 2 2 r_eshape 1 3 2 4
+(u:f_lip 1 1 r_eshape 5) m_atch 1 1 r_eshape 5

@@ -1,0 +1,9 @@
+## task: whether a string reads the same backwards (1 if so, 0 if not)
+## call: u:p_alindrome? "level"
+## gives: 1
+u:p_alindrome? := { _r m_atch r_ev _r }
+### tests
+(u:p_alindrome? "level") m_atch 1
+(u:p_alindrome? "abc") m_atch 0
+(u:p_alindrome? "abba") m_atch 1
+(u:p_alindrome? "ab") m_atch 0

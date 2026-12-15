@@ -1,6 +1,6 @@
 number = 7
 slug = "coding-outcomes"
-status = "pending"
+status = "in-progress"
 description = "Saga 7 step 7 (behavior): coding-outcomes. Host: super. Saga 7 (behavior pred..."
 role = "production"
 context_files = []

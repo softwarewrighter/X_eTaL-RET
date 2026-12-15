@@ -1,0 +1,7 @@
+#!/usr/bin/env xetal
+# Ret: a padded batch's valid steps must have the hidden states' leading
+# shape [N, T]: valid steps for 5 steps against hidden states of 4 fail
+# with shape-mismatch. Run with "just run Ret panic-valid-shape".
+"rt:" u_se< "Ret"
+(enc, pred) := (3, 2, 8) rt:i_nit 1
+(enc, pred, enc) rt:m_askedLoss (2 4 3 r_eshape 0.5, 2 5 r_eshape 1.0)

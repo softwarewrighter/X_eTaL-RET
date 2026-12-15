@@ -1,0 +1,9 @@
+## task: whether a vector is in non-decreasing order (1 if so, 0 if not)
+## call: u:s_orted? 1 2 2 5
+## gives: 1
+u:s_orted? := { _r m_atch s_ort _r }
+### tests
+(u:s_orted? 1 2 2 5) m_atch 1
+(u:s_orted? 3 1 2) m_atch 0
+(u:s_orted? 7 7) m_atch 1
+(u:s_orted? 1 2 3 0) m_atch 0

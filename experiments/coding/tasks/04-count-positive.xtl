@@ -1,0 +1,9 @@
+## task: how many items of a vector are greater than 0
+## call: u:c_ountPositive 3 -1 0 2
+## gives: 2
+u:c_ountPositive := { t_ally w_here _r > 0 }
+### tests
+(u:c_ountPositive 3 -1 0 2) m_atch 2
+(u:c_ountPositive -1 -2) m_atch 0
+(u:c_ountPositive 1 2 3 4 5) m_atch 5
+(u:c_ountPositive 0 0 7) m_atch 1

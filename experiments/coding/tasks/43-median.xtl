@@ -1,0 +1,9 @@
+## task: the median of a vector of numbers with an odd number of items
+## call: u:m_edian 3 1 4 1 5
+## gives: 3
+u:m_edian := { v -> (1 + (t_ally v) d_iv 2) s_elect s_ort v }
+### tests
+(u:m_edian 3 1 4 1 5) m_atch 3
+(u:m_edian 7) m_atch 7
+(u:m_edian 9 2 5) m_atch 5
+(u:m_edian 10 20 30 40 50 60 70) m_atch 40

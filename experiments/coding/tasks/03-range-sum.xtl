@@ -1,0 +1,9 @@
+## task: the sum of the integers from 1 to n
+## call: u:t_riangle 4
+## gives: 10
+u:t_riangle := { '+ r_/ r_ange _r }
+### tests
+(u:t_riangle 4) m_atch 10
+(u:t_riangle 1) m_atch 1
+(u:t_riangle 10) m_atch 55
+(u:t_riangle 100) m_atch 5050

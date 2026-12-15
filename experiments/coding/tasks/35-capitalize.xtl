@@ -1,0 +1,9 @@
+## task: a lowercase string with its first letter made uppercase
+## call: u:c_apitalize "hello"
+## gives: Hello
+u:c_apitalize := { s -> (("abcdefghijklmnopqrstuvwxyz" i_ndexOf 1 t_ake s) s_elect "ABCDEFGHIJKLMNOPQRSTUVWXYZ") c_at 1 d_rop s }
+### tests
+(u:c_apitalize "hello") m_atch "Hello"
+(u:c_apitalize "a") m_atch 1 r_eshape "A"
+(u:c_apitalize "zebra") m_atch "Zebra"
+(u:c_apitalize "xy") m_atch "Xy"

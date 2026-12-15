@@ -1,0 +1,9 @@
+## task: the even items of a vector of integers, in order
+## call: u:e_vens 1 2 3 4 6
+## gives: 2 4 6
+u:e_vens := { (w_here 0 = _r m_od 2) s_elect _r }
+### tests
+(u:e_vens 1 2 3 4 6) m_atch 2 4 6
+(u:e_vens 10 11 12) m_atch 10 12
+(u:e_vens 8) m_atch 1 r_eshape 8
+(u:e_vens -4 -3 0) m_atch -4 0

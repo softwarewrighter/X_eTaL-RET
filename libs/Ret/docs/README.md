@@ -182,6 +182,12 @@ encoder".
 | `(encoder, predictor, teacher) rt:a_ttnLoss hs` | `(...) -> Float -> Float` | `rt:l_oss` with the attention encoder |
 | `(encoder, predictor, teacher) rt:a_ttnGrad hs` | `(...) -> Float -> (Float, encoder, predictor, Float)` | `rt:g_rad` with the attention encoder: (loss, the encoder's gradients as an encoder, the predictor's, `dh`), derived by hand (the softmax, the rotary embedding and the head split each have their backward) and checked by finite differences |
 | `(encoder, predictor, teacher, f_) rt:a_ttnGradPlus hs` | `(...) -> Float -> (Float, encoder, predictor, Float, Float, a)` | `rt:g_radPlus` with the attention encoder |
+| `(encoder, predictor, teacher) rt:m_askedLoss (hs, valid)` | `(...) -> (Float, Float) -> Float` | `rt:l_oss` on a padded batch: trajectories of different lengths padded at the end to one T, `valid` [N, T] 1 for a step and 0 for padding; the mean absolute difference over the pairs (t, t + 1) whose two steps are valid and the macrostate dimensions, 0 when there is none (the reference trainer with an attention mask, its `masked_prediction_loss`) |
+| `(encoder, predictor, teacher) rt:m_askedGrad (hs, valid)` | `(...) -> (Float, Float) -> (Float, encoder, predictor, Float)` | `rt:g_rad` on a padded batch; padding gets no gradient |
+| `(encoder, predictor, teacher, f_) rt:m_askedGradPlus (hs, valid)` | `(...) -> (Float, Float) -> (Float, encoder, predictor, Float, Float, a)` | `rt:g_radPlus` on a padded batch (`f_` gets every row's macrostates, padding included, and masks them itself) |
+| `(encoder, predictor, teacher) rt:a_ttnMaskedLoss (hs, valid)` | as `rt:m_askedLoss` | with the attention encoder: causal attention never looks forward, so with padding at the end the valid steps' macrostates are those of each trajectory alone |
+| `(encoder, predictor, teacher) rt:a_ttnMaskedGrad (hs, valid)` | as `rt:m_askedGrad` | with the attention encoder |
+| `(encoder, predictor, teacher, f_) rt:a_ttnMaskedGradPlus (hs, valid)` | as `rt:m_askedGradPlus` | with the attention encoder |
 | `rt:a_ttnFlatten (encoder, predictor)` | `(...) -> Float` | every parameter in one vector, the layer's ten arrays first, then as `rt:f_latten` (the heads are not a parameter) |
 | `model rt:a_ttnUnflatten v` | `(...) -> Float -> (...)` | the inverse, shaped like the template |
 | `(encoder, predictor) rt:a_ttnLossOf (teacher, hs)` | `(...) -> (...) -> Float` | `rt:a_ttnLoss` with the model as one argument |
@@ -276,6 +282,16 @@ predictor of width 8, and the macrostates of a batch:
   sign error in the rotary backward, the softmax's scale left out of
   the backward, and the mask turned the wrong way are each caught.
   Errors: heads that do not divide the width, an odd head width.
+- **Padded batches** (`tests/padded.xtl`): the masked loss and every
+  parameter's gradient against the paper's own code (its encoder at
+  depth 0 and 1 run with an attention mask, then
+  `masked_prediction_loss`, on trajectories of 6, 4 and 2 valid steps;
+  `fixtures/reference/supervision/padded0` and `padded1`); padding gets
+  no gradient; every step valid gives `rt:l_oss`'s loss and gradients
+  exactly; the batch's loss is its trajectories' run alone, weighted by
+  their pairs; no valid pair gives 0; every gradient against finite
+  differences. Pair weights that ignore whether step t + 1 is valid are
+  caught. Errors: valid steps of another shape.
 - **Training** (`tests/training.xtl`, 100 steps on the rotator): the
   loss falls below a fifth of its start, on held-out trajectories too;
   the warmup's first rate is 0; no dimension's variance falls below

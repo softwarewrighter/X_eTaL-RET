@@ -22,6 +22,7 @@ pub mod dimension;
 pub mod dynamics;
 pub mod forward;
 pub mod optim;
+pub mod padded;
 pub mod params;
 pub mod pca;
 pub mod rollout;

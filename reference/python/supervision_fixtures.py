@@ -27,6 +27,16 @@ oracle for Tier A's Supervision and Classify libraries:
   row count, so the reference's shuffling cannot change a step), 40
   epochs, lr 0.05, l2 1e-3: its weights, its bias, its per-epoch
   training loss and its predicted probabilities on held-out rows.
+- padded0/, padded1/: RET's prediction loss on a padded batch, as the
+  reference trainer computes it for sequences of natural length
+  (ret/training/trainer.py, _compute_ar_loss with an attention mask):
+  the tiny encoder (CausalTransformerEncoder, d_h 8, z_dim 4, 2 heads,
+  0 or 1 layers) and predictor of make_fixtures.py's depth0/ and
+  depth1/, made the same way, a perturbed teacher; three trajectories
+  of 6, 4 and 2 valid steps padded with zeros to 6 ([3, 6, 8], the
+  mask [3, 6]); the encoder run with the mask, then
+  ret/losses/prediction.py's masked_prediction_loss (l1) over the pairs
+  whose two steps are valid; the gradient of every parameter.
 """
 import sys
 from pathlib import Path
@@ -44,7 +54,11 @@ from evaluation.probing.baselines.dom_probe import DOMProbe  # noqa: E402
 from evaluation.probing.baselines.linear_probe import LinearProbe  # noqa: E402
 from evaluation.probing.evaluation import compute_metrics  # noqa: E402
 from make_fixtures import COMMIT, write_array, write_meta  # noqa: E402
+from ret.config import EncoderConfig, PredictorConfig  # noqa: E402
+from ret.losses.prediction import masked_prediction_loss  # noqa: E402
 from ret.losses.supervision import supervision_reward_loss  # noqa: E402
+from ret.models.encoders import CausalTransformerEncoder  # noqa: E402
+from ret.models.predictor import Predictor  # noqa: E402
 from ret.models.supervision import SupervisionRewardHead  # noqa: E402
 
 
@@ -144,18 +158,63 @@ def linear() -> None:
     write_array(d / "probabilities.txt", "probabilities", np.atleast_1d(p.predict_proba(xt)))
 
 
+def padded(depth: int) -> None:
+    import copy
+    d = OUT / f"padded{depth}"
+    torch.manual_seed(depth)
+    enc = CausalTransformerEncoder(8, EncoderConfig(type="transformer", z_dim=4, num_heads=2, num_layers=depth, proj_position="end")).double()
+    pred = Predictor(4, PredictorConfig(mode="autonomous", hidden_dim=16, num_layers=2)).double()
+    teacher = copy.deepcopy(enc)
+    with torch.no_grad():
+        for p in teacher.parameters():
+            p.add_(0.05 * torch.randn_like(p))
+    g = torch.Generator().manual_seed(100 + depth)
+    lengths = [6, 4, 2]
+    mask = torch.tensor([[1.0 if t < n else 0.0 for t in range(6)] for n in lengths], dtype=torch.float64)
+    h = torch.randn(3, 6, 8, dtype=torch.float64, generator=g) * mask[:, :, None]
+    am = mask.long()
+    z, _ = enc(h, attention_mask=am)
+    zb, _ = teacher(h, attention_mask=am)
+    pairs = (am[:, :-1] * am[:, 1:]).float()
+    loss = masked_prediction_loss(pred(z[:, :-1]), zb[:, 1:].detach(), pairs, "l1")
+    loss.backward()
+    write_array(d / "hidden.txt", "hidden", h.numpy())
+    write_array(d / "valid.txt", "valid", mask.numpy())
+    write_array(d / "macrostates.txt", "macrostates", z.detach().numpy())
+    for prefix, module in [("encoder", enc), ("predictor", pred)]:
+        for n, p in module.named_parameters():
+            write_array(d / "model" / f"{prefix}.{n}.txt", f"{prefix}.{n}", p.detach().numpy())
+            write_array(d / "grad" / f"{prefix}.{n}.txt", f"{prefix}.{n}", p.grad.numpy())
+    for n, p in teacher.named_parameters():
+        write_array(d / "teacher" / f"encoder.{n}.txt", f"encoder.{n}", p.detach().numpy())
+    write_array(d / "grad" / "loss.txt", "loss", loss.detach().numpy())
+    write_meta(d / "meta.txt", [
+        ("producer_script", "reference/python/supervision_fixtures.py"),
+        ("encoder", f"CausalTransformerEncoder(d_h 8, z_dim 4, num_heads 2, num_layers {depth}, proj_position end), run with attention_mask"),
+        ("predictor", "Predictor(z_dim 4, hidden_dim 16, num_layers 2, autonomous)"),
+        ("teacher", "the encoder copied, every parameter plus 0.05 standard normal"),
+        ("loss", "masked_prediction_loss(predictor(z[:, :-1]), teacher z[:, 1:], mask[:, :-1] * mask[:, 1:], l1)"),
+        ("lengths", "6 4 2, padded with zeros to 6"),
+        ("seed", f"torch.manual_seed({depth}); hidden states from a generator seeded {100 + depth}"),
+        ("precision", "float64"), ("trajectories", "3"), ("steps", "6"), ("hidden_dim", "8"),
+    ])
+    print(f"padded{depth}: loss {loss.item():.6f}")
+
+
 def main() -> None:
     torch.set_num_threads(1)
     head()
     dom()
     metrics()
     linear()
+    padded(0)
+    padded(1)
     write_meta(
         OUT / "meta.txt",
         [
             ("producer_script", "reference/python/supervision_fixtures.py"),
             ("reference_commit", COMMIT),
-            ("contents", "head/ dom/ metrics/ linear/"),
+            ("contents", "head/ dom/ metrics/ linear/ padded0/ padded1/"),
         ],
     )
     print(f"wrote {OUT.relative_to(ROOT)}")

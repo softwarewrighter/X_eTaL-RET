@@ -1,0 +1,9 @@
+error[shape-mismatch]: valid steps of shape 2 5 for hidden states of shape 2 4 3
+   --> ../src/Ret.xtl:790:45
+    |
+790 |   n_ot (s_hape w) m_atch 2 t_ake s_hape b ? "shape-mismatch" []S_IGNAL "valid steps of shape " c_at (h:s_hown s_hape v) c_at " for hidden states of shape " c_at h:s_hown s_hape b
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: panic-valid-shape.xtl:7:1
+    |
+  7 | (enc, pred, enc) rt:m_askedLoss (2 4 3 r_eshape 0.5, 2 5 r_eshape 1.0)
+    | ---------------------------------------------------------------------- called from the program here

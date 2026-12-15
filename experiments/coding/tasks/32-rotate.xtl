@@ -1,0 +1,9 @@
+## task: a vector rotated left by k places, k on the left
+## call: 2 u:r_otate 1 2 3 4 5
+## gives: 3 4 5 1 2
+u:r_otate := { k v -> (k d_rop v) c_at k t_ake v }
+### tests
+(2 u:r_otate 1 2 3 4 5) m_atch 3 4 5 1 2
+(0 u:r_otate 1 2 3) m_atch 1 2 3
+(1 u:r_otate 7 8) m_atch 8 7
+(3 u:r_otate 1 2 3) m_atch 1 2 3

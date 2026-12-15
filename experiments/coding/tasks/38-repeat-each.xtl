@@ -1,0 +1,9 @@
+## task: each item of a vector repeated n times in a row, n on the left
+## call: 2 u:s_tutter 1 2 3
+## gives: 1 1 2 2 3 3
+u:s_tutter := { n v -> ((t_ally v) r_eshape n) r_eplicate v }
+### tests
+(2 u:s_tutter 1 2 3) m_atch 1 1 2 2 3 3
+(1 u:s_tutter 4 5) m_atch 4 5
+(3 u:s_tutter 7 8) m_atch 7 7 7 8 8 8
+(2 u:s_tutter 9 9) m_atch 9 9 9 9

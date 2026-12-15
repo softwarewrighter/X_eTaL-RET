@@ -1,0 +1,19 @@
+ret-trace-meta 1
+format ret-trace-text 1
+producer X_eTaL-RET reference/python/make_fixtures.py
+reference github.com/ustaomeroglu/RET at 8eccd28bb3d4821dce08ff3899080ff73668bbb5
+python 3.12.16
+torch 2.15.0
+transformers 5.25.0
+numpy 2.5.5
+producer_script reference/python/supervision_fixtures.py
+encoder CausalTransformerEncoder(d_h 8, z_dim 4, num_heads 2, num_layers 0, proj_position end), run with attention_mask
+predictor Predictor(z_dim 4, hidden_dim 16, num_layers 2, autonomous)
+teacher the encoder copied, every parameter plus 0.05 standard normal
+loss masked_prediction_loss(predictor(z[:, :-1]), teacher z[:, 1:], mask[:, :-1] * mask[:, 1:], l1)
+lengths 6 4 2, padded with zeros to 6
+seed torch.manual_seed(0); hidden states from a generator seeded 100
+precision float64
+trajectories 3
+steps 6
+hidden_dim 8

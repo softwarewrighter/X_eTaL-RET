@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-14
+
+- 20:49 `feat` The coding-outcomes experiment's groundwork and settings: Tier B decodes the whole Qwen2 (every block, the final norm and `lm_head`, a key-value cache, batches grown from one prompt, a seeded temperature and top-p sampler) equal to transformers on the committed random Qwen2 (logits 1.2e-6, cached 2.2e-6, greedy ids exactly; `just qwen-fixtures tiny-generate`), keeping the hooked block's states as tokens are fed back in (equal to the whole sequence's); `ret generate`; padded batches as the reference trainer takes them: Ret's `rt:m_askedLoss`, `rt:a_ttnMaskedLoss` and their gradients equal to the paper's `masked_prediction_loss` and to finite differences (tests/padded.xtl), Tier B's `ret_model::padded` (masked loss to 8e-16 of the reference; microbatches accumulated as its gradient accumulation); 60 X_eTaL tasks with tests and the labeler (`scripts/coding.py`, parses, type-checks, runs, passes; `just coding-check`, in the gate); the prompts through the model's chat template (`just coding-prompts`); the generation and prediction settings and reading rules (experiments/coding) before the first number; Ret's types reblessed after review (six new exports)
+
 ## 2026-12-13
 
 - 20:02 `chore` complete Saga 7 step 4 (supervision)

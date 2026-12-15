@@ -1,0 +1,9 @@
+## task: the primes up to and including n, in order
+## call: u:p_rimes 20
+## gives: 2 3 5 7 11 13 17 19
+u:p_rimes := { n -> v := 1 d_rop r_ange n; (w_here '{ k -> 2 = t_ally w_here 0 = k m_od r_ange k } e_ach v) s_elect v }
+### tests
+(u:p_rimes 20) m_atch 2 3 5 7 11 13 17 19
+(u:p_rimes 2) m_atch 1 r_eshape 2
+(u:p_rimes 10) m_atch 2 3 5 7
+(t_ally u:p_rimes 100) m_atch 25

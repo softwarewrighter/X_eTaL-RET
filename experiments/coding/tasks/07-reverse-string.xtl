@@ -1,0 +1,9 @@
+## task: a string reversed
+## call: u:r_eversed "hello"
+## gives: olleh
+u:r_eversed := { r_ev _r }
+### tests
+(u:r_eversed "hello") m_atch "olleh"
+(u:r_eversed "ab") m_atch "ba"
+(u:r_eversed "racecar") m_atch "racecar"
+(u:r_eversed "xyz") m_atch "zyx"
