@@ -33,6 +33,7 @@ KINDS = [
     ("shuffled", "supervised RET, labels shuffled (each seed)", "#bf8700", ":"),
 ]
 NAMES = {"parses": "parses", "type_checks": "type-checks", "runs": "runs", "passes": "passes"}
+VERBS = {"parses": "parse", "type_checks": "type-check", "runs": "run", "passes": "pass its tests"}
 
 plt.rcParams.update({
     "svg.fonttype": "none", "svg.hashsalt": "ret-coding", "font.size": 9,
@@ -100,7 +101,7 @@ def curves(rec, label):
     ax.set_xlabel("relative position in the response (the shaded bin is the paper's window)")
     ax.set_ylabel("balanced accuracy on the test tasks")
     ax.grid(axis="y", color=GRID, lw=0.5)
-    ax.set_title(f"Will the program {NAMES[label]}? Predicted from the layer-23 states at each position", fontsize=9, loc="left")
+    ax.set_title(f"Does the program {VERBS[label]}? Predicted from the layer-23 states at each position", fontsize=9, loc="left")
     ax.legend(frameon=False, fontsize=8, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.42))
     save(fig, f"{label}.svg")
 

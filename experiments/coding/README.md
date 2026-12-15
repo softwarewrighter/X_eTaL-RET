@@ -147,3 +147,8 @@ just coding-label          # their text and labels (work/coding)
 just coding-checks         # G1 and G2 (runs/coding/checks.json; after the generation)
 just coding                # the prediction (runs/coding/prediction.json)
 ```
+
+The results, read by these rules: [docs/experiments.md](../../docs/experiments.md)
+section 14 and [docs/results.md](../../docs/results.md) section 24;
+the records are `runs/coding/checks.json` and
+`runs/coding/prediction.json`.

@@ -21,6 +21,10 @@ X_eTaL; `scripts/check-changes.py` (in the gate) checks the form.
 Each version is an annotated tag (`git tag -l --format='%(contents)'
 TAG` gives its notes).
 
+## 2026-12-15
+
+- 04:35 `feat` The coding-outcomes experiment's results, an extension of the paper (results.md section 24, experiments.md section 14, the site's charts in site/images/coding): Qwen2.5-14B-Instruct wrote 600 X_eTaL programs for 60 tasks (2,630 s of sampling on Metal, peak footprint 49.5 GiB, states 227 MB); G1 and G2 hold; 238 parse, 137 type-check and run, 47 pass, so only parses is read; at the paper's window the raw difference of means reads it at 0.629 and unsupervised RET at 0.618 to 0.626, supervised RET at 0.579 to 0.589 (below both, a negative result for the supervised variant), the shuffled control at 0.493 to 0.520; no collapse. The records runs/coding/checks.json and prediction.json; the images' titles name the label as a question
+
 ## 2026-12-14
 
 - 23:17 `fix` The coding prediction trains one model per process and resumes its record (`ret coding --once`, scripts/coding-predict.sh): the first full run ran Metal out of memory when supervised RET began after the unsupervised model, its result unwritten; supervised RET on padded microbatches encodes each microbatch once for both its terms (`padded::masked_loss_of`; equal to `Supervised` as before); the images' script (`just coding-images`)

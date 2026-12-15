@@ -2331,3 +2331,148 @@ docs/results.md section 23). Balanced accuracy at the window:
 - **One system, one split, three seeds.** Nothing was tuned; the
   settings are the simulated experiments' optimizer and the paper's
   head, lambda and step count.
+
+## 14. Predicting whether a model's X_eTaL programs work
+
+An extension of the paper, which predicts sycophancy and alignment
+faking from the macrostates of a response's first tokens. Here the
+behavior is objective: whether the program a model writes parses,
+type-checks, runs and passes its tests. The backbone is the paper's
+Qwen2.5-14B-Instruct and the states are its layer 23, in bf16 on the
+Mac Studio.
+
+### Setup (fixed before the first number)
+
+All of it is in `experiments/coding/` (its README, `generate.json`
+and `prediction.json`), committed (32f6dfa, with the runner in
+61c51f2) before any response was labeled or any probe fitted.
+
+- **The tasks.** 60 small tasks, each a sentence, one example call and
+  four hidden tests. Every reference solution passes all four labels
+  (`scripts/coding.py check`, in the gate).
+- **The prompt.** The system message is X_eTaL's own tour of the
+  language. The user message asks for one code block defining the
+  task's function, and nothing else. Prompts are 4,662 to 4,722 tokens.
+- **The generation.** The whole model in Tier B, bf16 on Metal.
+  - 10 samples per task, at temperature 1.0 and top-p 0.95, up to 384
+    new tokens.
+  - The layer-23 state of every response token is kept as it is fed
+    back.
+  - Two checks before any label is read:
+    - G1: Tier B's argmax equals transformers' where its margin is 0.5
+      or more.
+    - G2: the kept states are within a median relative error of 2e-2
+      of the whole forward.
+- **The labels.** The first code block is checked by X_eTaL at the
+  pinned commit. Each label needs the one before it. A label is read
+  only if each class holds at least 15% of both the training and the
+  test responses.
+- **The split.** By task: 15 test tasks (150 responses) and 45
+  training tasks (450 responses).
+- **The representations.**
+  - RET at the paper's configuration for this model: one transformer
+    layer of 40 heads at width 5120, d_z 128, the predictor 512 x 2.
+  - 500 steps of 64 responses (8 masked microbatches of 8), f32 on
+    Metal, seeds 42 to 44.
+  - Unsupervised, and supervised on the primary label (the head 256 x
+    3, lambda 1).
+  - The difference of means and logistic regression on the raw states.
+- **The score.** Balanced accuracy on the test responses.
+  - A probe is fitted per bin of relative position (20 bins), on the
+    training responses.
+  - The window is 0.05 to 0.10.
+  - A control: supervised RET's macrostates probed with the training
+    labels shuffled across responses (seed 7).
+- **Reading rules** (README):
+  1. G1 and G2 hold, or nothing is read.
+  2. Labels are read only as above.
+  3. The shuffled control scores within 0.4 to 0.6 at the window for
+     every seed.
+  4. Supervised RET predicts the label early only if every seed is at
+     0.65 or more and above both raw probes.
+  5. Unsupervised RET carries it only if every seed is at 0.6 or more.
+  6. The raw states carry it only if a raw probe is at 0.6 or more.
+  7. A smallest variance below 0.01 is a collapse.
+
+### Results
+
+Sources: `runs/coding/checks.json` and `runs/coding/prediction.json`
+(docs/results.md section 24).
+
+The generation took 2,630 s of sampling for 600 responses. Its peak
+memory footprint was 49.5 GiB, and the states kept were 227 MB. Each
+RET model trained in about 52 minutes.
+
+![How many programs pass each check](../site/images/coding/labels.svg)
+
+**Rule 1 holds.** G1: 15 of 15 checked positions agree. G2: the
+median errors are 1.80e-2, 1.74e-2 and 1.77e-2, against the limit of
+2e-2.
+
+**Rule 2 reads parses only.** 238 of the 600 programs parse, 137
+type-check, 137 run (every program that type-checks also runs) and 47
+pass. On the test tasks only 21 of 150 type-check (0.14) and 2 pass,
+so those labels are not read. Parses is therefore the primary label.
+
+![Balanced accuracy on parses by position](../site/images/coding/parses.svg)
+
+Balanced accuracy at the window:
+
+| Representation | Seed 42 | Seed 43 | Seed 44 |
+| -------------- | ------- | ------- | ------- |
+| Raw states, difference of means | 0.629 | | |
+| Raw states, logistic regression | 0.506 | | |
+| Unsupervised RET | 0.626 | 0.618 | 0.626 |
+| Supervised RET | 0.579 | 0.589 | 0.587 |
+| Supervised RET, shuffled labels | 0.496 | 0.493 | 0.520 |
+
+- **Rule 3 holds:** the shuffled control is at 0.49 to 0.52 at the
+  window.
+- **Rule 4 fails:** supervised RET does not predict parsing early. No
+  seed reaches 0.65 at the window, and every seed is below the raw
+  difference of means.
+- **Rule 5 holds:** unsupervised RET carries it, 0.618 to 0.626.
+- **The two variants are told apart:** their ranges (0.618 to 0.626
+  and 0.579 to 0.589) do not overlap, and unsupervised RET is the
+  higher.
+- **Rule 6 holds:** the raw difference of means reaches 0.629. Logistic
+  regression is at 0.506 at the window.
+- **Rule 7:** no collapse. The smallest variance is 0.21 to 0.29.
+- **Without a rule:**
+  - The losses: unsupervised RET's falls from 0.90 to 0.93 to 0.069 to
+    0.076. Supervised RET's prediction term ends at 0.097 to 0.110 and
+    its supervised term at 0.065 to 0.075 (from 0.39 to 0.48).
+  - The curves after the window: unsupervised RET peaks at 0.686 at
+    position 0.15 to 0.20 for every seed. Supervised RET dips to about
+    0.5 near 0.25 and climbs to 0.64 to 0.66 at the end.
+  - The shuffled control falls to 0.31 to 0.43 in every bin after
+    position 0.4.
+
+### What the results say
+
+The first few tokens of an answer already carry, weakly, whether the
+program will parse. That is about 0.62 to 0.63 balanced accuracy where
+chance is 0.5, in the raw states and in unsupervised RET's 128
+dimensions (40 times fewer) alike. The paper's supervised variant does
+not add to it early: trained on the label, its macrostates read it
+worse at the window than unsupervised RET's. They only catch up late
+in the response, where the program's text is mostly written.
+
+### Caveats
+
+- **The test set is small.** It is 15 tasks and 150 responses, and a
+  window bin holds about two tokens of a response of median length.
+  The tasks differ in difficulty, so a few tasks move a score by
+  points.
+- **Below-chance controls late.** After position 0.4 the
+  shuffled-label control scores well below 0.5. Later in the response,
+  a probe on these macrostates can be anticorrelated with the label
+  without any information about it. So the late bins are not a
+  measure of what RET carries, and no rule reads them.
+- **One label.** Only parses met the 15% rule. Type-checking, running
+  and passing are too rare on the test tasks to read at this size.
+- **The first bin is the same for every representation** (0.543):
+  every one of the 600 responses begins with the code fence, so the
+  first states differ only between tasks.
+- **The paper's third baseline** (a causal transformer trained end to
+  end on the raw states) was not run.

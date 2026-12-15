@@ -1,0 +1,148 @@
+{
+  "what": "The coding generation's two checks (experiments/coding/README.md, G1 and G2)",
+  "device": "metal",
+  "dtype": "bf16",
+  "g1": {
+    "holds": true,
+    "task": "01-sum-squares",
+    "prompt_tokens": 4677,
+    "positions": 17,
+    "checked": 15,
+    "agreed": 15,
+    "max_difference_over_max_magnitude": 0.024844720496894408,
+    "by_position": [
+      {
+        "margin": 7.25,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.015789473684210527
+      },
+      {
+        "margin": 0.125,
+        "checked": false,
+        "same_argmax": false,
+        "max_difference_over_max_magnitude": 0.024390243902439025
+      },
+      {
+        "margin": 6.25,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.016574585635359115
+      },
+      {
+        "margin": 13.625,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.020161290322580645
+      },
+      {
+        "margin": 6.0,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.013020833333333334
+      },
+      {
+        "margin": 19.875,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.00849514563106796
+      },
+      {
+        "margin": 4.125,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.009232954545454546
+      },
+      {
+        "margin": 13.75,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.015789473684210527
+      },
+      {
+        "margin": 15.875,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.01452563622754491
+      },
+      {
+        "margin": 15.75,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.015957446808510637
+      },
+      {
+        "margin": 10.75,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.024844720496894408
+      },
+      {
+        "margin": 0.25,
+        "checked": false,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.024390243902439025
+      },
+      {
+        "margin": 10.5,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.01206896551724138
+      },
+      {
+        "margin": 0.875,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.018849206349206348
+      },
+      {
+        "margin": 8.375,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.01232394366197183
+      },
+      {
+        "margin": 10.25,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.012220670391061452
+      },
+      {
+        "margin": 1.375,
+        "checked": true,
+        "same_argmax": true,
+        "max_difference_over_max_magnitude": 0.018
+      }
+    ]
+  },
+  "g2": {
+    "holds": true,
+    "rule": "median per-token relative error at most 2e-2",
+    "rows": [
+      {
+        "task": "01-sum-squares",
+        "tokens": 27,
+        "prompt_tokens": 4677,
+        "relative_error_median": 0.018005035136836947,
+        "relative_error_p99": 0.0337859168822826,
+        "relative_error_max": 0.0337859168822826
+      },
+      {
+        "task": "02-mean",
+        "tokens": 21,
+        "prompt_tokens": 4678,
+        "relative_error_median": 0.017413753990039946,
+        "relative_error_p99": 0.0529202912369211,
+        "relative_error_max": 0.0529202912369211
+      },
+      {
+        "task": "03-range-sum",
+        "tokens": 26,
+        "prompt_tokens": 4670,
+        "relative_error_median": 0.017679917635102637,
+        "relative_error_p99": 0.04145285625318012,
+        "relative_error_max": 0.04145285625318012
+      }
+    ]
+  }
+}

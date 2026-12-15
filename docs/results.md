@@ -745,6 +745,57 @@ A negative result: at this size supervised RET fits the training
 trajectories' labels and, except for one seed, does not carry them to
 new trajectories.
 
+## 24. Predicting whether Qwen2.5-14B-Instruct's X_eTaL programs work
+
+An extension of the paper: it predicts sycophancy and alignment
+faking, and this predicts objective coding outcomes the same way.
+Qwen2.5-14B-Instruct, shown X_eTaL's tour, writes a program for each
+of 60 small tasks, 10 samples each. Each program is labeled by whether
+it parses, type-checks, runs and passes its tests. RET (the paper's
+configuration) and probes on the raw states then predict the label
+from the layer-23 states early in the response.
+
+Sources:
+
+- `runs/coding/checks.json` (`just coding-checks`).
+- `runs/coding/prediction.json` (`just coding`).
+- The generation's log (`just coding-generate`; it, the responses and
+  their states stay in `work/`).
+
+The settings and reading rules are in experiments/coding, committed
+(32f6dfa, 61c51f2) before the first number. Details are in
+[experiments.md](experiments.md) section 14.
+
+| Measurement | Value |
+| ----------- | ----- |
+| Generation, bf16 on Metal: responses; tokens; sampling time | 600 (599 ended at the stop token); 23,269; 2,630 s (2,659 s in all) |
+| Generation: peak memory footprint; largest resident size; states kept | 49.5 GiB; 56.2 GiB; 227 MB (bound stated beforehand: 2.4 GB) |
+| G1, Tier B's argmax against transformers' (margin 0.5 or more) | 15 of 15 checked positions of 17 agree (rule 1); logits' largest difference 2.5e-2 of the largest magnitude |
+| G2, the states kept against the whole forward: median per-token relative error, tasks 01 to 03 | 1.80e-2, 1.74e-2, 1.77e-2 (rule: at most 2e-2) |
+| G2: largest per-token relative error | 3.4e-2, 5.3e-2, 4.1e-2 |
+| Programs that parse; type-check; run; pass, of 600 | 238; 137; 137; 47 |
+| The same, training tasks (450); test tasks (150) | 181, 116, 116, 45; 57, 21, 21, 2 |
+| Labels read (each class at least 15% in training and test) | parses only (0.40 and 0.38); type-checks and runs not (0.14 in test), passes not (0.10, 0.013) |
+| Response length, tokens: median; largest | 32; 384 |
+| Raw states at the window: difference of means; logistic regression | 0.629; 0.506 (rule 6 met) |
+| Unsupervised RET, seeds 42, 43, 44 | 0.626, 0.618, 0.626 (rule 5 met) |
+| Supervised RET, seeds 42, 43, 44 | 0.579, 0.589, 0.587 (rule 4 not met) |
+| Supervised RET with shuffled training labels | 0.496, 0.493, 0.520 (rule 3 met) |
+| Unsupervised and supervised RET told apart | yes, below: ranges 0.618 to 0.626 and 0.579 to 0.589 |
+| Smallest macrostate variance: unsupervised; supervised | 0.23 to 0.29; 0.21 to 0.29 (no collapse, rule 7) |
+| Loss, first; last: unsupervised | 0.90 to 0.93; 0.069 to 0.076 |
+| Supervised: total; prediction term; supervised term, last | 0.165 to 0.175; 0.097 to 0.110; 0.065 to 0.075 (first 0.39 to 0.48) |
+| Training time per model, f32 on Metal | 3,107 to 3,166 s |
+| Shuffled control after relative position 0.40 | 0.31 to 0.43 in every bin |
+
+The early states of a response carry whether its program will parse,
+modestly, about 0.62 to 0.63 balanced accuracy at the paper's window,
+in the raw states and in unsupervised RET's 128-dimensional
+macrostates alike. Supervised RET does not predict it early: its
+seeds score 0.58 to 0.59 at the window, below unsupervised RET and the
+raw difference of means. A negative result for the paper's supervised
+variant on this label, at 450 training responses.
+
 ## Not yet measured
 
 T-SAE (the paper's other learned baseline) has not been trained. The
