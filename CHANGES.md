@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-15
 
+- 16:20 `plan` A step before the retro, supervision-scale (with the user's yes): does supervised RET carry a label to new trajectories at the paper's amounts of data, step 4's rotators at 128 to 8192 training trajectories; the retro becomes step 9. Corrects the 04:44 line: that step left no transcript file, only its summary
 - 04:44 `chore` Complete Saga 7 step 7 (coding-outcomes): the saga record and the step's transcript
 - 04:35 `feat` The coding-outcomes experiment's results, an extension of the paper (results.md section 24, experiments.md section 14, the site's charts in site/images/coding): Qwen2.5-14B-Instruct wrote 600 X_eTaL programs for 60 tasks (2,630 s of sampling on Metal, peak footprint 49.5 GiB, states 227 MB); G1 and G2 hold; 238 parse, 137 type-check and run, 47 pass, so only parses is read; at the paper's window the raw difference of means reads it at 0.629 and unsupervised RET at 0.618 to 0.626, supervised RET at 0.579 to 0.589 (below both, a negative result for the supervised variant), the shuffled control at 0.493 to 0.520; no collapse. The records runs/coding/checks.json and prediction.json; the images' titles name the label as a question
 
