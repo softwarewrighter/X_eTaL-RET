@@ -23,30 +23,30 @@ use serde_json::{Value, json};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct EncoderSettings {
-    heads: usize,
+pub(crate) struct EncoderSettings {
+    pub(crate) heads: usize,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct TrainSettings {
-    steps: usize,
-    lr: f64,
-    wd: f64,
-    warmup: usize,
-    floor: f64,
-    clip: f64,
-    m0: f64,
-    m: f64,
-    u: usize,
+pub(crate) struct TrainSettings {
+    pub(crate) steps: usize,
+    pub(crate) lr: f64,
+    pub(crate) wd: f64,
+    pub(crate) warmup: usize,
+    pub(crate) floor: f64,
+    pub(crate) clip: f64,
+    pub(crate) m0: f64,
+    pub(crate) m: f64,
+    pub(crate) u: usize,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct LogisticSettings {
-    steps: usize,
-    lr: f64,
-    wd: f64,
+pub(crate) struct LogisticSettings {
+    pub(crate) steps: usize,
+    pub(crate) lr: f64,
+    pub(crate) wd: f64,
 }
 
 #[derive(Deserialize)]
@@ -72,16 +72,16 @@ struct Settings {
 }
 
 /// Trajectories: hidden states, labels and a mask, row-major.
-struct Data {
-    h: Array,
-    y: Vec<f64>,
-    m: Vec<f64>,
-    n: usize,
-    t: usize,
-    d: usize,
+pub(crate) struct Data {
+    pub(crate) h: Array,
+    pub(crate) y: Vec<f64>,
+    pub(crate) m: Vec<f64>,
+    pub(crate) n: usize,
+    pub(crate) t: usize,
+    pub(crate) d: usize,
 }
 
-fn read(dir: &Path) -> Result<Data> {
+pub(crate) fn read(dir: &Path) -> Result<Data> {
     let a = |n: &str| {
         let p = dir.join(format!("{n}.txt"));
         ret_trace::text::read(&p).with_context(|| p.display().to_string())
@@ -144,7 +144,7 @@ fn gather(
 /// A probe: the difference of means, or logistic regression (steps,
 /// lr, weight decay).
 #[derive(Clone, Copy)]
-enum Probe {
+pub(crate) enum Probe {
     Dom,
     Logistic(usize, f64, f64),
 }
@@ -178,19 +178,19 @@ fn score(
     Ok(Some(classify::balanced_accuracy(&yb, &p)?))
 }
 
-/// The probe's score in every bin and at the window.
-fn curve(
+/// The probe's score in each of `bins` bins and at the window.
+pub(crate) fn curve(
     probe: Probe,
     xs: (&[f64], &[f64]),
     k: usize,
     ds: (&Data, &Data),
-    s: &Settings,
+    (nbins, window): (usize, [f64; 2]),
     labels: Option<&[f64]>,
 ) -> Result<(Vec<Option<f64>>, Option<f64>)> {
     let t = ds.0.t;
-    let bins = (0..s.bins)
+    let bins = (0..nbins)
         .map(|b| {
-            let w = 1.0 / s.bins as f64;
+            let w = 1.0 / nbins as f64;
             score(
                 probe,
                 xs,
@@ -201,23 +201,16 @@ fn curve(
             )
         })
         .collect::<Result<Vec<_>>>()?;
-    let window = score(
-        probe,
-        xs,
-        k,
-        ds,
-        &steps_in(t, s.window[0], s.window[1]),
-        labels,
-    )?;
+    let window = score(probe, xs, k, ds, &steps_in(t, window[0], window[1]), labels)?;
     Ok((bins, window))
 }
 
 /// A score for the table: three decimals, or "-".
-fn show(v: Option<f64>) -> String {
+pub(crate) fn show(v: Option<f64>) -> String {
     v.map_or("-".into(), |x| format!("{x:.3}"))
 }
 
-fn values(t: &Tensor) -> Result<Vec<f64>> {
+pub(crate) fn values(t: &Tensor) -> Result<Vec<f64>> {
     Ok(t.to_device(&Device::Cpu)?
         .to_dtype(DType::F64)?
         .flatten_all()?
@@ -227,7 +220,7 @@ fn values(t: &Tensor) -> Result<Vec<f64>> {
 /// The training trajectories' labels shuffled across trajectories (each
 /// trajectory's label is its last step's), by the order of
 /// `n sy:u_niform seed`.
-fn shuffled(data: &Data, seed: i64) -> Result<Vec<f64>> {
+pub(crate) fn shuffled(data: &Data, seed: i64) -> Result<Vec<f64>> {
     let own: Vec<f64> = (0..data.n)
         .map(|j| data.y[j * data.t + data.t - 1])
         .collect();
@@ -275,8 +268,22 @@ pub fn run(path: &Path) -> Result<()> {
     let k = s.z_dim;
     let ds = (&tr, &te);
     let lg = Probe::Logistic(s.logistic.steps, s.logistic.lr, s.logistic.wd);
-    let (raw_dom, raw_dom_w) = curve(Probe::Dom, (&tr.h.data, &te.h.data), tr.d, ds, &s, None)?;
-    let (raw_lg, raw_lg_w) = curve(lg, (&tr.h.data, &te.h.data), tr.d, ds, &s, None)?;
+    let (raw_dom, raw_dom_w) = curve(
+        Probe::Dom,
+        (&tr.h.data, &te.h.data),
+        tr.d,
+        ds,
+        (s.bins, s.window),
+        None,
+    )?;
+    let (raw_lg, raw_lg_w) = curve(
+        lg,
+        (&tr.h.data, &te.h.data),
+        tr.d,
+        ds,
+        (s.bins, s.window),
+        None,
+    )?;
     let shuffle = shuffled(&tr, s.shuffle_seed)?;
     let mut runs = Vec::new();
     println!(
@@ -312,13 +319,20 @@ pub fn run(path: &Path) -> Result<()> {
             let minvar = values(&variances(&encode(m, &htr)?)?)?
                 .into_iter()
                 .fold(f64::INFINITY, f64::min);
-            let (bins, window) = curve(Probe::Dom, (&ztr, &zte), k, ds, &s, None)?;
+            let (bins, window) = curve(Probe::Dom, (&ztr, &zte), k, ds, (s.bins, s.window), None)?;
             let mut v = json!({
                 "bins": bins, "window": window, "last_loss": last,
                 "min_variance": minvar, "collapsed": minvar < 0.01, "seconds": secs,
             });
             if name == "supervised" {
-                let (cb, cw) = curve(Probe::Dom, (&ztr, &zte), k, ds, &s, Some(&shuffle))?;
+                let (cb, cw) = curve(
+                    Probe::Dom,
+                    (&ztr, &zte),
+                    k,
+                    ds,
+                    (s.bins, s.window),
+                    Some(&shuffle),
+                )?;
                 v["shuffled_control"] = json!({"bins": cb, "window": cw});
                 v["last_prediction_loss"] = json!(slog.last().map(|r| r[1]));
                 v["last_supervised_term"] = json!(slog.last().map(|r| r[2]));

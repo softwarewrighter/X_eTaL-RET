@@ -191,6 +191,14 @@ supervision-data:
 supervision:
     cargo run --quiet --release -p ret-cli -- supervise experiments/supervision/settings.json
 
+# The supervision-scale experiment's data: Tier A writes 8192 + 1024 labeled rotators into work/systems/rotators-scale (experiments/supervision-scale/README.md; about a minute, 288 MB)
+supervision-scale-data:
+    scripts/xt run experiments/supervision-scale/write.xtl
+
+# The supervision-scale experiment in Tier B, recorded into runs/supervision-scale/ (needs just supervision-scale-data; CPU f64)
+supervision-scale:
+    cargo run --quiet --release -p ret-cli -- supervise-scale experiments/supervision-scale/settings.json
+
 # The validated-probes experiment in Tier B, recorded into runs/probes/ (experiments/probes/README.md; needs just probes-data and just collisions-data)
 probes:
     for f in gas-split1 chain-split1 gas-split2 chain-split2 collisions-split2; do cargo run --quiet --release -p ret-cli -- sweep experiments/probes/$f.json || exit 1; done

@@ -334,6 +334,7 @@ fn microbatches(
                     Some(_) => Some(up(y, &[c.len(), t])?),
                     None => None,
                 },
+                labeled: None,
             })
         })
         .collect()

@@ -78,8 +78,9 @@ pub fn masked_loss_of(
 }
 
 /// One microbatch: hidden states `[B, T, D]`, the valid steps `[B, T]`
-/// and, for supervised RET, a label per step `[B, T]` (the supervised
-/// term is over the valid steps).
+/// and, for supervised RET, a label per step `[B, T]`; the supervised
+/// term is over the steps `labeled` marks `[B, T]`, or every valid step
+/// without it.
 #[derive(Clone, Debug)]
 pub struct Batch {
     /// Hidden states, padding at the end of each row.
@@ -88,6 +89,9 @@ pub struct Batch {
     pub valid: Tensor,
     /// The label of every step (needed when there is a head).
     pub y: Option<Tensor>,
+    /// 1 for a step the supervised term reads (a valid one); None: every
+    /// valid step.
+    pub labeled: Option<Tensor>,
 }
 
 /// RET, unsupervised or supervised, trained on padded microbatches: the
@@ -176,7 +180,11 @@ impl Padded {
                         bail!("supervised RET needs a label per step");
                     };
                     let head = hp.with(live[n..].to_vec());
-                    let m = b.valid.to_dtype(b.h.dtype())?;
+                    let m = b
+                        .labeled
+                        .as_ref()
+                        .unwrap_or(&b.valid)
+                        .to_dtype(b.h.dtype())?;
                     let ls = head_loss(&head, &z, &y.to_dtype(b.h.dtype())?, &m)?;
                     ((&lp + (&ls * self.lambda)?)?, scalar(&ls)?)
                 }

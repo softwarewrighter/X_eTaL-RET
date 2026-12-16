@@ -9,6 +9,7 @@ mod phases;
 mod replicate;
 mod rollout;
 mod supervise;
+mod supervise_scale;
 mod sweep;
 mod systems;
 mod train;
@@ -129,6 +130,14 @@ enum Command {
     /// and the raw states' probes fitted bin by bin of relative position,
     /// balanced accuracy on held-out trajectories; a JSON record.
     Supervise {
+        /// The settings file.
+        settings: PathBuf,
+    },
+    /// `supervise` at several training sizes, each model trained on
+    /// minibatches drawn from the training set (the paper's way), from
+    /// a settings file (experiments/supervision-scale/settings.json); a
+    /// JSON record written after each size.
+    SuperviseScale {
         /// The settings file.
         settings: PathBuf,
     },
@@ -690,6 +699,7 @@ fn main() -> anyhow::Result<()> {
         }
         Command::Sweep { settings } => sweep::run(&settings)?,
         Command::Supervise { settings } => supervise::run(&settings)?,
+        Command::SuperviseScale { settings } => supervise_scale::run(&settings)?,
         Command::Coding { settings, once } => coding::run(&settings, once)?,
         Command::Generate {
             settings,

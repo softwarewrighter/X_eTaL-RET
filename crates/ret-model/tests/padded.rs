@@ -139,6 +139,7 @@ fn one_full_microbatch_is_the_existing_trainers_step() {
                 h: h.clone(),
                 valid: v.clone(),
                 y: None,
+                labeled: None,
             }])
             .unwrap();
         let rb = b.step(&h).unwrap();
@@ -163,6 +164,7 @@ fn one_full_microbatch_is_the_existing_trainers_step() {
                 h: h.clone(),
                 valid: v.clone(),
                 y: Some(y.clone()),
+                labeled: None,
             }])
             .unwrap();
         let rd = d.step(&h, &y, &v).unwrap();
@@ -171,6 +173,53 @@ fn one_full_microbatch_is_the_existing_trainers_step() {
     }
     assert!(max_err(c.model(), d.model()) < 1e-12);
     assert!(max_err(c.head().unwrap(), d.head()) < 1e-12);
+    // Supervised, the label only where a mask says (every step but the
+    // first, as the rotators are labeled): the supervised term over the
+    // masked steps, RET's loss over every valid pair.
+    let m = Tensor::from_vec(
+        vec![
+            0.0f64, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0,
+        ],
+        (3, 5),
+        &dev,
+    )
+    .unwrap();
+    let mut e = Padded::new(&init, Some(&head), CFG, 0.7).unwrap();
+    let mut f = Supervised::new(&init, &head, CFG, 0.7).unwrap();
+    for _ in 0..3 {
+        let re = e
+            .step(&[Batch {
+                h: h.clone(),
+                valid: v.clone(),
+                y: Some(y.clone()),
+                labeled: Some(m.clone()),
+            }])
+            .unwrap();
+        let rf = f.step(&h, &y, &m).unwrap();
+        assert!((re.loss - rf.loss).abs() < 1e-14, "{} {}", re.loss, rf.loss);
+        assert!((re.supervised - rf.supervised).abs() < 1e-14);
+    }
+    assert!(max_err(e.model(), f.model()) < 1e-12);
+    assert!(max_err(e.head().unwrap(), f.head()) < 1e-12);
+    // Without the mask the term differs: the first steps count.
+    let all = Padded::new(&init, Some(&head), CFG, 0.7).unwrap();
+    let (_, la) = all
+        .gradients(&[Batch {
+            h: h.clone(),
+            valid: v.clone(),
+            y: Some(y.clone()),
+            labeled: None,
+        }])
+        .unwrap();
+    let (_, lm) = all
+        .gradients(&[Batch {
+            h: h.clone(),
+            valid: v.clone(),
+            y: Some(y.clone()),
+            labeled: Some(m.clone()),
+        }])
+        .unwrap();
+    assert!((la[2] - lm[2]).abs() > 1e-6, "{} {}", la[2], lm[2]);
 }
 
 #[test]
@@ -186,11 +235,13 @@ fn accumulated_microbatches_give_the_mean_of_their_gradients() {
         h: h1,
         valid: v1,
         y: Some(y1),
+        labeled: None,
     };
     let b2 = Batch {
         h: h2,
         valid: v2,
         y: Some(y2),
+        labeled: None,
     };
     let tr = Padded::new(&init, Some(&head), CFG, 1.0).unwrap();
     let (g12, l12) = tr.gradients(&[b1.clone(), b2.clone()]).unwrap();
