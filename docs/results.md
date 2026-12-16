@@ -796,6 +796,47 @@ seeds score 0.58 to 0.59 at the window, below unsupervised RET and the
 raw difference of means. A negative result for the paper's supervised
 variant on this label, at 450 training responses.
 
+## 25. Supervised RET on rotators with more data
+
+Source: `runs/supervision-scale/rotators.json` (`just
+supervision-scale-data`, then `just supervision-scale`; CPU f64). The
+settings and reading rules are in experiments/supervision-scale,
+committed (e7bf4d1) before the run. Section 23's rotators at training
+sizes 128 to 8192, each model trained 500 steps on minibatches of 64,
+scored on 1024 test rotators at relative positions 0.05 to 0.10 (steps
+2 and 3 of 40). Details are in [experiments.md](experiments.md)
+section 15.
+
+| Balanced accuracy at the window | 128 | 512 | 2048 | 8192 |
+| ------------------------------- | --- | --- | ---- | ---- |
+| Raw states: difference of means; logistic regression | 0.484; 0.477 | 0.493; 0.495 | 0.478; 0.486 | 0.488; 0.495 |
+| Unsupervised RET, seeds 42, 43, 44 | 0.514, 0.508, 0.611 | 0.589, 0.565, 0.537 | 0.521, 0.563, 0.600 | 0.606, 0.570, 0.545 |
+| Supervised RET, seeds 42, 43, 44 | 0.497, 0.524, 0.555 | 0.472, 0.545, 0.584 | 0.592, 0.502, 0.581 | 0.566, 0.550, 0.593 |
+| Supervised RET with shuffled training labels | 0.522, 0.502, 0.521 | 0.522, 0.512, 0.505 | 0.471, 0.513, 0.494 | 0.472, 0.496, 0.502 |
+| Supervised RET, median of the seeds | 0.524 | 0.545 | 0.581 | 0.566 |
+
+| Measurement | Value |
+| ----------- | ----- |
+| Rules 1 and 2 (raw probes and shuffled control within 0.4 to 0.6) | hold at every size |
+| Rule 3 (supervised RET, every seed 0.75 or more) | met at no size: rule 7, supervised RET does not read the label early at any size up to 8192 |
+| Rule 6 (its median 0.1 higher at 8192 than at 128) | not met: 0.566 against 0.524, +0.042 |
+| Rule 4 (unsupervised RET, every seed 0.6 or more) | met at no size; the two variants' ranges overlap at every size |
+| Smallest macrostate variance: unsupervised; supervised | 0.097 to 0.288; 0.328 to 0.471 (no collapse, rule 5) |
+| Supervised term on the training minibatch: first; last | 0.33 to 0.59; 0.0005 to 0.0020, at every size |
+| Last loss: unsupervised; supervised | 0.048 to 0.066; 0.049 to 0.062 |
+| Training time per model: unsupervised; supervised | 23 to 33 s; 61 to 74 s |
+| Supervised RET's best bin, seeds 42, 43, 44: at 128; at 8192 | 0.61, 0.69, 0.93; 0.59, 0.62, 0.77 |
+| Size 128 against section 23 (the same training set, full batch, 64 test rotators): supervised; unsupervised | 0.497 to 0.555 against 0.453 to 0.562; 0.508 to 0.611 against 0.508 to 0.617 |
+
+A negative result again, now at 64 times the data: supervised RET
+fits the training labels at every size (its term falls below 0.002)
+but its macrostates do not carry the direction to new rotators at the
+window, and its median there moves only from 0.524 to 0.566. With
+1024 test rotators the shuffled control stays at 0.47 to 0.52; at
+size 128, on section 23's training set, that points to its small test
+set (64 rotators) for its failed control (0.57 to 0.61), though the
+training also changed (minibatches here, the full batch there).
+
 ## Not yet measured
 
 T-SAE (the paper's other learned baseline) has not been trained. The

@@ -94,3 +94,7 @@ Over the sizes:
 just supervision-scale-data   # Tier A writes the rotators into work/systems/rotators-scale (about a minute, 288 MB)
 just supervision-scale        # Tier B runs the experiment into runs/supervision-scale/
 ```
+
+The results, read by these rules: [docs/experiments.md](../../docs/experiments.md)
+section 15 and [docs/results.md](../../docs/results.md) section 25;
+the record is `runs/supervision-scale/rotators.json`.

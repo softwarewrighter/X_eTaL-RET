@@ -2476,3 +2476,113 @@ in the response, where the program's text is mostly written.
   first states differ only between tasks.
 - **The paper's third baseline** (a causal transformer trained end to
   end on the raw states) was not run.
+
+## 15. Supervised RET on rotators with more data
+
+Section 13 found supervised RET fitting 128 rotators' labels without
+carrying them to new rotators, and section 14 found it below
+unsupervised RET at 450 coding responses. The paper trains on
+thousands of conversations, in minibatches of 64. This repeats section
+13's comparison at training sizes from 128 to 8192 rotators, each
+model trained that way.
+
+### Setup (fixed before the first number)
+
+All of it is in `experiments/supervision-scale/` (its README,
+`settings.json` and `write.xtl`), committed (e7bf4d1) before the run.
+
+- **The same as section 13:** the system and its label, RET (the
+  paper's encoder with 4 heads, K 8, a predictor of width 64; the
+  paper's head, lambda 1), the optimizer and its 500 steps, seeds 42 to
+  44, the probes, the 20 bins, the window and the shuffled-label
+  control.
+- **More data.** 4096 training rotators of each direction and 512 test
+  rotators of each. The seed streams are prefix-stable, so section 13's
+  64 and 32 of each are the first here, value for value (checked).
+- **Training sizes 128, 512, 2048 and 8192.** A size takes the first
+  half of its count from each direction, so each set holds every
+  smaller one, and size 128 is section 13's training set. The same
+  1024 test rotators score every size.
+- **Minibatches.** Each step is on 64 rotators drawn in turn from
+  permutations of the training set, the coding experiment's draws:
+  from 250 passes over 128 rotators to about 4 over 8192. With a batch
+  of the whole set this trainer equals section 13's
+  (crates/ret-cli/tests/supervise_scale.rs).
+- **Tier B in f64 on the CPU** (`ret supervise-scale`), 24 models.
+- **Reading rules** (README): section 13's at each size (the raw
+  probes and the shuffled control within 0.4 to 0.6 at the window;
+  supervised RET reads the label early with every seed at 0.75 or more
+  and above both raw probes; unsupervised RET carries it with every
+  seed at 0.6 or more; the two told apart only if their ranges do not
+  overlap; a smallest variance below 0.01 is a collapse). Over the
+  sizes: supervised RET gains with data if its seeds' median at the
+  window is at least 0.1 higher at 8192 than at 128; if no size meets
+  the 0.75 rule, it does not read the label early at any size up to
+  8192.
+
+### Results
+
+Source: `runs/supervision-scale/rotators.json` (docs/results.md
+section 25). Each model trained in 23 to 33 s unsupervised and 61 to
+74 s supervised.
+
+![Balanced accuracy at the window against the training size](../site/images/supervision-scale/window.svg)
+
+| Window | 128 | 512 | 2048 | 8192 |
+| ------ | --- | --- | ---- | ---- |
+| Raw states, difference of means | 0.484 | 0.493 | 0.478 | 0.488 |
+| Raw states, logistic regression | 0.477 | 0.495 | 0.486 | 0.495 |
+| Unsupervised RET, seeds 42 to 44 | 0.508 to 0.611 | 0.537 to 0.589 | 0.521 to 0.600 | 0.545 to 0.606 |
+| Supervised RET, seeds 42 to 44 | 0.497 to 0.555 | 0.472 to 0.584 | 0.502 to 0.592 | 0.550 to 0.593 |
+| Supervised RET, shuffled labels | 0.502 to 0.522 | 0.505 to 0.522 | 0.471 to 0.513 | 0.472 to 0.502 |
+
+- **The design and the protocol hold at every size:** both raw probes
+  are at 0.477 to 0.495, and the shuffled control at 0.471 to 0.522.
+- **Supervised RET does not read the label early at any size up to
+  8192:** no seed reaches 0.75 at the window at any size. The best is
+  0.593.
+- **It does not gain with data by the rule:** its median goes 0.524,
+  0.545, 0.581 and 0.566, so 8192 is 0.042 above 128, short of 0.1.
+- **Unsupervised RET does not carry it either:** some seed is below 0.6
+  at every size. The two variants' ranges overlap at every size.
+- **No collapse:** the smallest variance is 0.097 to 0.288
+  unsupervised and 0.328 to 0.471 supervised.
+- **Without a rule:**
+  - The supervised term on the training minibatch falls from 0.33 to
+    0.59 to 0.0005 to 0.0020 at every size. Even at 8192, where each
+    rotator is seen about four times, the head fits the training labels
+    almost exactly.
+  - Beyond the window, seed 44 reads the direction at 0.93 in its best
+    bin at size 128 and 0.77 at 8192, where seeds 42 and 43 reach 0.59
+    to 0.69 at most. At 512, seed 43 reaches 0.86.
+  - At size 128 the scores are close to section 13's on the same
+    training set (supervised 0.497 to 0.555 against 0.453 to 0.562), but
+    the shuffled control is now near 0.5 (0.502 to 0.522 against 0.57 to
+    0.61).
+
+![The curves at 128 and 8192 training rotators](../site/images/supervision-scale/curves.svg)
+
+### What the results say
+
+More data does not make supervised RET's macrostates carry the
+direction early. From 128 to 8192 rotators its median at the window
+moves by 0.04, and it stays within the range of unsupervised RET's. On
+the training rotators the head fits the label at every size. On new
+rotators the linear probe on the macrostates does not find it. So
+section 13's negative result is not only a matter of size. The
+shuffled control's return to 0.5 with 1024 test rotators suggests that
+section 13's failed control came from its 64 test rotators.
+
+### Caveats
+
+- **The head's own reading of the test rotators was not measured.**
+  The paper reads the macrostates with a linear probe, and that is
+  what is scored. Whether the head, a nonlinear reader, carries the
+  direction to new rotators is not known from this run.
+- **The window is two steps.** A causal encoder at steps 2 and 3 has
+  seen three or four states of a turn, and what can be read there may
+  be limited by the system, not by RET. The later bins carry more for
+  some seeds, not all.
+- **One system, the simulated experiments' optimizer, three seeds.**
+  The learning rate and step count are section 13's, not tuned for
+  minibatches, and the step count stays 500 at every size.

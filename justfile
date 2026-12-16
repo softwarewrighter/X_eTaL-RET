@@ -183,6 +183,10 @@ coding:
 coding-images:
     scripts/coding_images.py
 
+# The supervision-scale experiment's images (site/images/supervision-scale), from runs/supervision-scale/rotators.json alone
+supervision-scale-images:
+    scripts/supervision_scale_images.py
+
 # The supervision experiment's data: Tier A writes labeled rotators into work/systems/rotators (experiments/supervision/README.md)
 supervision-data:
     scripts/xt run experiments/supervision/write.xtl
